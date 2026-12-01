@@ -19,15 +19,21 @@ dependencies:
   # Audio
   just_audio: ^0.10.5
   
-  # Réseau & Cache
+  # Réseau
   http: ^1.2.0
-  flutter_cache_manager: ^3.3.2
   path_provider: ^2.1.2 # Nécessaire pour localiser les dossiers de stockage
 
   # Utilitaires
   collection: ^1.18.0
 
   wakelock_plus: ^1.2.8
+
+  # Téléchargement des pages du Mushaf au premier lancement
+  archive: ^4.0.7
+  crypto: ^3.0.3
+
+  # Surlignages sauvegardés sur l'appareil
+  shared_preferences: ^2.3.2
 
 dev_dependencies:
   flutter_test:

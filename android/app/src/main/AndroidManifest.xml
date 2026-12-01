@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Nécessaire en release : téléchargement des pages et audio en streaming -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="ekitabay"
         android:name="${applicationName}"

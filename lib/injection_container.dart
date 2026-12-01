@@ -1,25 +1,44 @@
 import 'package:get_it/get_it.dart';
 import 'package:just_audio/just_audio.dart';
-import 'features/quran_reader/domain/usecases/get_surah_usecase.dart';
-import 'features/quran_reader/presentation/providers/quran_provider.dart';
+
+import 'core/riwaya/riwaya_provider.dart';
+import 'features/mushaf/data/highlights_repository.dart';
+import 'features/mushaf/data/mushaf_repository.dart';
+import 'features/mushaf/presentation/providers/highlights_provider.dart';
+import 'features/mushaf_assets/data/mushaf_assets_repository.dart';
+import 'features/mushaf_assets/presentation/providers/mushaf_assets_provider.dart';
+import 'features/mushaf_audio/data/ayah_timing_repository.dart';
+import 'features/mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 
 final sl = GetIt.instance;
 
 Future<void> init() async {
-  // --- Presentation Layer (Providers) ---
-  // On utilise factory pour que le provider soit recréé si nécessaire
-  sl.registerFactory(
-    () => QuranProvider(
-      getSurahUseCase: sl(),
-      audioPlayer: sl(),
-    ),
+  // --- Pages du Mushaf (téléchargées au premier lancement) ---
+  sl.registerLazySingleton(() => MushafAssetsRepository());
+  sl.registerLazySingleton(() => MushafAssetsProvider(repository: sl()));
+
+  // --- Mushaf de la riwaya choisie : boîtes des versets et index des sourates ---
+  sl.registerLazySingleton(() => MushafRepository());
+
+  // --- Surlignages personnels (sauvegardés sur l'appareil) ---
+  sl.registerLazySingleton(() => HighlightsRepository());
+  sl.registerLazySingleton(() => HighlightsProvider(repository: sl()));
+
+  // --- Audio verset par verset (Alafasy, mp3quran) ---
+  sl.registerLazySingleton(() => AudioPlayer());
+  sl.registerLazySingleton(() => AyahTimingRepository());
+  sl.registerLazySingleton(
+    () => MushafAudioProvider(player: sl(), timings: sl(), mushaf: sl()),
   );
 
-  // --- Domain Layer (Use Cases) ---
-  // Le UseCase s'occupe maintenant de la lecture des assets JSON
-  sl.registerLazySingleton(() => GetSurahUseCase());
+  // --- Configuration du Mushaf (Hafs) ---
+  sl.registerLazySingleton(() => RiwayaProvider(
+        mushaf: sl(),
+        assets: sl(),
+        highlights: sl(),
+        audio: sl(),
+      ));
 
-  // --- External ---
-  // Instance unique d'AudioPlayer pour toute l'application
-  sl.registerLazySingleton(() => AudioPlayer());
+  // Charge le Mushaf Hafs (seule riwaya proposée).
+  await sl<RiwayaProvider>().restore();
 }

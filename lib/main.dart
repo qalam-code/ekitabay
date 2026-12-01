@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:ekitabay/features/quran_reader/presentation/pages/home_page.dart';
-import 'package:ekitabay/features/quran_reader/presentation/providers/quran_provider.dart';
+import 'package:ekitabay/core/riwaya/riwaya_choice_page.dart';
+import 'package:ekitabay/core/riwaya/riwaya_provider.dart';
+import 'package:ekitabay/features/mushaf/presentation/providers/highlights_provider.dart';
+import 'package:ekitabay/features/mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 import 'package:ekitabay/injection_container.dart';
+import 'package:ekitabay/features/mushaf_assets/presentation/providers/mushaf_assets_provider.dart';
 
 void main() async {
   // Indispensable pour l'accès aux assets et aux plugins (Audio/PathProvider)
@@ -21,10 +24,13 @@ class MyApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         // On récupère l'instance du Provider déjà injectée par GetIt
-        ChangeNotifierProvider(create: (_) => sl<QuranProvider>()),
+        ChangeNotifierProvider.value(value: sl<MushafAssetsProvider>()),
+        ChangeNotifierProvider.value(value: sl<HighlightsProvider>()),
+        ChangeNotifierProvider.value(value: sl<MushafAudioProvider>()),
+        ChangeNotifierProvider.value(value: sl<RiwayaProvider>()),
       ],
       child: MaterialApp(
-        title: 'Ekitabay',
+        title: 'AyahPainter',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           useMaterial3: true,
@@ -46,7 +52,8 @@ class MyApp extends StatelessWidget {
             centerTitle: true,
           ),
         ),
-        home: const HomePage(),
+        // Choix de la riwaya, téléchargement des pages, puis index des sourates.
+        home: const RiwayaGate(),
       ),
     );
   }

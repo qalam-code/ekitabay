@@ -1,0 +1,73 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
+
+import '../../../core/riwaya/riwaya_config.dart';
+
+/// Début et fin d'un verset dans le fichier audio de sa sourate (en ms).
+class AyahTiming {
+  const AyahTiming(this.ayah, this.start, this.end);
+  final int ayah;
+  final int start;
+  final int end;
+}
+
+/// Minutage des versets par sourate : téléchargé depuis mp3quran à la première
+/// lecture de la sourate, puis conservé sur l'appareil.
+class AyahTimingRepository {
+  AyahTimingRepository({http.Client? client}) : _client = client ?? http.Client();
+
+  final http.Client _client;
+  final Map<String, List<AyahTiming>> _memory = {};
+
+  Future<File> _file(RiwayaConfig riwaya, int surah) async {
+    final dir = await getApplicationSupportDirectory();
+    return File('${dir.path}/timings/${riwaya.mp3quranReadId}/$surah.json');
+  }
+
+  Future<List<AyahTiming>> forSurah(RiwayaConfig riwaya, int surah) async {
+    final key = '${riwaya.mp3quranReadId}:$surah';
+    final cached = _memory[key];
+    if (cached != null) return cached;
+
+    final file = await _file(riwaya, surah);
+    List<AyahTiming>? timings;
+    if (await file.exists()) {
+      try {
+        timings = [
+          for (final t in json.decode(await file.readAsString()) as List)
+            AyahTiming(t[0] as int, t[1] as int, t[2] as int)
+        ];
+      } catch (_) {
+        timings = null; // Cache illisible : on le retélécharge.
+      }
+    }
+
+    if (timings == null) {
+      final res = await _client
+          .get(Uri.parse(riwaya.timingUrl(surah)))
+          .timeout(const Duration(seconds: 20));
+      if (res.statusCode != 200) {
+        throw HttpException('Minutage indisponible (${res.statusCode})');
+      }
+      timings = [
+        for (final m in json.decode(res.body) as List)
+          if ((m['ayah'] as num) > 0)
+            AyahTiming(
+              (m['ayah'] as num).toInt(),
+              (m['start_time'] as num).toInt(),
+              (m['end_time'] as num).toInt(),
+            )
+      ]..sort((a, b) => a.start.compareTo(b.start));
+      await file.parent.create(recursive: true);
+      await file.writeAsString(
+          json.encode([for (final t in timings) [t.ayah, t.start, t.end]]));
+    }
+
+    _memory[key] = timings;
+    return timings;
+  }
+}
