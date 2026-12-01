@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../../injection_container.dart';
 import '../../../mushaf/data/mushaf_repository.dart';
 import '../providers/mushaf_audio_provider.dart';
+import 'player_options_sheet.dart';
 
 /// Barre de lecture en bas du lecteur.
 class MushafAudioBar extends StatelessWidget {
@@ -29,10 +30,33 @@ class MushafAudioBar extends StatelessWidget {
 
     final serial = audio.currentSerial;
     final ref = serial == null ? null : repo.refOf(serial);
-    final title = ref == null
+    final title = audio.isDownloading
+        ? 'Téléchargement de la sourate…'
+        : ref == null
         ? 'Écouter cette page'
         : '${ref.surah.englishName} · verset ${ref.ayah}';
-    final subtitle = audio.errorMessage ?? '${audio.reciterName} · ${audio.riwayaName}';
+    String repeatInfo() {
+      if (!audio.hasRange) return '';
+      final a = repo.refOf(audio.rangeStart!).ayah;
+      final b = repo.refOf(audio.rangeEnd!).ayah;
+      final total = audio.rangeRepeat == 0 ? '∞' : '${audio.rangeRepeat}';
+      return a == b
+          ? 'Verset $a · lecture ${audio.rangeCount}/$total'
+          : 'Plage $a–$b · passage ${audio.rangeCount}/$total';
+    }
+    final verseRepeat = audio.settings.verseRepeat;
+    String mo(int b) => (b / (1024 * 1024)).toStringAsFixed(1);
+    final subtitle = audio.isDownloading
+        ? (audio.downloadTotal > 0
+            ? '${mo(audio.downloadReceived)} / ${mo(audio.downloadTotal)} Mo · ${audio.reciterName}'
+            : '${mo(audio.downloadReceived)} Mo · ${audio.reciterName}')
+        : audio.errorMessage ??
+        audio.warningMessage ??
+        (audio.hasRange
+            ? repeatInfo()
+            : verseRepeat != 1
+                ? 'Verset ×${verseRepeat == 0 ? '∞' : verseRepeat} · ${audio.reciterName}'
+                : '${audio.reciterName} · ${audio.riwayaName}');
 
     return Material(
       elevation: 8,
@@ -59,8 +83,19 @@ class MushafAudioBar extends StatelessWidget {
                             fontSize: 12,
                             color: audio.errorMessage != null
                                 ? Colors.red.shade700
-                                : Colors.black54)),
+                                : audio.warningMessage != null
+                                    ? Colors.orange.shade800
+                                    : Colors.black54)),
                   ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'Réglages du lecteur',
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.tune_rounded),
+                onPressed: () => showPlayerOptionsSheet(
+                  context,
+                  ref: repo.refOf(audio.currentSerial ?? _firstSerialOnPage(repo)),
                 ),
               ),
               // Sens arabe : « suivant » pointe vers la gauche.
@@ -69,44 +104,113 @@ class MushafAudioBar extends StatelessWidget {
                 onPressed: audio.hasSession ? audio.next : null,
                 icon: const Icon(Icons.skip_previous_rounded),
               ),
-              SizedBox(
-                width: 48,
-                height: 48,
-                child: audio.isLoading
-                    ? const Padding(
-                        padding: EdgeInsets.all(12),
-                        child: CircularProgressIndicator(strokeWidth: 2.5),
-                      )
-                    : IconButton.filled(
-                        style: IconButton.styleFrom(backgroundColor: green),
-                        tooltip: audio.isPlaying ? 'Pause' : 'Lecture',
-                        onPressed: () {
-                          if (audio.isPlaying) {
-                            audio.pause();
-                          } else if (audio.hasSession) {
-                            audio.resume();
-                          } else {
-                            audio.playFrom(_firstSerialOnPage(repo));
-                          }
-                        },
-                        icon: Icon(audio.isPlaying
-                            ? Icons.pause_rounded
-                            : Icons.play_arrow_rounded),
-                      ),
+              _PlayButton(
+                audio: audio,
+                color: green,
+                onPressed: () {
+                  if (audio.isDownloading) {
+                    audio.stop(); // annule le téléchargement
+                  } else if (audio.isPlaying) {
+                    audio.pause();
+                  } else if (audio.hasSession) {
+                    audio.resume();
+                  } else {
+                    audio.playFrom(_firstSerialOnPage(repo));
+                  }
+                },
               ),
               IconButton(
                 tooltip: 'Verset précédent',
                 onPressed: audio.hasSession ? audio.previous : null,
                 icon: const Icon(Icons.skip_next_rounded),
               ),
+              if (audio.hasRange)
+                IconButton(
+                  tooltip: 'Arrêter la répétition',
+                  onPressed: audio.cancelRange,
+                  icon: const Icon(Icons.repeat_on_rounded, color: Color(0xFF006437)),
+                ),
               IconButton(
                 tooltip: 'Arrêter',
-                onPressed: audio.hasSession ? audio.stop : null,
+                onPressed: audio.hasSession || audio.isDownloading || audio.isLoading ? audio.stop : null,
                 icon: const Icon(Icons.stop_rounded),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Bouton lecture entouré d'un anneau qui montre la progression du
+/// téléchargement de la sourate (ou un anneau animé pendant le chargement).
+class _PlayButton extends StatelessWidget {
+  const _PlayButton({
+    required this.audio,
+    required this.color,
+    required this.onPressed,
+  });
+
+  final MushafAudioProvider audio;
+  final Color color;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final downloading = audio.isDownloading;
+    final busy = downloading || audio.isLoading;
+    final double? progress = downloading && audio.downloadTotal > 0
+        ? (audio.downloadReceived / audio.downloadTotal).clamp(0.0, 1.0)
+        : null;
+
+    final IconData icon = downloading
+        ? Icons.close_rounded
+        : audio.isPlaying
+            ? Icons.pause_rounded
+            : Icons.play_arrow_rounded;
+    final String tooltip = downloading
+        ? 'Annuler le téléchargement'
+        : audio.isPlaying
+            ? 'Pause'
+            : 'Lecture';
+
+    return SizedBox(
+      width: 52,
+      height: 52,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          if (busy)
+            SizedBox(
+              width: 50,
+              height: 50,
+              child: TweenAnimationBuilder<double>(
+                // anime en douceur entre deux paliers de progression
+                tween: Tween(end: progress ?? 0),
+                duration: const Duration(milliseconds: 250),
+                builder: (_, value, __) => CircularProgressIndicator(
+                  value: progress == null ? null : value,
+                  strokeWidth: 3,
+                  color: color,
+                  backgroundColor: color.withValues(alpha: 0.15),
+                ),
+              ),
+            ),
+          SizedBox(
+            width: 40,
+            height: 40,
+            child: IconButton.filled(
+              padding: EdgeInsets.zero,
+              style: IconButton.styleFrom(
+                backgroundColor: downloading ? color.withValues(alpha: 0.85) : color,
+              ),
+              tooltip: tooltip,
+              onPressed: audio.isLoading && !downloading ? null : onPressed,
+              icon: Icon(icon, size: downloading ? 20 : 24),
+            ),
+          ),
+        ],
       ),
     );
   }

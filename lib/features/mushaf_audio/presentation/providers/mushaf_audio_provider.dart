@@ -1,19 +1,71 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/riwaya/riwaya_config.dart';
 import '../../../mushaf/data/mushaf_repository.dart';
+import 'package:just_audio_background/just_audio_background.dart';
+
+import '../../data/audio_cache_repository.dart';
 import '../../data/ayah_timing_repository.dart';
+import '../../data/reciter_repository.dart';
+
+/// Réglages du lecteur (mémorisés).
+class PlayerSettings {
+  const PlayerSettings({
+    this.verseRepeat = 1,
+    this.rangeRepeat = 1,
+    this.pauseSeconds = 0,
+    this.speed = 1.0,
+  });
+
+  /// Nombre de lectures de chaque verset (1 = pas de répétition, 0 = sans fin).
+  final int verseRepeat;
+
+  /// Nombre de lectures d'une plage de versets (1 = une fois, 0 = sans fin).
+  final int rangeRepeat;
+
+  /// Silence avant chaque répétition (verset ou plage).
+  final int pauseSeconds;
+
+  /// Vitesse de récitation.
+  final double speed;
+
+  PlayerSettings copyWith({int? verseRepeat, int? rangeRepeat, int? pauseSeconds, double? speed}) =>
+      PlayerSettings(
+        verseRepeat: verseRepeat ?? this.verseRepeat,
+        rangeRepeat: rangeRepeat ?? this.rangeRepeat,
+        pauseSeconds: pauseSeconds ?? this.pauseSeconds,
+        speed: speed ?? this.speed,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'verseRepeat': verseRepeat,
+        'rangeRepeat': rangeRepeat,
+        'pauseSeconds': pauseSeconds,
+        'speed': speed,
+      };
+
+  factory PlayerSettings.fromJson(Map<String, dynamic> j) => PlayerSettings(
+        verseRepeat: j['verseRepeat'] as int? ?? 1,
+        rangeRepeat: j['rangeRepeat'] as int? ?? 1,
+        pauseSeconds: j['pauseSeconds'] as int? ?? 0,
+        speed: (j['speed'] as num?)?.toDouble() ?? 1.0,
+      );
+}
 
 /// Lecture audio verset par verset : la sourate est lue en streaming et le
 /// verset en cours est déduit de la position de lecture grâce au minutage.
+/// Gère la répétition de chaque verset et la répétition d'une plage de versets.
 class MushafAudioProvider extends ChangeNotifier {
   MushafAudioProvider({
     required this.player,
     required this.timings,
     required this.mushaf,
+    required this.audioCache,
   }) {
     _positionSub = player.positionStream.listen(_onPosition);
     _stateSub = player.playerStateStream.listen(_onPlayerState);
@@ -22,6 +74,7 @@ class MushafAudioProvider extends ChangeNotifier {
   final AudioPlayer player;
   final AyahTimingRepository timings;
   final MushafRepository mushaf;
+  final AudioCacheRepository audioCache;
 
   /// Riwaya courante, fixée par RiwayaProvider.
   late RiwayaConfig config;
@@ -36,7 +89,24 @@ class MushafAudioProvider extends ChangeNotifier {
   int? _currentSerial;
   bool _loading = false;
   bool _advancing = false;
+  bool _repeating = false; // retour en arrière (répétition) en cours
+  DateTime _lastJump = DateTime.fromMillisecondsSinceEpoch(0);
   String? _error;
+  String? _warning;
+
+  // --- téléchargement de la sourate (audio gardé sur l'appareil) ---
+  bool _downloading = false;
+  int _downloadReceived = 0;
+  int _downloadTotal = 0;
+  int _downloadToken = 0; // change pour annuler un téléchargement en cours
+  DateTime _lastProgressNotify = DateTime.fromMillisecondsSinceEpoch(0);
+
+  // --- répétitions ---
+  int _verseCount = 1; // lecture en cours du verset (1 = première)
+  int? _rangeStart;
+  int? _rangeEnd;
+  int _rangeRepeat = 1;
+  int _rangeCount = 1; // passage en cours dans la plage
 
   /// Verset en cours de récitation (numéro en série), ou null.
   int? get currentSerial => _currentSerial;
@@ -44,38 +114,185 @@ class MushafAudioProvider extends ChangeNotifier {
   bool get isLoading => _loading;
   bool get hasSession => _surah != null;
   String? get errorMessage => _error;
-  String get reciterName => config.reciterName;
+
+  /// Avertissement non bloquant (minutage incomplet pour la sourate en cours).
+  String? get warningMessage => _warning;
+
+  /// Téléchargement de l'audio de la sourate en cours.
+  bool get isDownloading => _downloading;
+  int get downloadReceived => _downloadReceived;
+  int get downloadTotal => _downloadTotal;
   String get riwayaName => config.name;
 
-  /// Lance la lecture à partir du verset [serial] (1 à 6236).
+  /// Plage en cours de répétition (numéros en série), ou null.
+  int? get rangeStart => _rangeStart;
+  int? get rangeEnd => _rangeEnd;
+  bool get hasRange => _rangeStart != null;
+  int get rangeCount => _rangeCount;
+  int get rangeRepeat => _rangeRepeat;
+  int get verseCount => _verseCount;
+
+  // --- récitateur ---
+  static const _reciterKey = 'reciter_v1';
+  Reciter _reciter = Reciter.alafasy;
+
+  /// Récitateur choisi dans les paramètres.
+  Reciter get reciter => _reciter;
+  String get reciterName => _reciter.name;
+
+  // --- réglages du lecteur ---
+  static const _settingsKey = 'player_settings_v1';
+  PlayerSettings _settings = const PlayerSettings();
+  PlayerSettings get settings => _settings;
+
+  /// Au démarrage : reprend le récitateur et les réglages mémorisés.
+  Future<void> restoreReciter() async {
+    final prefs = await SharedPreferences.getInstance();
+    try {
+      final r = prefs.getString(_reciterKey);
+      if (r != null) _reciter = Reciter.fromJson(json.decode(r) as Map<String, dynamic>);
+      final s = prefs.getString(_settingsKey);
+      if (s != null) _settings = PlayerSettings.fromJson(json.decode(s) as Map<String, dynamic>);
+    } catch (_) {/* valeurs illisibles : réglages par défaut */}
+    await player.setSpeed(_settings.speed);
+  }
+
+  /// Change de récitateur (la récitation en cours est arrêtée).
+  Future<void> setReciter(Reciter reciter) async {
+    if (reciter.readId == _reciter.readId) return;
+    if (hasSession) await stop();
+    _reciter = reciter;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_reciterKey, json.encode(reciter.toJson()));
+  }
+
+  Future<void> updateSettings(PlayerSettings settings) async {
+    _settings = settings;
+    if (!hasRange) _rangeRepeat = settings.rangeRepeat;
+    await player.setSpeed(settings.speed);
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_settingsKey, json.encode(settings.toJson()));
+  }
+
+  /// Lance la lecture à partir du verset [serial] (sans plage).
   Future<void> playFrom(int serial) async {
+    _clearRange();
+    await _playAt(serial);
+  }
+
+  /// Répète les versets [start] à [end] (même sourate), [repeat] fois (0 = sans fin).
+  Future<void> playRange(int start, int end, {int? repeat}) async {
+    if (end < start) return;
+    _rangeStart = start;
+    _rangeEnd = end;
+    _rangeRepeat = repeat ?? _settings.rangeRepeat;
+    _rangeCount = 1;
+    await _playAt(start);
+  }
+
+  /// Arrête la répétition de la plage (la lecture continue normalement).
+  void cancelRange() {
+    _clearRange();
+    notifyListeners();
+  }
+
+  void _clearRange() {
+    _rangeStart = _rangeEnd = null;
+    _rangeCount = 1;
+  }
+
+  Future<void> _playAt(int serial) async {
     if (serial < 1 || serial > _lastSerial) return;
     final ref = mushaf.refOf(serial);
     final surah = ref.surah.number;
     _error = null;
     _loading = true;
     _currentSerial = serial;
+    _verseCount = 1;
     notifyListeners();
+    int? token; // jeton du téléchargement lancé par cet appel
     try {
       if (_surah != surah) {
-        final t = await timings.forSurah(config, surah);
-        await player.setAudioSource(
-          AudioSource.uri(Uri.parse(config.audioUrl(surah))),
+        final t = await timings.forSurah(_reciter.readId, surah);
+        // Minutage incomplet chez certains récitateurs (un verset manquant) :
+        // on lit quand même, le surlignage de ce verset sera approximatif.
+        _warning = t.length != ref.surah.ayahCount
+            ? 'Minutage partiel pour cette sourate : surlignage approximatif.'
+            : null;
+        // Audio de toute la sourate : téléchargé une fois par récitateur,
+        // puis lu depuis l'appareil (hors ligne les fois suivantes).
+        token = ++_downloadToken;
+        if (!await audioCache.isDownloaded(_reciter, surah)) {
+          _downloading = true;
+          _downloadReceived = 0;
+          _downloadTotal = 0;
+          notifyListeners();
+        }
+        final file = await audioCache.ensure(
+          _reciter,
+          surah,
+          onProgress: (received, total) {
+            _downloadReceived = received;
+            _downloadTotal = total;
+            final now = DateTime.now();
+            if (now.difference(_lastProgressNotify).inMilliseconds > 150) {
+              _lastProgressNotify = now;
+              notifyListeners();
+            }
+          },
+          isCancelled: () => token != _downloadToken,
         );
+        _downloading = false;
+        if (token != _downloadToken) return; // arrêté pendant le téléchargement
+        await player.setAudioSource(AudioSource.file(
+          file.path,
+          // affiché dans la notification et sur l'écran verrouillé
+          tag: MediaItem(
+            id: '${_reciter.readId}-$surah',
+            title: '${ref.surah.number}. ${ref.surah.englishName}',
+            artist: _reciter.name,
+            album: 'eKitabay',
+          ),
+        ));
         _timings = t;
         _surah = surah;
       }
-      final timing = _timings.where((t) => t.ayah == ref.ayah).firstOrNull;
+      final timing = _timingOf(serial);
       await player.seek(Duration(milliseconds: timing?.start ?? 0));
+      _lastJump = DateTime.now();
       _loading = false;
       notifyListeners();
       unawaited(player.play());
+    } on AudioDownloadCancelled {
+      // remplacé par une autre demande ou arrêté : rien à afficher
+      if (token != _downloadToken) return;
+      _loading = false;
+      _downloading = false;
+      notifyListeners();
     } catch (e) {
       debugPrint('Audio : $e');
+      if (token != null && token != _downloadToken) return;
+      _downloading = false;
       _loading = false;
-      _error = 'Lecture impossible. Vérifiez votre connexion Internet.';
+      _error = 'Téléchargement ou lecture impossible. Vérifiez votre connexion Internet.';
       notifyListeners();
     }
+  }
+
+  /// Minutage du verset ; s'il manque (minutage partiel), celui du verset
+  /// précédent le plus proche, qui contient alors aussi ce verset.
+  AyahTiming? _timingOf(int serial) {
+    final surah = _surah;
+    if (surah == null || _timings.isEmpty) return null;
+    final ayah = serial - mushaf.surahs[surah - 1].firstSerial + 1;
+    AyahTiming? best;
+    for (final t in _timings) {
+      if (t.ayah == ayah) return t;
+      if (t.ayah < ayah && (best == null || t.ayah > best.ayah)) best = t;
+    }
+    return best ?? _timings.first;
   }
 
   void pause() => player.pause();
@@ -87,26 +304,93 @@ class MushafAudioProvider extends ChangeNotifier {
 
   Future<void> next() async {
     final s = _currentSerial;
-    if (s != null && s < _lastSerial) await playFrom(s + 1);
+    if (s != null && s < _lastSerial) await _playAt(s + 1);
   }
 
   Future<void> previous() async {
     final s = _currentSerial;
-    if (s != null && s > 1) await playFrom(s - 1);
+    if (s != null && s > 1) await _playAt(s - 1);
   }
 
   Future<void> stop() async {
+    _downloadToken++; // annule un téléchargement en cours
+    _downloading = false;
+    _loading = false;
     await player.stop();
+    _warning = null;
     _surah = null;
     _timings = const [];
     _currentSerial = null;
+    _clearRange();
     notifyListeners();
+  }
+
+  /// Revient au début du verset [serial] (même sourate), après la pause réglée.
+  Future<void> _jumpBack(int serial) async {
+    final t = _timingOf(serial);
+    if (t == null) return;
+    _repeating = true;
+    if (_settings.pauseSeconds > 0) {
+      await player.pause();
+      await Future.delayed(Duration(seconds: _settings.pauseSeconds));
+      if (_surah == null) {
+        _repeating = false;
+        return; // arrêté pendant la pause
+      }
+    }
+    await player.seek(Duration(milliseconds: t.start));
+    _lastJump = DateTime.now();
+    _currentSerial = serial;
+    notifyListeners();
+    unawaited(player.play());
+    _repeating = false;
+  }
+
+  /// Fin du verset en cours : répétition du verset, de la plage, ou suite normale.
+  /// Renvoie true si la lecture a été redirigée (pas de passage au verset suivant).
+  bool _onVerseEnd(int serial) {
+    // Plage d'un seul verset (« répéter ce verset ») : le nombre de passages
+    // suffit, on n'y ajoute pas la répétition de chaque verset.
+    final singleVerse = _rangeStart != null && _rangeStart == _rangeEnd;
+    final verseRepeat = singleVerse ? 1 : _settings.verseRepeat;
+    if (verseRepeat == 0 || _verseCount < verseRepeat) {
+      _verseCount++;
+      unawaited(_jumpBack(serial));
+      return true;
+    }
+    _verseCount = 1;
+
+    if (_rangeStart != null && serial == _rangeEnd) {
+      if (_rangeRepeat == 0 || _rangeCount < _rangeRepeat) {
+        _rangeCount++;
+        unawaited(_jumpBack(_rangeStart!));
+      } else {
+        // plage terminée : on s'arrête à la fin du dernier verset
+        player.pause();
+        _clearRange();
+      }
+      notifyListeners();
+      return true;
+    }
+    return false;
   }
 
   void _onPosition(Duration position) {
     final surah = _surah;
-    if (surah == null || _timings.isEmpty || _loading) return;
+    if (surah == null || _timings.isEmpty || _loading || _repeating) return;
+    // juste après un retour en arrière, on ignore les positions encore anciennes
+    if (DateTime.now().difference(_lastJump).inMilliseconds < 400) return;
     final ms = position.inMilliseconds;
+
+    // Fin du verset en cours atteinte ?
+    final current = _currentSerial;
+    if (current != null) {
+      final t = _timingOf(current);
+      if (t != null && ms >= t.end - 60 && ms < t.end + 1500) {
+        if (_onVerseEnd(current)) return;
+      }
+    }
+
     // Dernier verset dont le début est déjà passé (recherche dichotomique).
     var lo = 0, hi = _timings.length - 1, idx = -1;
     while (lo <= hi) {
@@ -122,17 +406,21 @@ class MushafAudioProvider extends ChangeNotifier {
     final serial = mushaf.surahs[surah - 1].firstSerial + _timings[idx].ayah - 1;
     if (serial != _currentSerial) {
       _currentSerial = serial;
+      _verseCount = 1;
       notifyListeners();
     }
   }
 
   Future<void> _onPlayerState(PlayerState state) async {
-    if (state.processingState == ProcessingState.completed && !_advancing) {
-      // Fin de sourate : on enchaîne sur la suivante.
+    if (state.processingState == ProcessingState.completed && !_advancing && !_repeating) {
       final surah = _surah;
+      final current = _currentSerial;
+      // Dernier verset de la sourate : il peut encore devoir être répété.
+      if (current != null && _onVerseEnd(current)) return;
+      // Fin de sourate : on enchaîne sur la suivante.
       if (surah != null && surah < 114) {
         _advancing = true;
-        await playFrom(mushaf.surahs[surah].firstSerial);
+        await _playAt(mushaf.surahs[surah].firstSerial);
         _advancing = false;
         return;
       }
@@ -147,3 +435,4 @@ class MushafAudioProvider extends ChangeNotifier {
     super.dispose();
   }
 }
+

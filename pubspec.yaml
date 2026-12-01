@@ -35,6 +35,12 @@ dependencies:
   # Surlignages sauvegardés sur l'appareil
   shared_preferences: ^2.3.2
 
+  # Récitation qui continue en arrière-plan (notification de lecture)
+  just_audio_background: ^0.0.1-beta.17
+
+  # Partager un verset
+  share_plus: ^11.0.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

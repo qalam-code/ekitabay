@@ -2,7 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../data/models/mushaf_models.dart';
 
-/// Dessine les surlignages (et le verset sélectionné) par-dessus l'image de page.
+/// Dessine les surlignages par-dessus l'image de page, sans aucun trait :
+///   - surlignages de l'utilisateur : sa couleur ;
+///   - verset en cours de récitation : fond doré ;
+///   - verset sélectionné (palette ouverte) : fond vert pâle.
+/// Les morceaux d'un même verset (un par ligne) sont réunis en une seule forme,
+/// pour un surlignage uniforme, sans encoches ni zones plus foncées.
 class HighlightPainter extends CustomPainter {
   HighlightPainter({
     required this.layout,
@@ -20,45 +25,44 @@ class HighlightPainter extends CustomPainter {
   /// Verset en cours de récitation.
   final int? playing;
 
+  static const _playingColor = Color(0xFFE8C46A);
+  static const _selectedColor = Color(0xFFB9DFC6);
+
+  Path _shape(PageAyah ayah) {
+    var path = Path();
+    for (final b in ayah.boxes) {
+      // léger débord pour couvrir les arrondis au pixel entre deux lignes
+      path = Path.combine(PathOperation.union, path, Path()..addRect(b.toRect(scale).inflate(0.75)));
+    }
+    return path;
+  }
+
+  void _fill(Canvas canvas, Path shape, Color color, double alpha) {
+    canvas.drawPath(
+      shape,
+      Paint()
+        ..color = color.withValues(alpha: alpha)
+        // Multiply : le noir du texte reste noir, seul le fond prend la couleur.
+        ..blendMode = BlendMode.multiply
+        ..isAntiAlias = false,
+    );
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
-    final radius = Radius.circular(6 * scale);
     for (final ayah in layout.ayahs) {
       final argb = highlights[ayah.serial];
-      if (argb != null) {
-        // Multiply : le noir du texte reste noir, le fond prend la couleur.
-        final paint = Paint()
-          ..color = Color(argb).withValues(alpha: 0.75)
-          ..blendMode = BlendMode.multiply;
-        for (final b in ayah.boxes) {
-          canvas.drawRRect(RRect.fromRectAndRadius(b.toRect(scale), radius), paint);
-        }
-      }
-      if (ayah.serial == playing) {
-        final paint = Paint()
-          ..color = const Color(0xFFB8965B).withValues(alpha: 0.40)
-          ..blendMode = BlendMode.multiply;
-        final underline = Paint()
-          ..color = const Color(0xFF8A6A30)
-          ..strokeWidth = 3;
-        for (final b in ayah.boxes) {
-          final r = b.toRect(scale);
-          canvas.drawRRect(RRect.fromRectAndRadius(r, radius), paint);
-          canvas.drawLine(r.bottomLeft, r.bottomRight, underline);
-        }
-      }
-      if (ayah.serial == selected) {
-        final fill = Paint()
-          ..color = const Color(0xFF006437).withValues(alpha: 0.10);
-        final stroke = Paint()
-          ..color = const Color(0xFF006437)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2;
-        for (final b in ayah.boxes) {
-          final r = RRect.fromRectAndRadius(b.toRect(scale), radius);
-          canvas.drawRRect(r, fill);
-          canvas.drawRRect(r, stroke);
-        }
+      final isPlaying = ayah.serial == playing;
+      final isSelected = ayah.serial == selected;
+      if (argb == null && !isPlaying && !isSelected) continue;
+
+      final shape = _shape(ayah);
+      if (isSelected) {
+        _fill(canvas, shape, _selectedColor, 0.9);
+      } else if (isPlaying) {
+        _fill(canvas, shape, _playingColor, 0.7);
+      } else {
+        _fill(canvas, shape, Color(argb!), 0.75);
       }
     }
   }

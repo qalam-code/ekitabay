@@ -5,12 +5,17 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../injection_container.dart';
+import '../../../bookmarks/bookmarks_provider.dart';
 import '../../../mushaf_assets/data/mushaf_assets_repository.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 import '../../../mushaf_audio/presentation/widgets/mushaf_audio_bar.dart';
+import '../../../settings/presentation/pages/settings_page.dart';
+import '../../../translation/presentation/pages/translation_settings_page.dart';
+import '../../../translation/presentation/providers/translation_provider.dart';
+import '../../../translation/presentation/widgets/translation_page_view.dart';
+import '../../data/juz.dart';
 import '../../data/mushaf_repository.dart';
 import '../widgets/mushaf_page_view.dart';
-import 'highlights_page.dart';
 
 /// Lecteur du Mushaf en plein écran : la page occupe tout l'écran (le titre de
 /// la sourate et le numéro de page sont déjà imprimés sur la page).
@@ -41,6 +46,7 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
     // Plein écran : barres système masquées (un glissement depuis le bord les rappelle).
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _audio.addListener(_followAudio);
+    sl<BookmarksProvider>().setLastPage(widget.initialPage);
     sl<MushafAssetsRepository>().pagesDirectory().then((d) {
       if (mounted) setState(() => _pagesDir = d.path);
     });
@@ -115,11 +121,33 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
     _scheduleHide();
   }
 
+  /// Bascule entre les pages du Mushaf et la lecture avec traduction.
+  /// La première fois, la traduction est choisie et téléchargée.
+  Future<void> _toggleMode() async {
+    _hideTimer?.cancel();
+    final tr = context.read<TranslationProvider>();
+    if (tr.mode == ReadingMode.translation) {
+      await tr.setMode(ReadingMode.mushaf);
+    } else if (tr.isReady) {
+      await tr.setMode(ReadingMode.translation);
+    } else {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const TranslationSettingsPage(activateOnReady: true)),
+      );
+    }
+    _scheduleHide();
+  }
+
   @override
   Widget build(BuildContext context) {
     final surah = sl<MushafRepository>().surahForPage(_page);
+    final mode = context.select<TranslationProvider, ReadingMode>((t) => t.mode);
+    final bookmarked = context.select<BookmarksProvider, bool>((b) => b.isBookmarked(_page));
     // La barre audio reste visible pendant une récitation.
-    final audioActive = context.select<MushafAudioProvider, bool>((a) => a.hasSession);
+    // … et aussi pendant le téléchargement ou le chargement de la sourate.
+    final audioActive = context.select<MushafAudioProvider, bool>(
+        (a) => a.hasSession || a.isDownloading || a.isLoading);
     const latin = TextStyle(fontFamily: 'Roboto', color: Colors.white);
     const green = Color(0xFF006437);
 
@@ -137,13 +165,18 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
                       // Sens de lecture arabe : la page suivante est à gauche.
                       reverse: true,
                       itemCount: MushafRepository.pageCount,
-                      onPageChanged: (i) => setState(() => _page = i + 1),
-                      itemBuilder: (context, i) => MushafPageView(
-                        page: i + 1,
-                        pagesDir: _pagesDir!,
-                        focusSerial: i + 1 == widget.initialPage ? widget.focusSerial : null,
-                        onEmptyTap: _toggleControls,
-                      ),
+                      onPageChanged: (i) {
+                        setState(() => _page = i + 1);
+                        sl<BookmarksProvider>().setLastPage(i + 1);
+                      },
+                      itemBuilder: (context, i) => mode == ReadingMode.translation
+                          ? TranslationPageView(page: i + 1, onEmptyTap: _toggleControls)
+                          : MushafPageView(
+                              page: i + 1,
+                              pagesDir: _pagesDir!,
+                              focusSerial: i + 1 == widget.initialPage ? widget.focusSerial : null,
+                              onEmptyTap: _toggleControls,
+                            ),
                     ),
             ),
           ),
@@ -158,21 +191,64 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
               child: AnimatedOpacity(
                 opacity: _controlsVisible ? 1 : 0,
                 duration: const Duration(milliseconds: 200),
-                child: Material(
-                  color: green.withValues(alpha: 0.92),
-                  elevation: 4,
-                  child: SafeArea(
-                    bottom: false,
+                child: SafeArea(
+                  bottom: false,
+                  minimum: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+                  child: Material(
+                    color: green.withValues(alpha: 0.94),
+                    elevation: 4,
+                    borderRadius: BorderRadius.circular(16),
+                    clipBehavior: Clip.antiAlias,
                     child: SizedBox(
-                      height: 52,
+                      height: 54,
                       child: Row(
                         children: [
                           const BackButton(color: Colors.white),
                           Expanded(
-                            child: Text('${surah.englishName} · page $_page',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: latin.copyWith(fontSize: 16)),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(surah.englishName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: latin.copyWith(
+                                        fontSize: 15, fontWeight: FontWeight.w600)),
+                                Text('Page $_page · Juz ${juzOfPage(_page)}',
+                                    style: latin.copyWith(fontSize: 12, color: Colors.white70)),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: mode == ReadingMode.translation
+                                ? 'Pages du Mushaf'
+                                : 'Lecture avec traduction',
+                            color: Colors.white,
+                            icon: Icon(mode == ReadingMode.translation
+                                ? Icons.menu_book_rounded
+                                : Icons.translate_rounded),
+                            onPressed: _toggleMode,
+                          ),
+
+                          IconButton(
+                            tooltip: bookmarked ? 'Retirer le marque-page' : 'Poser un marque-page',
+                            color: Colors.white,
+                            icon: Icon(bookmarked ? Icons.bookmark : Icons.bookmark_add_outlined),
+                            onPressed: () async {
+                              _scheduleHide();
+                              final added = await context.read<BookmarksProvider>().toggle(_page);
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context)
+                                ..hideCurrentSnackBar()
+                                ..showSnackBar(SnackBar(
+                                  duration: const Duration(seconds: 2),
+                                  content: Text(
+                                      added
+                                          ? 'Marque-page posé sur la page $_page'
+                                          : 'Marque-page retiré',
+                                      style: const TextStyle(fontFamily: 'Roboto')),
+                                ));
+                            },
                           ),
                           IconButton(
                             tooltip: 'Aller à la page',
@@ -181,13 +257,16 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
                             onPressed: _goToPage,
                           ),
                           IconButton(
-                            tooltip: 'Mes surlignages',
+                            tooltip: 'Paramètres',
                             color: Colors.white,
-                            icon: const Icon(Icons.format_paint_outlined),
-                            onPressed: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(builder: (_) => const HighlightsPage()),
-                            ),
+                            icon: const Icon(Icons.settings_outlined),
+                            onPressed: () {
+                              _hideTimer?.cancel();
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (_) => const SettingsPage()),
+                              );
+                            },
                           ),
                         ],
                       ),
@@ -208,7 +287,21 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
               child: AnimatedOpacity(
                 opacity: _controlsVisible || audioActive ? 1 : 0,
                 duration: const Duration(milliseconds: 200),
-                child: MushafAudioBar(currentPage: _page),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (_controlsVisible)
+                      _PageSlider(
+                        page: _page,
+                        onDragStart: () => _hideTimer?.cancel(),
+                        onPicked: (p) {
+                          _controller.jumpToPage(p - 1);
+                          _scheduleHide();
+                        },
+                      ),
+                    MushafAudioBar(currentPage: _page),
+                  ],
+                ),
               ),
             ),
           ),
@@ -216,4 +309,109 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
       ),
     );
   }
+}
+
+/// Curseur de pages (sens arabe : la page 1 à droite), avec un repère au
+/// début de chaque juzʾ. La page n'est ouverte qu'au relâchement.
+class _PageSlider extends StatefulWidget {
+  const _PageSlider({required this.page, required this.onPicked, this.onDragStart});
+
+  final int page;
+  final ValueChanged<int> onPicked;
+  final VoidCallback? onDragStart;
+
+  @override
+  State<_PageSlider> createState() => _PageSliderState();
+}
+
+class _PageSliderState extends State<_PageSlider> {
+  double? _dragging;
+
+  @override
+  Widget build(BuildContext context) {
+    const green = Color(0xFF006437);
+    const last = MushafRepository.pageCount;
+    final value = _dragging ?? widget.page.toDouble();
+    final shown = value.round();
+    final surah = sl<MushafRepository>().surahForPage(shown);
+
+    return Material(
+      color: Colors.white,
+      elevation: 8,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Page $shown · ${surah.englishName} · Juz ${juzOfPage(shown)}',
+              style: TextStyle(
+                fontFamily: 'Roboto',
+                fontSize: 12,
+                fontWeight: _dragging == null ? FontWeight.w400 : FontWeight.w700,
+                color: _dragging == null ? Colors.black54 : green,
+              ),
+            ),
+            Directionality(
+              textDirection: TextDirection.rtl,
+              child: SizedBox(
+                height: 36,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    // repères de juzʾ
+                    Positioned.fill(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: CustomPaint(painter: _JuzTicksPainter()),
+                      ),
+                    ),
+                    SliderTheme(
+                      data: SliderTheme.of(context).copyWith(
+                        trackHeight: 4,
+                        activeTrackColor: green,
+                        inactiveTrackColor: const Color(0xFFECE6D8),
+                        thumbColor: green,
+                        overlayColor: green.withValues(alpha: 0.12),
+                      ),
+                      child: Slider(
+                        min: 1,
+                        max: last.toDouble(),
+                        value: value.clamp(1.0, last.toDouble()),
+                        onChangeStart: (_) => widget.onDragStart?.call(),
+                        onChanged: (v) => setState(() => _dragging = v),
+                        onChangeEnd: (v) {
+                          setState(() => _dragging = null);
+                          widget.onPicked(v.round());
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _JuzTicksPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFFC9C1AE)
+      ..strokeWidth = 2;
+    const last = MushafRepository.pageCount;
+    for (final p in juzStartPages.skip(1)) {
+      // RTL : page 1 à droite
+      final x = size.width - (p - 1) / (last - 1) * size.width;
+      canvas.drawLine(Offset(x, size.height / 2 - 7), Offset(x, size.height / 2 - 3), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

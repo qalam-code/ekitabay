@@ -1,78 +1,329 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 
-import '../../data/models/mushaf_models.dart';
+import '../../../../injection_container.dart';
+import '../../../bookmarks/bookmarks_provider.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
+import '../../../translation/presentation/pages/translation_settings_page.dart';
+import '../../../translation/presentation/providers/translation_provider.dart';
+import '../../data/juz.dart';
+import '../../data/models/mushaf_models.dart';
+import '../../data/mushaf_repository.dart';
 import '../providers/highlights_provider.dart';
 
-/// Feuille du bas : choisir la couleur de surlignage d'un verset, ou l'effacer.
+const _latin = TextStyle(fontFamily: 'Roboto');
+const _green = Color(0xFF006437);
+const _ink = Color(0xFF1E2A24);
+const _muted = Color(0xFF5B6660);
+const _soft = Color(0xFFF3EFE5);
+
+/// Appui long sur un verset : légère vibration, puis sa fenêtre.
+Future<void> openVerseSheet(BuildContext context, AyahRef ref) {
+  HapticFeedback.lightImpact();
+  return showHighlightPalette(context, ref);
+}
+
+/// Double-tap sur un verset : la récitation démarre à partir de ce verset.
+void playFromVerse(BuildContext context, AyahRef ref) {
+  HapticFeedback.selectionClick();
+  context.read<MushafAudioProvider>().playFrom(ref.serial);
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(
+      duration: const Duration(milliseconds: 1500),
+      content: Text('Lecture à partir de ${ref.surah.englishName}, verset ${ref.ayah}',
+          style: _latin),
+    ));
+}
+
+/// Fenêtre d'un verset : texte arabe et traduction, quatre actions
+/// (écouter, signet, copier, partager), répétition et surlignage.
 Future<void> showHighlightPalette(BuildContext context, AyahRef ref) {
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
-    builder: (ctx) => _PaletteSheet(ref: ref),
+    isScrollControlled: true,
+    backgroundColor: Colors.white,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    builder: (ctx) => _VerseSheet(ref: ref),
   );
 }
 
-class _PaletteSheet extends StatelessWidget {
-  const _PaletteSheet({required this.ref});
+class _VerseSheet extends StatelessWidget {
+  const _VerseSheet({required this.ref});
   final AyahRef ref;
+
+  String _label() => '${ref.surah.englishName} ${ref.surah.number}:${ref.ayah}';
+
+  /// Texte copié ou partagé : arabe, traduction, référence.
+  String _shareText(TranslationProvider tr) {
+    if (!tr.isReady) return _label();
+    return '${tr.arabicOf(ref.serial)}\n\n${tr.translationOf(ref.serial)}\n\n— ${_label()}';
+  }
+
+  Widget _texts(BuildContext context) {
+    final tr = context.watch<TranslationProvider>();
+    if (!tr.isReady) {
+      return TextButton.icon(
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const TranslationSettingsPage()),
+        ),
+        icon: const Icon(Icons.translate_rounded),
+        label: const Text('Afficher le texte et la traduction des versets…', style: _latin),
+      );
+    }
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7F4EC),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            '${tr.arabicOf(ref.serial)} ${arabicDigits(ref.ayah)}',
+            textDirection: TextDirection.rtl,
+            textAlign: TextAlign.right,
+            style: const TextStyle(
+                fontFamily: 'UthmanicHafs', fontSize: 23, height: 1.8, color: Colors.black),
+          ),
+          const SizedBox(height: 8),
+          Text(tr.translationOf(ref.serial),
+              style: _latin.copyWith(fontSize: 15, height: 1.5, color: const Color(0xFF33403A))),
+          const SizedBox(height: 6),
+          Text(tr.editionId, style: _latin.copyWith(fontSize: 11, color: _muted)),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<HighlightsProvider>();
-    final current = provider.colorOf(ref.serial);
-    const latin = TextStyle(fontFamily: 'Roboto');
+    final highlights = context.watch<HighlightsProvider>();
+    final current = highlights.colorOf(ref.serial);
+    final bookmarks = context.watch<BookmarksProvider>();
+    final page = sl<MushafRepository>().pageOf(ref.serial);
+    final marked = bookmarks.isVerseBookmarked(ref.serial);
+
+    void close() => Navigator.pop(context);
+    void toast(String msg) => ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+          duration: const Duration(seconds: 2), content: Text(msg, style: _latin)));
 
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(ref.surah.name,
-                style: const TextStyle(
-                    fontFamily: 'UthmanicHafs',
-                    fontSize: 24,
-                    color: Color(0xFF006437))),
-            Text('${ref.surah.englishName} · verset ${ref.ayah}',
-                style: latin.copyWith(fontSize: 15, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 20),
-            Wrap(
-              spacing: 16,
-              runSpacing: 12,
-              alignment: WrapAlignment.center,
-              children: [
-                for (final c in highlightPalette)
-                  _ColorDot(
-                    color: c,
-                    selected: current?.toARGB32() == c.toARGB32(),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.88),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // En-tête : référence à gauche, nom arabe de la sourate à droite.
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('${ref.surah.englishName} · verset ${ref.ayah}',
+                            style: _latin.copyWith(fontSize: 17, fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 2),
+                        Text('Page $page · Juz ${juzOfPage(page)}',
+                            style: _latin.copyWith(fontSize: 12, color: _muted)),
+                      ],
+                    ),
+                  ),
+                  Text(ref.surah.name,
+                      textDirection: TextDirection.rtl,
+                      style: const TextStyle(
+                          fontFamily: 'UthmanicHafs', fontSize: 22, color: _green)),
+                ],
+              ),
+              const SizedBox(height: 14),
+              _texts(context),
+              const SizedBox(height: 16),
+
+              // Quatre grandes actions.
+              Row(
+                children: [
+                  _BigAction(
+                    icon: Icons.play_arrow_rounded,
+                    label: 'Écouter',
+                    filled: true,
                     onTap: () {
-                      provider.setColor(ref.serial, c);
-                      Navigator.pop(context);
+                      context.read<MushafAudioProvider>().playFrom(ref.serial);
+                      close();
                     },
                   ),
+                  const SizedBox(width: 8),
+                  _BigAction(
+                    icon: marked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                    label: 'Signet',
+                    active: marked,
+                    onTap: () async {
+                      final added = await context
+                          .read<BookmarksProvider>()
+                          .toggleVerse(ref.serial, page);
+                      toast(added
+                          ? 'Signet posé sur ${_label()}'
+                          : 'Signet retiré');
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                  _BigAction(
+                    icon: Icons.copy_rounded,
+                    label: 'Copier',
+                    onTap: () async {
+                      final text = _shareText(context.read<TranslationProvider>());
+                      await Clipboard.setData(ClipboardData(text: text));
+                      HapticFeedback.selectionClick();
+                      toast('Verset copié');
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                  _BigAction(
+                    icon: Icons.share_rounded,
+                    label: 'Partager',
+                    onTap: () {
+                      final text = _shareText(context.read<TranslationProvider>());
+                      SharePlus.instance.share(ShareParams(text: text, subject: _label()));
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+
+              // Répéter le verset seul n fois (0 = sans fin).
+              Text('Répéter ce verset',
+                  style: _latin.copyWith(fontSize: 13, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  for (final n in const [2, 3, 5, 10, 0]) ...[
+                    if (n != 2) const SizedBox(width: 8),
+                    Expanded(
+                      child: SizedBox(
+                        height: 44,
+                        child: OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            foregroundColor: _ink,
+                            side: const BorderSide(color: Color(0xFFDCD5C6)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12)),
+                          ),
+                          onPressed: () {
+                            context
+                                .read<MushafAudioProvider>()
+                                .playRange(ref.serial, ref.serial, repeat: n);
+                            close();
+                          },
+                          child: Text(n == 0 ? '∞' : '×$n',
+                              style: _latin.copyWith(
+                                  fontSize: 15, fontWeight: FontWeight.w600)),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 18),
+
+              // Surlignage.
+              Text('Surligner',
+                  style: _latin.copyWith(fontSize: 13, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  for (final c in highlightPalette) ...[
+                    _ColorDot(
+                      color: c,
+                      selected: current?.toARGB32() == c.toARGB32(),
+                      onTap: () {
+                        highlights.setColor(ref.serial, c);
+                        close();
+                      },
+                    ),
+                    const SizedBox(width: 10),
+                  ],
+                  const Spacer(),
+                  if (current != null)
+                    TextButton(
+                      onPressed: () {
+                        highlights.remove(ref.serial);
+                        close();
+                      },
+                      style: TextButton.styleFrom(
+                          foregroundColor: const Color(0xFFB3261E),
+                          minimumSize: const Size(44, 44)),
+                      child: Text('Effacer',
+                          style: _latin.copyWith(fontWeight: FontWeight.w600)),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Grande action carrée (icône + libellé), facile à toucher.
+class _BigAction extends StatelessWidget {
+  const _BigAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.filled = false,
+    this.active = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool filled;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = filled
+        ? _green
+        : active
+            ? const Color(0xFFEAF2EC)
+            : _soft;
+    final fg = filled ? Colors.white : (active ? _green : _ink);
+    return Expanded(
+      child: Material(
+        color: bg,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: SizedBox(
+            height: 68,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, color: fg, size: 24),
+                const SizedBox(height: 4),
+                Text(label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _latin.copyWith(
+                        fontSize: 12, fontWeight: FontWeight.w600, color: fg)),
               ],
             ),
-            const SizedBox(height: 16),
-            OutlinedButton.icon(
-              onPressed: () {
-                context.read<MushafAudioProvider>().playFrom(ref.serial);
-                Navigator.pop(context);
-              },
-              icon: const Icon(Icons.play_arrow_rounded),
-              label: const Text('Écouter à partir de ce verset', style: latin),
-            ),
-            if (current != null)
-              TextButton.icon(
-                onPressed: () {
-                  provider.remove(ref.serial);
-                  Navigator.pop(context);
-                },
-                icon: const Icon(Icons.format_color_reset),
-                label: const Text('Effacer le surlignage', style: latin),
-              ),
-          ],
+          ),
         ),
       ),
     );
@@ -89,21 +340,19 @@ class _ColorDot extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkResponse(
       onTap: onTap,
-      radius: 28,
+      radius: 26,
       child: Container(
-        width: 44,
-        height: 44,
+        width: 40,
+        height: 40,
         decoration: BoxDecoration(
           color: color,
           shape: BoxShape.circle,
           border: Border.all(
-            color: selected ? const Color(0xFF006437) : Colors.black12,
+            color: selected ? _ink : Colors.black12,
             width: selected ? 3 : 1,
           ),
         ),
-        child: selected
-            ? const Icon(Icons.check, color: Color(0xFF006437))
-            : null,
+        child: selected ? const Icon(Icons.check, size: 20, color: _ink) : null,
       ),
     );
   }

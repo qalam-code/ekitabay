@@ -2,13 +2,18 @@ import 'package:get_it/get_it.dart';
 import 'package:just_audio/just_audio.dart';
 
 import 'core/riwaya/riwaya_provider.dart';
+import 'features/bookmarks/bookmarks_provider.dart';
 import 'features/mushaf/data/highlights_repository.dart';
 import 'features/mushaf/data/mushaf_repository.dart';
 import 'features/mushaf/presentation/providers/highlights_provider.dart';
 import 'features/mushaf_assets/data/mushaf_assets_repository.dart';
 import 'features/mushaf_assets/presentation/providers/mushaf_assets_provider.dart';
+import 'features/mushaf_audio/data/audio_cache_repository.dart';
 import 'features/mushaf_audio/data/ayah_timing_repository.dart';
+import 'features/mushaf_audio/data/reciter_repository.dart';
 import 'features/mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
+import 'features/translation/data/translation_repository.dart';
+import 'features/translation/presentation/providers/translation_provider.dart';
 
 final sl = GetIt.instance;
 
@@ -27,9 +32,18 @@ Future<void> init() async {
   // --- Audio verset par verset (Alafasy, mp3quran) ---
   sl.registerLazySingleton(() => AudioPlayer());
   sl.registerLazySingleton(() => AyahTimingRepository());
+  sl.registerLazySingleton(() => ReciterRepository());
+  sl.registerLazySingleton(() => AudioCacheRepository());
   sl.registerLazySingleton(
-    () => MushafAudioProvider(player: sl(), timings: sl(), mushaf: sl()),
+    () => MushafAudioProvider(player: sl(), timings: sl(), mushaf: sl(), audioCache: sl()),
   );
+
+  // --- Marque-pages et dernière page lue ---
+  sl.registerLazySingleton(() => BookmarksProvider());
+
+  // --- Lecture avec traduction (texte arabe + traduction, téléchargés au premier choix) ---
+  sl.registerLazySingleton(() => TranslationRepository());
+  sl.registerLazySingleton(() => TranslationProvider(repository: sl()));
 
   // --- Configuration du Mushaf (Hafs) ---
   sl.registerLazySingleton(() => RiwayaProvider(
@@ -41,4 +55,7 @@ Future<void> init() async {
 
   // Charge le Mushaf Hafs (seule riwaya proposée).
   await sl<RiwayaProvider>().restore();
+  await sl<TranslationProvider>().restore();
+  await sl<MushafAudioProvider>().restoreReciter();
+  await sl<BookmarksProvider>().restore();
 }

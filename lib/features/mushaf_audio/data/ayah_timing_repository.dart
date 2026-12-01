@@ -5,7 +5,6 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
-import '../../../core/riwaya/riwaya_config.dart';
 
 /// Début et fin d'un verset dans le fichier audio de sa sourate (en ms).
 class AyahTiming {
@@ -23,17 +22,18 @@ class AyahTimingRepository {
   final http.Client _client;
   final Map<String, List<AyahTiming>> _memory = {};
 
-  Future<File> _file(RiwayaConfig riwaya, int surah) async {
+  Future<File> _file(int readId, int surah) async {
     final dir = await getApplicationSupportDirectory();
-    return File('${dir.path}/timings/${riwaya.mp3quranReadId}/$surah.json');
+    return File('${dir.path}/timings/$readId/$surah.json');
   }
 
-  Future<List<AyahTiming>> forSurah(RiwayaConfig riwaya, int surah) async {
-    final key = '${riwaya.mp3quranReadId}:$surah';
+  /// Minutage de la sourate [surah] pour la lecture mp3quran [readId].
+  Future<List<AyahTiming>> forSurah(int readId, int surah) async {
+    final key = '$readId:$surah';
     final cached = _memory[key];
     if (cached != null) return cached;
 
-    final file = await _file(riwaya, surah);
+    final file = await _file(readId, surah);
     List<AyahTiming>? timings;
     if (await file.exists()) {
       try {
@@ -48,7 +48,8 @@ class AyahTimingRepository {
 
     if (timings == null) {
       final res = await _client
-          .get(Uri.parse(riwaya.timingUrl(surah)))
+          .get(Uri.parse(
+              'https://www.mp3quran.net/api/v3/ayat_timing?surah=$surah&read=$readId'))
           .timeout(const Duration(seconds: 20));
       if (res.statusCode != 200) {
         throw HttpException('Minutage indisponible (${res.statusCode})');

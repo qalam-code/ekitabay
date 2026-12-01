@@ -1,0 +1,163 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../mushaf/data/models/mushaf_models.dart';
+import '../providers/mushaf_audio_provider.dart';
+import 'player_settings_section.dart';
+
+/// Fenêtre « Lecteur » : répétition d'une plage de versets, répétition de
+/// chaque verset, pause et vitesse. S'ouvre depuis la barre audio ou depuis
+/// la palette d'un verset ; la plage proposée part du verset [ref].
+Future<void> showPlayerOptionsSheet(BuildContext context, {required AyahRef ref}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => _PlayerOptionsSheet(ref: ref),
+  );
+}
+
+class _PlayerOptionsSheet extends StatefulWidget {
+  const _PlayerOptionsSheet({required this.ref});
+  final AyahRef ref;
+
+  @override
+  State<_PlayerOptionsSheet> createState() => _PlayerOptionsSheetState();
+}
+
+class _PlayerOptionsSheetState extends State<_PlayerOptionsSheet> {
+  static const _latin = TextStyle(fontFamily: 'Roboto');
+  static const _green = Color(0xFF006437);
+
+  late int _from;
+  late int _to;
+
+  MushafSurah get _surah => widget.ref.surah;
+
+  @override
+  void initState() {
+    super.initState();
+    final audio = context.read<MushafAudioProvider>();
+    final first = _surah.firstSerial;
+    final last = first + _surah.ayahCount - 1;
+    // Plage en cours dans cette sourate : on la reprend ; sinon 5 versets à partir d'ici.
+    if (audio.hasRange && audio.rangeStart! >= first && audio.rangeEnd! <= last) {
+      _from = audio.rangeStart! - first + 1;
+      _to = audio.rangeEnd! - first + 1;
+    } else {
+      _from = widget.ref.ayah;
+      _to = (widget.ref.ayah + 4).clamp(1, _surah.ayahCount);
+    }
+  }
+
+  Widget _title(String text) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+        child: Text(text.toUpperCase(),
+            style: _latin.copyWith(
+                fontSize: 12, fontWeight: FontWeight.bold, color: _green, letterSpacing: 0.8)),
+      );
+
+  Widget _ayahPicker(String label, int value, int min, ValueChanged<int> onChanged) {
+    return Expanded(
+      child: DropdownButtonFormField<int>(
+        value: value,
+        isExpanded: true,
+        decoration: InputDecoration(
+            labelText: label, border: const OutlineInputBorder(), isDense: true),
+        items: [
+          for (var a = min; a <= _surah.ayahCount; a++)
+            DropdownMenuItem(value: a, child: Text('Verset $a', style: _latin)),
+        ],
+        onChanged: (v) {
+          if (v != null) onChanged(v);
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final audio = context.watch<MushafAudioProvider>();
+    final settings = audio.settings;
+
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text('Lecteur',
+                    style: _latin.copyWith(fontSize: 20, fontWeight: FontWeight.bold)),
+              ),
+
+              // --- plage de versets ---
+              _title('Répéter une plage · ${_surah.englishName}'),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                child: Row(children: [
+                  _ayahPicker('Du', _from, 1, (v) => setState(() {
+                        _from = v;
+                        if (_to < v) _to = v;
+                      })),
+                  const SizedBox(width: 12),
+                  _ayahPicker('Au', _to, _from, (v) => setState(() => _to = v)),
+                ]),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Text('Nombre de passages',
+                    style: _latin.copyWith(fontWeight: FontWeight.w600)),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+                child: Wrap(spacing: 6, runSpacing: 6, children: [
+                  for (final r in const [1, 2, 3, 5, 10, 0])
+                    ChoiceChip(
+                      label: Text(r == 0 ? '∞' : '$r×', style: _latin),
+                      selected: settings.rangeRepeat == r,
+                      onSelected: (_) => audio.updateSettings(settings.copyWith(rangeRepeat: r)),
+                    ),
+                ]),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: Row(children: [
+                  if (audio.hasRange)
+                    OutlinedButton.icon(
+                      onPressed: audio.cancelRange,
+                      icon: const Icon(Icons.repeat_on_rounded),
+                      label: const Text('Arrêter la répétition', style: _latin),
+                    ),
+                  const Spacer(),
+                  FilledButton.icon(
+                    icon: const Icon(Icons.repeat_rounded),
+                    label: const Text('Lancer la plage', style: _latin),
+                    onPressed: () {
+                      final first = _surah.firstSerial;
+                      audio.playRange(first + _from - 1, first + _to - 1,
+                          repeat: settings.rangeRepeat);
+                      Navigator.pop(context);
+                    },
+                  ),
+                ]),
+              ),
+
+              const Padding(
+                padding: EdgeInsets.only(top: 16),
+                child: Divider(height: 1),
+              ),
+
+              // --- réglages généraux ---
+              _title('Réglages'),
+              const PlayerSettingsSection(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

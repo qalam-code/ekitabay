@@ -1,0 +1,263 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../bookmarks/bookmarks_page.dart';
+import '../../../bookmarks/bookmarks_provider.dart';
+import '../../../mushaf/presentation/pages/highlights_page.dart';
+import '../../../mushaf/presentation/providers/highlights_provider.dart';
+import '../../../../injection_container.dart';
+import '../../../mushaf_audio/data/audio_cache_repository.dart';
+import '../../../mushaf_audio/presentation/pages/reciter_picker_page.dart';
+import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
+import '../../../translation/presentation/pages/translation_settings_page.dart';
+import '../../../translation/presentation/providers/translation_provider.dart';
+
+/// Paramètres de l'application : mode de lecture, récitateur, traduction,
+/// surlignages et sources.
+class SettingsPage extends StatelessWidget {
+  const SettingsPage({super.key});
+
+  static const _green = Color(0xFF006437);
+  static const _latin = TextStyle(fontFamily: 'Roboto');
+
+  /// Groupe de réglages sur une carte blanche arrondie.
+  Widget _card(List<Widget> children) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Material(
+          color: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: const BorderSide(color: Color(0xFFECE6D8)),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0) const Divider(height: 1, indent: 16, endIndent: 16),
+                children[i],
+              ],
+            ],
+          ),
+        ),
+      );
+
+  Widget _section(String title) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 8),
+        child: Text(title.toUpperCase(),
+            style: _latin.copyWith(
+                fontSize: 12, fontWeight: FontWeight.bold, color: _green, letterSpacing: 0.8)),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final audio = context.watch<MushafAudioProvider>();
+    final tr = context.watch<TranslationProvider>();
+    final highlightCount = context.watch<HighlightsProvider>().highlights.length;
+    final bookmarkCount = context.watch<BookmarksProvider>().bookmarks.length;
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFFBF8F1),
+      appBar: AppBar(title: const Text('Paramètres', style: _latin)),
+      body: ListView(
+        children: [
+          _section('Lecture'),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SegmentedButton<ReadingMode>(
+              segments: const [
+                ButtonSegment(
+                    value: ReadingMode.mushaf,
+                    icon: Icon(Icons.menu_book_rounded),
+                    label: Text('Mushaf', style: _latin)),
+                ButtonSegment(
+                    value: ReadingMode.translation,
+                    icon: Icon(Icons.translate_rounded),
+                    label: Text('Avec traduction', style: _latin)),
+              ],
+              selected: {tr.mode},
+              onSelectionChanged: (s) async {
+                final mode = s.first;
+                if (mode == ReadingMode.translation && !tr.isReady) {
+                  // première fois : choisir et télécharger une traduction
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const TranslationSettingsPage(activateOnReady: true)),
+                  );
+                } else {
+                  await tr.setMode(mode);
+                }
+              },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Text(
+              'En mode « avec traduction », chaque verset est affiché en arabe avec sa traduction en dessous.',
+              style: _latin.copyWith(fontSize: 12, color: Colors.black54),
+            ),
+          ),
+
+          _section('Récitation'),
+          _card([
+          ListTile(
+            leading: const Icon(Icons.record_voice_over_outlined),
+            title: const Text('Récitateur', style: _latin),
+            subtitle: Text(audio.reciter.name, style: _latin),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.push(
+                context, MaterialPageRoute(builder: (_) => const ReciterPickerPage())),
+          ),
+          const _AudioStorageTile(),
+          ]),
+
+          _section('Traduction'),
+          _card([
+          ListTile(
+            leading: const Icon(Icons.translate_rounded),
+            title: const Text('Traduction affichée', style: _latin),
+            subtitle: Text(
+                tr.isReady ? tr.editionId : 'Aucune traduction téléchargée',
+                style: _latin),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.push(
+                context, MaterialPageRoute(builder: (_) => const TranslationSettingsPage())),
+          ),
+          ]),
+
+          _section('Marque-pages'),
+          _card([
+          ListTile(
+            leading: const Icon(Icons.bookmark_outline),
+            title: const Text('Mes marque-pages', style: _latin),
+            subtitle: Text(
+                bookmarkCount == 0
+                    ? 'Aucun marque-page'
+                    : '$bookmarkCount marque-page${bookmarkCount > 1 ? 's' : ''}',
+                style: _latin),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.push(
+                context, MaterialPageRoute(builder: (_) => const BookmarksPage())),
+          ),
+          ]),
+
+          _section('Surlignages'),
+          _card([
+          ListTile(
+            leading: const Icon(Icons.format_paint_outlined),
+            title: const Text('Mes surlignages', style: _latin),
+            subtitle: Text(
+                highlightCount == 0
+                    ? 'Aucun verset surligné'
+                    : '$highlightCount verset${highlightCount > 1 ? 's' : ''} surligné${highlightCount > 1 ? 's' : ''}',
+                style: _latin),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.push(
+                context, MaterialPageRoute(builder: (_) => const HighlightsPage())),
+          ),
+          ]),
+
+          _section('Sources'),
+          _card([
+            Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              'Mushaf : Mushaf de Médine 1441 H, complexe du roi Fahd pour l\'impression du Noble Coran (riwaya Hafs ʿan ʿĀsim).\n'
+              'Récitations et minutage des versets : mp3quran.net.\n'
+              'Texte arabe et traductions du mode « avec traduction » : alquran.cloud.',
+              style: _latin.copyWith(fontSize: 13, color: Colors.black87, height: 1.5),
+            ),
+          ),
+          ]),
+          const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+}
+
+/// Espace occupé par les sourates téléchargées, avec possibilité de le libérer.
+class _AudioStorageTile extends StatefulWidget {
+  const _AudioStorageTile();
+
+  @override
+  State<_AudioStorageTile> createState() => _AudioStorageTileState();
+}
+
+class _AudioStorageTileState extends State<_AudioStorageTile> {
+  static const _latin = TextStyle(fontFamily: 'Roboto');
+  final _cache = sl<AudioCacheRepository>();
+  int? _bytes;
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+  }
+
+  Future<void> _refresh() async {
+    final b = await _cache.usedBytes();
+    if (mounted) setState(() => _bytes = b);
+  }
+
+  String _size(int b) => b >= 1024 * 1024 * 1024
+      ? '${(b / (1024 * 1024 * 1024)).toStringAsFixed(2)} Go'
+      : '${(b / (1024 * 1024)).toStringAsFixed(1)} Mo';
+
+  Future<void> _confirmDelete() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Supprimer l\'audio téléchargé ?', style: _latin),
+        content: Text(
+          'Toutes les sourates téléchargées (${_size(_bytes ?? 0)}, tous récitateurs) '
+          'seront supprimées de l\'appareil. Elles seront téléchargées à nouveau '
+          'à la prochaine écoute.',
+          style: _latin,
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Annuler', style: _latin)),
+          FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Supprimer', style: _latin)),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await context.read<MushafAudioProvider>().stop();
+    await _cache.deleteAll();
+    await _refresh();
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Audio téléchargé supprimé', style: _latin)),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final b = _bytes;
+    return ListTile(
+      leading: const Icon(Icons.download_done_rounded),
+      title: const Text('Audio téléchargé', style: _latin),
+      subtitle: Text(
+        b == null
+            ? 'Calcul…'
+            : b == 0
+                ? 'Aucune sourate téléchargée. Chaque sourate écoutée est gardée sur l\'appareil.'
+                : '${_size(b)} utilisés sur l\'appareil',
+        style: _latin,
+      ),
+      trailing: (b ?? 0) > 0
+          ? IconButton(
+              tooltip: 'Libérer l\'espace',
+              icon: const Icon(Icons.delete_outline),
+              onPressed: _confirmDelete,
+            )
+          : null,
+    );
+  }
+}

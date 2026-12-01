@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-/// Rectangle d'une portion de verset, en pixels de l'image source (1304 × 1816).
+/// Rectangle d'une portion de verset, en pixels de l'image source (960 × 1500).
 class AyahBox {
   const AyahBox(this.x, this.y, this.w, this.h, this.line);
 

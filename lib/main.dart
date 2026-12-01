@@ -1,15 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 import 'package:provider/provider.dart';
 import 'package:ekitabay/core/riwaya/riwaya_choice_page.dart';
 import 'package:ekitabay/core/riwaya/riwaya_provider.dart';
 import 'package:ekitabay/features/mushaf/presentation/providers/highlights_provider.dart';
 import 'package:ekitabay/features/mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 import 'package:ekitabay/injection_container.dart';
+import 'package:ekitabay/features/bookmarks/bookmarks_provider.dart';
+import 'package:ekitabay/features/translation/presentation/providers/translation_provider.dart';
 import 'package:ekitabay/features/mushaf_assets/presentation/providers/mushaf_assets_provider.dart';
 
 void main() async {
   // Indispensable pour l'accès aux assets et aux plugins (Audio/PathProvider)
   WidgetsFlutterBinding.ensureInitialized();
+  // Récitation en arrière-plan (écran éteint, autre application) : service de
+  // lecture avec notification. Doit précéder la création de l'AudioPlayer.
+  await JustAudioBackground.init(
+    androidNotificationChannelId: 'com.qalamcode.ekitabay.recitation',
+    androidNotificationChannelName: 'Récitation',
+    androidNotificationOngoing: true,
+  );
   // Initialisation du Service Locator (GetIt)
   await init();
 
@@ -28,9 +38,11 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: sl<HighlightsProvider>()),
         ChangeNotifierProvider.value(value: sl<MushafAudioProvider>()),
         ChangeNotifierProvider.value(value: sl<RiwayaProvider>()),
+        ChangeNotifierProvider.value(value: sl<TranslationProvider>()),
+        ChangeNotifierProvider.value(value: sl<BookmarksProvider>()),
       ],
       child: MaterialApp(
-        title: 'AyahPainter',
+        title: 'eKitabay',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           useMaterial3: true,

@@ -1,0 +1,135 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../../injection_container.dart';
+import '../../data/translation_repository.dart';
+import '../providers/translation_provider.dart';
+
+/// Choix de la traduction. L'édition choisie (et le texte arabe, la première
+/// fois) est téléchargée une seule fois, puis disponible hors ligne.
+///
+/// Avec [activateOnReady], le mode « lecture avec traduction » est activé et
+/// l'écran se ferme dès que la traduction est prête.
+class TranslationSettingsPage extends StatefulWidget {
+  const TranslationSettingsPage({super.key, this.activateOnReady = false});
+  final bool activateOnReady;
+
+  @override
+  State<TranslationSettingsPage> createState() => _TranslationSettingsPageState();
+}
+
+class _TranslationSettingsPageState extends State<TranslationSettingsPage> {
+  late final Future<List<TranslationEdition>> _editions =
+      sl<TranslationRepository>().availableEditions();
+  final Map<String, bool> _downloaded = {};
+
+  static const _languageNames = {
+    'fr': 'Français', 'en': 'Anglais', 'ar': 'Arabe', 'es': 'Espagnol', 'de': 'Allemand',
+    'it': 'Italien', 'pt': 'Portugais', 'nl': 'Néerlandais', 'tr': 'Turc', 'ur': 'Ourdou',
+    'id': 'Indonésien', 'ms': 'Malais', 'ru': 'Russe', 'zh': 'Chinois', 'ha': 'Haoussa',
+    'sw': 'Swahili', 'so': 'Somali', 'am': 'Amharique', 'ber': 'Berbère', 'fa': 'Persan',
+    'bn': 'Bengali', 'hi': 'Hindi', 'bs': 'Bosniaque', 'sq': 'Albanais', 'az': 'Azéri',
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    _editions.then((list) async {
+      for (final e in list) {
+        _downloaded[e.id] = await sl<TranslationRepository>().isDownloaded(e.id);
+      }
+      if (mounted) setState(() {});
+    });
+  }
+
+  Future<void> _choose(TranslationEdition e) async {
+    final provider = context.read<TranslationProvider>();
+    final ok = await provider.selectEdition(e.id);
+    if (!mounted) return;
+    if (ok) {
+      setState(() => _downloaded[e.id] = true);
+      if (widget.activateOnReady) {
+        await provider.setMode(ReadingMode.translation);
+        if (mounted) Navigator.pop(context, true);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<TranslationProvider>();
+    const latin = TextStyle(fontFamily: 'Roboto');
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Traduction', style: latin)),
+      body: FutureBuilder<List<TranslationEdition>>(
+        future: _editions,
+        builder: (context, snap) {
+          if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+          final list = [...snap.data!]..sort((a, b) {
+              // la traduction française d'abord, puis par langue
+              int rank(TranslationEdition e) => e.language == 'fr' ? 0 : 1;
+              final r = rank(a).compareTo(rank(b));
+              return r != 0 ? r : (_languageNames[a.language] ?? a.language)
+                  .compareTo(_languageNames[b.language] ?? b.language);
+            });
+          return Column(
+            children: [
+              if (provider.downloading != null)
+                Container(
+                  width: double.infinity,
+                  color: const Color(0xFFE8F3EC),
+                  padding: const EdgeInsets.all(12),
+                  child: Text(
+                    provider.downloading == TranslationRepository.arabicEdition
+                        ? 'Téléchargement du texte arabe… ${(provider.receivedBytes / 1024).round()} Ko'
+                        : 'Téléchargement de la traduction… ${(provider.receivedBytes / 1024).round()} Ko',
+                    style: latin,
+                  ),
+                ),
+              if (provider.errorMessage != null)
+                Container(
+                  width: double.infinity,
+                  color: Colors.red.shade50,
+                  padding: const EdgeInsets.all(12),
+                  child: Text(provider.errorMessage!,
+                      style: latin.copyWith(color: Colors.red.shade800)),
+                ),
+              Expanded(
+                child: ListView.separated(
+                  itemCount: list.length,
+                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  itemBuilder: (context, i) {
+                    final e = list[i];
+                    final current = provider.isReady && provider.editionId == e.id;
+                    final busy = provider.downloading != null &&
+                        (provider.downloading == e.id ||
+                            provider.downloading == TranslationRepository.arabicEdition);
+                    return ListTile(
+                      title: Text(e.englishName, style: latin.copyWith(fontWeight: FontWeight.w600)),
+                      subtitle: Text(
+                        '${_languageNames[e.language] ?? e.language.toUpperCase()}'
+                        '${_downloaded[e.id] == true ? ' · téléchargée' : ' · environ 1,5 Mo'}',
+                        style: latin.copyWith(fontSize: 12),
+                      ),
+                      trailing: current
+                          ? const Icon(Icons.check_circle, color: Color(0xFF006437))
+                          : busy
+                              ? const SizedBox(
+                                  width: 22, height: 22,
+                                  child: CircularProgressIndicator(strokeWidth: 2.5))
+                              : Icon(_downloaded[e.id] == true
+                                  ? Icons.radio_button_unchecked
+                                  : Icons.download_rounded),
+                      onTap: provider.downloading == null ? () => _choose(e) : null,
+                    );
+                  },
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
