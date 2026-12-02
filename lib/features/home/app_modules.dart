@@ -5,6 +5,7 @@ import '../arabic/presentation/pages/arabic_home_page.dart';
 import '../hadith/presentation/pages/hadith_library_page.dart';
 import '../hifz/presentation/pages/hifz_home_page.dart';
 import '../tajwid/presentation/pages/tajwid_home_page.dart';
+import '../usul/presentation/pages/usul_home_page.dart';
 import '../mushaf/presentation/pages/surah_list_page.dart';
 
 /// Un module d'eKitabay (Coran, Hadith, Invocations, Mémorisation…).
@@ -77,6 +78,14 @@ final appModules = <AppModule>[
     subtitle: 'Apprendre les règles de récitation',
     color: const Color(0xFF8E2F3C),
     builder: (_) => const TajwidHomePage(),
+  ),
+  AppModule(
+    id: 'usul',
+    title: 'Usul',
+    arabic: 'الأصول',
+    subtitle: 'Les textes fondamentaux de la croyance, en arabe et en français',
+    color: const Color(0xFF3A4A6B),
+    builder: (_) => const UsulHomePage(),
   ),
   AppModule(
     id: 'arabic',

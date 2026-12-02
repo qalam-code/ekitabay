@@ -20,6 +20,8 @@ import 'features/hadith/data/hadith_repository.dart';
 import 'features/hifz/presentation/hifz_provider.dart';
 import 'features/tajwid/data/tajwid_repository.dart';
 import 'features/tajwid/presentation/tajwid_provider.dart';
+import 'features/usul/data/usul_repository.dart';
+import 'features/usul/presentation/usul_provider.dart';
 import 'features/hadith/presentation/hadith_provider.dart';
 import 'features/tafsir/data/tafsir_repository.dart';
 import 'features/tafsir/presentation/tafsir_provider.dart';
@@ -74,6 +76,10 @@ Future<void> init() async {
   sl.registerLazySingleton(() => TajwidRepository());
   sl.registerLazySingleton(() => TajwidProvider(repository: sl()));
 
+  // --- Module Usul : textes arabes (OpenITI) et traductions (IslamHouse) ---
+  sl.registerLazySingleton(() => UsulRepository());
+  sl.registerLazySingleton(() => UsulProvider(repository: sl()));
+
   // --- Module Arabe : prononciation par la voix du téléphone ---
   sl.registerLazySingleton(() => ArabicSpeaker());
 
@@ -95,4 +101,5 @@ Future<void> init() async {
   await sl<AdhkarProvider>().restore();
   await sl<HifzProvider>().restore();
   await sl<TajwidProvider>().restore();
+  await sl<UsulProvider>().restore();
 }
