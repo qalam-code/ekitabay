@@ -94,6 +94,9 @@ class MushafAudioProvider extends ChangeNotifier {
   String? _error;
   String? _warning;
 
+  // --- extrait isolé (exemples du Tajwid), hors lecture des sourates ---
+  String? _clipId;
+
   // --- téléchargement de la sourate (audio gardé sur l'appareil) ---
   bool _downloading = false;
   int _downloadReceived = 0;
@@ -113,6 +116,9 @@ class MushafAudioProvider extends ChangeNotifier {
   bool get isPlaying => player.playing;
   bool get isLoading => _loading;
   bool get hasSession => _surah != null;
+
+  /// Extrait en cours (voir [playClip]), ou null.
+  String? get clipId => _clipId;
   String? get errorMessage => _error;
 
   /// Avertissement non bloquant (minutage incomplet pour la sourate en cours).
@@ -176,6 +182,41 @@ class MushafAudioProvider extends ChangeNotifier {
     await prefs.setString(_settingsKey, json.encode(settings.toJson()));
   }
 
+  /// Lit un extrait d'un fichier audio local (un verset, ou quelques mots
+  /// avec [start] et [end]), [times] fois de suite. Arrête la récitation en cours.
+  Future<void> playClip({
+    required String id,
+    required String path,
+    required String title,
+    String artist = '',
+    Duration? start,
+    Duration? end,
+    int times = 1,
+  }) async {
+    await stop();
+    _clipId = id;
+    notifyListeners();
+    try {
+      await player.setAudioSources([
+        for (var i = 0; i < times; i++)
+          ClippingAudioSource(
+            child: AudioSource.file(path),
+            start: start,
+            end: end,
+            // affiché dans la notification et sur l'écran verrouillé
+            tag: MediaItem(id: '$id#$i', title: title, artist: artist, album: 'eKitabay'),
+          ),
+      ]);
+      if (_clipId != id) return; // remplacé entre-temps
+      unawaited(player.play());
+    } catch (e) {
+      debugPrint('Audio (extrait) : $e');
+      _clipId = null;
+      _error = 'Lecture impossible.';
+      notifyListeners();
+    }
+  }
+
   /// Lance la lecture à partir du verset [serial] (sans plage).
   Future<void> playFrom(int serial) async {
     _clearRange();
@@ -205,6 +246,10 @@ class MushafAudioProvider extends ChangeNotifier {
 
   Future<void> _playAt(int serial) async {
     if (serial < 1 || serial > _lastSerial) return;
+    if (_clipId != null) {
+      _clipId = null;
+      _surah = null; // le lecteur contient l'extrait : recharger la sourate
+    }
     final ref = mushaf.refOf(serial);
     final surah = ref.surah.number;
     _error = null;
@@ -323,6 +368,7 @@ class MushafAudioProvider extends ChangeNotifier {
     _downloading = false;
     _loading = false;
     await player.stop();
+    _clipId = null;
     _warning = null;
     _surah = null;
     _timings = const [];
@@ -418,6 +464,15 @@ class MushafAudioProvider extends ChangeNotifier {
   }
 
   Future<void> _onPlayerState(PlayerState state) async {
+    if (_clipId != null) {
+      // Extrait terminé : on libère le bouton « Écouter ».
+      if (state.processingState == ProcessingState.completed) {
+        _clipId = null;
+        await player.pause();
+      }
+      notifyListeners();
+      return;
+    }
     if (state.processingState == ProcessingState.completed && !_advancing && !_repeating) {
       final surah = _surah;
       final current = _currentSerial;

@@ -1,9 +1,15 @@
 /// Un exemple coranique : verset (sourate:verset) et ce qu'il faut y remarquer.
+/// Avec [from] et [to], seuls ces mots du verset (1 = premier mot) sont
+/// affichés et récités ; le verset entier reste écoutable.
 class TajwidExample {
-  const TajwidExample(this.surah, this.ayah, this.note);
+  const TajwidExample(this.surah, this.ayah, this.note, {this.from, this.to});
   final int surah;
   final int ayah;
   final String note;
+  final int? from;
+  final int? to;
+
+  bool get isExcerpt => from != null && to != null;
 }
 
 /// Une leçon du module Tajwid.
@@ -78,7 +84,7 @@ const tajwidLessons = <TajwidLesson>[
       'Le nûn est prononcé clairement, puis on passe directement à la lettre suivante.',
       'Exemples : أَنْعَمْتَ (1:7), مَنْ آمَنَ, عَذَابٌ أَلِيمٌ.',
     ],
-    examples: [TajwidExample(1, 7, 'أَنْعَمْتَ : nûn sâkin devant ع, prononcé clairement.')],
+    examples: [TajwidExample(1, 7, 'أَنْعَمْتَ : nûn sâkin devant ع, prononcé clairement.', from: 2, to: 4)],
   ),
   TajwidLesson(
     id: 'idgham',
@@ -94,8 +100,8 @@ const tajwidLessons = <TajwidLesson>[
     ],
     rules: ['a', 'u'],
     examples: [
-      TajwidExample(99, 7, 'فَمَن يَعْمَلْ : nûn fusionné dans le ي, avec ghunna.'),
-      TajwidExample(2, 2, 'هُدًى لِّلْمُتَّقِينَ : tanwîn fusionné dans le ل, sans ghunna.'),
+      TajwidExample(99, 7, 'فَمَن يَعْمَلْ : nûn fusionné dans le ي, avec ghunna.', from: 1, to: 3),
+      TajwidExample(2, 2, 'هُدًى لِّلْمُتَّقِينَ : tanwîn fusionné dans le ل, sans ghunna.', from: 6, to: 7),
     ],
   ),
   TajwidLesson(
@@ -113,7 +119,7 @@ const tajwidLessons = <TajwidLesson>[
     rules: ['i'],
     examples: [
       TajwidExample(104, 4, 'لَيُنۢبَذَنَّ : nûn changé en mîm devant ب.'),
-      TajwidExample(2, 27, 'مِنۢ بَعْدِ : même règle entre deux mots.'),
+      TajwidExample(2, 27, 'مِنۢ بَعْدِ : même règle entre deux mots.', from: 3, to: 7),
     ],
   ),
   TajwidLesson(
@@ -130,8 +136,8 @@ const tajwidLessons = <TajwidLesson>[
     ],
     rules: ['f'],
     examples: [
-      TajwidExample(2, 27, 'يَنقُضُونَ : nûn caché devant ق.'),
-      TajwidExample(106, 4, 'مِّن جُوعٍ : nûn caché devant ج.'),
+      TajwidExample(2, 27, 'يَنقُضُونَ : nûn caché devant ق.', from: 1, to: 4),
+      TajwidExample(106, 4, 'مِّن جُوعٍ : nûn caché devant ج.', from: 2, to: 4),
     ],
   ),
   TajwidLesson(
@@ -147,9 +153,9 @@ const tajwidLessons = <TajwidLesson>[
     ],
     rules: ['c', 'w'],
     examples: [
-      TajwidExample(105, 4, 'تَرْمِيهِم بِحِجَارَةٍ : ikhfâʾ shafawî.'),
-      TajwidExample(106, 4, 'أَطْعَمَهُم مِّن : idghâm shafawî.'),
-      TajwidExample(1, 7, 'عَلَيْهِمْ غَيْرِ : izhâr shafawî, le mîm reste clair.'),
+      TajwidExample(105, 4, 'تَرْمِيهِم بِحِجَارَةٍ : ikhfâʾ shafawî.', from: 1, to: 2),
+      TajwidExample(106, 4, 'أَطْعَمَهُم مِّن : idghâm shafawî.', from: 1, to: 4),
+      TajwidExample(1, 7, 'عَلَيْهِمْ غَيْرِ : izhâr shafawî, le mîm reste clair.', from: 3, to: 6),
     ],
   ),
   TajwidLesson(
@@ -237,7 +243,7 @@ const tajwidLessons = <TajwidLesson>[
     examples: [
       TajwidExample(110, 1, 'جَآءَ : madd muttasil.'),
       TajwidExample(108, 1, 'إِنَّآ أَعْطَيْنَٰكَ : madd munfasil.'),
-      TajwidExample(1, 7, 'ٱلضَّآلِّينَ : madd lâzim, 6 temps.'),
+      TajwidExample(1, 7, 'ٱلضَّآلِّينَ : madd lâzim, 6 temps.', from: 7, to: 9),
     ],
   ),
   TajwidLesson(

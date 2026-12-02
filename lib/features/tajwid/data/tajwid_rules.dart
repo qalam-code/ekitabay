@@ -177,3 +177,35 @@ List<TajwidSegment> parseTajwid(String markup, {bool stripBasmala = false}) {
   }
   return rest;
 }
+
+/// Garde seulement les mots [from] à [to] (1 = premier mot du verset, inclus),
+/// avec leur coloration. Un signe de pause isolé (ۚ ۖ ۛ…) reste attaché au mot
+/// qui le précède, comme dans le décompte des mots de Quran.com.
+List<TajwidSegment> sliceTajwidWords(List<TajwidSegment> segments, int from, int to) {
+  final plain = segments.map((s) => s.text).join();
+  final letters = RegExp(r'[ء-يٱ-ۓۺ-ۿ]');
+  final words = <(int, int)>[];
+  for (final m in RegExp(r'\S+').allMatches(plain)) {
+    if (letters.hasMatch(m.group(0)!)) {
+      words.add((m.start, m.end));
+    } else if (words.isNotEmpty) {
+      words[words.length - 1] = (words.last.$1, m.end);
+    }
+  }
+  if (from < 1 || to > words.length || from > to) return segments;
+  final cutStart = words[from - 1].$1;
+  final cutEnd = words[to - 1].$2;
+
+  final out = <TajwidSegment>[];
+  var pos = 0;
+  for (final s in segments) {
+    final start = pos;
+    final end = pos + s.text.length;
+    pos = end;
+    if (end <= cutStart || start >= cutEnd) continue;
+    final a = cutStart > start ? cutStart - start : 0;
+    final b = cutEnd < end ? cutEnd - start : s.text.length;
+    out.add(TajwidSegment(s.text.substring(a, b), s.rule));
+  }
+  return out;
+}

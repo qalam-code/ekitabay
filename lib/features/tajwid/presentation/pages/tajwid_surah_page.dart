@@ -5,6 +5,7 @@ import '../../../../injection_container.dart';
 import '../../../mushaf/data/juz.dart';
 import '../../../mushaf/data/mushaf_repository.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
+import '../../data/tajwid_audio_repository.dart';
 import '../../data/tajwid_rules.dart';
 import '../tajwid_provider.dart';
 import '../widgets/tajwid_text.dart';
@@ -28,10 +29,50 @@ class _TajwidSurahPageState extends State<TajwidSurahPage> {
   late final _audio = sl<MushafAudioProvider>();
   bool _legend = true;
 
+  /// Verset en cours de téléchargement (spinner sur son bouton).
+  int? _busyAyah;
+
   @override
   void dispose() {
-    if (_audio.hasSession || _audio.isDownloading) _audio.stop();
+    if (_audio.hasSession || _audio.isDownloading || _audio.clipId != null) _audio.stop();
     super.dispose();
+  }
+
+  String _id(int ayah) => 'tajwid:${widget.surahNumber}:$ayah';
+
+  /// Écoute un verset : seul ce verset est téléchargé (une fois), pas la sourate.
+  Future<void> _listen(int ayah) async {
+    if (_audio.clipId == _id(ayah) && _audio.isPlaying) {
+      await _audio.stop();
+      return;
+    }
+    setState(() => _busyAyah = ayah);
+    try {
+      final verse = await sl<TajwidAudioRepository>().verse(widget.surahNumber, ayah);
+      final surah = sl<MushafRepository>().surahs[widget.surahNumber - 1];
+      await _audio.playClip(
+        id: _id(ayah),
+        path: verse.path,
+        title: 'Tajwid · ${surah.englishName} ${surah.number}:$ayah',
+        artist: TajwidAudioRepository.reciterName,
+      );
+    } catch (err) {
+      if (!mounted) return;
+      final s = '$err';
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+          content: Text(
+            s.contains('CERT') || s.contains('Handshake')
+                ? 'Connexion refusée : ce réseau intercepte les échanges sécurisés. '
+                    'Essayez un autre Wi-Fi ou les données mobiles.'
+                : 'Impossible de télécharger ce verset. Vérifiez votre connexion Internet.',
+            style: _latin,
+          ),
+        ));
+    } finally {
+      if (mounted) setState(() => _busyAyah = null);
+    }
   }
 
   @override
@@ -50,7 +91,7 @@ class _TajwidSurahPageState extends State<TajwidSurahPage> {
             icon: Icon(_legend ? Icons.palette : Icons.palette_outlined),
             onPressed: () => setState(() => _legend = !_legend),
           ),
-          if (audio.hasSession || audio.isDownloading)
+          if (audio.hasSession || audio.isDownloading || audio.clipId != null)
             IconButton(
               tooltip: 'Arrêter',
               icon: const Icon(Icons.stop_circle_outlined),
@@ -92,10 +133,9 @@ class _TajwidSurahPageState extends State<TajwidSurahPage> {
                 ]);
               }
               final ayah = i;
-              final serial = surah.firstSerial + ayah - 1;
-              final playing = audio.hasSession && audio.currentSerial == serial;
+              final playing = audio.clipId == _id(ayah) && audio.isPlaying;
               return InkWell(
-                onLongPress: () => audio.playRange(serial, serial, repeat: 1),
+                onLongPress: () => _listen(ayah),
                 child: Container(
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.fromLTRB(12, 6, 4, 2),
@@ -113,11 +153,16 @@ class _TajwidSurahPageState extends State<TajwidSurahPage> {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: IconButton(
-                        tooltip: 'Écouter ce verset',
-                        icon: Icon(
-                            playing ? Icons.graphic_eq_rounded : Icons.play_circle_outline_rounded,
-                            color: tajwidRed),
-                        onPressed: () => audio.playRange(serial, serial, repeat: 1),
+                        tooltip: playing ? 'Arrêter' : 'Écouter ce verset',
+                        icon: _busyAyah == ayah
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(strokeWidth: 2, color: tajwidRed))
+                            : Icon(
+                                playing ? Icons.stop_circle_outlined : Icons.play_circle_outline_rounded,
+                                color: tajwidRed),
+                        onPressed: _busyAyah != null ? null : () => _listen(ayah),
                       ),
                     ),
                   ]),

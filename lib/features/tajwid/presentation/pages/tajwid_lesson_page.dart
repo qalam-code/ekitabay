@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../../injection_container.dart';
 import '../../../mushaf/data/mushaf_repository.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
+import '../../data/tajwid_audio_repository.dart';
 import '../../data/tajwid_lessons.dart';
 import '../../data/tajwid_rules.dart';
 import '../tajwid_provider.dart';
@@ -29,7 +30,7 @@ class _TajwidLessonPageState extends State<TajwidLessonPage> {
 
   @override
   void dispose() {
-    if (_audio.hasSession || _audio.isDownloading) _audio.stop();
+    if (_audio.hasSession || _audio.isDownloading || _audio.clipId != null) _audio.stop();
     super.dispose();
   }
 
@@ -139,13 +140,73 @@ class _ExampleCardState extends State<_ExampleCard> {
   late final Future<String> _text =
       context.read<TajwidProvider>().repository.ayah(widget.example.surah, widget.example.ayah);
 
+  /// Bouton en cours de préparation (téléchargement du verset) : « part », « ayah » ou null.
+  String? _busy;
+
+  String _id(bool whole) {
+    final e = widget.example;
+    return whole || !e.isExcerpt
+        ? 'tajwid:${e.surah}:${e.ayah}'
+        : 'tajwid:${e.surah}:${e.ayah}:${e.from}-${e.to}';
+  }
+
+  /// Écoute l'extrait (ou le verset entier) : seul le verset est téléchargé,
+  /// une fois, puis gardé sur l'appareil.
+  Future<void> _listen({required bool whole, int times = 1}) async {
+    final e = widget.example;
+    final audio = context.read<MushafAudioProvider>();
+    final id = _id(whole);
+    if (audio.clipId == id && audio.isPlaying) {
+      await audio.stop();
+      return;
+    }
+    setState(() => _busy = whole ? 'ayah' : 'part');
+    try {
+      final verse = await sl<TajwidAudioRepository>().verse(e.surah, e.ayah);
+      final range = whole || !e.isExcerpt ? null : verse.clip(e.from!, e.to!);
+      final surah = sl<MushafRepository>().surahs[e.surah - 1];
+      await audio.playClip(
+        id: id,
+        path: verse.path,
+        title: 'Tajwid · ${surah.englishName} ${e.surah}:${e.ayah}',
+        artist: TajwidAudioRepository.reciterName,
+        start: range?.$1,
+        end: range?.$2,
+        times: times,
+      );
+    } catch (err) {
+      if (!mounted) return;
+      final s = '$err';
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+          content: Text(
+            s.contains('CERT') || s.contains('Handshake')
+                ? 'Connexion refusée : ce réseau intercepte les échanges sécurisés. '
+                    'Essayez un autre Wi-Fi ou les données mobiles.'
+                : 'Impossible de télécharger ce verset. Vérifiez votre connexion Internet.',
+            style: _latin,
+          ),
+        ));
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final e = widget.example;
     final surah = sl<MushafRepository>().surahs[e.surah - 1];
-    final serial = surah.firstSerial + e.ayah - 1;
     final audio = context.watch<MushafAudioProvider>();
-    final playing = audio.hasSession && audio.currentSerial == serial;
+    final playingPart = audio.clipId == _id(false) && audio.isPlaying;
+    final playingAyah = e.isExcerpt && audio.clipId == _id(true) && audio.isPlaying;
+    final playing = playingPart || playingAyah;
+
+    Widget icon(bool busy, bool active) => busy
+        ? const SizedBox(
+            width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: tajwidRed))
+        : Icon(active ? Icons.stop_circle_outlined : Icons.play_circle_outline_rounded,
+            color: tajwidRed);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -171,31 +232,53 @@ class _ExampleCardState extends State<_ExampleCard> {
                   child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
                 );
               }
-              return TajwidText(
-                segments: parseTajwid(snap.data!,
-                    stripBasmala: e.ayah == 1 && e.surah != 1 && e.surah != 9),
-                only: widget.rules.toSet(),
-                fontSize: 25,
-              );
+              var segments = parseTajwid(snap.data!,
+                  stripBasmala: e.ayah == 1 && e.surah != 1 && e.surah != 9);
+              if (e.isExcerpt) segments = sliceTajwidWords(segments, e.from!, e.to!);
+              return Row(children: [
+                if (e.isExcerpt)
+                  Text('…', style: _latin.copyWith(fontSize: 20, color: _muted)),
+                Expanded(
+                  child: TajwidText(
+                    segments: segments,
+                    only: widget.rules.toSet(),
+                    fontSize: 25,
+                  ),
+                ),
+                if (e.isExcerpt)
+                  Text('…', style: _latin.copyWith(fontSize: 20, color: _muted)),
+              ]);
             },
           ),
           const SizedBox(height: 4),
           Text(e.note, style: _latin.copyWith(fontSize: 13.5, color: _ink, height: 1.4)),
-          Row(children: [
-            Text('${surah.englishName} ${e.surah}:${e.ayah}',
-                style: _latin.copyWith(fontSize: 12, color: _muted)),
-            const Spacer(),
-            TextButton.icon(
-              onPressed: () => audio.playRange(serial, serial, repeat: 1),
-              icon: Icon(playing ? Icons.graphic_eq_rounded : Icons.play_circle_outline_rounded,
-                  color: tajwidRed),
-              label: Text('Écouter', style: _latin.copyWith(color: tajwidRed)),
-            ),
-            TextButton(
-              onPressed: () => audio.playRange(serial, serial, repeat: 3),
-              child: Text('×3', style: _latin.copyWith(color: tajwidRed)),
-            ),
-          ]),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                '${surah.englishName} ${e.surah}:${e.ayah}'
+                '${e.isExcerpt ? ' · extrait' : ''}',
+                style: _latin.copyWith(fontSize: 12, color: _muted),
+              ),
+              const SizedBox(width: 4),
+              TextButton.icon(
+                onPressed: _busy != null ? null : () => _listen(whole: false),
+                icon: icon(_busy == 'part', playingPart),
+                label: Text(playingPart ? 'Arrêter' : 'Écouter',
+                    style: _latin.copyWith(color: tajwidRed)),
+              ),
+              TextButton(
+                onPressed: _busy != null ? null : () => _listen(whole: false, times: 3),
+                child: Text('×3', style: _latin.copyWith(color: tajwidRed)),
+              ),
+              if (e.isExcerpt)
+                TextButton.icon(
+                  onPressed: _busy != null ? null : () => _listen(whole: true),
+                  icon: icon(_busy == 'ayah', playingAyah),
+                  label: Text('Verset entier', style: _latin.copyWith(color: tajwidRed)),
+                ),
+            ],
+          ),
         ],
       ),
     );

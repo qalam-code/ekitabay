@@ -19,6 +19,7 @@ import 'features/arabic/data/arabic_speaker.dart';
 import 'features/adhkar/presentation/adhkar_provider.dart';
 import 'features/hadith/data/hadith_repository.dart';
 import 'features/hifz/presentation/hifz_provider.dart';
+import 'features/tajwid/data/tajwid_audio_repository.dart';
 import 'features/tajwid/data/tajwid_repository.dart';
 import 'features/tajwid/presentation/tajwid_provider.dart';
 import 'features/usul/data/usul_repository.dart';
@@ -75,6 +76,8 @@ Future<void> init() async {
 
   // --- Module Tajwid ---
   sl.registerLazySingleton(() => TajwidRepository());
+  // Audio des exemples : verset par verset, avec le minutage de chaque mot.
+  sl.registerLazySingleton(() => TajwidAudioRepository());
   sl.registerLazySingleton(() => TajwidProvider(repository: sl()));
 
   // --- Module Usul : textes arabes (OpenITI) et traductions (IslamHouse) ---
