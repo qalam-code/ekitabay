@@ -29,6 +29,13 @@ class _TafsirPageState extends State<TafsirPage> {
   Future<TafsirEntry>? _future;
   String? _slug;
 
+  /// Tafsir choisi ici, le temps de la page (sans changer les paramètres).
+  TafsirEdition? _override;
+
+  static const _ibnKathirAr = TafsirRepository.defaultEdition;
+  static const _ibnKathirEn =
+      TafsirEdition('en-tafisr-ibn-kathir', 'Tafsir Ibn Kathir', 'Hafiz Ibn Kathir', 'English');
+
   void _load(TafsirEdition edition) {
     final ref = sl<MushafRepository>().refOf(_serial);
     _slug = edition.slug;
@@ -42,14 +49,21 @@ class _TafsirPageState extends State<TafsirPage> {
     if (serial < 1 || serial > _lastSerial) return;
     setState(() {
       _serial = serial;
-      _load(context.read<TafsirProvider>().edition);
+      _load(_override ?? context.read<TafsirProvider>().edition);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final edition = context.watch<TafsirProvider>().edition;
+    final setting = context.watch<TafsirProvider>().edition;
+    final edition = _override ?? setting;
     if (_future == null || _slug != edition.slug) _load(edition);
+
+    // Bascule rapide : le tafsir des paramètres, Ibn Kathir arabe et anglais.
+    final choices = <TafsirEdition>[setting];
+    for (final e in const [_ibnKathirAr, _ibnKathirEn]) {
+      if (!choices.any((c) => c.slug == e.slug)) choices.add(e);
+    }
     final tr = context.watch<TranslationProvider>();
     final ref = sl<MushafRepository>().refOf(_serial);
     final page = sl<MushafRepository>().pageOf(_serial);
@@ -75,7 +89,34 @@ class _TafsirPageState extends State<TafsirPage> {
           ),
         ],
       ),
-      body: FutureBuilder<TafsirEntry>(
+      body: Column(children: [
+        SizedBox(
+          height: 48,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            children: [
+              for (final e in choices)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8, top: 6, bottom: 6),
+                  child: ChoiceChip(
+                    label: Text(
+                        e.slug.contains('ibn-kathir')
+                            ? 'Ibn Kathir · ${e.languageFr.toLowerCase()}'
+                            : '${e.name} · ${e.languageFr.toLowerCase()}',
+                        style: _latin),
+                    selected: edition.slug == e.slug,
+                    selectedColor: const Color(0xFFDCEBE1),
+                    onSelected: (_) => setState(() {
+                      _override = e.slug == setting.slug ? null : e;
+                      _load(e);
+                    }),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        Expanded(child: FutureBuilder<TafsirEntry>(
         future: _future,
         builder: (context, snap) {
           final children = <Widget>[
@@ -174,7 +215,8 @@ class _TafsirPageState extends State<TafsirPage> {
             children: children,
           );
         },
-      ),
+      )),
+      ]),
       // Verset précédent / suivant (sens arabe : le suivant à gauche)
       bottomNavigationBar: SafeArea(
         child: Padding(
