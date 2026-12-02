@@ -16,6 +16,7 @@ import 'features/translation/data/translation_repository.dart';
 import 'features/adhkar/data/adhkar_repository.dart';
 import 'features/adhkar/presentation/adhkar_provider.dart';
 import 'features/hadith/data/hadith_repository.dart';
+import 'features/hifz/presentation/hifz_provider.dart';
 import 'features/hadith/presentation/hadith_provider.dart';
 import 'features/tafsir/data/tafsir_repository.dart';
 import 'features/tafsir/presentation/tafsir_provider.dart';
@@ -63,6 +64,9 @@ Future<void> init() async {
   sl.registerLazySingleton(() => AdhkarRepository());
   sl.registerLazySingleton(() => AdhkarProvider(repository: sl()));
 
+  // --- Module Mémorisation du Coran ---
+  sl.registerLazySingleton(() => HifzProvider(texts: sl()));
+
   // --- Configuration du Mushaf (Hafs) ---
   sl.registerLazySingleton(() => RiwayaProvider(
         mushaf: sl(),
@@ -79,4 +83,5 @@ Future<void> init() async {
   await sl<TafsirProvider>().restore();
   await sl<HadithProvider>().restore();
   await sl<AdhkarProvider>().restore();
+  await sl<HifzProvider>().restore();
 }

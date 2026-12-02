@@ -1,0 +1,206 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../../injection_container.dart';
+import '../../../mushaf/data/models/mushaf_models.dart';
+import '../../../mushaf/data/mushaf_repository.dart';
+import '../hifz_provider.dart';
+import 'hifz_surah_page.dart';
+
+const _violet = Color(0xFF4B3B8F);
+const _paper = Color(0xFFFBF8F1);
+const _ink = Color(0xFF1E2A24);
+const _muted = Color(0xFF5B6660);
+const _latin = TextStyle(fontFamily: 'Roboto');
+
+/// Module Mémorisation : progression globale, sourates en cours, toutes les sourates.
+class HifzHomePage extends StatefulWidget {
+  const HifzHomePage({super.key});
+
+  @override
+  State<HifzHomePage> createState() => _HifzHomePageState();
+}
+
+class _HifzHomePageState extends State<HifzHomePage> {
+  String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<HifzProvider>().ensureText();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final h = context.watch<HifzProvider>();
+    final surahs = sl<MushafRepository>().surahs;
+    final inProgress = surahs.where(h.started).toList();
+    final q = _query.trim().toLowerCase();
+    final filtered = q.isEmpty
+        ? surahs
+        : surahs
+            .where((s) =>
+                s.englishName.toLowerCase().contains(q) ||
+                s.name.contains(_query.trim()) ||
+                '${s.number}' == q)
+            .toList();
+
+    return Scaffold(
+      backgroundColor: _paper,
+      appBar: AppBar(
+        backgroundColor: _paper,
+        title: Row(children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.asset('assets/branding/modules/hifz.png', width: 32, height: 32),
+          ),
+          const SizedBox(width: 10),
+          const Text('Mémorisation', style: _latin),
+        ]),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: 24),
+        children: [
+          Container(
+            margin: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(color: _violet, borderRadius: BorderRadius.circular(20)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('Mon apprentissage du Coran',
+                    style: _latin.copyWith(
+                        fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
+                const SizedBox(height: 10),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(3),
+                  child: LinearProgressIndicator(
+                    value: h.memorizedTotal / 6236,
+                    minHeight: 6,
+                    color: const Color(0xFFE8C46A),
+                    backgroundColor: Colors.white24,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text('${h.memorizedTotal} versets mémorisés sur 6 236 · '
+                    '${inProgress.length} sourate${inProgress.length > 1 ? 's' : ''} commencée${inProgress.length > 1 ? 's' : ''}',
+                    style: _latin.copyWith(fontSize: 13, color: Colors.white70)),
+              ],
+            ),
+          ),
+          if (h.isLoading)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              child: Text(
+                  'Téléchargement du texte du Coran… ${(h.receivedBytes / 1048576).toStringAsFixed(1)} Mo',
+                  style: _latin.copyWith(color: _muted)),
+            ),
+          if (h.errorMessage != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              child: Row(children: [
+                Expanded(
+                    child: Text(h.errorMessage!,
+                        style: _latin.copyWith(color: Colors.red.shade700))),
+                TextButton(onPressed: h.ensureText, child: const Text('Réessayer', style: _latin)),
+              ]),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+            child: TextField(
+              onChanged: (v) => setState(() => _query = v),
+              decoration: InputDecoration(
+                hintText: 'Rechercher une sourate (nom ou numéro)',
+                prefixIcon: const Icon(Icons.search_rounded),
+                filled: true,
+                fillColor: Colors.white,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(color: Color(0xFFE6E0D2)),
+                ),
+              ),
+            ),
+          ),
+          if (q.isEmpty && inProgress.isNotEmpty) ...[
+            _header('En cours'),
+            for (final s in inProgress) _SurahRow(surah: s),
+          ],
+          _header(q.isEmpty ? 'Toutes les sourates' : 'Résultats'),
+          for (final s in filtered) _SurahRow(surah: s),
+        ],
+      ),
+    );
+  }
+
+  Widget _header(String t) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
+        child: Text(t.toUpperCase(),
+            style: _latin.copyWith(
+                fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.1, color: _muted)),
+      );
+}
+
+class _SurahRow extends StatelessWidget {
+  const _SurahRow({required this.surah});
+  final MushafSurah surah;
+
+  @override
+  Widget build(BuildContext context) {
+    final h = context.watch<HifzProvider>();
+    final done = h.memorizedIn(surah);
+    return InkWell(
+      onTap: h.isReady
+          ? () => Navigator.push(
+              context, MaterialPageRoute(builder: (_) => HifzSurahPage(surahNumber: surah.number)))
+          : null,
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: Color(0xFFECE6D8))),
+        ),
+        child: Row(children: [
+          Container(
+            width: 38,
+            height: 38,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: const Color(0xFFEDEAF7),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text('${surah.number}',
+                style: _latin.copyWith(fontSize: 13, fontWeight: FontWeight.w700, color: _violet)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(surah.englishName,
+                    style: _latin.copyWith(fontSize: 15, fontWeight: FontWeight.w600, color: _ink)),
+                const SizedBox(height: 5),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(2),
+                  child: LinearProgressIndicator(
+                    value: done / surah.ayahCount,
+                    minHeight: 4,
+                    color: const Color(0xFF2E8A5C),
+                    backgroundColor: const Color(0xFFECE6D8),
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text('$done / ${surah.ayahCount} versets',
+                    style: _latin.copyWith(fontSize: 11, color: _muted)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(surah.name,
+              textDirection: TextDirection.rtl,
+              style: const TextStyle(fontFamily: 'UthmanicHafs', fontSize: 18, color: _violet)),
+        ]),
+      ),
+    );
+  }
+}

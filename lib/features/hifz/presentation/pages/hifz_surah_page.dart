@@ -1,0 +1,235 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../../injection_container.dart';
+import '../../../hadith/presentation/widgets/masked_text.dart';
+import '../../../mushaf/data/juz.dart';
+import '../../../mushaf/data/mushaf_repository.dart';
+import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
+import '../hifz_provider.dart';
+
+const _violet = Color(0xFF4B3B8F);
+const _paper = Color(0xFFFBF8F1);
+const _ink = Color(0xFF1E2A24);
+const _muted = Color(0xFF5B6660);
+const _latin = TextStyle(fontFamily: 'Roboto');
+const _quran = TextStyle(fontFamily: 'UthmanicHafs', fontSize: 25, height: 1.9, color: Colors.black);
+
+/// Apprendre une sourate : masquage progressif des mots, écoute répétée
+/// de chaque verset (récitateur choisi dans les paramètres) et statut par verset.
+class HifzSurahPage extends StatefulWidget {
+  const HifzSurahPage({super.key, required this.surahNumber});
+  final int surahNumber;
+
+  @override
+  State<HifzSurahPage> createState() => _HifzSurahPageState();
+}
+
+class _HifzSurahPageState extends State<HifzSurahPage> {
+  int _level = 0;
+  int _repeat = 3;
+  late final _audio = sl<MushafAudioProvider>();
+
+  @override
+  void dispose() {
+    // En quittant la page, on arrête l'écoute lancée ici.
+    if (_audio.hasSession || _audio.isDownloading) _audio.stop();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final h = context.watch<HifzProvider>();
+    final audio = context.watch<MushafAudioProvider>();
+    final surah = sl<MushafRepository>().surahs[widget.surahNumber - 1];
+    final serials = [for (var i = 0; i < surah.ayahCount; i++) surah.firstSerial + i];
+
+    return Scaffold(
+      backgroundColor: _paper,
+      appBar: AppBar(
+        backgroundColor: _paper,
+        title: Text('${surah.number}. ${surah.englishName}', style: _latin),
+        actions: [
+          if (audio.hasSession || audio.isDownloading)
+            IconButton(
+              tooltip: 'Arrêter l\'écoute',
+              icon: const Icon(Icons.stop_circle_outlined),
+              onPressed: audio.stop,
+            ),
+          PopupMenuButton<String>(
+            onSelected: (v) {
+              switch (v) {
+                case 'all':
+                  _audio.playRange(serials.first, serials.last, repeat: 1);
+                case 'done':
+                  h.setStatuses(serials, HifzStatus.memorized);
+                case 'reset':
+                  h.setStatuses(serials, HifzStatus.fresh);
+              }
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'all', child: Text('Écouter toute la sourate', style: _latin)),
+              PopupMenuItem(value: 'done', child: Text('Tout marquer « mémorisé »', style: _latin)),
+              PopupMenuItem(value: 'reset', child: Text('Remettre à zéro', style: _latin)),
+            ],
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+            child: Row(children: [
+              Text('Masquer', style: _latin.copyWith(fontSize: 13, color: _muted)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: SegmentedButton<int>(
+                  showSelectedIcon: false,
+                  segments: const [
+                    ButtonSegment(value: 0, label: Text('0', style: _latin)),
+                    ButtonSegment(value: 1, label: Text('⅓', style: _latin)),
+                    ButtonSegment(value: 2, label: Text('⅔', style: _latin)),
+                    ButtonSegment(value: 3, label: Text('Tout', style: _latin)),
+                  ],
+                  selected: {_level},
+                  onSelectionChanged: (s) => setState(() => _level = s.first),
+                ),
+              ),
+            ]),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+            child: Row(children: [
+              Text('Écouter chaque verset', style: _latin.copyWith(fontSize: 13, color: _muted)),
+              const Spacer(),
+              for (final n in const [1, 3, 5, 10])
+                Padding(
+                  padding: const EdgeInsets.only(left: 6),
+                  child: ChoiceChip(
+                    label: Text('×$n', style: _latin),
+                    selected: _repeat == n,
+                    onSelected: (_) => setState(() => _repeat = n),
+                  ),
+                ),
+            ]),
+          ),
+          if (audio.isDownloading)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: LinearProgressIndicator(
+                value: audio.downloadTotal > 0 ? audio.downloadReceived / audio.downloadTotal : null,
+                color: _violet,
+              ),
+            ),
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 24),
+              itemCount: serials.length + 1,
+              itemBuilder: (_, i) {
+                if (i == 0) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      'Récitez à voix haute, touchez un mot masqué pour le vérifier, '
+                      'puis augmentez le masquage. Page ${surah.startPage} · Juz ${juzOfPage(surah.startPage)}.',
+                      style: _latin.copyWith(fontSize: 12, color: _muted),
+                    ),
+                  );
+                }
+                final serial = serials[i - 1];
+                return _AyahCard(
+                  ayah: i,
+                  serial: serial,
+                  level: _level,
+                  playing: audio.currentSerial == serial && audio.hasSession,
+                  onListen: () => _audio.playRange(serial, serial, repeat: _repeat),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AyahCard extends StatelessWidget {
+  const _AyahCard({
+    required this.ayah,
+    required this.serial,
+    required this.level,
+    required this.playing,
+    required this.onListen,
+  });
+
+  final int ayah;
+  final int serial;
+  final int level;
+  final bool playing;
+  final VoidCallback onListen;
+
+  @override
+  Widget build(BuildContext context) {
+    final h = context.watch<HifzProvider>();
+    final status = h.statusOf(serial);
+
+    Widget statusButton(HifzStatus s, IconData icon, String tip, Color color) {
+      final on = status == s;
+      return IconButton(
+        tooltip: tip,
+        visualDensity: VisualDensity.compact,
+        icon: Icon(icon, color: on ? color : Colors.black26),
+        onPressed: () => h.setStatus(serial, s),
+      );
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(14, 12, 8, 4),
+      decoration: BoxDecoration(
+        color: playing ? const Color(0xFFFBF1D6) : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+            color: status == HifzStatus.memorized
+                ? const Color(0xFFB9DFC6)
+                : const Color(0xFFECE6D8)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: MaskedText(
+              text: '${h.arabicOf(serial)} ${arabicDigits(ayah)}',
+              level: level,
+              style: _quran,
+            ),
+          ),
+          Row(children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEDEAF7),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text('Verset $ayah',
+                  style: _latin.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: _violet)),
+            ),
+            IconButton(
+              tooltip: 'Écouter ce verset',
+              icon: Icon(playing ? Icons.graphic_eq_rounded : Icons.play_circle_outline_rounded,
+                  color: _violet),
+              onPressed: onListen,
+            ),
+            const Spacer(),
+            statusButton(HifzStatus.fresh, Icons.circle_outlined, 'À apprendre', _ink),
+            statusButton(HifzStatus.learning, Icons.timelapse_rounded, 'En cours',
+                const Color(0xFFB88A2E)),
+            statusButton(HifzStatus.memorized, Icons.check_circle_rounded, 'Mémorisé',
+                const Color(0xFF2E8A5C)),
+          ]),
+        ],
+      ),
+    );
+  }
+}

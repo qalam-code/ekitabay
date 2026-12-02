@@ -9,6 +9,7 @@ import 'package:ekitabay/injection_container.dart';
 import 'package:ekitabay/features/tafsir/presentation/tafsir_provider.dart';
 import 'package:ekitabay/features/hadith/presentation/hadith_provider.dart';
 import 'package:ekitabay/features/adhkar/presentation/adhkar_provider.dart';
+import 'package:ekitabay/features/hifz/presentation/hifz_provider.dart';
 import 'package:ekitabay/features/bookmarks/bookmarks_provider.dart';
 import 'package:ekitabay/features/translation/presentation/providers/translation_provider.dart';
 import 'package:ekitabay/features/mushaf_assets/presentation/providers/mushaf_assets_provider.dart';
@@ -46,6 +47,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: sl<TafsirProvider>()),
         ChangeNotifierProvider.value(value: sl<HadithProvider>()),
         ChangeNotifierProvider.value(value: sl<AdhkarProvider>()),
+        ChangeNotifierProvider.value(value: sl<HifzProvider>()),
       ],
       child: MaterialApp(
         title: 'eKitabay',

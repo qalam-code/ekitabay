@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../adhkar/presentation/pages/adhkar_home_page.dart';
 import '../hadith/presentation/pages/hadith_list_page.dart';
+import '../hifz/presentation/pages/hifz_home_page.dart';
 import '../mushaf/presentation/pages/surah_list_page.dart';
 
 /// Un module d'eKitabay (Coran, Hadith, Invocations, Mémorisation…).
@@ -55,11 +56,12 @@ final appModules = <AppModule>[
     color: const Color(0xFF7A4E12),
     builder: (_) => const AdhkarHomePage(),
   ),
-  const AppModule(
+  AppModule(
     id: 'hifz',
     title: 'Mémorisation',
     arabic: 'الحفظ',
-    subtitle: 'Apprendre le Coran par cœur',
-    color: Color(0xFF4B3B8F),
+    subtitle: 'Apprendre le Coran par cœur, verset par verset',
+    color: const Color(0xFF4B3B8F),
+    builder: (_) => const HifzHomePage(),
   ),
 ];
