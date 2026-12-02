@@ -100,15 +100,23 @@ class _HifzSurahPageState extends State<HifzSurahPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
             child: Row(children: [
-              Text('Écouter chaque verset', style: _latin.copyWith(fontSize: 13, color: _muted)),
-              const Spacer(),
+              // Le texte prend la place qui reste (retour à la ligne sur petit écran).
+              Expanded(
+                child: Text('Écouter chaque verset',
+                    style: _latin.copyWith(fontSize: 13, color: _muted)),
+              ),
               for (final n in const [1, 3, 5, 10])
                 Padding(
-                  padding: const EdgeInsets.only(left: 6),
+                  padding: const EdgeInsets.only(left: 4),
                   child: ChoiceChip(
                     label: Text('×$n', style: _latin),
                     selected: _repeat == n,
                     onSelected: (_) => setState(() => _repeat = n),
+                    showCheckmark: false,
+                    visualDensity: VisualDensity.compact,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
                   ),
                 ),
             ]),
