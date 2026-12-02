@@ -141,7 +141,10 @@ class SettingsPage extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.menu_book_outlined),
             title: const Text('Tafsir (explication des versets)', style: _latin),
-            subtitle: Text('${tafsir.name} · ${tafsir.languageFr}', style: _latin),
+            subtitle: Text(
+                '${tafsir.name} · ${tafsir.languageFr}'
+                '${context.watch<TafsirProvider>().isAuto ? ' (selon la traduction)' : ''}',
+                style: _latin),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.push(
                 context, MaterialPageRoute(builder: (_) => const TafsirSettingsPage())),

@@ -54,7 +54,7 @@ Future<void> init() async {
 
   // --- Tafsir (Ibn Kathir par défaut), téléchargé verset par verset ---
   sl.registerLazySingleton(() => TafsirRepository());
-  sl.registerLazySingleton(() => TafsirProvider(repository: sl()));
+  sl.registerLazySingleton(() => TafsirProvider(repository: sl(), translation: sl()));
 
   // --- Module Hadith (40 hadiths de Nawawi) ---
   sl.registerLazySingleton(() => HadithRepository());

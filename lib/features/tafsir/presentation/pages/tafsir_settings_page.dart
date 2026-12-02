@@ -29,7 +29,8 @@ class _TafsirSettingsPageState extends State<TafsirSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final current = context.watch<TafsirProvider>().edition;
+    final tp = context.watch<TafsirProvider>();
+    final current = tp.edition;
 
     return Scaffold(
       backgroundColor: const Color(0xFFFBF8F1),
@@ -46,12 +47,21 @@ class _TafsirSettingsPageState extends State<TafsirSettingsPage> {
               e.author.toLowerCase().contains(q) ||
               e.languageFr.toLowerCase().contains(q);
 
+          // la langue de la traduction d'abord, puis les recommandés
+          final langName = tp.automatic.language.toLowerCase();
           final recommended = [
+            ...all.where((e) =>
+                e.language.toLowerCase() == langName &&
+                !TafsirRepository.recommended.contains(e.slug) &&
+                match(e)),
             for (final slug in TafsirRepository.recommended)
               ...all.where((e) => e.slug == slug && match(e)),
           ];
           final others = all
-              .where((e) => !TafsirRepository.recommended.contains(e.slug) && match(e))
+              .where((e) =>
+                  !recommended.contains(e) &&
+                  !TafsirRepository.recommended.contains(e.slug) &&
+                  match(e))
               .toList()
             ..sort((a, b) {
               final r = _langRank(a).compareTo(_langRank(b));
@@ -61,7 +71,7 @@ class _TafsirSettingsPageState extends State<TafsirSettingsPage> {
             });
 
           Widget tile(TafsirEdition e) {
-            final selected = e.slug == current.slug;
+            final selected = !tp.isAuto && e.slug == current.slug;
             return ListTile(
               title: Text(e.name, style: _latin.copyWith(fontWeight: FontWeight.w600)),
               subtitle: Text(
@@ -105,6 +115,33 @@ class _TafsirSettingsPageState extends State<TafsirSettingsPage> {
                   ),
                 ),
               ),
+              if (_query.trim().isEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                  child: Material(
+                    color: tp.isAuto ? const Color(0xFFEAF2EC) : Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: BorderSide(
+                          color: tp.isAuto ? _green : const Color(0xFFE6E0D2)),
+                    ),
+                    child: ListTile(
+                      leading: const Icon(Icons.auto_awesome_rounded, color: _green),
+                      title: Text('Automatique, selon la langue de la traduction',
+                          style: _latin.copyWith(fontWeight: FontWeight.w600)),
+                      subtitle: Text(
+                          '${tp.automatic.name} · ${tp.automatic.languageFr}',
+                          style: _latin.copyWith(fontSize: 12)),
+                      trailing: tp.isAuto
+                          ? const Icon(Icons.check_circle, color: _green)
+                          : const Icon(Icons.circle_outlined, color: Colors.black26),
+                      onTap: () async {
+                        await context.read<TafsirProvider>().setAuto();
+                        if (context.mounted) Navigator.pop(context);
+                      },
+                    ),
+                  ),
+                ),
               if (recommended.isNotEmpty) ...[
                 header('Recommandés'),
                 ...recommended.map(tile),

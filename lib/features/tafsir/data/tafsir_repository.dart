@@ -31,6 +31,18 @@ class TafsirEdition {
         'italian' => 'Italien',
         'persian' => 'Persan',
         'fulah' => 'Peul',
+        'chinese' => 'Chinois',
+        'japanese' => 'Japonais',
+        'bosnian' => 'Bosnien',
+        'albanian' => 'Albanais',
+        'vietnamese' => 'Vietnamien',
+        'tamil' => 'Tamoul',
+        'thai' => 'Thaï',
+        'hindi' => 'Hindi',
+        'uzbek' => 'Ouzbek',
+        'kurdish' => 'Kurde',
+        'pashto' => 'Pachto',
+        'serbian' => 'Serbe',
         _ => language,
       };
 
@@ -89,6 +101,48 @@ class TafsirRepository {
     'ar-tafsir-al-baghawi',
     'en-al-jalalayn',
   ];
+
+  /// Tafsir proposé automatiquement pour la langue de la traduction choisie
+  /// (code ISO, ex. « fr »). Ibn Kathir quand il existe dans la langue, sinon
+  /// Al-Mukhtasar (exégèse abrégée du Centre de tafsir), sinon l'arabe.
+  static TafsirEdition forLanguage(String code) => _byLanguage[code] ?? defaultEdition;
+
+  static const _byLanguage = <String, TafsirEdition>{
+    'ar': defaultEdition,
+    'fr': TafsirEdition('french-mokhtasar', 'Al-Mukhtasar (exégèse abrégée)',
+        'Centre de tafsir pour les études coraniques', 'French'),
+    'en': TafsirEdition('en-tafisr-ibn-kathir', 'Tafsir Ibn Kathir', 'Hafiz Ibn Kathir', 'English'),
+    'ur': TafsirEdition('ur-tafseer-ibn-e-kaseer', 'Tafsir Ibn Kathir', 'Hafiz Ibn Kathir', 'Urdu'),
+    'bn': TafsirEdition('bn-tafseer-ibn-e-kaseer', 'Tafsir Ibn Kathir', 'Tawheed Publication', 'Bengali'),
+    'ru': TafsirEdition('ru-tafsir-ibne-kahtir', 'Tafsir Ibn Kathir', 'Hafiz Ibn Kathir', 'Russian'),
+    'tr': TafsirEdition('tr-tafsir-ibne-kathir', 'Tafsir Ibn Kathir', 'Hafiz Ibn Kathir', 'Turkish'),
+    'id': TafsirEdition('id-tafsir-as-saadi', 'Tafsir As-Saadi', 'As-Saadi', 'Indonesian'),
+    'es': TafsirEdition('spanish-mokhtasar', 'Al-Mukhtasar', 'Centre de tafsir', 'Spanish'),
+    'it': TafsirEdition('italian-mokhtasar', 'Al-Mukhtasar', 'Centre de tafsir', 'Italian'),
+    'fa': TafsirEdition('persian-mokhtasar', 'Al-Mukhtasar', 'Centre de tafsir', 'Persian'),
+    'zh': TafsirEdition('chinese-mokhtasar', 'Al-Mukhtasar', 'Centre de tafsir', 'Chinese'),
+    'ja': TafsirEdition('japanese-mokhtasar', 'Al-Mukhtasar', 'Centre de tafsir', 'Japanese'),
+    'bs': TafsirEdition('bosnian-mokhtasar', 'Al-Mukhtasar', 'Centre de tafsir', 'Bosnian'),
+    'sq': TafsirEdition('sq-saadi', 'Tafsir As-Saadi', 'As-Saadi', 'Albanian'),
+    'ml': TafsirEdition('malayalam-mokhtasar', 'Al-Mukhtasar', 'Centre de tafsir', 'Malayalam'),
+    'vi': TafsirEdition('vietnamese-mokhtasar', 'Al-Mukhtasar', 'Centre de tafsir', 'Vietnamese'),
+    'ta': TafsirEdition('tamil-mokhtasar', 'Al-Mukhtasar', 'Centre de tafsir', 'Tamil'),
+    'th': TafsirEdition('thai-mokhtasar', 'Al-Mukhtasar', 'Centre de tafsir', 'Thai'),
+    'hi': TafsirEdition('hindi-mokhtasar', 'Al-Mukhtasar', 'Centre de tafsir', 'Hindi'),
+    'uz': TafsirEdition('uzbek-mokhtasar', 'Al-Mukhtasar', 'Centre de tafsir', 'Uzbek'),
+    'az': TafsirEdition('azeri-mokhtasar', 'Al-Mukhtasar', 'Centre de tafsir', 'Azeri'),
+    'ku': TafsirEdition('kurdish-mokhtasar', 'Al-Mukhtasar', 'Centre de tafsir', 'Kurdish'),
+    'ps': TafsirEdition('pashto-mokhtasar', 'Al-Mukhtasar', 'Centre de tafsir', 'Pashto'),
+    'sr': TafsirEdition('serbian-mokhtasar', 'Al-Mukhtasar', 'Centre de tafsir', 'Serbian'),
+    'ky': TafsirEdition('kyrgyz-mokhtasar', 'Al-Mukhtasar', 'Centre de tafsir', 'Kyrgyz'),
+    'si': TafsirEdition('sinhalese-mokhtasar', 'Al-Mukhtasar', 'Centre de tafsir', 'Sinhala'),
+    'tl': TafsirEdition('tagalog-mokhtasar', 'Al-Mukhtasar', 'Centre de tafsir', 'Tagalog'),
+    'km': TafsirEdition('khmer-mokhtasar', 'Al-Mukhtasar', 'Centre de tafsir', 'Central Khmer'),
+    'as': TafsirEdition('assamese-mokhtasar', 'Al-Mukhtasar', 'Centre de tafsir', 'Assamese'),
+    'te': TafsirEdition('telugu-mokhtasar', 'Al-Mukhtasar', 'Centre de tafsir', 'Telugu'),
+    'ug': TafsirEdition('uyghur-mokhtasar', 'Al-Mukhtasar', 'Centre de tafsir', 'Uighur'),
+    'ff': TafsirEdition('fulani-mokhtasar', 'Al-Mukhtasar', 'Centre de tafsir', 'Fulah'),
+  };
 
   Future<Directory> _dir() async {
     final support = await getApplicationSupportDirectory();
