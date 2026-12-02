@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
+
+import '../../../core/network/http_client.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Récitateur Hafs de mp3quran.net disposant du minutage verset par verset.
@@ -45,7 +47,7 @@ class Reciter {
 /// Liste des récitateurs Hafs avec minutage complet (114 sourates),
 /// téléchargée depuis mp3quran.net puis gardée en cache pour le hors ligne.
 class ReciterRepository {
-  ReciterRepository({http.Client? client}) : _client = client ?? http.Client();
+  ReciterRepository({http.Client? client}) : _client = client ?? createHttpClient();
 
   final http.Client _client;
   static const _api = 'https://www.mp3quran.net/api/v3';

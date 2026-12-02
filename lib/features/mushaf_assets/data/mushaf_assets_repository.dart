@@ -5,6 +5,8 @@ import 'dart:isolate';
 import 'package:archive/archive_io.dart';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:http/http.dart' as http;
+
+import '../../../core/network/http_client.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../core/riwaya/riwaya_config.dart';
@@ -28,7 +30,7 @@ class MushafAssetsException implements Exception {
 ///   <support>/mushaf/<assetsVersion>/download.zip       (archive vérifiée)
 class MushafAssetsRepository {
   MushafAssetsRepository({http.Client? client})
-      : _client = client ?? http.Client();
+      : _client = client ?? createHttpClient();
 
   final http.Client _client;
 

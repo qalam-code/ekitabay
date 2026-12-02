@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
+
+import '../../../core/network/http_client.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Un tafsir (exégèse) proposé par la source.
@@ -64,7 +66,7 @@ class TafsirException implements Exception {
 /// servis par jsDelivr. Chaque verset consulté est gardé sur l'appareil :
 ///   <support>/tafsir/<slug>/<sourate>/<verset>.json
 class TafsirRepository {
-  TafsirRepository({http.Client? client}) : _client = client ?? http.Client();
+  TafsirRepository({http.Client? client}) : _client = client ?? createHttpClient();
 
   final http.Client _client;
 

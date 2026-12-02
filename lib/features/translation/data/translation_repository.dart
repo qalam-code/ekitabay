@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
+
+import '../../../core/network/http_client.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Une traduction disponible sur alquran.cloud.
@@ -38,7 +40,7 @@ class TranslationException implements Exception {
 /// où elle est choisie, puis conservée sur l'appareil :
 ///   <support>/texts/<identifiant>.json   (liste de 6 236 chaînes)
 class TranslationRepository {
-  TranslationRepository({http.Client? client}) : _client = client ?? http.Client();
+  TranslationRepository({http.Client? client}) : _client = client ?? createHttpClient();
 
   final http.Client _client;
   final Map<String, List<String>> _memory = {};

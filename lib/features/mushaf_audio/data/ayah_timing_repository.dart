@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
+
+import '../../../core/network/http_client.dart';
 import 'package:path_provider/path_provider.dart';
 
 
@@ -17,7 +19,7 @@ class AyahTiming {
 /// Minutage des versets par sourate : téléchargé depuis mp3quran à la première
 /// lecture de la sourate, puis conservé sur l'appareil.
 class AyahTimingRepository {
-  AyahTimingRepository({http.Client? client}) : _client = client ?? http.Client();
+  AyahTimingRepository({http.Client? client}) : _client = client ?? createHttpClient();
 
   final http.Client _client;
   final Map<String, List<AyahTiming>> _memory = {};

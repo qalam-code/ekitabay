@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
+
+import '../../../core/network/http_client.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'reciter_repository.dart';
@@ -12,7 +14,7 @@ class AudioDownloadCancelled implements Exception {}
 ///   <support>/audio/<lecture mp3quran>/<001…114>.mp3
 /// Un téléchargement interrompu reprend là où il s'était arrêté (.part).
 class AudioCacheRepository {
-  AudioCacheRepository({http.Client? client}) : _client = client ?? http.Client();
+  AudioCacheRepository({http.Client? client}) : _client = client ?? createHttpClient();
 
   final http.Client _client;
   static const _timeout = Duration(seconds: 30);
