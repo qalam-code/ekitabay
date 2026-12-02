@@ -76,6 +76,14 @@ class MyApp extends StatelessWidget {
             centerTitle: true,
           ),
         ),
+        // Android dessine l'application sous la barre de navigation (boutons du
+        // bas) : on réserve sa hauteur pour tous les écrans, sinon la fin des
+        // listes reste cachée dessous. Le Mushaf plein écran (barres masquées)
+        // n'est pas concerné : la marge y vaut alors zéro.
+        builder: (context, child) => ColoredBox(
+          color: const Color(0xFFF7F6F2),
+          child: SafeArea(top: false, left: false, right: false, child: child!),
+        ),
         // Choix de la riwaya, téléchargement des pages, puis index des sourates.
         home: const RiwayaGate(),
       ),
