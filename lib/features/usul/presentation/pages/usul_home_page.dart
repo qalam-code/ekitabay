@@ -20,7 +20,9 @@ class UsulHomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.watch<UsulProvider>();
     final last = p.last;
-    final lastText = last == null ? null : usulTexts.where((t) => t.id == last.id).firstOrNull;
+    final lastText = last == null
+        ? null
+        : usulTexts.where((t) => t.id == last.id && !t.maintenance).firstOrNull;
 
     return Scaffold(
       backgroundColor: usulPaper,
@@ -130,13 +132,19 @@ class _TextCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
+    return Opacity(
+      opacity: text.maintenance ? 0.6 : 1,
+      child: Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () =>
-            Navigator.push(context, MaterialPageRoute(builder: (_) => UsulBookPage(text: text))),
+        onTap: text.maintenance
+            ? () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                content: Text('Ce texte revient bientôt, avec sa traduction française.',
+                    style: usulLatin)))
+            : () => Navigator.push(
+                context, MaterialPageRoute(builder: (_) => UsulBookPage(text: text))),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -169,24 +177,29 @@ class _TextCard extends StatelessWidget {
                     style: usulLatin.copyWith(fontSize: 13, height: 1.35, color: usulInk)),
                 const SizedBox(height: 8),
                 Wrap(spacing: 6, children: [
-                  _chip('Arabe', true),
-                  _chip('Français', text.has(UsulLang.fr)),
+                  if (text.maintenance)
+                    _chip('En maintenance', false, plain: true)
+                  else ...[
+                    _chip('Arabe', true),
+                    _chip('Français', text.has(UsulLang.fr)),
+                  ],
                 ]),
               ]),
             ),
           ]),
         ),
       ),
+    ),
     );
   }
 
-  Widget _chip(String label, bool on) => Container(
+  Widget _chip(String label, bool on, {bool plain = false}) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
           color: on ? usulColor.withValues(alpha: 0.1) : const Color(0xFFEDEBE6),
           borderRadius: BorderRadius.circular(20),
         ),
-        child: Text(on ? label : '$label · bientôt',
+        child: Text(on || plain ? label : '$label · bientôt',
             style: usulLatin.copyWith(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,

@@ -43,6 +43,7 @@ class UsulText {
     required this.arabic,
     this.french,
     this.frenchNote,
+    this.maintenance = false,
   });
 
   final String id;
@@ -55,6 +56,9 @@ class UsulText {
 
   /// Affiché quand la traduction française n'est pas (encore) disponible.
   final String? frenchNote;
+
+  /// Texte temporairement fermé (en attente d'une traduction française).
+  final bool maintenance;
 
   UsulSource? source(UsulLang lang) => lang == UsulLang.ar ? arabic : french;
   bool has(UsulLang lang) => source(lang) != null;
@@ -113,6 +117,8 @@ const usulTexts = <UsulText>[
       format: UsulFormat.openiti,
     ),
     frenchNote: 'Aucune traduction française libre de diffusion n\'a encore été trouvée.',
+    // En attente d'une traduction française autorisée.
+    maintenance: true,
   ),
   UsulText(
     id: 'qawaid',
@@ -164,6 +170,8 @@ const usulTexts = <UsulText>[
       format: UsulFormat.openiti,
     ),
     frenchNote: 'Aucune traduction française libre de diffusion n\'a encore été trouvée.',
+    // En attente d'une traduction française autorisée.
+    maintenance: true,
   ),
 ];
 
