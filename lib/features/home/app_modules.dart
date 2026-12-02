@@ -4,7 +4,6 @@ import '../adhkar/presentation/pages/adhkar_home_page.dart';
 import '../arabic/presentation/pages/arabic_home_page.dart';
 import '../hadith/presentation/pages/hadith_library_page.dart';
 import '../hifz/presentation/pages/hifz_home_page.dart';
-import '../salaf/presentation/pages/salaf_home_page.dart';
 import '../tajwid/presentation/pages/tajwid_home_page.dart';
 import '../mushaf/presentation/pages/surah_list_page.dart';
 
@@ -78,16 +77,6 @@ final appModules = <AppModule>[
     subtitle: 'Apprendre les règles de récitation',
     color: const Color(0xFF8E2F3C),
     builder: (_) => const TajwidHomePage(),
-  ),
-  AppModule(
-    id: 'salaf',
-    title: 'Paroles des Salaf',
-    arabic: 'أقوال السلف',
-    subtitle: 'Ḥilyat al-Awliyāʾ d\'Abû Nuʿaym (arabe)',
-    color: const Color(0xFF0F6E6E),
-    builder: (_) => const SalafHomePage(),
-    // En attente d'une source française autorisée (ex. éditions Tawbah).
-    maintenance: true,
   ),
   AppModule(
     id: 'arabic',
