@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -123,10 +124,13 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
     } catch (e) {
       debugPrint('Récitation : $e');
       if (!mounted) return;
+      final size = await File(path).length().catchError((_) => 0);
       setState(() {
         _phase = _Phase.error;
         _message = 'Le modèle de reconnaissance n\'a pas pu être chargé. '
-            'Supprimez-le (menu ⋮) puis téléchargez-le à nouveau.';
+            'Supprimez-le (menu ⋮) puis téléchargez-le à nouveau.\n\n'
+            'Détail technique : $e\n'
+            'Fichier : ${(size / 1e6).toStringAsFixed(1)} Mo';
       });
     }
   }

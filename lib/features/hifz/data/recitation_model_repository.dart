@@ -112,6 +112,11 @@ class RecitationModelRepository {
       await part.delete();
       throw RecitationModelCancelled();
     }
+    // Téléchargement coupé avant la fin : fichier incomplet.
+    if (res.contentLength != null && received != res.contentLength) {
+      await part.delete();
+      throw Exception('Téléchargement incomplet ($received / ${res.contentLength} octets).');
+    }
 
     // En-tête « ggml » (0x67676d6c) : sinon ce n'est pas un modèle whisper.cpp.
     final head = await part.openRead(0, 4).fold<List<int>>([], (a, b) => a..addAll(b));
