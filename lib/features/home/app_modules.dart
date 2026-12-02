@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../adhkar/presentation/pages/adhkar_home_page.dart';
 import '../hadith/presentation/pages/hadith_library_page.dart';
 import '../hifz/presentation/pages/hifz_home_page.dart';
+import '../salaf/presentation/pages/salaf_home_page.dart';
 import '../tajwid/presentation/pages/tajwid_home_page.dart';
 import '../mushaf/presentation/pages/surah_list_page.dart';
 
@@ -73,14 +74,15 @@ final appModules = <AppModule>[
     color: const Color(0xFF8E2F3C),
     builder: (_) => const TajwidHomePage(),
   ),
-  // --- À venir ---
-  const AppModule(
+  AppModule(
     id: 'salaf',
     title: 'Paroles des Salaf',
     arabic: 'أقوال السلف',
-    subtitle: 'Paroles bénéfiques des pieux prédécesseurs',
-    color: Color(0xFF0F6E6E),
+    subtitle: 'Ḥilyat al-Awliyāʾ d\'Abû Nuʿaym (arabe)',
+    color: const Color(0xFF0F6E6E),
+    builder: (_) => const SalafHomePage(),
   ),
+  // --- À venir ---
   const AppModule(
     id: 'arabic',
     title: 'Arabe',

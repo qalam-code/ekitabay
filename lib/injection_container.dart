@@ -17,6 +17,8 @@ import 'features/adhkar/data/adhkar_repository.dart';
 import 'features/adhkar/presentation/adhkar_provider.dart';
 import 'features/hadith/data/hadith_repository.dart';
 import 'features/hifz/presentation/hifz_provider.dart';
+import 'features/salaf/data/hilya_repository.dart';
+import 'features/salaf/presentation/salaf_provider.dart';
 import 'features/tajwid/data/tajwid_repository.dart';
 import 'features/tajwid/presentation/tajwid_provider.dart';
 import 'features/hadith/presentation/hadith_provider.dart';
@@ -73,6 +75,10 @@ Future<void> init() async {
   sl.registerLazySingleton(() => TajwidRepository());
   sl.registerLazySingleton(() => TajwidProvider(repository: sl()));
 
+  // --- Module Paroles des Salaf (Ḥilyat al-Awliyāʾ) ---
+  sl.registerLazySingleton(() => HilyaRepository());
+  sl.registerLazySingleton(() => SalafProvider(repository: sl()));
+
   // --- Configuration du Mushaf (Hafs) ---
   sl.registerLazySingleton(() => RiwayaProvider(
         mushaf: sl(),
@@ -91,4 +97,5 @@ Future<void> init() async {
   await sl<AdhkarProvider>().restore();
   await sl<HifzProvider>().restore();
   await sl<TajwidProvider>().restore();
+  await sl<SalafProvider>().restore();
 }
