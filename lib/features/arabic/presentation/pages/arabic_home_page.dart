@@ -16,15 +16,38 @@ const _latin = TextStyle(fontFamily: 'Roboto');
 
 /// Prononce un texte arabe et prévient si la voix arabe n'est pas installée.
 Future<void> speakArabic(BuildContext context, String text) async {
-  final ok = await sl<ArabicSpeaker>().speak(text);
+  final speaker = sl<ArabicSpeaker>();
+  final ok = await speaker.speak(text);
   if (!ok && context.mounted) {
-    ScaffoldMessenger.of(context)
+    final messenger = ScaffoldMessenger.of(context);
+    messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(
+      ..showSnackBar(SnackBar(
+        duration: const Duration(seconds: 8),
         content: Text(
-            'Aucune voix arabe sur ce téléphone : installez-la dans Paramètres › '
-            'Synthèse vocale (Text-to-speech).',
+            speaker.canOpenVoiceSettings
+                ? 'Pour entendre l\'arabe, le téléphone a besoin d\'une voix arabe. '
+                    'Touchez « Installer », choisissez العربية (arabe) et téléchargez-la, '
+                    'puis revenez ici.'
+                : 'Aucune voix arabe sur cet appareil : ajoutez-la dans Réglages › '
+                    'Accessibilité › Contenu énoncé › Voix.',
             style: _latin),
+        action: speaker.canOpenVoiceSettings
+            ? SnackBarAction(
+                label: 'Installer',
+                onPressed: () async {
+                  final opened = await speaker.openVoiceSettings();
+                  if (!opened) {
+                    messenger.showSnackBar(const SnackBar(
+                      content: Text(
+                          'Ouvrez Paramètres › Gestion globale › Synthèse vocale, '
+                          'puis installez la voix arabe.',
+                          style: _latin),
+                    ));
+                  }
+                },
+              )
+            : null,
       ));
   }
 }
