@@ -64,4 +64,26 @@ final appModules = <AppModule>[
     color: const Color(0xFF4B3B8F),
     builder: (_) => const HifzHomePage(),
   ),
+  // --- À venir ---
+  const AppModule(
+    id: 'salaf',
+    title: 'Paroles des Salaf',
+    arabic: 'أقوال السلف',
+    subtitle: 'Paroles bénéfiques des pieux prédécesseurs',
+    color: Color(0xFF0F6E6E),
+  ),
+  const AppModule(
+    id: 'tajwid',
+    title: 'Tajwid',
+    arabic: 'التجويد',
+    subtitle: 'Apprendre les règles de récitation',
+    color: Color(0xFF8E2F3C),
+  ),
+  const AppModule(
+    id: 'arabic',
+    title: 'Arabe',
+    arabic: 'العربية',
+    subtitle: 'Apprendre la langue arabe',
+    color: Color(0xFF5B6B2E),
+  ),
 ];

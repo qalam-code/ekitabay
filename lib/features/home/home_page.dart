@@ -38,7 +38,7 @@ class HomePage extends StatelessWidget {
                         Text('eKitabay',
                             style: _latin.copyWith(
                                 fontSize: 24, fontWeight: FontWeight.w800, color: _ink)),
-                        Text('Coran · Hadith · Invocations',
+                        Text('Coran · Hadith · Invocations · Tajwid · Arabe',
                             style: _latin.copyWith(fontSize: 12, color: _muted)),
                       ],
                     ),
