@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
@@ -25,6 +27,9 @@ enum UsulFormat {
 
   /// Page HTML d'IslamHouse.com : <h1..h6 id="pN"> et <p id="pN">.
   islamhouse,
+
+  /// Fichier Word (.docx) d'IslamHouse.com : styles « Heading1 », « Heading2 »…
+  docx,
 }
 
 /// Une épître (matn) du module Usul.
@@ -89,8 +94,11 @@ const usulTexts = <UsulText>[
       credit: _openitiCredit,
       format: UsulFormat.openiti,
     ),
-    frenchNote: 'La traduction française d\'IslamHouse n\'existe qu\'en PDF : '
-        'elle sera ajoutée dès qu\'une version texte sera disponible.',
+    french: UsulSource(
+      url: 'https://d1.islamhouse.com/data/fr/ih_books/single/fr-trois-fondements-et-leurs-preuves.docx',
+      credit: _islamhouseCredit,
+      format: UsulFormat.docx,
+    ),
   ),
   UsulText(
     id: 'sunna',
@@ -197,11 +205,12 @@ class UsulRepository {
         bytes.addAll(chunk);
         onProgress?.call(bytes.length);
       }
-      final raw = utf8.decode(bytes, allowMalformed: true);
-      final parsed = await compute(
-        source.format == UsulFormat.openiti ? parseOpenIti : parseIslamHouse,
-        raw,
-      );
+      final parsed = switch (source.format) {
+        UsulFormat.openiti => await compute(parseOpenIti, utf8.decode(bytes, allowMalformed: true)),
+        UsulFormat.islamhouse =>
+          await compute(parseIslamHouse, utf8.decode(bytes, allowMalformed: true)),
+        UsulFormat.docx => await compute(parseDocx, Uint8List.fromList(bytes)),
+      };
       if (parsed == '[]') throw Exception('Le texte reçu est vide ou illisible.');
       await file.parent.create(recursive: true);
       await file.writeAsString(parsed);
@@ -326,15 +335,58 @@ String parseIslamHouse(String html) {
     if (t.isEmpty) continue;
     tokens.add(_Token(t, level: tag == 'p' ? 0 : int.parse(tag.substring(1))));
   }
-  // Niveau des chapitres : le plus haut niveau employé au moins deux fois
-  // (un <h1> unique est le titre du livre).
+  return _encode(_build(tokens, majorLevel: _majorLevel(tokens)));
+}
+
+/// Fichier Word : chaque <w:p> est un paragraphe ; les styles « Heading1 »,
+/// « Heading2 »… (ou un niveau de plan) en font des titres. La table des
+/// matières (renvois de page) et les lignes sans lettres latines (couverture
+/// arabe, points isolés) sont ignorées. Les appels de notes ne sont pas du
+/// texte : ils disparaissent d'eux-mêmes.
+@visibleForTesting
+String parseDocx(Uint8List bytes) {
+  final archive = ZipDecoder().decodeBytes(bytes);
+  final entry = archive.findFile('word/document.xml');
+  final data = entry?.readBytes();
+  if (data == null) return '[]';
+  final xml = utf8.decode(data, allowMalformed: true);
+
+  final paragraph = RegExp(r'<w:p[ >][\s\S]*?</w:p>');
+  final style = RegExp(r'<w:pStyle w:val="([^"]+)"');
+  final outline = RegExp(r'<w:outlineLvl w:val="(\d)"');
+  final run = RegExp(r'<w:t(?: [^>]*)?>([^<]*)</w:t>|<w:tab/>');
+  final latin = RegExp(r'[A-Za-zÀ-ÿ]');
+  final tokens = <_Token>[];
+
+  for (final m in paragraph.allMatches(xml)) {
+    final p = m.group(0)!;
+    if (p.contains('PAGEREF') || p.contains('w:anchor="_Toc')) continue; // table des matières
+    final text = _decodeHtml(run.allMatches(p).map((r) => r.group(1) ?? ' ').join());
+    if (text.isEmpty || !latin.hasMatch(text)) continue;
+    final s = style.firstMatch(p)?.group(1) ?? '';
+    if (s.startsWith('TOC')) continue;
+    var level = 0;
+    final heading = RegExp(r'^(?:Heading|Titre|heading)\s?(\d)$').firstMatch(s);
+    if (heading != null) {
+      level = int.parse(heading.group(1)!);
+    } else if (outline.firstMatch(p) case final o?) {
+      level = int.parse(o.group(1)!) + 1;
+    }
+    tokens.add(_Token(text, level: level));
+  }
+  return _encode(_build(tokens, majorLevel: _majorLevel(tokens)));
+}
+
+/// Niveau des chapitres : le plus haut niveau employé au moins deux fois
+/// (un titre unique de plus haut niveau est le titre du livre).
+int _majorLevel(List<_Token> tokens) {
   final counts = <int, int>{};
   for (final t in tokens.where((t) => t.isHeading)) {
     counts[t.level] = (counts[t.level] ?? 0) + 1;
   }
   final levels = counts.keys.toList()..sort();
-  final major = levels.firstWhere((l) => counts[l]! >= 2, orElse: () => levels.isEmpty ? 1 : levels.first);
-  return _encode(_build(tokens, majorLevel: major));
+  if (levels.isEmpty) return 1;
+  return levels.firstWhere((l) => counts[l]! >= 2, orElse: () => levels.first);
 }
 
 /// Assemble les chapitres : un titre de niveau ≤ [majorLevel] ouvre un chapitre,
