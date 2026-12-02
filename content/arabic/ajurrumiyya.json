@@ -1,0 +1,265 @@
+{
+  "version": 1,
+  "title": "L'Ājurrūmiyya",
+  "arabicTitle": "المُقَدِّمَةُ الآجُرُّومِيَّةُ",
+  "author": "Ibn Ājurrūm aṣ-Ṣanhājī (m. 723 H)",
+  "credit": "Texte arabe : édition numérique du projet OpenITI (CC BY-NC-SA 4.0), vocalisé et corrigé pour eKitabay. Traduction française : eKitabay. Relecture par un enseignant d'arabe recommandée.",
+  "chapters": [
+    {
+      "ar": "أَنْوَاعُ الكَلَامِ",
+      "fr": "Les espèces de mots",
+      "paras": [
+        {"ar": "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيمِ", "fr": "Au nom d'Allah, le Tout Miséricordieux, le Très Miséricordieux."},
+        {"ar": "الكَلَامُ: هُوَ اللَّفْظُ المُرَكَّبُ المُفِيدُ بِالوَضْعِ. وَأَقْسَامُهُ ثَلَاثَةٌ: اسْمٌ، وَفِعْلٌ، وَحَرْفٌ جَاءَ لِمَعْنًى.", "fr": "La parole (al-kalām) est l'énoncé composé, porteur d'un sens complet, selon l'usage de la langue arabe. Ses éléments sont de trois sortes : le nom, le verbe, et la particule venue pour un sens."},
+        {"ar": "فَالاسْمُ يُعْرَفُ: بِالخَفْضِ، وَالتَّنْوِينِ، وَدُخُولِ الأَلِفِ وَاللَّامِ، وَحُرُوفِ الخَفْضِ، وَهِيَ: مِنْ، وَإِلَى، وَعَنْ، وَعَلَى، وَفِي، وَرُبَّ، وَالبَاءُ، وَالكَافُ، وَاللَّامُ، وَحُرُوفِ القَسَمِ، وَهِيَ: الوَاوُ، وَالبَاءُ، وَالتَّاءُ.", "fr": "Le nom se reconnaît : au cas indirect (khafḍ), au tanwīn, à l'article alif-lām, et aux particules du cas indirect, qui sont : min (de), ilā (vers), ʿan (de, au sujet de), ʿalā (sur), fī (dans), rubba (combien de), le bā' (par, avec), le kāf (comme) et le lām (pour, à) ; ainsi qu'aux particules du serment : le wāw, le bā' et le tā'."},
+        {"ar": "وَالفِعْلُ يُعْرَفُ: بِقَدْ، وَالسِّينِ، وَسَوْفَ، وَتَاءِ التَّأْنِيثِ السَّاكِنَةِ.", "fr": "Le verbe se reconnaît : à qad, au sīn (du futur), à sawfa, et au tā' du féminin portant un sukūn."},
+        {"ar": "وَالحَرْفُ: مَا لَا يَصْلُحُ مَعَهُ دَلِيلُ الاسْمِ، وَلَا دَلِيلُ الفِعْلِ.", "fr": "La particule est ce qui n'accepte ni les signes du nom ni ceux du verbe."}
+      ]
+    },
+    {
+      "ar": "بَابُ الإِعْرَابِ",
+      "fr": "La flexion casuelle (al-iʿrāb)",
+      "paras": [
+        {"ar": "الإِعْرَابُ: هُوَ تَغْيِيرُ أَوَاخِرِ الكَلِمِ؛ لِاخْتِلَافِ العَوَامِلِ الدَّاخِلَةِ عَلَيْهَا، لَفْظًا أَوْ تَقْدِيرًا.", "fr": "L'iʿrāb est le changement de la fin des mots, dû aux différents éléments régissants (ʿawāmil) qui agissent sur eux, que ce changement soit prononcé ou seulement supposé."},
+        {"ar": "وَأَقْسَامُهُ أَرْبَعَةٌ: رَفْعٌ، وَنَصْبٌ، وَخَفْضٌ، وَجَزْمٌ. فَلِلْأَسْمَاءِ مِنْ ذٰلِكَ: الرَّفْعُ، وَالنَّصْبُ، وَالخَفْضُ، وَلَا جَزْمَ فِيهَا. وَلِلْأَفْعَالِ مِنْ ذٰلِكَ: الرَّفْعُ، وَالنَّصْبُ، وَالجَزْمُ، وَلَا خَفْضَ فِيهَا.", "fr": "Il y en a quatre : le rafʿ (cas sujet), le naṣb (cas direct), le khafḍ (cas indirect) et le jazm (apocopé). Les noms en reçoivent le rafʿ, le naṣb et le khafḍ, mais jamais le jazm. Les verbes en reçoivent le rafʿ, le naṣb et le jazm, mais jamais le khafḍ."}
+      ]
+    },
+    {
+      "ar": "بَابُ مَعْرِفَةِ عَلَامَاتِ الإِعْرَابِ",
+      "fr": "Les signes de la flexion",
+      "paras": [
+        {"ar": "لِلرَّفْعِ أَرْبَعُ عَلَامَاتٍ: الضَّمَّةُ، وَالوَاوُ، وَالأَلِفُ، وَالنُّونُ.", "fr": "Le rafʿ a quatre signes : la ḍamma, le wāw, l'alif et le nūn."},
+        {"ar": "فَأَمَّا الضَّمَّةُ: فَتَكُونُ عَلَامَةً لِلرَّفْعِ فِي أَرْبَعَةِ مَوَاضِعَ: فِي الاسْمِ المُفْرَدِ، وَجَمْعِ التَّكْسِيرِ، وَجَمْعِ المُؤَنَّثِ السَّالِمِ، وَالفِعْلِ المُضَارِعِ الَّذِي لَمْ يَتَّصِلْ بِآخِرِهِ شَيْءٌ.", "fr": "La ḍamma marque le rafʿ en quatre cas : le nom singulier, le pluriel brisé, le pluriel féminin régulier, et le verbe au présent (muḍāriʿ) auquel rien n'est attaché à la fin."},
+        {"ar": "وَأَمَّا الوَاوُ: فَتَكُونُ عَلَامَةً لِلرَّفْعِ فِي مَوْضِعَيْنِ: فِي جَمْعِ المُذَكَّرِ السَّالِمِ، وَفِي الأَسْمَاءِ الخَمْسَةِ، وَهِيَ: أَبُوكَ، وَأَخُوكَ، وَحَمُوكَ، وَفُوكَ، وَذُو مَالٍ.", "fr": "Le wāw marque le rafʿ en deux cas : le pluriel masculin régulier, et les cinq noms, qui sont : abūka (ton père), akhūka (ton frère), ḥamūka (ton beau-père), fūka (ta bouche) et dhū māl (possesseur de biens)."},
+        {"ar": "وَأَمَّا الأَلِفُ: فَتَكُونُ عَلَامَةً لِلرَّفْعِ فِي تَثْنِيَةِ الأَسْمَاءِ خَاصَّةً.", "fr": "L'alif marque le rafʿ uniquement dans le duel des noms."},
+        {"ar": "وَأَمَّا النُّونُ: فَتَكُونُ عَلَامَةً لِلرَّفْعِ فِي الفِعْلِ المُضَارِعِ، إِذَا اتَّصَلَ بِهِ ضَمِيرُ تَثْنِيَةٍ، أَوْ ضَمِيرُ جَمْعٍ، أَوْ ضَمِيرُ المُؤَنَّثَةِ المُخَاطَبَةِ.", "fr": "Le nūn marque le rafʿ dans le verbe au présent, lorsqu'il porte un pronom du duel, un pronom du pluriel ou le pronom de la deuxième personne du féminin singulier."},
+        {"ar": "وَلِلنَّصْبِ خَمْسُ عَلَامَاتٍ: الفَتْحَةُ، وَالأَلِفُ، وَالكَسْرَةُ، وَاليَاءُ، وَحَذْفُ النُّونِ.", "fr": "Le naṣb a cinq signes : la fatḥa, l'alif, la kasra, le yā' et la suppression du nūn."},
+        {"ar": "فَأَمَّا الفَتْحَةُ: فَتَكُونُ عَلَامَةً لِلنَّصْبِ فِي ثَلَاثَةِ مَوَاضِعَ: فِي الاسْمِ المُفْرَدِ، وَجَمْعِ التَّكْسِيرِ، وَالفِعْلِ المُضَارِعِ إِذَا دَخَلَ عَلَيْهِ نَاصِبٌ وَلَمْ يَتَّصِلْ بِآخِرِهِ شَيْءٌ.", "fr": "La fatḥa marque le naṣb en trois cas : le nom singulier, le pluriel brisé, et le verbe au présent précédé d'une particule du naṣb, quand rien n'est attaché à sa fin."},
+        {"ar": "وَأَمَّا الأَلِفُ: فَتَكُونُ عَلَامَةً لِلنَّصْبِ فِي الأَسْمَاءِ الخَمْسَةِ، نَحْوَ: «رَأَيْتُ أَبَاكَ وَأَخَاكَ»، وَمَا أَشْبَهَ ذٰلِكَ.", "fr": "L'alif marque le naṣb dans les cinq noms, comme : « ra'aytu abāka wa akhāka » (j'ai vu ton père et ton frère), et ce qui leur ressemble."},
+        {"ar": "وَأَمَّا الكَسْرَةُ: فَتَكُونُ عَلَامَةً لِلنَّصْبِ فِي جَمْعِ المُؤَنَّثِ السَّالِمِ.", "fr": "La kasra marque le naṣb dans le pluriel féminin régulier."},
+        {"ar": "وَأَمَّا اليَاءُ: فَتَكُونُ عَلَامَةً لِلنَّصْبِ فِي التَّثْنِيَةِ وَالجَمْعِ.", "fr": "Le yā' marque le naṣb dans le duel et dans le pluriel masculin régulier."},
+        {"ar": "وَأَمَّا حَذْفُ النُّونِ: فَيَكُونُ عَلَامَةً لِلنَّصْبِ فِي الأَفْعَالِ الخَمْسَةِ الَّتِي رَفْعُهَا بِثَبَاتِ النُّونِ.", "fr": "La suppression du nūn marque le naṣb dans les cinq verbes dont le rafʿ se fait par le maintien du nūn."},
+        {"ar": "وَلِلْخَفْضِ ثَلَاثُ عَلَامَاتٍ: الكَسْرَةُ، وَاليَاءُ، وَالفَتْحَةُ.", "fr": "Le khafḍ a trois signes : la kasra, le yā' et la fatḥa."},
+        {"ar": "فَأَمَّا الكَسْرَةُ: فَتَكُونُ عَلَامَةً لِلْخَفْضِ فِي ثَلَاثَةِ مَوَاضِعَ: فِي الاسْمِ المُفْرَدِ المُنْصَرِفِ، وَجَمْعِ التَّكْسِيرِ المُنْصَرِفِ، وَفِي جَمْعِ المُؤَنَّثِ السَّالِمِ.", "fr": "La kasra marque le khafḍ en trois cas : le nom singulier pleinement déclinable (munṣarif), le pluriel brisé pleinement déclinable, et le pluriel féminin régulier."},
+        {"ar": "وَأَمَّا اليَاءُ: فَتَكُونُ عَلَامَةً لِلْخَفْضِ فِي ثَلَاثَةِ مَوَاضِعَ: فِي الأَسْمَاءِ الخَمْسَةِ، وَفِي التَّثْنِيَةِ، وَالجَمْعِ.", "fr": "Le yā' marque le khafḍ en trois cas : les cinq noms, le duel et le pluriel masculin régulier."},
+        {"ar": "وَأَمَّا الفَتْحَةُ: فَتَكُونُ عَلَامَةً لِلْخَفْضِ فِي الاسْمِ الَّذِي لَا يَنْصَرِفُ.", "fr": "La fatḥa marque le khafḍ dans le nom diptote (qui n'est pas pleinement déclinable)."},
+        {"ar": "وَلِلْجَزْمِ عَلَامَتَانِ: السُّكُونُ، وَالحَذْفُ.", "fr": "Le jazm a deux signes : le sukūn et la suppression."},
+        {"ar": "فَأَمَّا السُّكُونُ: فَيَكُونُ عَلَامَةً لِلْجَزْمِ فِي الفِعْلِ المُضَارِعِ الصَّحِيحِ الآخِرِ.", "fr": "Le sukūn marque le jazm dans le verbe au présent dont la dernière lettre est saine (non faible)."},
+        {"ar": "وَأَمَّا الحَذْفُ: فَيَكُونُ عَلَامَةً لِلْجَزْمِ فِي الفِعْلِ المُضَارِعِ المُعْتَلِّ الآخِرِ، وَفِي الأَفْعَالِ الخَمْسَةِ الَّتِي رَفْعُهَا بِثَبَاتِ النُّونِ.", "fr": "La suppression marque le jazm dans le verbe au présent terminé par une lettre faible, et dans les cinq verbes dont le rafʿ se fait par le maintien du nūn."}
+      ]
+    },
+    {
+      "ar": "فَصْلٌ: المُعْرَبَاتُ",
+      "fr": "Les mots fléchis",
+      "paras": [
+        {"ar": "المُعْرَبَاتُ قِسْمَانِ: قِسْمٌ يُعْرَبُ بِالحَرَكَاتِ، وَقِسْمٌ يُعْرَبُ بِالحُرُوفِ.", "fr": "Les mots fléchis sont de deux sortes : ceux qui se fléchissent par les voyelles, et ceux qui se fléchissent par les lettres."},
+        {"ar": "فَالَّذِي يُعْرَبُ بِالحَرَكَاتِ أَرْبَعَةُ أَشْيَاءَ: الاسْمُ المُفْرَدُ، وَجَمْعُ التَّكْسِيرِ، وَجَمْعُ المُؤَنَّثِ السَّالِمِ، وَالفِعْلُ المُضَارِعُ الَّذِي لَمْ يَتَّصِلْ بِآخِرِهِ شَيْءٌ.", "fr": "Ceux qui se fléchissent par les voyelles sont quatre : le nom singulier, le pluriel brisé, le pluriel féminin régulier, et le verbe au présent auquel rien n'est attaché à la fin."},
+        {"ar": "وَكُلُّهَا تُرْفَعُ بِالضَّمَّةِ، وَتُنْصَبُ بِالفَتْحَةِ، وَتُخْفَضُ بِالكَسْرَةِ، وَتُجْزَمُ بِالسُّكُونِ.", "fr": "Tous prennent la ḍamma au rafʿ, la fatḥa au naṣb, la kasra au khafḍ et le sukūn au jazm."},
+        {"ar": "وَخَرَجَ عَنْ ذٰلِكَ ثَلَاثَةُ أَشْيَاءَ: جَمْعُ المُؤَنَّثِ السَّالِمِ يُنْصَبُ بِالكَسْرَةِ، وَالاسْمُ الَّذِي لَا يَنْصَرِفُ يُخْفَضُ بِالفَتْحَةِ، وَالفِعْلُ المُضَارِعُ المُعْتَلُّ الآخِرِ يُجْزَمُ بِحَذْفِ آخِرِهِ.", "fr": "Trois exceptions : le pluriel féminin régulier prend la kasra au naṣb, le nom diptote prend la fatḥa au khafḍ, et le verbe au présent terminé par une lettre faible prend au jazm la suppression de sa dernière lettre."},
+        {"ar": "وَالَّذِي يُعْرَبُ بِالحُرُوفِ أَرْبَعَةُ أَنْوَاعٍ: التَّثْنِيَةُ، وَجَمْعُ المُذَكَّرِ السَّالِمِ، وَالأَسْمَاءُ الخَمْسَةُ، وَالأَفْعَالُ الخَمْسَةُ، وَهِيَ: يَفْعَلَانِ، وَتَفْعَلَانِ، وَيَفْعَلُونَ، وَتَفْعَلُونَ، وَتَفْعَلِينَ.", "fr": "Ceux qui se fléchissent par les lettres sont quatre : le duel, le pluriel masculin régulier, les cinq noms et les cinq verbes, qui sont : yafʿalāni, tafʿalāni, yafʿalūna, tafʿalūna et tafʿalīna."},
+        {"ar": "فَأَمَّا التَّثْنِيَةُ: فَتُرْفَعُ بِالأَلِفِ، وَتُنْصَبُ وَتُخْفَضُ بِاليَاءِ.", "fr": "Le duel prend l'alif au rafʿ, et le yā' au naṣb et au khafḍ."},
+        {"ar": "وَأَمَّا جَمْعُ المُذَكَّرِ السَّالِمُ: فَيُرْفَعُ بِالوَاوِ، وَيُنْصَبُ وَيُخْفَضُ بِاليَاءِ.", "fr": "Le pluriel masculin régulier prend le wāw au rafʿ, et le yā' au naṣb et au khafḍ."},
+        {"ar": "وَأَمَّا الأَسْمَاءُ الخَمْسَةُ: فَتُرْفَعُ بِالوَاوِ، وَتُنْصَبُ بِالأَلِفِ، وَتُخْفَضُ بِاليَاءِ.", "fr": "Les cinq noms prennent le wāw au rafʿ, l'alif au naṣb et le yā' au khafḍ."},
+        {"ar": "وَأَمَّا الأَفْعَالُ الخَمْسَةُ: فَتُرْفَعُ بِالنُّونِ، وَتُنْصَبُ وَتُجْزَمُ بِحَذْفِهَا.", "fr": "Les cinq verbes prennent le nūn au rafʿ, et sa suppression au naṣb et au jazm."}
+      ]
+    },
+    {
+      "ar": "بَابُ الأَفْعَالِ",
+      "fr": "Les verbes",
+      "paras": [
+        {"ar": "الأَفْعَالُ ثَلَاثَةٌ: مَاضٍ، وَمُضَارِعٌ، وَأَمْرٌ، نَحْوَ: ضَرَبَ، وَيَضْرِبُ، وَاضْرِبْ.", "fr": "Les verbes sont de trois sortes : le passé, le présent et l'impératif, comme : ḍaraba (il a frappé), yaḍribu (il frappe) et iḍrib (frappe !)."},
+        {"ar": "فَالمَاضِي مَفْتُوحُ الآخِرِ أَبَدًا، وَالأَمْرُ مَجْزُومٌ أَبَدًا.", "fr": "Le passé se termine toujours par une fatḥa, et l'impératif est toujours au jazm."},
+        {"ar": "وَالمُضَارِعُ: مَا كَانَ فِي أَوَّلِهِ إِحْدَى الزَّوَائِدِ الأَرْبَعِ الَّتِي يَجْمَعُهَا قَوْلُكَ: «أَنَيْتُ»، وَهُوَ مَرْفُوعٌ أَبَدًا، حَتَّى يَدْخُلَ عَلَيْهِ نَاصِبٌ أَوْ جَازِمٌ.", "fr": "Le présent est le verbe qui commence par l'une des quatre lettres ajoutées que réunit le mot « anaytu » (أ ن ي ت). Il est toujours au rafʿ, sauf s'il est précédé d'une particule du naṣb ou du jazm."},
+        {"ar": "فَالنَّوَاصِبُ عَشَرَةٌ، وَهِيَ: أَنْ، وَلَنْ، وَإِذَنْ، وَكَيْ، وَلَامُ كَيْ، وَلَامُ الجُحُودِ، وَحَتَّى، وَالجَوَابُ بِالفَاءِ، وَالوَاوِ، وَأَوْ.", "fr": "Les particules du naṣb sont dix : an (que), lan (ne… jamais), idhan (alors), kay (afin que), le lām de kay (pour), le lām de la négation (lām al-juḥūd), ḥattā (jusqu'à ce que), et la réponse introduite par le fā', le wāw et aw."},
+        {"ar": "وَالجَوَازِمُ ثَمَانِيَةَ عَشَرَ، وَهِيَ: لَمْ، وَلَمَّا، وَأَلَمْ، وَأَلَمَّا، وَلَامُ الأَمْرِ وَالدُّعَاءِ، وَ«لَا» فِي النَّهْيِ وَالدُّعَاءِ، وَإِنْ، وَمَا، وَمَنْ، وَمَهْمَا، وَإِذْمَا، وَأَيٌّ، وَمَتَى، وَأَيَّانَ، وَأَيْنَ، وَأَنَّى، وَحَيْثُمَا، وَكَيْفَمَا، وَإِذَا فِي الشِّعْرِ خَاصَّةً.", "fr": "Les particules du jazm sont dix-huit : lam (ne… pas), lammā (pas encore), a-lam, a-lammā, le lām de l'ordre et de l'invocation, « lā » de l'interdiction et de l'invocation, in (si), mā, man, mahmā, idhmā, ayy, matā, ayyāna, ayna, annā, ḥaythumā, kayfamā, et idhā, mais seulement en poésie."}
+      ]
+    },
+    {
+      "ar": "بَابُ مَرْفُوعَاتِ الأَسْمَاءِ",
+      "fr": "Les noms au cas sujet (marfūʿ)",
+      "paras": [
+        {"ar": "المَرْفُوعَاتُ سَبْعَةٌ، وَهِيَ: الفَاعِلُ، وَالمَفْعُولُ الَّذِي لَمْ يُسَمَّ فَاعِلُهُ، وَالمُبْتَدَأُ، وَخَبَرُهُ، وَاسْمُ «كَانَ» وَأَخَوَاتِهَا، وَخَبَرُ «إِنَّ» وَأَخَوَاتِهَا، وَالتَّابِعُ لِلْمَرْفُوعِ، وَهُوَ أَرْبَعَةُ أَشْيَاءَ: النَّعْتُ، وَالعَطْفُ، وَالتَّوْكِيدُ، وَالبَدَلُ.", "fr": "Les noms au rafʿ sont sept : l'agent (fāʿil), le complément dont l'agent n'est pas nommé (sujet du passif), le sujet de la phrase nominale (mubtadaʾ), son attribut (khabar), le nom de kāna et de ses sœurs, l'attribut de inna et de ses sœurs, et ce qui suit un mot au rafʿ ; ces suivants sont quatre : l'adjectif, la coordination, la corroboration et l'apposition (badal)."}
+      ]
+    },
+    {
+      "ar": "بَابُ الفَاعِلِ",
+      "fr": "L'agent (al-fāʿil)",
+      "paras": [
+        {"ar": "الفَاعِلُ: هُوَ الاسْمُ المَرْفُوعُ المَذْكُورُ قَبْلَهُ فِعْلُهُ.", "fr": "L'agent est le nom au rafʿ précédé de son verbe."},
+        {"ar": "وَهُوَ عَلَى قِسْمَيْنِ: ظَاهِرٍ، وَمُضْمَرٍ.", "fr": "Il est de deux sortes : apparent (un nom) ou implicite (un pronom)."},
+        {"ar": "فَالظَّاهِرُ نَحْوُ قَوْلِكَ: قَامَ زَيْدٌ، وَيَقُومُ زَيْدٌ، وَقَامَ الزَّيْدَانِ، وَيَقُومُ الزَّيْدَانِ، وَقَامَ الزَّيْدُونَ، وَيَقُومُ الزَّيْدُونَ، وَقَامَ الرِّجَالُ، وَيَقُومُ الرِّجَالُ، وَقَامَتْ هِنْدٌ، وَتَقُومُ هِنْدٌ، وَقَامَتِ الهِنْدَانِ، وَتَقُومُ الهِنْدَانِ، وَقَامَتِ الهِنْدَاتُ، وَتَقُومُ الهِنْدَاتُ، وَقَامَتِ الهُنُودُ، وَتَقُومُ الهُنُودُ، وَقَامَ أَخُوكَ، وَيَقُومُ أَخُوكَ، وَقَامَ غُلَامِي، وَيَقُومُ غُلَامِي، وَمَا أَشْبَهَ ذٰلِكَ.", "fr": "L'agent apparent, comme : Zayd s'est levé, Zayd se lève ; les deux Zayd se sont levés, se lèvent ; les Zayd se sont levés, se lèvent ; les hommes se sont levés, se lèvent ; Hind s'est levée, se lève ; les deux Hind, les Hind (pluriel régulier puis brisé) se sont levées, se lèvent ; ton frère s'est levé, se lève ; mon serviteur s'est levé, se lève ; et ce qui leur ressemble."},
+        {"ar": "وَالمُضْمَرُ اثْنَا عَشَرَ، نَحْوُ قَوْلِكَ: ضَرَبْتُ، وَضَرَبْنَا، وَضَرَبْتَ، وَضَرَبْتِ، وَضَرَبْتُمَا، وَضَرَبْتُمْ، وَضَرَبْتُنَّ، وَضَرَبَ، وَضَرَبَتْ، وَضَرَبَا، وَضَرَبُوا، وَضَرَبْنَ.", "fr": "L'agent pronom a douze formes, comme : j'ai frappé, nous avons frappé, tu as frappé (masc.), tu as frappé (fém.), vous avez frappé (duel), vous avez frappé (masc. pl.), vous avez frappé (fém. pl.), il a frappé, elle a frappé, ils ont frappé (duel), ils ont frappé, elles ont frappé."}
+      ]
+    },
+    {
+      "ar": "بَابُ المَفْعُولِ الَّذِي لَمْ يُسَمَّ فَاعِلُهُ",
+      "fr": "Le complément dont l'agent n'est pas nommé (le passif)",
+      "paras": [
+        {"ar": "وَهُوَ الاسْمُ المَرْفُوعُ الَّذِي لَمْ يُذْكَرْ مَعَهُ فَاعِلُهُ.", "fr": "C'est le nom au rafʿ dont l'agent n'est pas mentionné."},
+        {"ar": "فَإِنْ كَانَ الفِعْلُ مَاضِيًا: ضُمَّ أَوَّلُهُ، وَكُسِرَ مَا قَبْلَ آخِرِهِ. وَإِنْ كَانَ مُضَارِعًا: ضُمَّ أَوَّلُهُ، وَفُتِحَ مَا قَبْلَ آخِرِهِ.", "fr": "Si le verbe est au passé, sa première lettre prend une ḍamma et l'avant-dernière une kasra (ḍuriba). S'il est au présent, la première prend une ḍamma et l'avant-dernière une fatḥa (yuḍrabu)."},
+        {"ar": "وَهُوَ عَلَى قِسْمَيْنِ: ظَاهِرٍ، وَمُضْمَرٍ. فَالظَّاهِرُ نَحْوُ قَوْلِكَ: ضُرِبَ زَيْدٌ، وَيُضْرَبُ زَيْدٌ، وَأُكْرِمَ عَمْرٌو، وَيُكْرَمُ عَمْرٌو.", "fr": "Il est de deux sortes, apparent et pronom. L'apparent, comme : Zayd a été frappé, Zayd est frappé, ʿAmr a été honoré, ʿAmr est honoré."},
+        {"ar": "وَالمُضْمَرُ اثْنَا عَشَرَ، نَحْوُ قَوْلِكَ: ضُرِبْتُ، وَضُرِبْنَا، وَضُرِبْتَ، وَضُرِبْتِ، وَضُرِبْتُمَا، وَضُرِبْتُمْ، وَضُرِبْتُنَّ، وَضُرِبَ، وَضُرِبَتْ، وَضُرِبَا، وَضُرِبُوا، وَضُرِبْنَ.", "fr": "Le pronom a douze formes : j'ai été frappé, nous avons été frappés, tu as été frappé (masc., fém.), vous avez été frappés (duel, masc. pl., fém. pl.), il a été frappé, elle a été frappée, ils ont été frappés (duel, pl.), elles ont été frappées."}
+      ]
+    },
+    {
+      "ar": "بَابُ المُبْتَدَإِ وَالخَبَرِ",
+      "fr": "Le sujet (mubtadaʾ) et l'attribut (khabar)",
+      "paras": [
+        {"ar": "المُبْتَدَأُ: هُوَ الاسْمُ المَرْفُوعُ العَارِي عَنِ العَوَامِلِ اللَّفْظِيَّةِ.", "fr": "Le mubtadaʾ est le nom au rafʿ qu'aucun élément régissant exprimé ne précède."},
+        {"ar": "وَالخَبَرُ: هُوَ الاسْمُ المَرْفُوعُ المُسْنَدُ إِلَيْهِ، نَحْوُ قَوْلِكَ: زَيْدٌ قَائِمٌ، وَالزَّيْدَانِ قَائِمَانِ، وَالزَّيْدُونَ قَائِمُونَ.", "fr": "Le khabar est le nom au rafʿ qui est affirmé du sujet, comme : Zayd est debout, les deux Zayd sont debout, les Zayd sont debout."},
+        {"ar": "وَالمُبْتَدَأُ قِسْمَانِ: ظَاهِرٌ، وَمُضْمَرٌ. فَالظَّاهِرُ مَا تَقَدَّمَ ذِكْرُهُ.", "fr": "Le mubtadaʾ est de deux sortes : apparent et pronom. L'apparent est celui des exemples précédents."},
+        {"ar": "وَالمُضْمَرُ اثْنَا عَشَرَ، وَهِيَ: أَنَا، وَنَحْنُ، وَأَنْتَ، وَأَنْتِ، وَأَنْتُمَا، وَأَنْتُمْ، وَأَنْتُنَّ، وَهُوَ، وَهِيَ، وَهُمَا، وَهُمْ، وَهُنَّ، نَحْوُ قَوْلِكَ: أَنَا قَائِمٌ، وَنَحْنُ قَائِمُونَ، وَمَا أَشْبَهَ ذٰلِكَ.", "fr": "Le pronom a douze formes : anā (je), naḥnu (nous), anta, anti (tu), antumā, antum, antunna (vous), huwa (il), hiya (elle), humā, hum, hunna (ils, elles) ; comme : je suis debout, nous sommes debout, et ce qui leur ressemble."},
+        {"ar": "وَالخَبَرُ قِسْمَانِ: مُفْرَدٌ، وَغَيْرُ مُفْرَدٍ. فَالمُفْرَدُ نَحْوُ قَوْلِكَ: زَيْدٌ قَائِمٌ.", "fr": "Le khabar est de deux sortes : simple (un seul mot) et non simple. Le simple, comme : Zayd est debout."},
+        {"ar": "وَغَيْرُ المُفْرَدِ أَرْبَعَةُ أَشْيَاءَ: الجَارُّ وَالمَجْرُورُ، وَالظَّرْفُ، وَالفِعْلُ مَعَ فَاعِلِهِ، وَالمُبْتَدَأُ مَعَ خَبَرِهِ، نَحْوُ قَوْلِكَ: زَيْدٌ فِي الدَّارِ، وَزَيْدٌ عِنْدَكَ، وَزَيْدٌ قَامَ أَبُوهُ، وَزَيْدٌ جَارِيَتُهُ ذَاهِبَةٌ.", "fr": "Le non simple est de quatre sortes : une préposition et son complément, un complément de lieu ou de temps (ẓarf), un verbe avec son agent, et un sujet avec son attribut ; comme : Zayd est dans la maison, Zayd est chez toi, Zayd, son père s'est levé, Zayd, sa servante s'en va."}
+      ]
+    },
+    {
+      "ar": "بَابُ العَوَامِلِ الدَّاخِلَةِ عَلَى المُبْتَدَإِ وَالخَبَرِ",
+      "fr": "Les éléments qui agissent sur le sujet et l'attribut",
+      "paras": [
+        {"ar": "وَهِيَ ثَلَاثَةُ أَشْيَاءَ: كَانَ وَأَخَوَاتُهَا، وَإِنَّ وَأَخَوَاتُهَا، وَظَنَنْتُ وَأَخَوَاتُهَا.", "fr": "Ils sont de trois sortes : kāna et ses sœurs, inna et ses sœurs, ẓanantu et ses sœurs."},
+        {"ar": "فَأَمَّا كَانَ وَأَخَوَاتُهَا: فَإِنَّهَا تَرْفَعُ الاسْمَ، وَتَنْصِبُ الخَبَرَ، وَهِيَ: كَانَ، وَأَمْسَى، وَأَصْبَحَ، وَأَضْحَى، وَظَلَّ، وَبَاتَ، وَصَارَ، وَلَيْسَ، وَمَا زَالَ، وَمَا انْفَكَّ، وَمَا فَتِئَ، وَمَا بَرِحَ، وَمَا دَامَ، وَمَا تَصَرَّفَ مِنْهَا، نَحْوُ: كَانَ وَيَكُونُ وَكُنْ، وَأَصْبَحَ وَيُصْبِحُ وَأَصْبِحْ، تَقُولُ: كَانَ زَيْدٌ قَائِمًا، وَلَيْسَ عَمْرٌو شَاخِصًا، وَمَا أَشْبَهَ ذٰلِكَ.", "fr": "Kāna et ses sœurs mettent le sujet au rafʿ et l'attribut au naṣb. Ce sont : kāna (être), amsā (devenir le soir), aṣbaḥa (devenir le matin), aḍḥā (devenir dans la matinée), ẓalla (rester le jour), bāta (passer la nuit), ṣāra (devenir), laysa (ne pas être), mā zāla, mā nfakka, mā fati'a, mā bariḥa (ne pas cesser d'être), mā dāma (tant que), ainsi que leurs formes conjuguées, comme kāna, yakūnu, kun, aṣbaḥa, yuṣbiḥu, aṣbiḥ. On dit : « Zayd était debout », « ʿAmr n'est pas parti », et ce qui leur ressemble."},
+        {"ar": "وَأَمَّا إِنَّ وَأَخَوَاتُهَا: فَإِنَّهَا تَنْصِبُ الاسْمَ، وَتَرْفَعُ الخَبَرَ، وَهِيَ: إِنَّ، وَأَنَّ، وَلٰكِنَّ، وَكَأَنَّ، وَلَيْتَ، وَلَعَلَّ، تَقُولُ: إِنَّ زَيْدًا قَائِمٌ، وَلَيْتَ عَمْرًا شَاخِصٌ، وَمَا أَشْبَهَ ذٰلِكَ.", "fr": "Inna et ses sœurs mettent le sujet au naṣb et l'attribut au rafʿ. Ce sont : inna, anna, lākinna, ka-anna, layta et laʿalla. On dit : « Certes Zayd est debout », « Si seulement ʿAmr était parti », et ce qui leur ressemble."},
+        {"ar": "وَمَعْنَى إِنَّ وَأَنَّ لِلتَّوْكِيدِ، وَلٰكِنَّ لِلِاسْتِدْرَاكِ، وَكَأَنَّ لِلتَّشْبِيهِ، وَلَيْتَ لِلتَّمَنِّي، وَلَعَلَّ لِلتَّرَجِّي وَالتَّوَقُّعِ.", "fr": "Inna et anna servent à affirmer avec insistance, lākinna à rectifier (mais), ka-anna à comparer (comme si), layta à souhaiter (si seulement), et laʿalla à espérer ou à s'attendre (peut-être)."},
+        {"ar": "وَأَمَّا ظَنَنْتُ وَأَخَوَاتُهَا: فَإِنَّهَا تَنْصِبُ المُبْتَدَأَ وَالخَبَرَ عَلَى أَنَّهُمَا مَفْعُولَانِ لَهَا، وَهِيَ: ظَنَنْتُ، وَحَسِبْتُ، وَخِلْتُ، وَزَعَمْتُ، وَرَأَيْتُ، وَعَلِمْتُ، وَوَجَدْتُ، وَاتَّخَذْتُ، وَجَعَلْتُ، وَسَمِعْتُ، تَقُولُ: ظَنَنْتُ زَيْدًا قَائِمًا، وَرَأَيْتُ عَمْرًا شَاخِصًا، وَمَا أَشْبَهَ ذٰلِكَ.", "fr": "Ẓanantu et ses sœurs mettent le sujet et l'attribut au naṣb, comme leurs deux compléments. Ce sont : ẓanantu (j'ai pensé), ḥasibtu (j'ai cru), khiltu (je me suis imaginé), zaʿamtu (j'ai prétendu), ra'aytu (j'ai estimé), ʿalimtu (j'ai su), wajadtu (j'ai trouvé), ittakhadhtu (j'ai pris pour), jaʿaltu (j'ai fait de) et samiʿtu (j'ai entendu). On dit : « J'ai pensé que Zayd était debout », « J'ai estimé que ʿAmr était parti », et ce qui leur ressemble."}
+      ]
+    },
+    {
+      "ar": "بَابُ النَّعْتِ",
+      "fr": "L'adjectif (an-naʿt)",
+      "paras": [
+        {"ar": "النَّعْتُ: تَابِعٌ لِلْمَنْعُوتِ فِي رَفْعِهِ، وَنَصْبِهِ، وَخَفْضِهِ، وَتَعْرِيفِهِ، وَتَنْكِيرِهِ، تَقُولُ: قَامَ زَيْدٌ العَاقِلُ، وَرَأَيْتُ زَيْدًا العَاقِلَ، وَمَرَرْتُ بِزَيْدٍ العَاقِلِ.", "fr": "L'adjectif suit le nom qu'il qualifie dans son rafʿ, son naṣb, son khafḍ, sa détermination et son indétermination. On dit : « Zayd le sensé s'est levé », « J'ai vu Zayd le sensé », « Je suis passé près de Zayd le sensé »."},
+        {"ar": "وَالمَعْرِفَةُ خَمْسَةُ أَشْيَاءَ: الاسْمُ المُضْمَرُ، نَحْوُ: أَنَا وَأَنْتَ، وَالاسْمُ العَلَمُ، نَحْوُ: زَيْدٍ وَمَكَّةَ، وَالاسْمُ المُبْهَمُ، نَحْوُ: هٰذَا، وَهٰذِهِ، وَهٰؤُلَاءِ، وَالاسْمُ الَّذِي فِيهِ الأَلِفُ وَاللَّامُ، نَحْوُ: الرَّجُلِ وَالغُلَامِ، وَمَا أُضِيفَ إِلَى وَاحِدٍ مِنْ هٰذِهِ الأَرْبَعَةِ.", "fr": "Les noms déterminés (maʿrifa) sont de cinq sortes : le pronom, comme anā et anta ; le nom propre, comme Zayd et Makka ; le démonstratif, comme hādhā, hādhihi, hā'ulā'i ; le nom portant l'article, comme ar-rajul (l'homme) et al-ghulām (le garçon) ; et le nom annexé à l'un de ces quatre."},
+        {"ar": "وَالنَّكِرَةُ: كُلُّ اسْمٍ شَائِعٍ فِي جِنْسِهِ، لَا يَخْتَصُّ بِهِ وَاحِدٌ دُونَ آخَرَ، وَتَقْرِيبُهُ: كُلُّ مَا صَلَحَ دُخُولُ الأَلِفِ وَاللَّامِ عَلَيْهِ، نَحْوُ: الرَّجُلِ وَالفَرَسِ.", "fr": "Le nom indéterminé (nakira) est tout nom commun à toute son espèce, qui ne désigne pas un individu plutôt qu'un autre. Pour simplifier : c'est tout nom qui peut recevoir l'article, comme rajul (homme) → ar-rajul, faras (cheval) → al-faras."}
+      ]
+    },
+    {
+      "ar": "بَابُ العَطْفِ",
+      "fr": "La coordination (al-ʿaṭf)",
+      "paras": [
+        {"ar": "وَحُرُوفُ العَطْفِ عَشَرَةٌ، وَهِيَ: الوَاوُ، وَالفَاءُ، وَثُمَّ، وَأَوْ، وَأَمْ، وَإِمَّا، وَبَلْ، وَلَا، وَلٰكِنْ، وَحَتَّى فِي بَعْضِ المَوَاضِعِ.", "fr": "Les particules de coordination sont dix : wa (et), fa (puis aussitôt), thumma (puis), aw (ou), am (ou bien, dans la question), immā (soit… soit), bal (mais plutôt), lā (et non), lākin (mais) et ḥattā (jusqu'à, même) dans certains cas."},
+        {"ar": "فَإِنْ عَطَفْتَ بِهَا عَلَى مَرْفُوعٍ رَفَعْتَ، أَوْ عَلَى مَنْصُوبٍ نَصَبْتَ، أَوْ عَلَى مَخْفُوضٍ خَفَضْتَ، أَوْ عَلَى مَجْزُومٍ جَزَمْتَ، تَقُولُ: قَامَ زَيْدٌ وَعَمْرٌو، وَرَأَيْتُ زَيْدًا وَعَمْرًا، وَمَرَرْتُ بِزَيْدٍ وَعَمْرٍو، وَزَيْدٌ لَمْ يَقُمْ وَلَمْ يَقْعُدْ.", "fr": "Si tu coordonnes à un mot au rafʿ, tu mets au rafʿ ; à un mot au naṣb, au naṣb ; au khafḍ, au khafḍ ; au jazm, au jazm. On dit : « Zayd et ʿAmr se sont levés », « J'ai vu Zayd et ʿAmr », « Je suis passé près de Zayd et ʿAmr », « Zayd ne s'est ni levé ni assis »."}
+      ]
+    },
+    {
+      "ar": "بَابُ التَّوْكِيدِ",
+      "fr": "La corroboration (at-tawkīd)",
+      "paras": [
+        {"ar": "التَّوْكِيدُ: تَابِعٌ لِلْمُؤَكَّدِ فِي رَفْعِهِ، وَنَصْبِهِ، وَخَفْضِهِ، وَتَعْرِيفِهِ.", "fr": "La corroboration suit le mot corroboré dans son rafʿ, son naṣb, son khafḍ et sa détermination."},
+        {"ar": "وَيَكُونُ بِأَلْفَاظٍ مَعْلُومَةٍ، وَهِيَ: النَّفْسُ، وَالعَيْنُ، وَكُلٌّ، وَأَجْمَعُ، وَتَوَابِعُ أَجْمَعَ، وَهِيَ: أَكْتَعُ، وَأَبْتَعُ، وَأَبْصَعُ، تَقُولُ: قَامَ زَيْدٌ نَفْسُهُ، وَرَأَيْتُ القَوْمَ كُلَّهُمْ، وَمَرَرْتُ بِالقَوْمِ أَجْمَعِينَ.", "fr": "Elle se fait avec des mots connus : an-nafs (lui-même), al-ʿayn (en personne), kull (tous), ajmaʿ (tout entier) et les mots qui suivent ajmaʿ : aktaʿ, abtaʿ, abṣaʿ. On dit : « Zayd lui-même s'est levé », « J'ai vu les gens, tous », « Je suis passé près des gens, tous ensemble »."}
+      ]
+    },
+    {
+      "ar": "بَابُ البَدَلِ",
+      "fr": "L'apposition (al-badal)",
+      "paras": [
+        {"ar": "إِذَا أُبْدِلَ اسْمٌ مِنِ اسْمٍ، أَوْ فِعْلٌ مِنْ فِعْلٍ، تَبِعَهُ فِي جَمِيعِ إِعْرَابِهِ.", "fr": "Quand un nom est mis en apposition à un nom, ou un verbe à un verbe, il le suit dans toute sa flexion."},
+        {"ar": "وَهُوَ عَلَى أَرْبَعَةِ أَقْسَامٍ: بَدَلُ الشَّيْءِ مِنَ الشَّيْءِ، وَبَدَلُ البَعْضِ مِنَ الكُلِّ، وَبَدَلُ الاشْتِمَالِ، وَبَدَلُ الغَلَطِ، نَحْوُ قَوْلِكَ: قَامَ زَيْدٌ أَخُوكَ، وَأَكَلْتُ الرَّغِيفَ ثُلُثَهُ، وَنَفَعَنِي زَيْدٌ عِلْمُهُ، وَرَأَيْتُ زَيْدًا الفَرَسَ، أَرَدْتَ أَنْ تَقُولَ: الفَرَسَ، فَغَلِطْتَ فَأَبْدَلْتَ زَيْدًا مِنْهُ.", "fr": "Elle est de quatre sortes : l'apposition d'une chose à elle-même, de la partie au tout, de ce qui est contenu, et l'apposition de l'erreur. Comme : « Zayd, ton frère, s'est levé », « J'ai mangé la galette, son tiers », « Zayd m'a été utile, sa science », « J'ai vu Zayd, le cheval » : tu voulais dire « le cheval », tu t'es trompé et tu as remplacé Zayd par lui."}
+      ]
+    },
+    {
+      "ar": "بَابُ مَنْصُوبَاتِ الأَسْمَاءِ",
+      "fr": "Les noms au cas direct (manṣūb)",
+      "paras": [
+        {"ar": "المَنْصُوبَاتُ خَمْسَةَ عَشَرَ، وَهِيَ: المَفْعُولُ بِهِ، وَالمَصْدَرُ، وَظَرْفُ الزَّمَانِ، وَظَرْفُ المَكَانِ، وَالحَالُ، وَالتَّمْيِيزُ، وَالمُسْتَثْنَى، وَاسْمُ «لَا»، وَالمُنَادَى، وَالمَفْعُولُ مِنْ أَجْلِهِ، وَالمَفْعُولُ مَعَهُ، وَخَبَرُ «كَانَ» وَأَخَوَاتِهَا، وَاسْمُ «إِنَّ» وَأَخَوَاتِهَا، وَالتَّابِعُ لِلْمَنْصُوبِ، وَهُوَ أَرْبَعَةُ أَشْيَاءَ: النَّعْتُ، وَالعَطْفُ، وَالتَّوْكِيدُ، وَالبَدَلُ.", "fr": "Les noms au naṣb sont quinze : le complément d'objet, le nom d'action (maṣdar), le complément de temps, le complément de lieu, l'état (ḥāl), la spécification (tamyīz), l'excepté, le nom de « lā », l'appelé (munādā), le complément de cause, le complément d'accompagnement, l'attribut de kāna et de ses sœurs, le nom de inna et de ses sœurs, et ce qui suit un mot au naṣb : l'adjectif, la coordination, la corroboration et l'apposition."}
+      ]
+    },
+    {
+      "ar": "بَابُ المَفْعُولِ بِهِ",
+      "fr": "Le complément d'objet (al-mafʿūl bihi)",
+      "paras": [
+        {"ar": "وَهُوَ الاسْمُ المَنْصُوبُ الَّذِي يَقَعُ بِهِ الفِعْلُ، نَحْوُ: ضَرَبْتُ زَيْدًا، وَرَكِبْتُ الفَرَسَ.", "fr": "C'est le nom au naṣb qui subit l'action, comme : « J'ai frappé Zayd », « J'ai monté le cheval »."},
+        {"ar": "وَهُوَ قِسْمَانِ: ظَاهِرٌ، وَمُضْمَرٌ. فَالظَّاهِرُ مَا تَقَدَّمَ ذِكْرُهُ. وَالمُضْمَرُ قِسْمَانِ: مُتَّصِلٌ، وَمُنْفَصِلٌ.", "fr": "Il est de deux sortes : apparent et pronom. L'apparent est celui des exemples précédents. Le pronom est de deux sortes : suffixé et isolé."},
+        {"ar": "فَالمُتَّصِلُ اثْنَا عَشَرَ، وَهِيَ: ضَرَبَنِي، وَضَرَبَنَا، وَضَرَبَكَ، وَضَرَبَكِ، وَضَرَبَكُمَا، وَضَرَبَكُمْ، وَضَرَبَكُنَّ، وَضَرَبَهُ، وَضَرَبَهَا، وَضَرَبَهُمَا، وَضَرَبَهُمْ، وَضَرَبَهُنَّ.", "fr": "Le suffixé a douze formes : il m'a frappé, il nous a frappés, il t'a frappé (masc.), il t'a frappée (fém.), il vous a frappés (duel, masc. pl., fém. pl.), il l'a frappé, il l'a frappée, il les a frappés (duel, masc. pl., fém. pl.)."},
+        {"ar": "وَالمُنْفَصِلُ اثْنَا عَشَرَ، وَهِيَ: إِيَّايَ، وَإِيَّانَا، وَإِيَّاكَ، وَإِيَّاكِ، وَإِيَّاكُمَا، وَإِيَّاكُمْ، وَإِيَّاكُنَّ، وَإِيَّاهُ، وَإِيَّاهَا، وَإِيَّاهُمَا، وَإِيَّاهُمْ، وَإِيَّاهُنَّ.", "fr": "L'isolé a douze formes : iyyāya (moi), iyyānā (nous), iyyāka, iyyāki (toi), iyyākumā, iyyākum, iyyākunna (vous), iyyāhu (lui), iyyāhā (elle), iyyāhumā, iyyāhum, iyyāhunna (eux, elles). Comme dans : « C'est Toi (Seul) que nous adorons » (iyyāka naʿbudu)."}
+      ]
+    },
+    {
+      "ar": "بَابُ المَصْدَرِ",
+      "fr": "Le nom d'action (al-maṣdar)",
+      "paras": [
+        {"ar": "المَصْدَرُ: هُوَ الاسْمُ المَنْصُوبُ الَّذِي يَجِيءُ ثَالِثًا فِي تَصْرِيفِ الفِعْلِ، نَحْوُ: ضَرَبَ يَضْرِبُ ضَرْبًا.", "fr": "Le maṣdar (employé comme complément) est le nom au naṣb qui vient en troisième position dans la conjugaison du verbe, comme : ḍaraba, yaḍribu, ḍarban (frapper)."},
+        {"ar": "وَهُوَ قِسْمَانِ: لَفْظِيٌّ، وَمَعْنَوِيٌّ. فَإِنْ وَافَقَ لَفْظُهُ لَفْظَ فِعْلِهِ فَهُوَ لَفْظِيٌّ، نَحْوُ: قَتَلْتُهُ قَتْلًا. وَإِنْ وَافَقَ مَعْنَى فِعْلِهِ دُونَ لَفْظِهِ فَهُوَ مَعْنَوِيٌّ، نَحْوُ: جَلَسْتُ قُعُودًا، وَقُمْتُ وُقُوفًا، وَمَا أَشْبَهَ ذٰلِكَ.", "fr": "Il est de deux sortes : verbal et sémantique. S'il a les mêmes lettres que son verbe, il est verbal, comme : qataltuhu qatlan (je l'ai tué, d'une mise à mort). S'il a le même sens sans les mêmes lettres, il est sémantique, comme : jalastu quʿūdan (je me suis assis, d'une assise), qumtu wuqūfan (je me suis levé, d'une station debout), et ce qui leur ressemble."}
+      ]
+    },
+    {
+      "ar": "بَابُ ظَرْفِ الزَّمَانِ وَظَرْفِ المَكَانِ",
+      "fr": "Les compléments de temps et de lieu",
+      "paras": [
+        {"ar": "ظَرْفُ الزَّمَانِ: هُوَ اسْمُ الزَّمَانِ المَنْصُوبُ بِتَقْدِيرِ «فِي»، نَحْوُ: اليَوْمَ، وَاللَّيْلَةَ، وَغُدْوَةً، وَبُكْرَةً، وَسَحَرًا، وَغَدًا، وَعَتَمَةً، وَصَبَاحًا، وَمَسَاءً، وَأَبَدًا، وَأَمَدًا، وَحِينًا، وَمَا أَشْبَهَ ذٰلِكَ.", "fr": "Le complément de temps est un nom de temps au naṣb, où l'on sous-entend « fī » (dans), comme : al-yawma (aujourd'hui), al-laylata (cette nuit), ghudwatan (au petit matin), bukratan (de bon matin), saḥaran (avant l'aube), ghadan (demain), ʿatamatan (à la tombée de la nuit), ṣabāḥan (le matin), masā'an (le soir), abadan (à jamais), amadan (longtemps), ḥīnan (un temps), et ce qui leur ressemble."},
+        {"ar": "وَظَرْفُ المَكَانِ: هُوَ اسْمُ المَكَانِ المَنْصُوبُ بِتَقْدِيرِ «فِي»، نَحْوُ: أَمَامَ، وَخَلْفَ، وَقُدَّامَ، وَوَرَاءَ، وَفَوْقَ، وَتَحْتَ، وَعِنْدَ، وَمَعَ، وَإِزَاءَ، وَحِذَاءَ، وَتِلْقَاءَ، وَهُنَا، وَثَمَّ، وَمَا أَشْبَهَ ذٰلِكَ.", "fr": "Le complément de lieu est un nom de lieu au naṣb, où l'on sous-entend « fī », comme : amāma (devant), khalfa (derrière), quddāma (en face), warā'a (derrière), fawqa (au-dessus), taḥta (en dessous), ʿinda (chez), maʿa (avec), izā'a, ḥidhā'a, tilqā'a (vis-à-vis), hunā (ici), thamma (là-bas), et ce qui leur ressemble."}
+      ]
+    },
+    {
+      "ar": "بَابُ الحَالِ",
+      "fr": "L'état (al-ḥāl)",
+      "paras": [
+        {"ar": "الحَالُ: هُوَ الاسْمُ المَنْصُوبُ المُفَسِّرُ لِمَا انْبَهَمَ مِنَ الهَيْئَاتِ، نَحْوُ قَوْلِكَ: جَاءَ زَيْدٌ رَاكِبًا، وَرَكِبْتُ الفَرَسَ مُسْرَجًا، وَلَقِيتُ عَبْدَ اللهِ رَاكِبًا، وَمَا أَشْبَهَ ذٰلِكَ.", "fr": "Le ḥāl est le nom au naṣb qui précise l'état dans lequel se trouve quelqu'un ou quelque chose, comme : « Zayd est venu à cheval (monté) », « J'ai monté le cheval sellé », « J'ai rencontré ʿAbdullāh à cheval », et ce qui leur ressemble."},
+        {"ar": "وَلَا يَكُونُ الحَالُ إِلَّا نَكِرَةً، وَلَا يَكُونُ إِلَّا بَعْدَ تَمَامِ الكَلَامِ، وَلَا يَكُونُ صَاحِبُهَا إِلَّا مَعْرِفَةً.", "fr": "Le ḥāl est toujours indéterminé, il ne vient qu'après une phrase complète, et celui dont il décrit l'état est toujours déterminé."}
+      ]
+    },
+    {
+      "ar": "بَابُ التَّمْيِيزِ",
+      "fr": "La spécification (at-tamyīz)",
+      "paras": [
+        {"ar": "التَّمْيِيزُ: هُوَ الاسْمُ المَنْصُوبُ المُفَسِّرُ لِمَا انْبَهَمَ مِنَ الذَّوَاتِ، نَحْوُ قَوْلِكَ: تَصَبَّبَ زَيْدٌ عَرَقًا، وَتَفَقَّأَ بَكْرٌ شَحْمًا، وَطَابَ مُحَمَّدٌ نَفْسًا، وَاشْتَرَيْتُ عِشْرِينَ غُلَامًا، وَمَلَكْتُ تِسْعِينَ نَعْجَةً، وَزَيْدٌ أَكْرَمُ مِنْكَ أَبًا، وَأَجْمَلُ مِنْكَ وَجْهًا.", "fr": "Le tamyīz est le nom au naṣb qui précise une chose restée vague, comme : « Zayd ruisselait de sueur », « Bakr éclatait de graisse », « Muḥammad était content d'âme », « J'ai acheté vingt garçons », « J'ai possédé quatre-vingt-dix brebis », « Zayd est plus noble que toi quant au père, et plus beau que toi quant au visage »."},
+        {"ar": "وَلَا يَكُونُ إِلَّا نَكِرَةً، وَلَا يَكُونُ إِلَّا بَعْدَ تَمَامِ الكَلَامِ.", "fr": "Il est toujours indéterminé et ne vient qu'après une phrase complète."}
+      ]
+    },
+    {
+      "ar": "بَابُ الاسْتِثْنَاءِ",
+      "fr": "L'exception (al-istithnāʾ)",
+      "paras": [
+        {"ar": "وَحُرُوفُ الاسْتِثْنَاءِ ثَمَانِيَةٌ، وَهِيَ: إِلَّا، وَغَيْرُ، وَسِوًى، وَسُوًى، وَسَوَاءٌ، وَخَلَا، وَعَدَا، وَحَاشَا.", "fr": "Les mots de l'exception sont huit : illā (sauf), ghayr, siwan, suwan, sawā' (autre que), khalā, ʿadā et ḥāshā (excepté)."},
+        {"ar": "فَالمُسْتَثْنَى بِـ«إِلَّا» يُنْصَبُ إِذَا كَانَ الكَلَامُ تَامًّا مُوجَبًا، نَحْوُ: قَامَ القَوْمُ إِلَّا زَيْدًا، وَخَرَجَ النَّاسُ إِلَّا عَمْرًا.", "fr": "L'excepté par illā est au naṣb si la phrase est complète et affirmative, comme : « Les gens se sont levés, sauf Zayd » (illā Zaydan), « Les gens sont sortis, sauf ʿAmr »."},
+        {"ar": "وَإِنْ كَانَ الكَلَامُ مَنْفِيًّا تَامًّا: جَازَ فِيهِ البَدَلُ وَالنَّصْبُ عَلَى الاسْتِثْنَاءِ، نَحْوُ: مَا قَامَ القَوْمُ إِلَّا زَيْدٌ، وَإِلَّا زَيْدًا.", "fr": "Si la phrase est complète et négative, on peut le traiter en apposition ou le mettre au naṣb comme excepté, comme : « Les gens ne se sont pas levés, sauf Zayd » (illā Zaydun ou illā Zaydan)."},
+        {"ar": "وَإِنْ كَانَ الكَلَامُ نَاقِصًا: كَانَ عَلَى حَسَبِ العَوَامِلِ، نَحْوُ: مَا قَامَ إِلَّا زَيْدٌ، وَمَا ضَرَبْتُ إِلَّا زَيْدًا، وَمَا مَرَرْتُ إِلَّا بِزَيْدٍ.", "fr": "Si la phrase est incomplète (sans le terme général), l'excepté prend le cas que lui donne la phrase, comme : « Seul Zayd s'est levé » (Zaydun), « Je n'ai frappé que Zayd » (Zaydan), « Je ne suis passé que près de Zayd » (bi-Zaydin)."},
+        {"ar": "وَالمُسْتَثْنَى بِـ«غَيْرٍ»، وَ«سِوًى»، وَ«سُوًى»، وَ«سَوَاءٍ» مَجْرُورٌ لَا غَيْرُ.", "fr": "L'excepté après ghayr, siwan, suwan et sawā' est toujours au cas indirect (majrūr)."},
+        {"ar": "وَالمُسْتَثْنَى بِـ«خَلَا»، وَ«عَدَا»، وَ«حَاشَا» يَجُوزُ نَصْبُهُ وَجَرُّهُ، نَحْوُ: قَامَ القَوْمُ خَلَا زَيْدًا وَزَيْدٍ، وَعَدَا عَمْرًا وَعَمْرٍو، وَحَاشَا بَكْرًا وَبَكْرٍ.", "fr": "L'excepté après khalā, ʿadā et ḥāshā peut être au naṣb ou au cas indirect, comme : « Les gens se sont levés, excepté Zayd » (Zaydan ou Zaydin), excepté ʿAmr (ʿAmran ou ʿAmrin), excepté Bakr (Bakran ou Bakrin)."}
+      ]
+    },
+    {
+      "ar": "بَابُ «لَا»",
+      "fr": "La négation « lā » de l'espèce",
+      "paras": [
+        {"ar": "اعْلَمْ أَنَّ «لَا» تَنْصِبُ النَّكِرَاتِ بِغَيْرِ تَنْوِينٍ، إِذَا بَاشَرَتِ النَّكِرَةَ، وَلَمْ تَتَكَرَّرْ «لَا»، نَحْوُ: لَا رَجُلَ فِي الدَّارِ.", "fr": "Sache que « lā » met les noms indéterminés au naṣb, sans tanwīn, lorsqu'elle est directement suivie du nom indéterminé et qu'elle n'est pas répétée, comme : « Il n'y a aucun homme dans la maison » (lā rajula fī d-dār)."},
+        {"ar": "فَإِنْ لَمْ تُبَاشِرْهَا: وَجَبَ الرَّفْعُ، وَوَجَبَ تَكْرَارُ «لَا»، نَحْوُ: لَا فِي الدَّارِ رَجُلٌ وَلَا امْرَأَةٌ.", "fr": "Si elle n'en est pas directement suivie, le rafʿ et la répétition de « lā » sont obligatoires, comme : « Il n'y a dans la maison ni homme ni femme » (lā fī d-dāri rajulun wa lā mra'atun)."},
+        {"ar": "فَإِنْ تَكَرَّرَتْ «لَا» جَازَ إِعْمَالُهَا وَإِلْغَاؤُهَا، فَإِنْ شِئْتَ قُلْتَ: لَا رَجُلَ فِي الدَّارِ وَلَا امْرَأَةَ، وَإِنْ شِئْتَ قُلْتَ: لَا رَجُلٌ فِي الدَّارِ وَلَا امْرَأَةٌ.", "fr": "Si « lā » est répétée, on peut lui donner son effet ou l'annuler. Tu peux dire : lā rajula fī d-dāri wa lā mra'ata (au naṣb), ou : lā rajulun fī d-dāri wa lā mra'atun (au rafʿ)."}
+      ]
+    },
+    {
+      "ar": "بَابُ المُنَادَى",
+      "fr": "L'appelé (al-munādā)",
+      "paras": [
+        {"ar": "المُنَادَى خَمْسَةُ أَنْوَاعٍ: المُفْرَدُ العَلَمُ، وَالنَّكِرَةُ المَقْصُودَةُ، وَالنَّكِرَةُ غَيْرُ المَقْصُودَةِ، وَالمُضَافُ، وَالشَّبِيهُ بِالمُضَافِ.", "fr": "L'appelé (au vocatif) est de cinq sortes : le nom propre simple, l'indéterminé visé (une personne précise), l'indéterminé non visé, l'annexé, et ce qui ressemble à l'annexé."},
+        {"ar": "فَأَمَّا المُفْرَدُ العَلَمُ وَالنَّكِرَةُ المَقْصُودَةُ: فَيُبْنَيَانِ عَلَى الضَّمِّ مِنْ غَيْرِ تَنْوِينٍ، نَحْوُ: يَا زَيْدُ، وَيَا رَجُلُ.", "fr": "Le nom propre simple et l'indéterminé visé prennent une ḍamma fixe, sans tanwīn, comme : yā Zaydu (ô Zayd), yā rajulu (ô homme !)."},
+        {"ar": "وَالثَّلَاثَةُ البَاقِيَةُ مَنْصُوبَةٌ لَا غَيْرُ.", "fr": "Les trois autres sont toujours au naṣb, comme : yā rajulan (ô un homme, quel qu'il soit), yā ʿAbda llāh (ô ʿAbdullāh), yā ṭāliʿan jabalan (ô toi qui gravis une montagne)."}
+      ]
+    },
+    {
+      "ar": "بَابُ المَفْعُولِ مِنْ أَجْلِهِ",
+      "fr": "Le complément de cause (al-mafʿūl min ajlihi)",
+      "paras": [
+        {"ar": "وَهُوَ الاسْمُ المَنْصُوبُ الَّذِي يُذْكَرُ بَيَانًا لِسَبَبِ وُقُوعِ الفِعْلِ، نَحْوُ قَوْلِكَ: قَامَ زَيْدٌ إِجْلَالًا لِعَمْرٍو، وَقَصَدْتُكَ ابْتِغَاءَ مَعْرُوفِكَ.", "fr": "C'est le nom au naṣb mentionné pour expliquer la cause de l'action, comme : « Zayd s'est levé par respect pour ʿAmr », « Je suis venu vers toi en recherchant ta bonté »."}
+      ]
+    },
+    {
+      "ar": "بَابُ المَفْعُولِ مَعَهُ",
+      "fr": "Le complément d'accompagnement (al-mafʿūl maʿahu)",
+      "paras": [
+        {"ar": "وَهُوَ الاسْمُ المَنْصُوبُ الَّذِي يُذْكَرُ لِبَيَانِ مَنْ فُعِلَ مَعَهُ الفِعْلُ، نَحْوُ قَوْلِكَ: جَاءَ الأَمِيرُ وَالجَيْشَ، وَاسْتَوَى المَاءُ وَالخَشَبَةَ.", "fr": "C'est le nom au naṣb, introduit par un wāw signifiant « avec », mentionné pour indiquer avec qui ou avec quoi l'action a eu lieu, comme : « L'émir est venu avec l'armée », « L'eau est montée jusqu'au niveau du poteau »."},
+        {"ar": "وَأَمَّا خَبَرُ «كَانَ» وَأَخَوَاتِهَا، وَاسْمُ «إِنَّ» وَأَخَوَاتِهَا، فَقَدْ تَقَدَّمَ ذِكْرُهُمَا فِي المَرْفُوعَاتِ، وَكَذٰلِكَ التَّوَابِعُ؛ فَقَدْ تَقَدَّمَتْ هُنَاكَ.", "fr": "Quant à l'attribut de kāna et de ses sœurs et au nom de inna et de ses sœurs, ils ont été vus avec les noms au rafʿ, de même que les mots qui suivent (adjectif, coordination, corroboration, apposition)."}
+      ]
+    },
+    {
+      "ar": "بَابُ المَخْفُوضَاتِ مِنَ الأَسْمَاءِ",
+      "fr": "Les noms au cas indirect (makhfūḍ)",
+      "paras": [
+        {"ar": "المَخْفُوضَاتُ ثَلَاثَةُ أَنْوَاعٍ: مَخْفُوضٌ بِالحَرْفِ، وَمَخْفُوضٌ بِالإِضَافَةِ، وَتَابِعٌ لِلْمَخْفُوضِ.", "fr": "Les noms au khafḍ sont de trois sortes : ceux qui le sont par une particule, ceux qui le sont par l'annexion, et ceux qui suivent un mot au khafḍ."},
+        {"ar": "فَأَمَّا المَخْفُوضُ بِالحَرْفِ: فَهُوَ مَا يُخْفَضُ بِمِنْ، وَإِلَى، وَعَنْ، وَعَلَى، وَفِي، وَرُبَّ، وَالبَاءِ، وَالكَافِ، وَاللَّامِ، وَبِحُرُوفِ القَسَمِ، وَهِيَ: الوَاوُ، وَالبَاءُ، وَالتَّاءُ، وَبِوَاوِ رُبَّ، وَبِمُذْ، وَمُنْذُ.", "fr": "Le nom au khafḍ par une particule est celui qui suit min, ilā, ʿan, ʿalā, fī, rubba, le bā', le kāf, le lām, les particules du serment (le wāw, le bā' et le tā'), le wāw de rubba, mudh et mundhu (depuis)."},
+        {"ar": "وَأَمَّا مَا يُخْفَضُ بِالإِضَافَةِ: فَنَحْوُ قَوْلِكَ: غُلَامُ زَيْدٍ، وَهُوَ عَلَى قِسْمَيْنِ: مَا يُقَدَّرُ بِاللَّامِ، وَمَا يُقَدَّرُ بِمِنْ. فَالَّذِي يُقَدَّرُ بِاللَّامِ نَحْوُ: غُلَامُ زَيْدٍ، وَالَّذِي يُقَدَّرُ بِمِنْ نَحْوُ: ثَوْبُ خَزٍّ، وَبَابُ سَاجٍ، وَخَاتَمُ حَدِيدٍ.", "fr": "Le nom au khafḍ par l'annexion, comme : ghulāmu Zaydin (le serviteur de Zayd). L'annexion est de deux sortes : celle où l'on sous-entend « li » (appartenance), comme le serviteur de Zayd ; et celle où l'on sous-entend « min » (matière), comme thawbu khazzin (un vêtement de soie), bābu sājin (une porte en teck), khātamu ḥadīdin (une bague de fer)."},
+        {"ar": "تَمَّ بِحَمْدِ اللهِ.", "fr": "Fin, par la louange d'Allah."}
+      ]
+    }
+  ]
+}

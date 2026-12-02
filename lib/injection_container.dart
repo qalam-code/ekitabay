@@ -14,6 +14,7 @@ import 'features/mushaf_audio/data/reciter_repository.dart';
 import 'features/mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 import 'features/translation/data/translation_repository.dart';
 import 'features/adhkar/data/adhkar_repository.dart';
+import 'features/arabic/data/arabic_content_repository.dart';
 import 'features/arabic/data/arabic_speaker.dart';
 import 'features/adhkar/presentation/adhkar_provider.dart';
 import 'features/hadith/data/hadith_repository.dart';
@@ -82,6 +83,8 @@ Future<void> init() async {
 
   // --- Module Arabe : prononciation par la voix du téléphone ---
   sl.registerLazySingleton(() => ArabicSpeaker());
+  // Leçons et Ājurrūmiyya, téléchargées depuis GitHub (dossier content/arabic).
+  sl.registerLazySingleton(() => ArabicContentRepository());
 
   // --- Configuration du Mushaf (Hafs) ---
   sl.registerLazySingleton(() => RiwayaProvider(

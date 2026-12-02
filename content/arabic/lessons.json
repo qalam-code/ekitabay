@@ -1,0 +1,395 @@
+{
+  "version": 1,
+  "title": "Comprendre l'arabe : naḥw et ṣarf",
+  "credit": "Cours eKitabay, rédigé pour l'application en suivant la progression des cours de l'université de Médine (Durūs al-lugha al-ʿarabiyya). Les explications, exemples et exercices sont propres à eKitabay.",
+  "lessons": [
+    {
+      "id": "l01",
+      "part": "nahw",
+      "title": "Le démonstratif : ceci, cela",
+      "arabic": "اسْمُ الإِشَارَةِ",
+      "goal": "Dire « ceci est… » et « cela est… », au masculin et au féminin.",
+      "blocks": [
+        {"type": "text", "fr": "Pour montrer une chose proche, on dit هٰذَا (hādhā) si le mot est masculin, et هٰذِهِ (hādhihi) s'il est féminin. Pour une chose éloignée, on dit ذٰلِكَ (dhālika) au masculin et تِلْكَ (tilka) au féminin."},
+        {"type": "rule", "fr": "La plupart des mots féminins se terminent par ة (tā' marbūṭa) : سَيَّارَةٌ (voiture), مَدْرَسَةٌ (école). Les autres sont en général masculins : كِتَابٌ (livre), بَيْتٌ (maison)."},
+        {"type": "text", "fr": "La phrase « ceci est un livre » n'a pas de verbe « être » en arabe : هٰذَا كِتَابٌ. Le mot qui suit le démonstratif porte ici le tanwīn (-un) : il est indéfini, « un livre »."},
+        {"type": "examples", "items": [
+          {"ar": "هٰذَا كِتَابٌ", "fr": "Ceci est un livre."},
+          {"ar": "هٰذِهِ سَيَّارَةٌ", "fr": "Ceci est une voiture."},
+          {"ar": "ذٰلِكَ بَيْتٌ", "fr": "Cela est une maison."},
+          {"ar": "تِلْكَ مَدْرَسَةٌ", "fr": "Cela est une école."},
+          {"ar": "مَا هٰذَا؟ هٰذَا قَلَمٌ.", "fr": "Qu'est-ce que c'est ? C'est un stylo."},
+          {"ar": "أَهٰذَا مَسْجِدٌ؟ نَعَمْ، هٰذَا مَسْجِدٌ.", "fr": "Est-ce une mosquée ? Oui, c'est une mosquée."},
+          {"ar": "أَهٰذَا بَيْتٌ؟ لَا، هٰذَا مَسْجِدٌ.", "fr": "Est-ce une maison ? Non, c'est une mosquée."}
+        ]},
+        {"type": "rule", "fr": "مَا (mā) pose la question « qu'est-ce que ? ». أَ placé au début de la phrase en fait une question à laquelle on répond par نَعَمْ (oui) ou لَا (non)."}
+      ],
+      "vocab": [
+        {"ar": "كِتَابٌ", "fr": "livre"},
+        {"ar": "قَلَمٌ", "fr": "stylo, calame"},
+        {"ar": "بَيْتٌ", "fr": "maison"},
+        {"ar": "مَسْجِدٌ", "fr": "mosquée"},
+        {"ar": "سَيَّارَةٌ", "fr": "voiture"},
+        {"ar": "مَدْرَسَةٌ", "fr": "école"},
+        {"ar": "نَعَمْ", "fr": "oui"},
+        {"ar": "لَا", "fr": "non"}
+      ],
+      "quiz": [
+        {"q": "Comment dit-on « ceci est une école » ?", "options": ["هٰذَا مَدْرَسَةٌ", "هٰذِهِ مَدْرَسَةٌ", "ذٰلِكَ مَدْرَسَةٌ"], "answer": 1, "why": "مَدْرَسَةٌ finit par ة : il est féminin, et la chose est proche, donc هٰذِهِ."},
+        {"q": "Que signifie ذٰلِكَ بَيْتٌ ?", "options": ["Ceci est une maison.", "Cela est une maison.", "Est-ce une maison ?"], "answer": 1, "why": "ذٰلِكَ montre une chose éloignée, au masculin."},
+        {"q": "Quel démonstratif va avec سَيَّارَةٌ éloignée ?", "options": ["ذٰلِكَ", "هٰذَا", "تِلْكَ"], "answer": 2, "why": "سَيَّارَةٌ est féminin et éloigné : تِلْكَ."},
+        {"q": "Comment demande-t-on « qu'est-ce que c'est ? »", "options": ["مَا هٰذَا؟", "أَهٰذَا؟", "نَعَمْ هٰذَا"], "answer": 0, "why": "مَا sert à demander ce qu'est une chose."}
+      ]
+    },
+    {
+      "id": "l02",
+      "part": "nahw",
+      "title": "Le nom défini et indéfini",
+      "arabic": "النَّكِرَةُ وَالمَعْرِفَةُ",
+      "goal": "Passer de « un livre » à « le livre », et prononcer l'article correctement.",
+      "blocks": [
+        {"type": "text", "fr": "Un nom indéfini (nakira) porte le tanwīn : كِتَابٌ « un livre ». Pour le rendre défini (maʿrifa), on ajoute l'article الـ (al-) et on retire le tanwīn : الكِتَابُ « le livre ». Un nom ne porte jamais à la fois الـ et le tanwīn."},
+        {"type": "examples", "items": [
+          {"ar": "كِتَابٌ ← الكِتَابُ", "fr": "un livre → le livre"},
+          {"ar": "بَيْتٌ ← البَيْتُ", "fr": "une maison → la maison"},
+          {"ar": "قَمَرٌ ← القَمَرُ", "fr": "une lune → la lune"},
+          {"ar": "شَمْسٌ ← الشَّمْسُ", "fr": "un soleil → le soleil"}
+        ]},
+        {"type": "rule", "fr": "Lettres lunaires : le ل de l'article se prononce (al-qamar). Lettres solaires (ت ث د ذ ر ز س ش ص ض ط ظ ل ن) : le ل ne se prononce pas et la première lettre du nom est doublée par une shadda (ash-shams, an-nūr)."},
+        {"type": "examples", "items": [
+          {"ar": "القَلَمُ", "fr": "al-qalamu — lettre lunaire"},
+          {"ar": "المَسْجِدُ", "fr": "al-masjidu — lettre lunaire"},
+          {"ar": "الشَّمْسُ", "fr": "ash-shamsu — lettre solaire"},
+          {"ar": "النُّورُ", "fr": "an-nūru — lettre solaire"},
+          {"ar": "الرَّجُلُ", "fr": "ar-rajulu — lettre solaire"}
+        ]},
+        {"type": "text", "fr": "Les noms propres (مُحَمَّدٌ, مَكَّةُ) sont définis par eux-mêmes, sans article."}
+      ],
+      "vocab": [
+        {"ar": "الشَّمْسُ", "fr": "le soleil"},
+        {"ar": "القَمَرُ", "fr": "la lune"},
+        {"ar": "النُّورُ", "fr": "la lumière"},
+        {"ar": "الرَّجُلُ", "fr": "l'homme"},
+        {"ar": "البَابُ", "fr": "la porte"},
+        {"ar": "الطَّالِبُ", "fr": "l'étudiant"}
+      ],
+      "quiz": [
+        {"q": "Quelle forme est correcte pour « le livre » ?", "options": ["الكِتَابٌ", "الكِتَابُ", "كِتَابُ"], "answer": 1, "why": "Avec l'article, on retire le tanwīn : الكِتَابُ."},
+        {"q": "Dans الشَّمْسُ, le ل de l'article…", "options": ["se prononce", "ne se prononce pas", "devient un alif"], "answer": 1, "why": "ش est une lettre solaire : on dit ash-shams."},
+        {"q": "Laquelle de ces lettres est lunaire ?", "options": ["ن", "ق", "ر"], "answer": 1, "why": "ق est lunaire : al-qamar."},
+        {"q": "Un nom indéfini se reconnaît…", "options": ["à l'article الـ", "au tanwīn", "à la shadda"], "answer": 1, "why": "Le tanwīn (-un, -an, -in) marque l'indéfini."}
+      ]
+    },
+    {
+      "id": "l03",
+      "part": "nahw",
+      "title": "Les prépositions et le cas indirect",
+      "arabic": "حُرُوفُ الجَرِّ",
+      "goal": "Dire « dans la maison », « sur le bureau » et reconnaître la kasra du cas indirect.",
+      "blocks": [
+        {"type": "text", "fr": "Après une préposition (ḥarf jarr), le nom prend le cas indirect, appelé majrūr (ou makhfūḍ) : sa dernière lettre porte une kasra (-i), ou un tanwīn kasra (-in) s'il est indéfini."},
+        {"type": "table", "head": ["Préposition", "Sens"], "rows": [
+          ["فِي", "dans"],
+          ["عَلَى", "sur"],
+          ["مِنْ", "de, depuis"],
+          ["إِلَى", "vers, à"],
+          ["عَنْ", "au sujet de, loin de"],
+          ["بِـ", "avec, par (collée au mot)"],
+          ["لِـ", "pour, à (collée au mot)"]
+        ]},
+        {"type": "examples", "items": [
+          {"ar": "الكِتَابُ عَلَى المَكْتَبِ.", "fr": "Le livre est sur le bureau."},
+          {"ar": "الطَّالِبُ فِي الفَصْلِ.", "fr": "L'étudiant est dans la classe."},
+          {"ar": "ذَهَبَ مُحَمَّدٌ إِلَى المَسْجِدِ.", "fr": "Muḥammad est allé à la mosquée."},
+          {"ar": "خَرَجَ مِنَ البَيْتِ.", "fr": "Il est sorti de la maison."},
+          {"ar": "كَتَبْتُ بِالقَلَمِ.", "fr": "J'ai écrit avec le stylo."},
+          {"ar": "أَيْنَ الكِتَابُ؟ هُوَ فِي الحَقِيبَةِ.", "fr": "Où est le livre ? Il est dans le sac."}
+        ]},
+        {"type": "rule", "fr": "مِنْ prend une fatḥa devant l'article pour faciliter la liaison : مِنَ البَيْتِ (mina l-bayti)."}
+      ],
+      "vocab": [
+        {"ar": "مَكْتَبٌ", "fr": "bureau"},
+        {"ar": "فَصْلٌ", "fr": "classe"},
+        {"ar": "حَقِيبَةٌ", "fr": "sac, cartable"},
+        {"ar": "أَيْنَ؟", "fr": "où ?"},
+        {"ar": "ذَهَبَ", "fr": "il est allé"},
+        {"ar": "خَرَجَ", "fr": "il est sorti"}
+      ],
+      "quiz": [
+        {"q": "Complétez : الطَّالِبُ فِي …", "options": ["الفَصْلُ", "الفَصْلِ", "الفَصْلَ"], "answer": 1, "why": "Après فِي, le nom est majrūr : kasra, الفَصْلِ."},
+        {"q": "Que signifie عَلَى ?", "options": ["dans", "sur", "vers"], "answer": 1, "why": "عَلَى = sur."},
+        {"q": "Comment dit-on « de la maison » ?", "options": ["مِنَ البَيْتِ", "مِنْ البَيْتُ", "إِلَى البَيْتِ"], "answer": 0, "why": "مِنْ + article devient مِنَ, et le nom prend la kasra."},
+        {"q": "Le cas après une préposition s'appelle…", "options": ["marfūʿ", "manṣūb", "majrūr"], "answer": 2, "why": "On parle de jarr (ou khafḍ) : le nom est majrūr."}
+      ]
+    },
+    {
+      "id": "l04",
+      "part": "nahw",
+      "title": "L'annexion : le livre de Muḥammad",
+      "arabic": "الإِضَافَةُ",
+      "goal": "Exprimer l'appartenance : « le livre de l'étudiant », « la porte de la maison ».",
+      "blocks": [
+        {"type": "text", "fr": "Pour dire « le livre de Muḥammad », on place deux noms côte à côte : كِتَابُ مُحَمَّدٍ. Le premier s'appelle al-muḍāf, le second al-muḍāf ilayhi."},
+        {"type": "rule", "fr": "1) Le premier nom (muḍāf) ne prend ni l'article ni le tanwīn ; il est pourtant défini par le second. 2) Le second nom (muḍāf ilayhi) est toujours majrūr : kasra ou tanwīn kasra."},
+        {"type": "examples", "items": [
+          {"ar": "كِتَابُ مُحَمَّدٍ", "fr": "le livre de Muḥammad"},
+          {"ar": "بَابُ البَيْتِ", "fr": "la porte de la maison"},
+          {"ar": "قَلَمُ الطَّالِبِ", "fr": "le stylo de l'étudiant"},
+          {"ar": "مَسْجِدُ المَدِينَةِ", "fr": "la mosquée de la ville"},
+          {"ar": "بَيْتُ اللهِ", "fr": "la maison d'Allah"},
+          {"ar": "هٰذَا كِتَابُ الأُسْتَاذِ.", "fr": "Ceci est le livre du professeur."}
+        ]},
+        {"type": "text", "fr": "Erreur fréquente : écrire الكِتَابُ مُحَمَّدٍ. L'article est interdit sur le premier nom de l'annexion."}
+      ],
+      "vocab": [
+        {"ar": "أُسْتَاذٌ", "fr": "professeur"},
+        {"ar": "مَدِينَةٌ", "fr": "ville"},
+        {"ar": "اسْمٌ", "fr": "nom"},
+        {"ar": "مِفْتَاحٌ", "fr": "clé"},
+        {"ar": "غُرْفَةٌ", "fr": "chambre, pièce"}
+      ],
+      "quiz": [
+        {"q": "Comment dit-on « la clé de la maison » ?", "options": ["المِفْتَاحُ البَيْتِ", "مِفْتَاحُ البَيْتِ", "مِفْتَاحٌ البَيْتُ"], "answer": 1, "why": "Le premier nom est sans article ni tanwīn, le second est majrūr."},
+        {"q": "Dans قَلَمُ الطَّالِبِ, le mot الطَّالِبِ est…", "options": ["muḍāf", "muḍāf ilayhi", "mubtadaʾ"], "answer": 1, "why": "C'est le second terme de l'annexion : muḍāf ilayhi, au cas majrūr."},
+        {"q": "Quelle voyelle porte le muḍāf ilayhi ?", "options": ["ḍamma", "fatḥa", "kasra"], "answer": 2, "why": "Le muḍāf ilayhi est toujours majrūr."}
+      ]
+    },
+    {
+      "id": "l05",
+      "part": "nahw",
+      "title": "Les pronoms et la phrase nominale",
+      "arabic": "الضَّمَائِرُ وَالجُمْلَةُ الاسْمِيَّةُ",
+      "goal": "Dire « je suis étudiant », « il est grand », et connaître les pronoms isolés.",
+      "blocks": [
+        {"type": "text", "fr": "La phrase nominale (jumla ismiyya) commence par un nom ou un pronom, le sujet (al-mubtadaʾ), suivi de ce qu'on en dit, l'attribut (al-khabar). Les deux sont au cas sujet, marfūʿ (ḍamma). Le verbe « être » au présent n'est pas exprimé."},
+        {"type": "table", "head": ["Pronom", "Sens"], "rows": [
+          ["أَنَا", "je"],
+          ["نَحْنُ", "nous"],
+          ["أَنْتَ", "tu (masculin)"],
+          ["أَنْتِ", "tu (féminin)"],
+          ["أَنْتُمْ", "vous (pluriel)"],
+          ["هُوَ", "il"],
+          ["هِيَ", "elle"],
+          ["هُمْ", "ils"]
+        ]},
+        {"type": "examples", "items": [
+          {"ar": "أَنَا طَالِبٌ.", "fr": "Je suis étudiant."},
+          {"ar": "هُوَ مُدَرِّسٌ.", "fr": "Il est enseignant."},
+          {"ar": "هِيَ طَالِبَةٌ.", "fr": "Elle est étudiante."},
+          {"ar": "البَيْتُ كَبِيرٌ.", "fr": "La maison est grande."},
+          {"ar": "المَسْجِدُ قَرِيبٌ.", "fr": "La mosquée est proche."},
+          {"ar": "نَحْنُ مُسْلِمُونَ.", "fr": "Nous sommes musulmans."}
+        ]},
+        {"type": "rule", "fr": "Le sujet est le plus souvent défini (البَيْتُ) et l'attribut indéfini (كَبِيرٌ). C'est ce qui distingue « la maison est grande » (البَيْتُ كَبِيرٌ) de « la grande maison » (البَيْتُ الكَبِيرُ), que l'on verra avec l'adjectif."}
+      ],
+      "vocab": [
+        {"ar": "طَالِبٌ", "fr": "étudiant"},
+        {"ar": "مُدَرِّسٌ", "fr": "enseignant"},
+        {"ar": "كَبِيرٌ", "fr": "grand"},
+        {"ar": "صَغِيرٌ", "fr": "petit"},
+        {"ar": "قَرِيبٌ", "fr": "proche"},
+        {"ar": "بَعِيدٌ", "fr": "loin"}
+      ],
+      "quiz": [
+        {"q": "Que signifie البَيْتُ صَغِيرٌ ?", "options": ["la petite maison", "La maison est petite.", "une petite maison"], "answer": 1, "why": "Sujet défini + attribut indéfini : c'est une phrase complète."},
+        {"q": "Quel pronom signifie « elle » ?", "options": ["هُوَ", "هِيَ", "أَنْتِ"], "answer": 1, "why": "هِيَ = elle."},
+        {"q": "Dans أَنَا طَالِبٌ, le mot طَالِبٌ est…", "options": ["le mubtadaʾ", "le khabar", "un muḍāf"], "answer": 1, "why": "Il dit ce qu'on affirme du sujet أَنَا : c'est le khabar."},
+        {"q": "Le mubtadaʾ et le khabar sont au cas…", "options": ["marfūʿ", "manṣūb", "majrūr"], "answer": 0, "why": "Tous deux portent la ḍamma (cas sujet)."}
+      ]
+    },
+    {
+      "id": "l06",
+      "part": "nahw",
+      "title": "Les pronoms suffixes : mon livre, ton livre",
+      "arabic": "الضَّمَائِرُ المُتَّصِلَةُ",
+      "goal": "Exprimer la possession avec un pronom collé au nom.",
+      "blocks": [
+        {"type": "text", "fr": "Pour dire « mon livre », on colle un pronom à la fin du nom : كِتَابِي. C'est une annexion : le nom perd l'article et le tanwīn, et le pronom joue le rôle du muḍāf ilayhi."},
+        {"type": "table", "head": ["Forme", "Sens"], "rows": [
+          ["كِتَابِي", "mon livre"],
+          ["كِتَابُكَ", "ton livre (à un homme)"],
+          ["كِتَابُكِ", "ton livre (à une femme)"],
+          ["كِتَابُهُ", "son livre (à lui)"],
+          ["كِتَابُهَا", "son livre (à elle)"],
+          ["كِتَابُنَا", "notre livre"],
+          ["كِتَابُكُمْ", "votre livre"],
+          ["كِتَابُهُمْ", "leur livre"]
+        ]},
+        {"type": "examples", "items": [
+          {"ar": "هٰذَا بَيْتِي.", "fr": "Ceci est ma maison."},
+          {"ar": "أَيْنَ قَلَمُكَ؟", "fr": "Où est ton stylo ?"},
+          {"ar": "اسْمُهُ مُحَمَّدٌ.", "fr": "Son nom est Muḥammad."},
+          {"ar": "اسْمُهَا مَرْيَمُ.", "fr": "Son nom (à elle) est Maryam."},
+          {"ar": "رَبُّنَا اللهُ.", "fr": "Notre Seigneur est Allah."}
+        ]},
+        {"type": "rule", "fr": "Après une kasra ou un yā', les suffixes ـهُ et ـهُمْ deviennent ـهِ et ـهِمْ : فِي بَيْتِهِ (dans sa maison), عَلَيْهِمْ (sur eux)."}
+      ],
+      "vocab": [
+        {"ar": "رَبٌّ", "fr": "seigneur"},
+        {"ar": "أَبٌ", "fr": "père"},
+        {"ar": "أُمٌّ", "fr": "mère"},
+        {"ar": "أَخٌ", "fr": "frère"},
+        {"ar": "أُخْتٌ", "fr": "sœur"},
+        {"ar": "صَدِيقٌ", "fr": "ami"}
+      ],
+      "quiz": [
+        {"q": "Comment dit-on « notre mosquée » ?", "options": ["مَسْجِدِي", "مَسْجِدُنَا", "مَسْجِدُهُمْ"], "answer": 1, "why": "ـنَا = notre."},
+        {"q": "Que signifie أُمُّهَا ?", "options": ["sa mère (à lui)", "sa mère (à elle)", "ma mère"], "answer": 1, "why": "ـهَا renvoie à une femme."},
+        {"q": "Quelle forme est correcte : « dans sa maison » (à lui) ?", "options": ["فِي بَيْتُهُ", "فِي بَيْتِهِ", "فِي البَيْتِهِ"], "answer": 1, "why": "Après فِي, بَيْت est majrūr (kasra), et ـهُ devient ـهِ après la kasra."}
+      ]
+    },
+    {
+      "id": "l07",
+      "part": "nahw",
+      "title": "L'adjectif : la grande maison",
+      "arabic": "النَّعْتُ",
+      "goal": "Accorder l'adjectif avec le nom qu'il décrit.",
+      "blocks": [
+        {"type": "text", "fr": "L'adjectif (an-naʿt) se place après le nom (al-manʿūt) et s'accorde avec lui en tout : le genre (masculin, féminin), la définition (avec ou sans الـ) et le cas (ḍamma, fatḥa, kasra)."},
+        {"type": "examples", "items": [
+          {"ar": "بَيْتٌ كَبِيرٌ", "fr": "une grande maison"},
+          {"ar": "البَيْتُ الكَبِيرُ", "fr": "la grande maison"},
+          {"ar": "سَيَّارَةٌ جَدِيدَةٌ", "fr": "une voiture neuve"},
+          {"ar": "السَّيَّارَةُ الجَدِيدَةُ", "fr": "la voiture neuve"},
+          {"ar": "دَخَلْتُ المَسْجِدَ الكَبِيرَ.", "fr": "Je suis entré dans la grande mosquée."},
+          {"ar": "جَلَسْتُ فِي الغُرْفَةِ الصَّغِيرَةِ.", "fr": "Je me suis assis dans la petite pièce."}
+        ]},
+        {"type": "rule", "fr": "Comparez : البَيْتُ كَبِيرٌ « la maison est grande » (phrase) et البَيْتُ الكَبِيرُ « la grande maison » (groupe nominal). Quand le nom a l'article, l'adjectif le prend aussi."}
+      ],
+      "vocab": [
+        {"ar": "جَدِيدٌ", "fr": "neuf, nouveau"},
+        {"ar": "قَدِيمٌ", "fr": "ancien, vieux"},
+        {"ar": "جَمِيلٌ", "fr": "beau"},
+        {"ar": "طَوِيلٌ", "fr": "long, grand (de taille)"},
+        {"ar": "قَصِيرٌ", "fr": "court, petit (de taille)"},
+        {"ar": "نَظِيفٌ", "fr": "propre"}
+      ],
+      "quiz": [
+        {"q": "Comment dit-on « la belle mosquée » ?", "options": ["المَسْجِدُ جَمِيلٌ", "المَسْجِدُ الجَمِيلُ", "مَسْجِدٌ الجَمِيلُ"], "answer": 1, "why": "Nom et adjectif tous deux définis et au même cas."},
+        {"q": "Que signifie المَسْجِدُ جَمِيلٌ ?", "options": ["la belle mosquée", "La mosquée est belle.", "une belle mosquée"], "answer": 1, "why": "Sujet défini + attribut indéfini : c'est une phrase."},
+        {"q": "Complétez : فِي الغُرْفَةِ …", "options": ["الكَبِيرَةُ", "الكَبِيرَةِ", "كَبِيرَةٍ"], "answer": 1, "why": "L'adjectif suit le nom : féminin, défini et majrūr."}
+      ]
+    },
+    {
+      "id": "l08",
+      "part": "sarf",
+      "title": "La racine et le schème",
+      "arabic": "الجَذْرُ وَالمِيزَانُ الصَّرْفِيُّ",
+      "goal": "Retrouver la racine d'un mot et comprendre les schèmes fāʿil, mafʿūl, mafʿal.",
+      "blocks": [
+        {"type": "text", "fr": "La plupart des mots arabes viennent d'une racine de trois lettres qui porte une idée. La racine ك ت ب porte l'idée d'écrire : كَتَبَ (il a écrit), كِتَابٌ (livre), كَاتِبٌ (écrivain), مَكْتُوبٌ (écrit), مَكْتَبٌ (bureau), مَكْتَبَةٌ (bibliothèque)."},
+        {"type": "rule", "fr": "Les grammairiens mesurent chaque mot avec le modèle ف ع ل (le mīzān) : la 1re lettre de la racine prend la place du ف, la 2e celle du ع, la 3e celle du ل. Ainsi كَاتِبٌ suit le schème فَاعِلٌ, et مَكْتُوبٌ suit مَفْعُولٌ."},
+        {"type": "table", "head": ["Schème", "Sens", "Exemples"], "rows": [
+          ["فَاعِلٌ", "celui qui fait", "كَاتِبٌ، عَالِمٌ، حَافِظٌ"],
+          ["مَفْعُولٌ", "ce qui subit l'action", "مَكْتُوبٌ، مَعْلُومٌ، مَحْفُوظٌ"],
+          ["مَفْعَلٌ", "le lieu de l'action", "مَكْتَبٌ، مَسْجِدٌ، مَدْخَلٌ"],
+          ["فِعَالٌ / فُعُولٌ", "nom d'action (maṣdar) fréquents", "كِتَابٌ، دُخُولٌ، خُرُوجٌ"]
+        ]},
+        {"type": "examples", "items": [
+          {"ar": "عَلِمَ ← عَالِمٌ ← مَعْلُومٌ", "fr": "savoir → savant → connu"},
+          {"ar": "حَفِظَ ← حَافِظٌ ← مَحْفُوظٌ", "fr": "mémoriser → celui qui mémorise → mémorisé, préservé"},
+          {"ar": "سَجَدَ ← سَاجِدٌ ← مَسْجِدٌ", "fr": "se prosterner → qui se prosterne → lieu de prosternation (mosquée)"},
+          {"ar": "دَخَلَ ← دَاخِلٌ ← مَدْخَلٌ", "fr": "entrer → qui entre → entrée"}
+        ]}
+      ],
+      "vocab": [
+        {"ar": "عَالِمٌ", "fr": "savant"},
+        {"ar": "حَافِظٌ", "fr": "celui qui a mémorisé (le Coran)"},
+        {"ar": "مَعْلُومٌ", "fr": "connu"},
+        {"ar": "مَدْخَلٌ", "fr": "entrée"},
+        {"ar": "مَخْرَجٌ", "fr": "sortie"},
+        {"ar": "مَكْتَبَةٌ", "fr": "bibliothèque"}
+      ],
+      "quiz": [
+        {"q": "Quelle est la racine de مَسْجِدٌ ?", "options": ["م س ج", "س ج د", "م ج د"], "answer": 1, "why": "Le م est ajouté par le schème مَفْعَلٌ : la racine est س ج د."},
+        {"q": "Sur quel schème est formé حَافِظٌ ?", "options": ["فَاعِلٌ", "مَفْعُولٌ", "مَفْعَلٌ"], "answer": 0, "why": "حَافِظٌ = celui qui mémorise, schème فَاعِلٌ."},
+        {"q": "Que désigne en général le schème مَفْعُولٌ ?", "options": ["celui qui fait l'action", "ce qui subit l'action", "le lieu de l'action"], "answer": 1, "why": "مَكْتُوبٌ = ce qui est écrit."},
+        {"q": "Quel mot ne vient pas de la racine ك ت ب ?", "options": ["مَكْتَبٌ", "كَاتِبٌ", "مَكْتَلٌ"], "answer": 2, "why": "مَكْتَلٌ (panier) vient de ك ت ل."}
+      ]
+    },
+    {
+      "id": "l09",
+      "part": "sarf",
+      "title": "Le verbe au passé",
+      "arabic": "الفِعْلُ المَاضِي",
+      "goal": "Conjuguer un verbe au passé avec les terminaisons de chaque personne.",
+      "blocks": [
+        {"type": "text", "fr": "Le verbe au passé (al-māḍī) se forme sur la racine avec des terminaisons qui indiquent la personne. La forme de base est la 3e personne du masculin singulier : كَتَبَ « il a écrit ». C'est elle qu'on trouve dans les dictionnaires."},
+        {"type": "table", "head": ["Forme", "Sens"], "rows": [
+          ["كَتَبَ", "il a écrit"],
+          ["كَتَبَتْ", "elle a écrit"],
+          ["كَتَبْتَ", "tu as écrit (masc.)"],
+          ["كَتَبْتِ", "tu as écrit (fém.)"],
+          ["كَتَبْتُ", "j'ai écrit"],
+          ["كَتَبْنَا", "nous avons écrit"],
+          ["كَتَبْتُمْ", "vous avez écrit"],
+          ["كَتَبُوا", "ils ont écrit"]
+        ]},
+        {"type": "rule", "fr": "Attention aux voyelles finales : كَتَبْتُ (j'ai), كَتَبْتَ (tu, homme), كَتَبْتِ (tu, femme). Seule la dernière voyelle change le sens. Dans كَتَبُوا, l'alif final ne se prononce pas."},
+        {"type": "examples", "items": [
+          {"ar": "ذَهَبْتُ إِلَى المَسْجِدِ.", "fr": "Je suis allé à la mosquée."},
+          {"ar": "قَرَأَتْ فَاطِمَةُ القُرْآنَ.", "fr": "Fāṭima a lu le Coran."},
+          {"ar": "هَلْ فَهِمْتَ الدَّرْسَ؟", "fr": "As-tu compris la leçon ?"},
+          {"ar": "حَفِظْنَا سُورَةَ الفَاتِحَةِ.", "fr": "Nous avons mémorisé la sourate al-Fātiḥa."},
+          {"ar": "خَرَجُوا مِنَ المَسْجِدِ.", "fr": "Ils sont sortis de la mosquée."}
+        ]}
+      ],
+      "vocab": [
+        {"ar": "قَرَأَ", "fr": "il a lu"},
+        {"ar": "فَهِمَ", "fr": "il a compris"},
+        {"ar": "حَفِظَ", "fr": "il a mémorisé"},
+        {"ar": "جَلَسَ", "fr": "il s'est assis"},
+        {"ar": "دَرْسٌ", "fr": "leçon"},
+        {"ar": "هَلْ", "fr": "est-ce que ?"}
+      ],
+      "quiz": [
+        {"q": "Comment dit-on « j'ai compris » ?", "options": ["فَهِمْتَ", "فَهِمْتُ", "فَهِمَتْ"], "answer": 1, "why": "ـتُ (avec ḍamma) = je."},
+        {"q": "Que signifie جَلَسَتْ ?", "options": ["elle s'est assise", "tu t'es assis", "je me suis assis"], "answer": 0, "why": "ـَتْ (avec sukūn) = elle."},
+        {"q": "Quelle forme signifie « ils ont lu » ?", "options": ["قَرَأْنَا", "قَرَأْتُمْ", "قَرَؤُوا"], "answer": 2, "why": "ـُوا = ils (on écrit aussi قَرَأُوا)."},
+        {"q": "La forme du dictionnaire d'un verbe est…", "options": ["« je » au passé", "« il » au passé", "l'impératif"], "answer": 1, "why": "On cite le verbe à la 3e personne du masculin singulier du passé."}
+      ]
+    },
+    {
+      "id": "l10",
+      "part": "sarf",
+      "title": "Le verbe au présent et l'impératif",
+      "arabic": "الفِعْلُ المُضَارِعُ وَالأَمْرُ",
+      "goal": "Former le présent avec les préfixes « anaytu » et donner un ordre.",
+      "blocks": [
+        {"type": "text", "fr": "Le présent (al-muḍāriʿ) se forme en ajoutant une lettre au début du verbe. Ces quatre lettres sont réunies dans le mot أَنَيْتُ (anaytu) : أ pour « je », ن pour « nous », ي pour « il / ils », ت pour « tu » et « elle »."},
+        {"type": "table", "head": ["Forme", "Sens"], "rows": [
+          ["أَكْتُبُ", "j'écris"],
+          ["نَكْتُبُ", "nous écrivons"],
+          ["تَكْتُبُ", "tu écris (masc.) / elle écrit"],
+          ["تَكْتُبِينَ", "tu écris (fém.)"],
+          ["يَكْتُبُ", "il écrit"],
+          ["يَكْتُبُونَ", "ils écrivent"],
+          ["تَكْتُبُونَ", "vous écrivez"]
+        ]},
+        {"type": "rule", "fr": "La voyelle du milieu change selon les verbes et s'apprend avec chacun : كَتَبَ ← يَكْتُبُ (u), جَلَسَ ← يَجْلِسُ (i), فَتَحَ ← يَفْتَحُ (a)."},
+        {"type": "text", "fr": "L'impératif (al-amr) se forme à partir du présent : on retire le préfixe, et si la première lettre restante porte un sukūn, on ajoute un alif de liaison. يَكْتُبُ ← اُكْتُبْ (écris !), يَجْلِسُ ← اِجْلِسْ (assieds-toi !), يَفْتَحُ ← اِفْتَحْ (ouvre !)."},
+        {"type": "examples", "items": [
+          {"ar": "أَقْرَأُ القُرْآنَ كُلَّ يَوْمٍ.", "fr": "Je lis le Coran chaque jour."},
+          {"ar": "يَذْهَبُ الطَّالِبُ إِلَى المَدْرَسَةِ.", "fr": "L'étudiant va à l'école."},
+          {"ar": "مَاذَا تَكْتُبُ؟", "fr": "Qu'écris-tu ?"},
+          {"ar": "اِجْلِسْ يَا أَخِي.", "fr": "Assieds-toi, mon frère."},
+          {"ar": "اِفْتَحِ البَابَ.", "fr": "Ouvre la porte."}
+        ]}
+      ],
+      "vocab": [
+        {"ar": "يَذْهَبُ", "fr": "il va"},
+        {"ar": "يَقْرَأُ", "fr": "il lit"},
+        {"ar": "يَفْتَحُ", "fr": "il ouvre"},
+        {"ar": "يَجْلِسُ", "fr": "il s'assoit"},
+        {"ar": "كُلَّ يَوْمٍ", "fr": "chaque jour"},
+        {"ar": "مَاذَا؟", "fr": "que ? quoi ? (avec un verbe)"}
+      ],
+      "quiz": [
+        {"q": "Comment dit-on « nous lisons » ?", "options": ["أَقْرَأُ", "نَقْرَأُ", "يَقْرَأُ"], "answer": 1, "why": "Le préfixe ن = nous."},
+        {"q": "Que signifie تَذْهَبُ ?", "options": ["je vais", "il va", "tu vas / elle va"], "answer": 2, "why": "Le préfixe ت sert pour « tu » et « elle »."},
+        {"q": "Quel est l'impératif de يَكْتُبُ ?", "options": ["اُكْتُبْ", "كَتَبَ", "تَكْتُبُ"], "answer": 0, "why": "On retire ي, on ajoute l'alif de liaison, la fin prend un sukūn."},
+        {"q": "Les quatre préfixes du présent forment le mot…", "options": ["أَنَيْتُ", "سَأَلْتُمُونِيهَا", "فَعَلَ"], "answer": 0, "why": "أ ن ي ت : أَنَيْتُ, comme le dit aussi l'Ājurrūmiyya."}
+      ]
+    }
+  ]
+}

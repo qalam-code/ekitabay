@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../../../injection_container.dart';
 import '../../data/alphabet.dart';
 import '../../data/arabic_speaker.dart';
+import 'arabic_grammar_pages.dart';
 
 const arabicOlive = Color(0xFF5B6B2E);
 const _paper = Color(0xFFFBF8F1);
@@ -122,8 +123,12 @@ class ArabicHomePage extends StatelessWidget {
               Icons.quiz_outlined, const LetterQuizPage()),
           level(4, 'Lire ses premiers mots', '28 mots courants, un par lettre',
               Icons.menu_book_outlined, const WordsPage()),
-          level(5, 'Vocabulaire et grammaire', 'Inspiré du cursus de Médine (Durûs al-lugha)',
-              Icons.school_outlined, null),
+          level(5, 'Comprendre l\'arabe : naḥw et ṣarf',
+              'Leçons de grammaire et de morphologie, à la manière des cours de Médine',
+              Icons.school_outlined, const ArabicLessonsPage()),
+          level(6, 'Grammaire classique : l\'Ājurrūmiyya',
+              'Le texte de référence, vocalisé et traduit, chapitre par chapitre',
+              Icons.history_edu_outlined, const ClassicTextPage()),
         ],
       ),
     );
