@@ -100,7 +100,10 @@ class _ModuleTile extends StatelessWidget {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
               ..showSnackBar(SnackBar(
-                content: Text('Le module ${m.title} arrive bientôt, in shā\' Allāh.',
+                content: Text(
+                    m.maintenance
+                        ? 'Le module ${m.title} est en maintenance. Il revient bientôt, in shā\' Allāh.'
+                        : 'Le module ${m.title} arrive bientôt, in shā\' Allāh.',
                     style: _latin),
               ));
           }
@@ -132,7 +135,7 @@ class _ModuleTile extends StatelessWidget {
                         color: const Color(0xFFF3EFE5),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Text('Bientôt',
+                      child: Text(m.maintenance ? 'En maintenance' : 'Bientôt',
                           style: _latin.copyWith(
                               fontSize: 11, fontWeight: FontWeight.w600, color: _muted)),
                     ),

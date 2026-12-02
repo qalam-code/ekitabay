@@ -19,6 +19,7 @@ class AppModule {
     required this.subtitle,
     required this.color,
     this.builder,
+    this.maintenance = false,
   });
 
   final String id;
@@ -30,8 +31,11 @@ class AppModule {
   /// Page d'entrée du module ; null tant qu'il n'est pas encore disponible.
   final WidgetBuilder? builder;
 
+  /// Module temporairement fermé (affiché « En maintenance »).
+  final bool maintenance;
+
   String get icon => 'assets/branding/modules/$id.png';
-  bool get available => builder != null;
+  bool get available => builder != null && !maintenance;
 }
 
 final appModules = <AppModule>[
@@ -82,6 +86,8 @@ final appModules = <AppModule>[
     subtitle: 'Ḥilyat al-Awliyāʾ d\'Abû Nuʿaym (arabe)',
     color: const Color(0xFF0F6E6E),
     builder: (_) => const SalafHomePage(),
+    // En attente d'une source française autorisée (ex. éditions Tawbah).
+    maintenance: true,
   ),
   AppModule(
     id: 'arabic',
