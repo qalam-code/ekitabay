@@ -77,7 +77,8 @@ class MushafAudioBar extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: latin.copyWith(fontWeight: FontWeight.w600)),
                     Text(subtitle,
-                        maxLines: 1,
+                        // un message d'erreur peut tenir sur deux lignes
+                        maxLines: audio.errorMessage != null ? 2 : 1,
                         overflow: TextOverflow.ellipsis,
                         style: latin.copyWith(
                             fontSize: 12,
