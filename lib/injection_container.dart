@@ -18,6 +18,7 @@ import 'features/arabic/data/arabic_content_repository.dart';
 import 'features/arabic/data/arabic_speaker.dart';
 import 'features/adhkar/presentation/adhkar_provider.dart';
 import 'features/hadith/data/hadith_repository.dart';
+import 'features/hifz/data/recitation_model_repository.dart';
 import 'features/hifz/presentation/hifz_provider.dart';
 import 'features/tajwid/data/tajwid_audio_repository.dart';
 import 'features/tajwid/data/tajwid_repository.dart';
@@ -75,6 +76,8 @@ Future<void> init() async {
   sl.registerLazySingleton(() => HifzProvider(texts: sl()));
 
   // --- Module Tajwid ---
+  // IA de reconnaissance de la récitation (Mémorisation), téléchargée au besoin.
+  sl.registerLazySingleton(() => RecitationModelRepository());
   sl.registerLazySingleton(() => TajwidRepository());
   // Audio des exemples : verset par verset, avec le minutage de chaque mot.
   sl.registerLazySingleton(() => TajwidAudioRepository());

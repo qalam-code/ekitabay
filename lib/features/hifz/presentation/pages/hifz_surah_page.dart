@@ -7,6 +7,7 @@ import '../../../mushaf/data/juz.dart';
 import '../../../mushaf/data/mushaf_repository.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 import '../hifz_provider.dart';
+import 'hifz_recite_page.dart';
 
 const _violet = Color(0xFF4B3B8F);
 const _paper = Color(0xFFFBF8F1);
@@ -151,6 +152,10 @@ class _HifzSurahPageState extends State<HifzSurahPage> {
                   level: _level,
                   playing: audio.currentSerial == serial && audio.hasSession,
                   onListen: () => _audio.playRange(serial, serial, repeat: _repeat),
+                  onRecite: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => HifzRecitePage(surah: surah, ayah: i)),
+                  ),
                 );
               },
             ),
@@ -168,6 +173,7 @@ class _AyahCard extends StatelessWidget {
     required this.level,
     required this.playing,
     required this.onListen,
+    required this.onRecite,
   });
 
   final int ayah;
@@ -175,6 +181,9 @@ class _AyahCard extends StatelessWidget {
   final int level;
   final bool playing;
   final VoidCallback onListen;
+
+  /// Réciter ce verset de mémoire, vérifié par la reconnaissance vocale.
+  final VoidCallback onRecite;
 
   @override
   Widget build(BuildContext context) {
@@ -228,6 +237,11 @@ class _AyahCard extends StatelessWidget {
               icon: Icon(playing ? Icons.graphic_eq_rounded : Icons.play_circle_outline_rounded,
                   color: _violet),
               onPressed: onListen,
+            ),
+            IconButton(
+              tooltip: 'Réciter de mémoire (vérification vocale)',
+              icon: const Icon(Icons.mic_none_rounded, color: _violet),
+              onPressed: onRecite,
             ),
             const Spacer(),
             statusButton(HifzStatus.fresh, Icons.circle_outlined, 'À apprendre', _ink),

@@ -48,6 +48,9 @@ dependencies:
   # Prononciation des lettres et des mots (module Arabe)
   flutter_tts: ^4.2.0
 
+  # Reconnaissance de la récitation, sur le téléphone (module Mémorisation)
+  whisper_cpp_flutter_plus: ^0.5.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
