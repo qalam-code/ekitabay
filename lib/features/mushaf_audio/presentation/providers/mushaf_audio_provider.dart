@@ -276,7 +276,13 @@ class MushafAudioProvider extends ChangeNotifier {
       if (token != null && token != _downloadToken) return;
       _downloading = false;
       _loading = false;
-      _error = 'Téléchargement ou lecture impossible. Vérifiez votre connexion Internet.';
+      final s = e.toString();
+      // Réseau qui intercepte HTTPS (Wi-Fi d'entreprise, pare-feu, antivirus) :
+      // le certificat présenté n'est pas reconnu par le téléphone.
+      _error = s.contains('CERT') || s.contains('Handshake')
+          ? 'Connexion refusée : ce réseau intercepte les échanges sécurisés. '
+              'Essayez un autre Wi-Fi ou les données mobiles.'
+          : 'Téléchargement ou lecture impossible. Vérifiez votre connexion Internet.';
       notifyListeners();
     }
   }
