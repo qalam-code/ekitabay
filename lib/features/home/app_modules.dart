@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../adhkar/presentation/pages/adhkar_home_page.dart';
 import '../hadith/presentation/pages/hadith_list_page.dart';
 import '../mushaf/presentation/pages/surah_list_page.dart';
 
@@ -46,12 +47,13 @@ final appModules = <AppModule>[
     color: const Color(0xFF1F4E79),
     builder: (_) => const HadithListPage(),
   ),
-  const AppModule(
+  AppModule(
     id: 'adhkar',
     title: 'Invocations',
     arabic: 'الأذكار',
-    subtitle: 'Douas et adhkâr du quotidien',
-    color: Color(0xFF7A4E12),
+    subtitle: 'Hisn al-Muslim : douas et adhkâr avec compteur',
+    color: const Color(0xFF7A4E12),
+    builder: (_) => const AdhkarHomePage(),
   ),
   const AppModule(
     id: 'hifz',

@@ -13,6 +13,8 @@ import 'features/mushaf_audio/data/ayah_timing_repository.dart';
 import 'features/mushaf_audio/data/reciter_repository.dart';
 import 'features/mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 import 'features/translation/data/translation_repository.dart';
+import 'features/adhkar/data/adhkar_repository.dart';
+import 'features/adhkar/presentation/adhkar_provider.dart';
 import 'features/hadith/data/hadith_repository.dart';
 import 'features/hadith/presentation/hadith_provider.dart';
 import 'features/tafsir/data/tafsir_repository.dart';
@@ -57,6 +59,10 @@ Future<void> init() async {
   sl.registerLazySingleton(() => HadithRepository());
   sl.registerLazySingleton(() => HadithProvider(repository: sl()));
 
+  // --- Module Invocations (Hisn al-Muslim) ---
+  sl.registerLazySingleton(() => AdhkarRepository());
+  sl.registerLazySingleton(() => AdhkarProvider(repository: sl()));
+
   // --- Configuration du Mushaf (Hafs) ---
   sl.registerLazySingleton(() => RiwayaProvider(
         mushaf: sl(),
@@ -72,4 +78,5 @@ Future<void> init() async {
   await sl<BookmarksProvider>().restore();
   await sl<TafsirProvider>().restore();
   await sl<HadithProvider>().restore();
+  await sl<AdhkarProvider>().restore();
 }

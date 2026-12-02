@@ -1,0 +1,237 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../../data/adhkar_repository.dart';
+import '../adhkar_provider.dart';
+
+const _brown = Color(0xFF7A4E12);
+const _paper = Color(0xFFFBF8F1);
+const _ink = Color(0xFF1E2A24);
+const _muted = Color(0xFF5B6660);
+const _latin = TextStyle(fontFamily: 'Roboto');
+
+/// Un chapitre : une invocation par écran, avec un grand compteur.
+/// Toucher le compteur compte une récitation ; une fois le nombre atteint,
+/// on passe à l'invocation suivante.
+class AdhkarCategoryPage extends StatefulWidget {
+  const AdhkarCategoryPage({super.key, required this.categoryId});
+  final int categoryId;
+
+  @override
+  State<AdhkarCategoryPage> createState() => _AdhkarCategoryPageState();
+}
+
+class _AdhkarCategoryPageState extends State<AdhkarCategoryPage> {
+  final _controller = PageController();
+  final Map<int, int> _done = {}; // index → récitations faites
+  int _index = 0;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _count(AdhkarCategory c) {
+    final item = c.items[_index];
+    final n = (_done[_index] ?? 0);
+    if (n >= item.count) return;
+    setState(() => _done[_index] = n + 1);
+    if (n + 1 >= item.count) {
+      HapticFeedback.mediumImpact();
+      if (_index < c.items.length - 1) {
+        Future.delayed(const Duration(milliseconds: 350), () {
+          if (mounted) {
+            _controller.nextPage(
+                duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
+          }
+        });
+      }
+    } else {
+      HapticFeedback.selectionClick();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.watch<AdhkarProvider>();
+    final c = p.byId(widget.categoryId);
+    if (c == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (c.items.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: Text(c.title, style: _latin)),
+        body: const Center(child: Text('Ce chapitre est vide.', style: _latin)),
+      );
+    }
+
+    final total = c.items.fold<int>(0, (s, d) => s + d.count);
+    final done = [for (var i = 0; i < c.items.length; i++) (_done[i] ?? 0)].fold<int>(0, (a, b) => a + b);
+    final finished = done >= total;
+
+    return Scaffold(
+      backgroundColor: _paper,
+      appBar: AppBar(
+        backgroundColor: _paper,
+        title: Text(c.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: _latin),
+        actions: [
+          IconButton(
+            tooltip: p.isFavorite(c.id) ? 'Retirer des favoris' : 'Ajouter aux favoris',
+            icon: Icon(p.isFavorite(c.id) ? Icons.star_rounded : Icons.star_border_rounded),
+            onPressed: () => p.toggleFavorite(c.id),
+          ),
+          IconButton(
+            tooltip: 'Recommencer',
+            icon: const Icon(Icons.restart_alt_rounded),
+            onPressed: () {
+              setState(_done.clear);
+              _controller.jumpToPage(0);
+            },
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(3),
+                  child: LinearProgressIndicator(
+                    value: total == 0 ? 0 : done / total,
+                    minHeight: 6,
+                    color: _brown,
+                    backgroundColor: const Color(0xFFECE6D8),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  finished
+                      ? 'Terminé, bārak Allāhu fīk.'
+                      : 'Invocation ${_index + 1} / ${c.items.length}',
+                  style: _latin.copyWith(fontSize: 12, color: _muted),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: PageView.builder(
+              controller: _controller,
+              reverse: true, // sens arabe
+              itemCount: c.items.length,
+              onPageChanged: (i) => setState(() => _index = i),
+              itemBuilder: (_, i) => _DhikrView(dhikr: c.items[i], title: c.title),
+            ),
+          ),
+          _Counter(
+            done: _done[_index] ?? 0,
+            count: c.items[_index].count,
+            onTap: () => _count(c),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DhikrView extends StatelessWidget {
+  const _DhikrView({required this.dhikr, required this.title});
+  final Dhikr dhikr;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFECE6D8)),
+          ),
+          child: SelectableText(
+            dhikr.text,
+            textDirection: TextDirection.rtl,
+            textAlign: TextAlign.right,
+            style: const TextStyle(fontSize: 23, height: 1.95, color: Colors.black),
+          ),
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            TextButton.icon(
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: dhikr.text));
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Invocation copiée', style: _latin)));
+              },
+              icon: const Icon(Icons.copy_rounded, size: 18),
+              label: const Text('Copier', style: _latin),
+            ),
+            TextButton.icon(
+              onPressed: () => SharePlus.instance
+                  .share(ShareParams(text: '${dhikr.text}\n\n— Hisn al-Muslim, $title')),
+              icon: const Icon(Icons.share_rounded, size: 18),
+              label: const Text('Partager', style: _latin),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Grand bouton de comptage, facile à toucher sans regarder.
+class _Counter extends StatelessWidget {
+  const _Counter({required this.done, required this.count, required this.onTap});
+  final int done;
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final complete = done >= count;
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+        child: Material(
+          color: complete ? const Color(0xFF2E8A5C) : _brown,
+          borderRadius: BorderRadius.circular(22),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(22),
+            onTap: onTap,
+            child: SizedBox(
+              height: 92,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(complete ? Icons.check_rounded : Icons.touch_app_rounded,
+                      color: Colors.white, size: 30),
+                  const SizedBox(width: 14),
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('$done / $count',
+                          style: _latin.copyWith(
+                              fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white)),
+                      Text(complete ? 'Fait' : 'Toucher pour compter',
+                          style: _latin.copyWith(fontSize: 13, color: Colors.white70)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
