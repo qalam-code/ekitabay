@@ -14,10 +14,14 @@ import '../../../tafsir/presentation/tafsir_provider.dart';
 import '../../../translation/presentation/pages/translation_settings_page.dart';
 import '../../../translation/presentation/providers/translation_provider.dart';
 
-/// Paramètres de l'application : mode de lecture, récitateur, traduction,
-/// surlignages et sources.
+/// Paramètres. Ouverts depuis l'accueil ([global] = true) : seulement les
+/// réglages communs à tous les modules (récitation, espace, sources).
+/// Ouverts depuis le module Coran : aussi lecture, traduction, tafsir,
+/// marque-pages et surlignages.
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({super.key, this.global = false});
+
+  final bool global;
 
   static const _green = Color(0xFF006437);
   static const _latin = TextStyle(fontFamily: 'Roboto');
@@ -60,9 +64,11 @@ class SettingsPage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: const Color(0xFFFBF8F1),
-      appBar: AppBar(title: const Text('Paramètres', style: _latin)),
+      appBar: AppBar(
+          title: Text(global ? 'Paramètres' : 'Paramètres du Coran', style: _latin)),
       body: ListView(
         children: [
+          if (!global) ...[
           _section('Lecture'),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -100,8 +106,9 @@ class SettingsPage extends StatelessWidget {
               style: _latin.copyWith(fontSize: 12, color: Colors.black54),
             ),
           ),
+          ],
 
-          _section('Récitation'),
+          _section(global ? 'Récitation (Coran et Mémorisation)' : 'Récitation'),
           _card([
           ListTile(
             leading: const Icon(Icons.record_voice_over_outlined),
@@ -114,6 +121,7 @@ class SettingsPage extends StatelessWidget {
           const _AudioStorageTile(),
           ]),
 
+          if (!global) ...[
           _section('Traduction'),
           _card([
           ListTile(
@@ -171,15 +179,22 @@ class SettingsPage extends StatelessWidget {
                 context, MaterialPageRoute(builder: (_) => const HighlightsPage())),
           ),
           ]),
+          ],
 
           _section('Sources'),
           _card([
             Padding(
             padding: const EdgeInsets.all(16),
             child: Text(
-              'Mushaf : Mushaf de Médine 1441 H, complexe du roi Fahd pour l\'impression du Noble Coran (riwaya Hafs ʿan ʿĀsim).\n'
-              'Récitations et minutage des versets : mp3quran.net.\n'
-              'Texte arabe et traductions du mode « avec traduction » : alquran.cloud.',
+              global
+                  ? 'Coran : Mushaf de Médine 1441 H (complexe du roi Fahd), récitations mp3quran.net, '
+                      'texte et traductions alquran.cloud, tafsirs tafsir_api.\n'
+                      'Hadith : hadith-api (fawazahmed0).\n'
+                      'Invocations : Hisn al-Muslim de Sa\'îd al-Qahtânî (Adhkar-json).'
+                  : 'Mushaf : Mushaf de Médine 1441 H, complexe du roi Fahd pour l\'impression du Noble Coran (riwaya Hafs ʿan ʿĀsim).\n'
+                      'Récitations et minutage des versets : mp3quran.net.\n'
+                      'Texte arabe et traductions du mode « avec traduction » : alquran.cloud.\n'
+                      'Tafsirs : tafsir_api (spa5k).',
               style: _latin.copyWith(fontSize: 13, color: Colors.black87, height: 1.5),
             ),
           ),

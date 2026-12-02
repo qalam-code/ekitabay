@@ -47,7 +47,7 @@ class HomePage extends StatelessWidget {
                     tooltip: 'Paramètres',
                     icon: const Icon(Icons.settings_outlined, color: _ink),
                     onPressed: () => Navigator.push(
-                        context, MaterialPageRoute(builder: (_) => const SettingsPage())),
+                        context, MaterialPageRoute(builder: (_) => const SettingsPage(global: true))),
                   ),
                 ],
               ),
