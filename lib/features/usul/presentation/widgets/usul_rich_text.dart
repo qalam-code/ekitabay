@@ -5,67 +5,108 @@ const usulVerseColor = Color(0xFF1B6B3A); // vert du Mushaf
 const usulHadithColor = Color(0xFF8A4B12); // brun
 const usulRefColor = Color(0xFF7B8190);
 
-enum _Kind { plain, verse, hadith, term, reference, formula }
-
-class _Segment {
-  const _Segment(this.text, this.kind);
+/// Un morceau de texte dans un paragraphe : ordinaire, court verset, ou hadith.
+class _Span {
+  _Span(this.text, [this.kind = _SpanKind.plain]);
   final String text;
-  final _Kind kind;
+  final _SpanKind kind;
 }
 
-/// Découpe un paragraphe en segments : versets (﴿ ﴾ ou { }), citations
-/// (« », " ", “ ”), références (« [Sourate … : 56] », « Sourate … : 58/22 »)
-/// et formules de respect. Le texte n'est jamais modifié : seule son
-/// apparence change.
-List<_Segment> _segments(String p, {required bool arabic}) {
-  final pattern = RegExp(
-    // 1. versets
-    r'(﴿[^﴾]*﴾|\{[^}]*\})'
-    // 2. références
-    r'|(\[(?:Sourate|S\.|Al-Boukh|Mouslim|Muslim|Rapporté|Sahih)[^\]]*\]'
-    r'|Sourate\s[^:{}«»\[\]]{1,70}?:\s*\d+(?:\s*/\s*\d+)?(?:\s*[-–]\s*\d+)?\.?'
-    r'|\((?:Rapporté|rapporté|Al-Boukh|Mouslim|Muslim|Aboû|Abû|At-Tirm|An-Nasâ|Ibn Mâjah|Aḥmad)[^)]*\))'
-    // 3. formules de respect
-    r"|(\((?:sur lui la paix|paix et salut|que la paix|qu[’']Allah|Exalté|Elevé|Élevé|Gloire)[^)]*\)"
-    r'|صلى الله عليه وسلم|عليه السلام|رضي الله عنهما|رضي الله عنهم|رضي الله عنها|رضي الله عنه'
-    r'|رحمه الله تعالى|رحمه الله|عز وجل|سبحانه وتعالى|ﷺ)'
-    // 4. citations
-    r'|(«[^»]*»|"[^"]*"|“[^”]*”)',
-  );
-  final out = <_Segment>[];
+enum _SpanKind { plain, verse, hadith }
+
+sealed class _Block {}
+
+/// Texte courant (avec les hadiths en brun et les versets courts en vert).
+class _TextBlock extends _Block {
+  _TextBlock(this.spans);
+  final List<_Span> spans;
+}
+
+/// Verset sorti du paragraphe, avec sa référence.
+class _VerseBlock extends _Block {
+  _VerseBlock(this.text, this.reference);
+  String text;
+  final String reference;
+}
+
+final _marks = RegExp(r'(﴿[^﴾]*﴾|\{[^}]*\})|(«[^»]*»|“[^”]*”|"[^"]*")');
+
+/// Référence qui suit un verset : « [Sourate 51 - … : 56] » ou
+/// « Sourate Al-Moujâdalah (La Discussion) : 58/22 ».
+final _reference = RegExp(
+  r'^([\s.,;:]*)'
+  r'(\[(?:Sourate|S\.)[^\]]*\]|Sourate\s[^:{}«»\[\]]{1,70}?:\s*\d+(?:\s*/\s*\d+)?(?:\s*[-–]\s*\d+)?)'
+  r'(\s*[.,;]?)',
+);
+final _punctuation = RegExp(r'^[\s.,;:،؛]*');
+final _onlyPunctuation = RegExp(r'^[\s.,;:،؛]*$');
+
+/// Un verset plus long que quelques mots est présenté à part.
+const _minVerseLetters = 20;
+
+/// Une citation est un hadith ou une parole rapportée si elle est assez longue.
+/// Un bout de récit entre guillemets droits (« " Je répondis : " ») n'en est pas un.
+bool _isHadith(String quote, bool arabic) {
+  final inner = quote.substring(1, quote.length - 1).trim();
+  if (quote.startsWith('"') && inner.endsWith(':')) return false;
+  return inner.length > (arabic ? 20 : 45);
+}
+
+/// Découpe un paragraphe en blocs. Tous les caractères du texte sont gardés,
+/// dans l'ordre : seule la présentation change.
+List<_Block> _blocks(String p, bool arabic) {
+  final out = <_Block>[];
+  var spans = <_Span>[];
   var last = 0;
-  for (final m in pattern.allMatches(p)) {
-    if (m.start > last) out.add(_Segment(p.substring(last, m.start), _Kind.plain));
+
+  void flush() {
+    final text = spans.map((s) => s.text).join();
+    if (text.trim().isEmpty) {
+      spans = [];
+      return;
+    }
+    // Ponctuation seule entre deux versets : elle rejoint le verset précédent.
+    if (_onlyPunctuation.hasMatch(text) && out.isNotEmpty && out.last is _VerseBlock) {
+      (out.last as _VerseBlock).text += text.trimRight();
+    } else {
+      out.add(_TextBlock(spans));
+    }
+    spans = [];
+  }
+
+  for (final m in _marks.allMatches(p)) {
+    if (m.start < last) continue;
+    if (m.start > last) spans.add(_Span(p.substring(last, m.start)));
     final t = m.group(0)!;
-    final kind = m.group(1) != null
-        ? _Kind.verse
-        : m.group(2) != null
-            ? _Kind.reference
-            : m.group(3) != null
-                ? _Kind.formula
-                : _quoteKind(t, arabic);
-    out.add(_Segment(t, kind));
+    if (m.group(1) != null) {
+      final letters = t.replaceAll(RegExp(r'[\s{}()﴿﴾]'), '').length;
+      if (letters >= _minVerseLetters) {
+        flush();
+        final rest = p.substring(m.end);
+        final ref = _reference.firstMatch(rest);
+        if (ref != null) {
+          out.add(_VerseBlock('$t${ref.group(1)!.trimRight()}', '${ref.group(2)}${ref.group(3)}'.trim()));
+          last = m.end + ref.end;
+        } else {
+          final punct = _punctuation.firstMatch(rest)!.group(0)!;
+          out.add(_VerseBlock('$t${punct.trimRight()}', ''));
+          last = m.end + punct.length;
+        }
+        continue;
+      }
+      spans.add(_Span(t, _SpanKind.verse));
+    } else {
+      spans.add(_Span(t, _isHadith(t, arabic) ? _SpanKind.hadith : _SpanKind.plain));
+    }
     last = m.end;
   }
-  if (last < p.length) out.add(_Segment(p.substring(last), _Kind.plain));
+  if (last < p.length) spans.add(_Span(p.substring(last)));
+  flush();
   return out;
 }
 
-/// Citation : hadith ou parole rapportée si elle est assez longue ; un terme
-/// court entre « » est mis en gras ; un bout de récit entre guillemets droits
-/// (« " Je répondis : " », fin d'une citation et début de la suivante) reste
-/// du texte ordinaire.
-_Kind _quoteKind(String t, bool arabic) {
-  final inner = t.substring(1, t.length - 1).trim();
-  final straight = t.startsWith('"');
-  if (straight && (inner.endsWith(':') || inner.endsWith('：'))) return _Kind.plain;
-  if (inner.length > (arabic ? 20 : 45)) return _Kind.hadith;
-  return straight ? _Kind.plain : _Kind.term;
-}
-
-/// Paragraphe mis en forme : versets en vert, hadiths en brun, références et
-/// formules plus discrètes. Un paragraphe fait surtout d'un verset (ou d'un
-/// hadith) est présenté dans un encadré.
+/// Paragraphe d'un livre : les versets sont sortis du texte et encadrés avec
+/// leur référence ; les hadiths et paroles citées sont en brun dans le texte.
 class UsulRichParagraph extends StatelessWidget {
   const UsulRichParagraph({
     super.key,
@@ -82,61 +123,65 @@ class UsulRichParagraph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final segments = _segments(text, arabic: arabic);
+    final dir = arabic ? TextDirection.rtl : TextDirection.ltr;
     final size = style.fontSize ?? 16;
+    final blocks = _blocks(text, arabic);
 
-    TextStyle styleOf(_Kind kind) => switch (kind) {
-          _Kind.plain => style,
-          _Kind.verse => arabic
-              ? style.copyWith(
-                  fontFamily: 'UthmanicHafs', fontSize: size * 1.08, color: usulVerseColor)
-              : style.copyWith(
-                  color: usulVerseColor, fontStyle: FontStyle.italic, fontWeight: FontWeight.w500),
-          _Kind.hadith => style.copyWith(
-              color: usulHadithColor, fontStyle: arabic ? null : FontStyle.italic),
-          _Kind.term => style.copyWith(fontWeight: FontWeight.w600),
-          _Kind.reference => style.copyWith(
-              fontSize: size * 0.8, color: usulRefColor, fontStyle: FontStyle.normal),
-          _Kind.formula => style.copyWith(
-              color: arabic ? usulRefColor : usulRefColor, fontSize: arabic ? null : size * 0.9),
+    TextStyle spanStyle(_SpanKind k) => switch (k) {
+          _SpanKind.plain => style,
+          _SpanKind.verse => style.copyWith(color: usulVerseColor),
+          _SpanKind.hadith => style.copyWith(color: usulHadithColor),
         };
 
-    // Part du paragraphe occupée par les versets / les hadiths.
-    final letters = text.replaceAll(RegExp(r'\s'), '').length.clamp(1, 1 << 30);
-    double share(_Kind k) =>
-        segments
-            .where((s) => s.kind == k)
-            .fold<int>(0, (a, s) => a + s.text.replaceAll(RegExp(r'\s'), '').length) /
-        letters;
-
-    final rich = Text.rich(
-      TextSpan(children: [
-        for (final s in segments) TextSpan(text: s.text, style: styleOf(s.kind)),
-      ]),
-      textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
-      textAlign: textAlign,
-    );
-
-    final Color? block = share(_Kind.verse) >= 0.55
-        ? usulVerseColor
-        : share(_Kind.hadith) >= 0.55
-            ? usulHadithColor
-            : null;
-    if (block == null) return rich;
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-      decoration: BoxDecoration(
-        color: block.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(12),
-        border: BorderDirectional(
-          start: BorderSide(color: block.withValues(alpha: 0.7), width: 3),
-        ),
-      ),
-      child: Directionality(
-        textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
-        child: rich,
-      ),
+    final children = <Widget>[];
+    for (final b in blocks) {
+      if (children.isNotEmpty) children.add(const SizedBox(height: 10));
+      switch (b) {
+        case _TextBlock(:final spans):
+          children.add(Text.rich(
+            TextSpan(children: [
+              for (final s in spans) TextSpan(text: s.text, style: spanStyle(s.kind)),
+            ]),
+            textDirection: dir,
+            textAlign: textAlign,
+          ));
+        case _VerseBlock(:final text, :final reference):
+          children.add(Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+            decoration: BoxDecoration(
+              color: usulVerseColor.withValues(alpha: 0.07),
+              borderRadius: BorderRadius.circular(12),
+              border: BorderDirectional(
+                start: BorderSide(color: usulVerseColor.withValues(alpha: 0.65), width: 3),
+              ),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(
+                text.trim(),
+                textDirection: dir,
+                textAlign: arabic ? TextAlign.center : TextAlign.start,
+                style: arabic
+                    ? style.copyWith(color: usulVerseColor, fontSize: size * 1.05)
+                    : style.copyWith(color: usulVerseColor, fontStyle: FontStyle.italic),
+              ),
+              if (reference.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  reference,
+                  textDirection: dir,
+                  textAlign: TextAlign.end,
+                  style: const TextStyle(
+                      fontFamily: 'Roboto', fontSize: 12, color: usulRefColor, height: 1.3),
+                ),
+              ],
+            ]),
+          ));
+      }
+    }
+    return Directionality(
+      textDirection: dir,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
     );
   }
 }
@@ -161,8 +206,7 @@ class UsulLegend extends StatelessWidget {
       spacing: 14,
       children: [
         item(usulVerseColor, 'Coran'),
-        item(usulHadithColor, 'Hadith, parole citée'),
-        item(usulRefColor, 'Référence'),
+        item(usulHadithColor, 'Hadith, parole rapportée'),
       ],
     );
   }
