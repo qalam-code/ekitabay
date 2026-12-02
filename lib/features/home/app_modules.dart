@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../hadith/presentation/pages/hadith_list_page.dart';
 import '../mushaf/presentation/pages/surah_list_page.dart';
 
 /// Un module d'eKitabay (Coran, Hadith, Invocations, Mémorisation…).
@@ -37,12 +38,13 @@ final appModules = <AppModule>[
     color: const Color(0xFF006437),
     builder: (_) => const SurahListPage(),
   ),
-  const AppModule(
+  AppModule(
     id: 'hadith',
     title: 'Hadith',
     arabic: 'الحديث',
-    subtitle: 'Lire et mémoriser les hadiths',
-    color: Color(0xFF1F4E79),
+    subtitle: 'Les 40 hadiths de Nawawi : lire et mémoriser',
+    color: const Color(0xFF1F4E79),
+    builder: (_) => const HadithListPage(),
   ),
   const AppModule(
     id: 'adhkar',

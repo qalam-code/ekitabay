@@ -1,0 +1,254 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../../data/hadith_repository.dart';
+import '../hadith_provider.dart';
+import '../widgets/masked_text.dart';
+
+const _blue = Color(0xFF1F4E79);
+const _paper = Color(0xFFFBF8F1);
+const _ink = Color(0xFF1E2A24);
+const _muted = Color(0xFF5B6660);
+const _latin = TextStyle(fontFamily: 'Roboto');
+const _arabicStyle = TextStyle(fontSize: 23, height: 1.9, color: Colors.black);
+
+/// Un hadith : lecture, ou mémorisation avec masquage progressif.
+/// On glisse d'un hadith à l'autre.
+class HadithPage extends StatefulWidget {
+  const HadithPage({super.key, required this.initialNumber});
+  final int initialNumber;
+
+  @override
+  State<HadithPage> createState() => _HadithPageState();
+}
+
+class _HadithPageState extends State<HadithPage> {
+  late final PageController _controller = PageController(initialPage: widget.initialNumber - 1);
+  late int _number = widget.initialNumber;
+  bool _memorize = false;
+  int _level = 1;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  String _shareText(HadithProvider p, Hadith h) =>
+      '${h.arabic}\n\n${h.translation}\n\n— ${p.collection.title}, n° ${h.number}';
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.watch<HadithProvider>();
+    final list = p.hadiths ?? const <Hadith>[];
+
+    return Scaffold(
+      backgroundColor: _paper,
+      appBar: AppBar(
+        backgroundColor: _paper,
+        title: Text('Hadith $_number / ${list.length}', style: _latin),
+        actions: [
+          IconButton(
+            tooltip: 'Copier',
+            icon: const Icon(Icons.copy_rounded),
+            onPressed: list.isEmpty
+                ? null
+                : () async {
+                    await Clipboard.setData(ClipboardData(text: _shareText(p, list[_number - 1])));
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Hadith copié', style: _latin)));
+                  },
+          ),
+          IconButton(
+            tooltip: 'Partager',
+            icon: const Icon(Icons.share_rounded),
+            onPressed: list.isEmpty
+                ? null
+                : () => SharePlus.instance.share(ShareParams(
+                    text: _shareText(p, list[_number - 1]),
+                    subject: '${p.collection.title}, n° $_number')),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          // Lire / Mémoriser
+          Container(
+            margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: const Color(0xFFEFEADD),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(children: [
+              _seg('Lire', !_memorize, () => setState(() => _memorize = false)),
+              _seg('Mémoriser', _memorize, () => setState(() => _memorize = true)),
+            ]),
+          ),
+          if (_memorize)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  Text('Masquer', style: _latin.copyWith(fontSize: 13, color: _muted)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: SegmentedButton<int>(
+                      showSelectedIcon: false,
+                      segments: const [
+                        ButtonSegment(value: 0, label: Text('0', style: _latin)),
+                        ButtonSegment(value: 1, label: Text('⅓', style: _latin)),
+                        ButtonSegment(value: 2, label: Text('⅔', style: _latin)),
+                        ButtonSegment(value: 3, label: Text('Tout', style: _latin)),
+                      ],
+                      selected: {_level},
+                      onSelectionChanged: (s) => setState(() => _level = s.first),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          Expanded(
+            child: PageView.builder(
+              controller: _controller,
+              reverse: true, // sens arabe : le suivant à gauche
+              itemCount: list.length,
+              onPageChanged: (i) => setState(() => _number = i + 1),
+              itemBuilder: (_, i) => _HadithView(
+                hadith: list[i],
+                memorize: _memorize,
+                level: _level,
+              ),
+            ),
+          ),
+          if (list.isNotEmpty) _StatusBar(number: _number),
+        ],
+      ),
+    );
+  }
+
+  Widget _seg(String label, bool on, VoidCallback onTap) => Expanded(
+        child: Material(
+          color: on ? Colors.white : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: onTap,
+            child: SizedBox(
+              height: 40,
+              child: Center(
+                child: Text(label,
+                    style: _latin.copyWith(
+                        fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+                        color: on ? _ink : _muted)),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+class _HadithView extends StatelessWidget {
+  const _HadithView({required this.hadith, required this.memorize, required this.level});
+  final Hadith hadith;
+  final bool memorize;
+  final int level;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFECE6D8)),
+          ),
+          child: memorize
+              ? MaskedText(text: hadith.arabic, level: level, style: _arabicStyle)
+              : SelectableText(hadith.arabic,
+                  textDirection: TextDirection.rtl,
+                  textAlign: TextAlign.right,
+                  style: _arabicStyle),
+        ),
+        const SizedBox(height: 14),
+        if (memorize)
+          Theme(
+            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+            child: ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              title: Text('Afficher la traduction',
+                  style: _latin.copyWith(fontSize: 14, color: _blue)),
+              children: [
+                Text(hadith.translation,
+                    style: _latin.copyWith(fontSize: 15, height: 1.55, color: _ink)),
+              ],
+            ),
+          )
+        else
+          SelectableText(hadith.translation,
+              style: _latin.copyWith(fontSize: 16, height: 1.6, color: _ink)),
+        if (memorize)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Text(
+              'Récitez le hadith à voix haute ; touchez un mot masqué pour le voir. '
+              'Augmentez le masquage à mesure que vous progressez.',
+              style: _latin.copyWith(fontSize: 12, color: _muted),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Statut du hadith affiché : à apprendre, en cours, mémorisé.
+class _StatusBar extends StatelessWidget {
+  const _StatusBar({required this.number});
+  final int number;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.watch<HadithProvider>();
+    final status = p.statusOf(number);
+    Widget chip(HifzStatus s, String label, IconData icon) {
+      final on = status == s;
+      return Expanded(
+        child: SizedBox(
+          height: 46,
+          child: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              backgroundColor: on ? _blue : Colors.white,
+              foregroundColor: on ? Colors.white : _ink,
+              side: BorderSide(color: on ? _blue : const Color(0xFFDCD5C6)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+            ),
+            onPressed: () => p.setStatus(number, s),
+            icon: Icon(icon, size: 18),
+            label: Text(label, style: _latin.copyWith(fontSize: 13)),
+          ),
+        ),
+      );
+    }
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+        child: Row(children: [
+          chip(HifzStatus.fresh, 'À apprendre', Icons.circle_outlined),
+          const SizedBox(width: 8),
+          chip(HifzStatus.learning, 'En cours', Icons.timelapse_rounded),
+          const SizedBox(width: 8),
+          chip(HifzStatus.memorized, 'Mémorisé', Icons.check_circle_rounded),
+        ]),
+      ),
+    );
+  }
+}
