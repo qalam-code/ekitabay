@@ -6,6 +6,8 @@ import 'package:share_plus/share_plus.dart';
 import '../../../../injection_container.dart';
 import '../../../bookmarks/bookmarks_provider.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
+import '../../../tafsir/presentation/pages/tafsir_page.dart';
+import '../../../tafsir/presentation/tafsir_provider.dart';
 import '../../../translation/presentation/pages/translation_settings_page.dart';
 import '../../../translation/presentation/providers/translation_provider.dart';
 import '../../data/juz.dart';
@@ -150,7 +152,31 @@ class _VerseSheet extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               _texts(context),
-              const SizedBox(height: 16),
+              const SizedBox(height: 10),
+
+              // Explication du verset (tafsir choisi dans les paramètres).
+              SizedBox(
+                height: 48,
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: _green,
+                    side: const BorderSide(color: Color(0xFFCFE0D4)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  onPressed: () {
+                    final nav = Navigator.of(context);
+                    close();
+                    nav.push(MaterialPageRoute(
+                        builder: (_) => TafsirPage(serial: ref.serial)));
+                  },
+                  icon: const Icon(Icons.menu_book_rounded),
+                  label: Text('Tafsir · ${context.watch<TafsirProvider>().edition.name}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _latin.copyWith(fontWeight: FontWeight.w600)),
+                ),
+              ),
+              const SizedBox(height: 14),
 
               // Quatre grandes actions.
               Row(

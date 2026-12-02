@@ -9,6 +9,8 @@ import '../../../../injection_container.dart';
 import '../../../mushaf_audio/data/audio_cache_repository.dart';
 import '../../../mushaf_audio/presentation/pages/reciter_picker_page.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
+import '../../../tafsir/presentation/pages/tafsir_settings_page.dart';
+import '../../../tafsir/presentation/tafsir_provider.dart';
 import '../../../translation/presentation/pages/translation_settings_page.dart';
 import '../../../translation/presentation/providers/translation_provider.dart';
 
@@ -52,6 +54,7 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final audio = context.watch<MushafAudioProvider>();
     final tr = context.watch<TranslationProvider>();
+    final tafsir = context.watch<TafsirProvider>().edition;
     final highlightCount = context.watch<HighlightsProvider>().highlights.length;
     final bookmarkCount = context.watch<BookmarksProvider>().bookmarks.length;
 
@@ -122,6 +125,18 @@ class SettingsPage extends StatelessWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.push(
                 context, MaterialPageRoute(builder: (_) => const TranslationSettingsPage())),
+          ),
+          ]),
+
+          _section('Tafsir'),
+          _card([
+          ListTile(
+            leading: const Icon(Icons.menu_book_outlined),
+            title: const Text('Tafsir (explication des versets)', style: _latin),
+            subtitle: Text('${tafsir.name} · ${tafsir.languageFr}', style: _latin),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.push(
+                context, MaterialPageRoute(builder: (_) => const TafsirSettingsPage())),
           ),
           ]),
 

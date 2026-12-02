@@ -13,6 +13,8 @@ import 'features/mushaf_audio/data/ayah_timing_repository.dart';
 import 'features/mushaf_audio/data/reciter_repository.dart';
 import 'features/mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 import 'features/translation/data/translation_repository.dart';
+import 'features/tafsir/data/tafsir_repository.dart';
+import 'features/tafsir/presentation/tafsir_provider.dart';
 import 'features/translation/presentation/providers/translation_provider.dart';
 
 final sl = GetIt.instance;
@@ -45,6 +47,10 @@ Future<void> init() async {
   sl.registerLazySingleton(() => TranslationRepository());
   sl.registerLazySingleton(() => TranslationProvider(repository: sl()));
 
+  // --- Tafsir (Ibn Kathir par défaut), téléchargé verset par verset ---
+  sl.registerLazySingleton(() => TafsirRepository());
+  sl.registerLazySingleton(() => TafsirProvider(repository: sl()));
+
   // --- Configuration du Mushaf (Hafs) ---
   sl.registerLazySingleton(() => RiwayaProvider(
         mushaf: sl(),
@@ -58,4 +64,5 @@ Future<void> init() async {
   await sl<TranslationProvider>().restore();
   await sl<MushafAudioProvider>().restoreReciter();
   await sl<BookmarksProvider>().restore();
+  await sl<TafsirProvider>().restore();
 }
