@@ -14,6 +14,7 @@ import 'features/mushaf_audio/data/reciter_repository.dart';
 import 'features/mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 import 'features/translation/data/translation_repository.dart';
 import 'features/adhkar/data/adhkar_repository.dart';
+import 'features/arabic/data/arabic_speaker.dart';
 import 'features/adhkar/presentation/adhkar_provider.dart';
 import 'features/hadith/data/hadith_repository.dart';
 import 'features/hifz/presentation/hifz_provider.dart';
@@ -78,6 +79,9 @@ Future<void> init() async {
   // --- Module Paroles des Salaf (Ḥilyat al-Awliyāʾ) ---
   sl.registerLazySingleton(() => HilyaRepository());
   sl.registerLazySingleton(() => SalafProvider(repository: sl()));
+
+  // --- Module Arabe : prononciation par la voix du téléphone ---
+  sl.registerLazySingleton(() => ArabicSpeaker());
 
   // --- Configuration du Mushaf (Hafs) ---
   sl.registerLazySingleton(() => RiwayaProvider(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../adhkar/presentation/pages/adhkar_home_page.dart';
+import '../arabic/presentation/pages/arabic_home_page.dart';
 import '../hadith/presentation/pages/hadith_library_page.dart';
 import '../hifz/presentation/pages/hifz_home_page.dart';
 import '../salaf/presentation/pages/salaf_home_page.dart';
@@ -82,12 +83,12 @@ final appModules = <AppModule>[
     color: const Color(0xFF0F6E6E),
     builder: (_) => const SalafHomePage(),
   ),
-  // --- À venir ---
-  const AppModule(
+  AppModule(
     id: 'arabic',
     title: 'Arabe',
     arabic: 'العربية',
-    subtitle: 'Apprendre la langue arabe',
-    color: Color(0xFF5B6B2E),
+    subtitle: 'Alphabet, voyelles, premiers mots',
+    color: const Color(0xFF5B6B2E),
+    builder: (_) => const ArabicHomePage(),
   ),
 ];

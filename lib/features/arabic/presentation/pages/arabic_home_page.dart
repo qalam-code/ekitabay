@@ -1,0 +1,431 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../../injection_container.dart';
+import '../../data/alphabet.dart';
+import '../../data/arabic_speaker.dart';
+
+const arabicOlive = Color(0xFF5B6B2E);
+const _paper = Color(0xFFFBF8F1);
+const _ink = Color(0xFF1E2A24);
+const _muted = Color(0xFF5B6660);
+const _latin = TextStyle(fontFamily: 'Roboto');
+
+/// Prononce un texte arabe et prévient si la voix arabe n'est pas installée.
+Future<void> speakArabic(BuildContext context, String text) async {
+  final ok = await sl<ArabicSpeaker>().speak(text);
+  if (!ok && context.mounted) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(
+        content: Text(
+            'Aucune voix arabe sur ce téléphone : installez-la dans Paramètres › '
+            'Synthèse vocale (Text-to-speech).',
+            style: _latin),
+      ));
+  }
+}
+
+/// Module Arabe : alphabet, voyelles, exercices, lecture de mots.
+class ArabicHomePage extends StatelessWidget {
+  const ArabicHomePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget level(int n, String title, String sub, IconData icon, Widget? page) => Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+          child: Material(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: page == null
+                  ? () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text('Bientôt, in shā\' Allāh.', style: _latin)))
+                  : () => Navigator.push(context, MaterialPageRoute(builder: (_) => page)),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFECE6D8)),
+                ),
+                child: Row(children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: page == null ? const Color(0xFFF0EEE6) : const Color(0xFFEEF0E3),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(icon, color: page == null ? Colors.black38 : arabicOlive),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('$n. $title',
+                          style: _latin.copyWith(
+                              fontSize: 15, fontWeight: FontWeight.w700, color: _ink)),
+                      Text(sub, style: _latin.copyWith(fontSize: 12.5, color: _muted)),
+                    ]),
+                  ),
+                  Icon(page == null ? Icons.lock_clock_outlined : Icons.chevron_right,
+                      color: Colors.black38),
+                ]),
+              ),
+            ),
+          ),
+        );
+
+    return Scaffold(
+      backgroundColor: _paper,
+      appBar: AppBar(
+        backgroundColor: _paper,
+        title: Row(children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.asset('assets/branding/modules/arabic.png', width: 32, height: 32),
+          ),
+          const SizedBox(width: 10),
+          const Text('Arabe', style: _latin),
+        ]),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: 24),
+        children: [
+          Container(
+            margin: const EdgeInsets.fromLTRB(20, 4, 20, 14),
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(color: arabicOlive, borderRadius: BorderRadius.circular(20)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                Expanded(
+                  child: Text('Apprendre à lire l\'arabe',
+                      style: _latin.copyWith(
+                          fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
+                ),
+                const Text('العربية', style: TextStyle(fontSize: 20, color: Color(0xFFF3E3B5))),
+              ]),
+              const SizedBox(height: 6),
+              Text('Des lettres à la lecture des mots, pour lire le Coran et comprendre la langue. '
+                  'Touchez un mot ou une lettre pour l\'entendre.',
+                  style: _latin.copyWith(fontSize: 13, color: Colors.white70, height: 1.4)),
+            ]),
+          ),
+          level(1, 'L\'alphabet', 'Les 28 lettres, leurs formes et leur prononciation',
+              Icons.abc_rounded, const AlphabetPage()),
+          level(2, 'Les voyelles et les signes', 'Fatḥa, kasra, ḍamma, sukûn, shadda, tanwîn, madd',
+              Icons.text_fields_rounded, const SignsPage()),
+          level(3, 'Exercice : reconnaître les lettres', 'Quiz sur les lettres et leurs formes',
+              Icons.quiz_outlined, const LetterQuizPage()),
+          level(4, 'Lire ses premiers mots', '28 mots courants, un par lettre',
+              Icons.menu_book_outlined, const WordsPage()),
+          level(5, 'Vocabulaire et grammaire', 'Inspiré du cursus de Médine (Durûs al-lugha)',
+              Icons.school_outlined, null),
+        ],
+      ),
+    );
+  }
+}
+
+/// Niveau 1 : grille des lettres, fiche de chaque lettre.
+class AlphabetPage extends StatelessWidget {
+  const AlphabetPage({super.key});
+
+  void _open(BuildContext context, ArabicLetter l) {
+    speakArabic(context, l.arabicName);
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: Colors.white,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(l.letter, style: const TextStyle(fontSize: 72, color: arabicOlive, height: 1.2)),
+            Text('${l.name} · ${l.arabicName}',
+                style: _latin.copyWith(fontSize: 18, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            Text(l.sound, textAlign: TextAlign.center, style: _latin.copyWith(color: _muted)),
+            const SizedBox(height: 14),
+            Directionality(
+              textDirection: TextDirection.rtl,
+              child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+                for (final f in [
+                  ('Isolée', l.isolated),
+                  ('Début', l.initial),
+                  ('Milieu', l.medial),
+                  ('Fin', l.finalForm),
+                ])
+                  Column(children: [
+                    Text(f.$2, style: const TextStyle(fontSize: 34, height: 1.4)),
+                    Text(f.$1, style: _latin.copyWith(fontSize: 11, color: _muted)),
+                  ]),
+              ]),
+            ),
+            if (!l.connects)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text('Cette lettre ne se lie jamais à la lettre qui la suit.',
+                    style: _latin.copyWith(fontSize: 12, color: Colors.brown)),
+              ),
+            const SizedBox(height: 14),
+            InkWell(
+              onTap: () => speakArabic(ctx, l.word),
+              borderRadius: BorderRadius.circular(14),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF7F4EC),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(children: [
+                  Text(l.word, style: const TextStyle(fontSize: 34, height: 1.5)),
+                  Text('« ${l.wordMeaning} »  ·  toucher pour écouter',
+                      style: _latin.copyWith(fontSize: 12, color: _muted)),
+                ]),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: _paper,
+      appBar: AppBar(backgroundColor: _paper, title: const Text('L\'alphabet', style: _latin)),
+      body: Directionality(
+        textDirection: TextDirection.rtl,
+        child: GridView.count(
+          padding: const EdgeInsets.all(16),
+          crossAxisCount: 4,
+          mainAxisSpacing: 10,
+          crossAxisSpacing: 10,
+          children: [
+            for (final l in arabicAlphabet)
+              Material(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () => _open(context, l),
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Text(l.letter, style: const TextStyle(fontSize: 34, color: _ink, height: 1.3)),
+                    Text(l.name, style: _latin.copyWith(fontSize: 11, color: _muted)),
+                  ]),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Niveau 2 : voyelles et signes.
+class SignsPage extends StatelessWidget {
+  const SignsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: _paper,
+      appBar: AppBar(
+          backgroundColor: _paper, title: const Text('Voyelles et signes', style: _latin)),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        children: [
+          for (final s in arabicSigns)
+            Card(
+              elevation: 0,
+              color: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: Color(0xFFECE6D8)),
+              ),
+              child: ListTile(
+                onTap: () => speakArabic(context, s.example),
+                leading: SizedBox(
+                  width: 56,
+                  child: Center(
+                      child: Text(s.example,
+                          style: const TextStyle(fontSize: 30, color: arabicOlive, height: 1.4))),
+                ),
+                title: Text('${s.name} · « ${s.sound} »',
+                    style: _latin.copyWith(fontWeight: FontWeight.w700)),
+                subtitle: Text(s.explanation, style: _latin),
+                trailing: const Icon(Icons.volume_up_rounded, color: arabicOlive),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Niveau 3 : quiz — on montre une lettre (sous une de ses formes), on choisit son nom.
+class LetterQuizPage extends StatefulWidget {
+  const LetterQuizPage({super.key});
+
+  @override
+  State<LetterQuizPage> createState() => _LetterQuizPageState();
+}
+
+class _LetterQuizPageState extends State<LetterQuizPage> {
+  final _rnd = Random();
+  late ArabicLetter _answer;
+  late String _shown;
+  late List<ArabicLetter> _choices;
+  int _score = 0;
+  int _count = 0;
+  ArabicLetter? _picked;
+
+  @override
+  void initState() {
+    super.initState();
+    _next();
+  }
+
+  void _next() {
+    _answer = arabicAlphabet[_rnd.nextInt(arabicAlphabet.length)];
+    final forms = [_answer.isolated, _answer.initial, _answer.medial, _answer.finalForm];
+    _shown = forms[_rnd.nextInt(forms.length)];
+    final others = [...arabicAlphabet]..remove(_answer)..shuffle(_rnd);
+    _choices = [_answer, ...others.take(3)]..shuffle(_rnd);
+    _picked = null;
+  }
+
+  void _pick(ArabicLetter l) {
+    if (_picked != null) return;
+    setState(() {
+      _picked = l;
+      _count++;
+      if (l == _answer) _score++;
+    });
+    HapticFeedback.selectionClick();
+    Future.delayed(const Duration(milliseconds: 900), () {
+      if (mounted) setState(_next);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: _paper,
+      appBar: AppBar(
+        backgroundColor: _paper,
+        title: const Text('Reconnaître les lettres', style: _latin),
+        actions: [
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.only(right: 16),
+              child: Text('$_score / $_count',
+                  style: _latin.copyWith(fontWeight: FontWeight.w700, color: arabicOlive)),
+            ),
+          ),
+        ],
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(children: [
+          Text('Quelle est cette lettre ?', style: _latin.copyWith(fontSize: 16, color: _muted)),
+          Expanded(
+            child: Center(
+              child: Text(_shown,
+                  textDirection: TextDirection.rtl,
+                  style: const TextStyle(fontSize: 110, color: _ink, height: 1.3)),
+            ),
+          ),
+          GridView.count(
+            shrinkWrap: true,
+            crossAxisCount: 2,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 2.6,
+            physics: const NeverScrollableScrollPhysics(),
+            children: [
+              for (final c in _choices)
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: _picked == null
+                        ? Colors.white
+                        : c == _answer
+                            ? const Color(0xFF2E8A5C)
+                            : c == _picked
+                                ? const Color(0xFFB3261E)
+                                : Colors.white,
+                    foregroundColor:
+                        _picked != null && (c == _answer || c == _picked) ? Colors.white : _ink,
+                    side: const BorderSide(color: Color(0xFFDCD5C6)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  onPressed: () => _pick(c),
+                  child: Text(c.name, style: _latin.copyWith(fontSize: 17, fontWeight: FontWeight.w600)),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Niveau 4 : lire des mots (masquer la traduction pour s'entraîner).
+class WordsPage extends StatefulWidget {
+  const WordsPage({super.key});
+
+  @override
+  State<WordsPage> createState() => _WordsPageState();
+}
+
+class _WordsPageState extends State<WordsPage> {
+  bool _hide = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: _paper,
+      appBar: AppBar(
+        backgroundColor: _paper,
+        title: const Text('Lire ses premiers mots', style: _latin),
+        actions: [
+          IconButton(
+            tooltip: _hide ? 'Afficher le sens' : 'Masquer le sens',
+            icon: Icon(_hide ? Icons.visibility_off_rounded : Icons.visibility_rounded),
+            onPressed: () => setState(() => _hide = !_hide),
+          ),
+        ],
+      ),
+      body: GridView.count(
+        padding: const EdgeInsets.all(16),
+        crossAxisCount: 2,
+        mainAxisSpacing: 10,
+        crossAxisSpacing: 10,
+        childAspectRatio: 1.5,
+        children: [
+          for (final l in arabicAlphabet)
+            Material(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => speakArabic(context, l.word),
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Text(l.word, style: const TextStyle(fontSize: 32, height: 1.5)),
+                  Text(_hide ? '?' : l.wordMeaning,
+                      style: _latin.copyWith(fontSize: 13, color: _muted)),
+                ]),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
