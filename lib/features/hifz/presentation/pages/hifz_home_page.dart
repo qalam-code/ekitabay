@@ -27,7 +27,8 @@ class _HifzHomePageState extends State<HifzHomePage> {
   @override
   void initState() {
     super.initState();
-    context.read<HifzProvider>().ensureText();
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => context.read<HifzProvider>().ensureText());
   }
 
   @override

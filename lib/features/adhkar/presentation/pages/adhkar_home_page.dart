@@ -27,7 +27,7 @@ class _AdhkarHomePageState extends State<AdhkarHomePage> {
   void initState() {
     super.initState();
     final p = context.read<AdhkarProvider>();
-    if (p.categories == null) p.load();
+    if (p.categories == null) WidgetsBinding.instance.addPostFrameCallback((_) => p.load());
   }
 
   void _open(AdhkarCategory c) => Navigator.push(

@@ -5,42 +5,61 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/hadith_repository.dart';
 
-/// Où en est l'apprentissage d'un hadith.
+/// Où en est l'apprentissage d'un hadith (ou d'un verset).
 enum HifzStatus { fresh, learning, memorized }
 
-/// Hadiths du recueil, langue de traduction et progression de mémorisation.
+/// Recueil choisi, langue de traduction et progression de mémorisation.
 class HadithProvider extends ChangeNotifier {
   HadithProvider({required this.repository});
 
   final HadithRepository repository;
 
   static const _langKey = 'hadith_language_v1';
+  static const _bookKey = 'hadith_book_v1';
   static const _progressKey = 'hadith_progress_v1';
 
-  final HadithCollection collection = HadithRepository.nawawi;
   String _language = 'fr';
   String get language => _language;
 
-  List<Hadith>? _hadiths;
-  List<Hadith>? get hadiths => _hadiths;
+  HadithCollection _collection = HadithRepository.byId('nawawi');
+  HadithCollection get collection => _collection;
+
+  /// Dernier recueil ouvert (proposé en « Continuer »).
+  String? _lastId;
+  HadithCollection? get lastCollection => _lastId == null ? null : HadithRepository.byId(_lastId!);
+
+  HadithBook? _book;
+  HadithBook? get book => _book;
+  List<Hadith>? get hadiths => _book?.hadiths;
+
   bool _loading = false;
   bool get isLoading => _loading;
+  int _received = 0;
+  int get receivedBytes => _received;
   String? _error;
   String? get errorMessage => _error;
 
-  /// numéro → statut (clé « nawawi:12 »).
+  /// « recueil:numéro » → statut.
   final Map<String, HifzStatus> _progress = {};
 
-  HifzStatus statusOf(int number) => _progress['${collection.id}:$number'] ?? HifzStatus.fresh;
+  String _key(HadithCollection c, Hadith h) => '${c.id}:${h.label}';
+
+  HifzStatus statusOf(Hadith h) => _progress[_key(_collection, h)] ?? HifzStatus.fresh;
+
+  /// Hadiths mémorisés dans un recueil (même non chargé).
+  int memorizedIn(HadithCollection c) => _progress.entries
+      .where((e) => e.key.startsWith('${c.id}:') && e.value == HifzStatus.memorized)
+      .length;
 
   int get memorizedCount =>
-      _hadiths?.where((h) => statusOf(h.number) == HifzStatus.memorized).length ?? 0;
+      hadiths?.where((h) => statusOf(h) == HifzStatus.memorized).length ?? 0;
   int get learningCount =>
-      _hadiths?.where((h) => statusOf(h.number) == HifzStatus.learning).length ?? 0;
+      hadiths?.where((h) => statusOf(h) == HifzStatus.learning).length ?? 0;
 
   Future<void> restore() async {
     final prefs = await SharedPreferences.getInstance();
     _language = prefs.getString(_langKey) ?? 'fr';
+    _lastId = prefs.getString(_bookKey);
     final raw = prefs.getString(_progressKey);
     if (raw != null) {
       try {
@@ -51,14 +70,24 @@ class HadithProvider extends ChangeNotifier {
     }
   }
 
-  /// Charge le recueil (téléchargé la première fois).
-  Future<void> load() async {
+  /// Ouvre un recueil (téléchargé la première fois).
+  Future<void> open(HadithCollection c) async {
     if (_loading) return;
+    if (_book != null && c.id == _collection.id) return;
+    _collection = c;
+    _book = null;
     _loading = true;
+    _received = 0;
     _error = null;
     notifyListeners();
     try {
-      _hadiths = await repository.hadiths(collection, _language);
+      _book = await repository.book(c, _language, onProgress: (b) {
+        _received = b;
+        notifyListeners();
+      });
+      _lastId = c.id;
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_bookKey, c.id);
     } catch (e) {
       debugPrint('Hadith : $e');
       _error = 'Téléchargement impossible. Vérifiez votre connexion Internet.';
@@ -72,11 +101,13 @@ class HadithProvider extends ChangeNotifier {
     _language = language;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_langKey, language);
-    await load();
+    final c = _collection;
+    _book = null;
+    await open(c);
   }
 
-  Future<void> setStatus(int number, HifzStatus status) async {
-    final key = '${collection.id}:$number';
+  Future<void> setStatus(Hadith h, HifzStatus status) async {
+    final key = _key(_collection, h);
     if (status == HifzStatus.fresh) {
       _progress.remove(key);
     } else {

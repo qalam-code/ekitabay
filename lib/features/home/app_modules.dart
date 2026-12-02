@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../adhkar/presentation/pages/adhkar_home_page.dart';
-import '../hadith/presentation/pages/hadith_list_page.dart';
+import '../hadith/presentation/pages/hadith_library_page.dart';
 import '../hifz/presentation/pages/hifz_home_page.dart';
 import '../mushaf/presentation/pages/surah_list_page.dart';
 
@@ -44,9 +44,9 @@ final appModules = <AppModule>[
     id: 'hadith',
     title: 'Hadith',
     arabic: 'الحديث',
-    subtitle: 'Les 40 hadiths de Nawawi : lire et mémoriser',
+    subtitle: 'Les six livres, le Muwatta, les 40 de Nawawi : lire et mémoriser',
     color: const Color(0xFF1F4E79),
-    builder: (_) => const HadithListPage(),
+    builder: (_) => const HadithLibraryPage(),
   ),
   AppModule(
     id: 'adhkar',

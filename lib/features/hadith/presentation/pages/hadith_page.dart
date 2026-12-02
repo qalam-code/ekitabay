@@ -17,16 +17,19 @@ const _arabicStyle = TextStyle(fontSize: 23, height: 1.9, color: Colors.black);
 /// Un hadith : lecture, ou mémorisation avec masquage progressif.
 /// On glisse d'un hadith à l'autre.
 class HadithPage extends StatefulWidget {
-  const HadithPage({super.key, required this.initialNumber});
-  final int initialNumber;
+  const HadithPage({super.key, required this.hadiths, required this.initialIndex});
+
+  /// Les hadiths entre lesquels on glisse (un livre du recueil, ou tout le recueil).
+  final List<Hadith> hadiths;
+  final int initialIndex;
 
   @override
   State<HadithPage> createState() => _HadithPageState();
 }
 
 class _HadithPageState extends State<HadithPage> {
-  late final PageController _controller = PageController(initialPage: widget.initialNumber - 1);
-  late int _number = widget.initialNumber;
+  late final PageController _controller = PageController(initialPage: widget.initialIndex);
+  late int _index = widget.initialIndex;
   bool _memorize = false;
   int _level = 1;
 
@@ -37,18 +40,20 @@ class _HadithPageState extends State<HadithPage> {
   }
 
   String _shareText(HadithProvider p, Hadith h) =>
-      '${h.arabic}\n\n${h.translation}\n\n— ${p.collection.title}, n° ${h.number}';
+      '${h.arabic}\n\n${h.translation}\n\n— ${p.collection.title}, n° ${h.label}';
 
   @override
   Widget build(BuildContext context) {
     final p = context.watch<HadithProvider>();
-    final list = p.hadiths ?? const <Hadith>[];
+    final list = widget.hadiths;
+    final current = list.isEmpty ? null : list[_index];
 
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(
         backgroundColor: _paper,
-        title: Text('Hadith $_number / ${list.length}', style: _latin),
+        title: Text(current == null ? p.collection.title : '${p.collection.title} · n° ${current.label}',
+            maxLines: 1, overflow: TextOverflow.ellipsis, style: _latin),
         actions: [
           IconButton(
             tooltip: 'Copier',
@@ -56,7 +61,7 @@ class _HadithPageState extends State<HadithPage> {
             onPressed: list.isEmpty
                 ? null
                 : () async {
-                    await Clipboard.setData(ClipboardData(text: _shareText(p, list[_number - 1])));
+                    await Clipboard.setData(ClipboardData(text: _shareText(p, current!)));
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('Hadith copié', style: _latin)));
@@ -68,8 +73,8 @@ class _HadithPageState extends State<HadithPage> {
             onPressed: list.isEmpty
                 ? null
                 : () => SharePlus.instance.share(ShareParams(
-                    text: _shareText(p, list[_number - 1]),
-                    subject: '${p.collection.title}, n° $_number')),
+                    text: _shareText(p, current!),
+                    subject: '${p.collection.title}, n° ${current.label}')),
           ),
         ],
       ),
@@ -116,7 +121,7 @@ class _HadithPageState extends State<HadithPage> {
               controller: _controller,
               reverse: true, // sens arabe : le suivant à gauche
               itemCount: list.length,
-              onPageChanged: (i) => setState(() => _number = i + 1),
+              onPageChanged: (i) => setState(() => _index = i),
               itemBuilder: (_, i) => _HadithView(
                 hadith: list[i],
                 memorize: _memorize,
@@ -124,7 +129,7 @@ class _HadithPageState extends State<HadithPage> {
               ),
             ),
           ),
-          if (list.isNotEmpty) _StatusBar(number: _number),
+          if (current != null) _StatusBar(hadith: current),
         ],
       ),
     );
@@ -193,6 +198,25 @@ class _HadithView extends StatelessWidget {
         else
           SelectableText(hadith.translation,
               style: _latin.copyWith(fontSize: 16, height: 1.6, color: _ink)),
+        if (hadith.grades.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final g in hadith.grades)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE6EEF6),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(g, style: _latin.copyWith(fontSize: 12, color: _blue)),
+                  ),
+              ],
+            ),
+          ),
         if (memorize)
           Padding(
             padding: const EdgeInsets.only(top: 10),
@@ -209,13 +233,13 @@ class _HadithView extends StatelessWidget {
 
 /// Statut du hadith affiché : à apprendre, en cours, mémorisé.
 class _StatusBar extends StatelessWidget {
-  const _StatusBar({required this.number});
-  final int number;
+  const _StatusBar({required this.hadith});
+  final Hadith hadith;
 
   @override
   Widget build(BuildContext context) {
     final p = context.watch<HadithProvider>();
-    final status = p.statusOf(number);
+    final status = p.statusOf(hadith);
     Widget chip(HifzStatus s, String label, IconData icon) {
       final on = status == s;
       return Expanded(
@@ -229,7 +253,7 @@ class _StatusBar extends StatelessWidget {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               padding: const EdgeInsets.symmetric(horizontal: 6),
             ),
-            onPressed: () => p.setStatus(number, s),
+            onPressed: () => p.setStatus(hadith, s),
             icon: Icon(icon, size: 18),
             label: Text(label, style: _latin.copyWith(fontSize: 13)),
           ),
