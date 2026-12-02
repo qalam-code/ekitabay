@@ -118,6 +118,9 @@ class HadithLibraryPage extends StatelessWidget {
                 ),
               ),
             ),
+          _header('Pour commencer', 'Recueils courts, idéals pour mémoriser'),
+          for (final c in HadithRepository.starters)
+            _BookTile(rank: '•', collection: c, onTap: () => _open(context, c)),
           _header('Les six livres (al-Kutub as-Sitta)',
               'Par ordre d\'authenticité selon la majorité des savants du hadith'),
           for (var i = 0; i < HadithRepository.sixBooks.length; i++)

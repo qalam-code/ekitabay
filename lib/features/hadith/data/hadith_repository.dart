@@ -142,15 +142,8 @@ class HadithRepository {
     ),
   ];
 
-  static const others = <HadithCollection>[
-    HadithCollection(
-      id: 'malik',
-      title: 'Al-Muwatta de Malik',
-      arabicTitle: 'موطأ مالك',
-      author: 'Malik ibn Anas (m. 179 H)',
-      size: '≈ 1 900 hadiths',
-      note: 'Le plus ancien grand recueil ; très estimé, il ne fait pas partie des six livres.',
-    ),
+  /// Recueils courts pour commencer, proposés en tête de la bibliothèque.
+  static const starters = <HadithCollection>[
     HadithCollection(
       id: 'nawawi',
       title: 'Les 40 hadiths de Nawawi',
@@ -169,10 +162,21 @@ class HadithRepository {
     ),
   ];
 
-  static const all = [...sixBooks, ...others];
+  static const others = <HadithCollection>[
+    HadithCollection(
+      id: 'malik',
+      title: 'Al-Muwatta de Malik',
+      arabicTitle: 'موطأ مالك',
+      author: 'Malik ibn Anas (m. 179 H)',
+      size: '≈ 1 900 hadiths',
+      note: 'Le plus ancien grand recueil ; très estimé, il ne fait pas partie des six livres.',
+    ),
+  ];
+
+  static const all = [...starters, ...sixBooks, ...others];
 
   static HadithCollection byId(String id) =>
-      all.firstWhere((c) => c.id == id, orElse: () => all[7]);
+      all.firstWhere((c) => c.id == id, orElse: () => starters.first);
 
   Future<File> _file(String edition) async {
     final support = await getApplicationSupportDirectory();
