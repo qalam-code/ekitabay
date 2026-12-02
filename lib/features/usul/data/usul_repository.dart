@@ -173,7 +173,7 @@ class UsulRepository {
   }
 
   Future<bool> isDownloaded(UsulText text, UsulLang lang) async =>
-      _memory.containsKey('${text.id}-${lang.name}') || (await _file(text, lang)).exists();
+      _memory.containsKey('${text.id}-${lang.name}') || await (await _file(text, lang)).exists();
 
   Future<List<UsulSection>> sections(
     UsulText text,
