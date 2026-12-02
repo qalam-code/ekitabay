@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../data/usul_repository.dart';
 import '../usul_provider.dart';
+import '../widgets/usul_rich_text.dart';
 import 'usul_home_page.dart';
 
 /// Lecture d'une épître, chapitre par chapitre (glisser pour passer au suivant).
@@ -195,6 +196,8 @@ class _SectionView extends StatelessWidget {
           textAlign: TextAlign.center,
           style: heading.copyWith(fontSize: heading.fontSize! + 3),
         ),
+        const SizedBox(height: 8),
+        const UsulLegend(),
         const SizedBox(height: 14),
         for (final p in section.paragraphs)
           Padding(
@@ -209,14 +212,19 @@ class _SectionView extends StatelessWidget {
                       duration: Duration(seconds: 1)),
                 );
               },
-              child: Text(
-                UsulSection.text(p),
-                textDirection: dir,
-                textAlign: UsulSection.isSubheading(p)
-                    ? TextAlign.center
-                    : (arabic ? TextAlign.justify : TextAlign.left),
-                style: UsulSection.isSubheading(p) ? heading : body,
-              ),
+              child: UsulSection.isSubheading(p)
+                  ? Text(
+                      UsulSection.text(p),
+                      textDirection: dir,
+                      textAlign: TextAlign.center,
+                      style: heading,
+                    )
+                  : UsulRichParagraph(
+                      text: p,
+                      arabic: arabic,
+                      style: body,
+                      textAlign: arabic ? TextAlign.justify : TextAlign.left,
+                    ),
             ),
           ),
         const SizedBox(height: 8),
