@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../features/mushaf/presentation/pages/surah_list_page.dart';
+import '../../features/home/home_page.dart';
 import '../../features/mushaf_assets/presentation/widgets/mushaf_assets_gate.dart';
 import 'riwaya_config.dart';
 import 'riwaya_provider.dart';
@@ -17,7 +17,7 @@ class RiwayaGate extends StatelessWidget {
     if (riwaya == null) return const RiwayaChoicePage();
     return MushafAssetsGate(
       key: ValueKey(riwaya.id),
-      child: SurahListPage(key: ValueKey('surahs_${riwaya.id}')),
+      child: HomePage(key: ValueKey('home_${riwaya.id}')),
     );
   }
 }

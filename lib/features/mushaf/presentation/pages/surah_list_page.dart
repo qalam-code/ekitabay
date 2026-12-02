@@ -63,7 +63,7 @@ class _SurahListPageState extends State<SurahListPage> {
             if (searching)
               ..._searchResults()
             else ...[
-              const SliverToBoxAdapter(child: _ResumeCard()),
+              const SliverToBoxAdapter(child: ResumeCard()),
               SliverToBoxAdapter(child: _tabs()),
               ..._tabContent(),
             ],
@@ -78,14 +78,20 @@ class _SurahListPageState extends State<SurahListPage> {
         padding: const EdgeInsets.fromLTRB(20, 12, 8, 8),
         child: Row(
           children: [
+            if (Navigator.canPop(context))
+              IconButton(
+                tooltip: 'Accueil',
+                icon: const Icon(Icons.arrow_back_rounded, color: _ink),
+                onPressed: () => Navigator.pop(context),
+              ),
             ClipRRect(
               borderRadius: BorderRadius.circular(9),
-              child: Image.asset('assets/branding/ekitabay_logo_1024.png',
+              child: Image.asset('assets/branding/modules/quran.png',
                   width: 38, height: 38, filterQuality: FilterQuality.medium),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text('eKitabay',
+              child: Text('Coran',
                   style: _latin.copyWith(
                       fontSize: 24, fontWeight: FontWeight.w700, color: _ink)),
             ),
@@ -403,8 +409,9 @@ class _SurahTile extends StatelessWidget {
 }
 
 /// Carte « Reprendre la lecture » : rouvre la dernière page lue.
-class _ResumeCard extends StatelessWidget {
-  const _ResumeCard();
+/// Affichée aussi sur l'accueil d'eKitabay.
+class ResumeCard extends StatelessWidget {
+  const ResumeCard({super.key});
 
   @override
   Widget build(BuildContext context) {
