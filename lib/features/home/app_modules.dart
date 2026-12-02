@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../adhkar/presentation/pages/adhkar_home_page.dart';
 import '../hadith/presentation/pages/hadith_library_page.dart';
 import '../hifz/presentation/pages/hifz_home_page.dart';
+import '../tajwid/presentation/pages/tajwid_home_page.dart';
 import '../mushaf/presentation/pages/surah_list_page.dart';
 
 /// Un module d'eKitabay (Coran, Hadith, Invocations, Mémorisation…).
@@ -64,6 +65,14 @@ final appModules = <AppModule>[
     color: const Color(0xFF4B3B8F),
     builder: (_) => const HifzHomePage(),
   ),
+  AppModule(
+    id: 'tajwid',
+    title: 'Tajwid',
+    arabic: 'التجويد',
+    subtitle: 'Apprendre les règles de récitation',
+    color: const Color(0xFF8E2F3C),
+    builder: (_) => const TajwidHomePage(),
+  ),
   // --- À venir ---
   const AppModule(
     id: 'salaf',
@@ -71,13 +80,6 @@ final appModules = <AppModule>[
     arabic: 'أقوال السلف',
     subtitle: 'Paroles bénéfiques des pieux prédécesseurs',
     color: Color(0xFF0F6E6E),
-  ),
-  const AppModule(
-    id: 'tajwid',
-    title: 'Tajwid',
-    arabic: 'التجويد',
-    subtitle: 'Apprendre les règles de récitation',
-    color: Color(0xFF8E2F3C),
   ),
   const AppModule(
     id: 'arabic',
