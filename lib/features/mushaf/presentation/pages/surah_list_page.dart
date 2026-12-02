@@ -78,6 +78,12 @@ class _SurahListPageState extends State<SurahListPage> {
         padding: const EdgeInsets.fromLTRB(20, 12, 8, 8),
         child: Row(
           children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(9),
+              child: Image.asset('assets/branding/ekitabay_logo_1024.png',
+                  width: 38, height: 38, filterQuality: FilterQuality.medium),
+            ),
+            const SizedBox(width: 12),
             Expanded(
               child: Text('eKitabay',
                   style: _latin.copyWith(
