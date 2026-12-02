@@ -73,7 +73,10 @@ class RecitationModelRepository {
       ...recitationModels.where((m) => m.id != id),
     ]) {
       final f = File('${dir.path}/${m.fileName}');
-      if (await f.exists()) return (m, f.path);
+      if (await f.exists()) {
+        await _fixTextContext(f); // modèle déjà téléchargé avant la correction
+        return (m, f.path);
+      }
     }
     return null;
   }
@@ -125,6 +128,8 @@ class RecitationModelRepository {
       throw Exception('Fichier reçu invalide.');
     }
 
+    await _fixTextContext(part);
+
     // Un seul modèle gardé à la fois.
     for (final m in recitationModels) {
       final f = File('${dir.path}/${m.fileName}');
@@ -135,6 +140,25 @@ class RecitationModelRepository {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_key, model.id);
     return target.path;
+  }
+
+  /// La conversion publiée du modèle « base » annonce dans son en-tête une
+  /// fenêtre de texte de 1024 (n_text_ctx), alors que ses données en ont 448,
+  /// comme tous les modèles Whisper : whisper.cpp refuse alors de le charger.
+  /// On corrige ce seul nombre (octets 24 à 27 de l'en-tête).
+  static Future<void> _fixTextContext(File file) async {
+    final raf = await file.open(mode: FileMode.append);
+    try {
+      await raf.setPosition(24);
+      final b = await raf.read(4);
+      final value = b[0] | (b[1] << 8) | (b[2] << 16) | (b[3] << 24);
+      if (value == 1024) {
+        await raf.setPosition(24);
+        await raf.writeFrom(const [0xC0, 0x01, 0x00, 0x00]); // 448
+      }
+    } finally {
+      await raf.close();
+    }
   }
 
   /// Supprime le modèle de l'appareil.
