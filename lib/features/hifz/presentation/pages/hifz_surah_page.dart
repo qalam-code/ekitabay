@@ -256,14 +256,33 @@ class _AyahCard extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(right: 6),
+            // Translittération : le numéro reste hors du texte masquable.
             child: h.showLatin
-                ? MaskedText(
-                    text: '${h.latinOf(serial)} ($ayah)',
-                    level: level,
-                    textDirection: TextDirection.ltr,
-                    style: _latin.copyWith(
-                        fontSize: 17, height: 1.6, fontStyle: FontStyle.italic, color: Colors.black),
-                  )
+                ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Container(
+                      margin: const EdgeInsets.only(top: 3),
+                      constraints: const BoxConstraints(minWidth: 30),
+                      height: 30,
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(15),
+                        border: Border.all(color: _violet, width: 1.4),
+                      ),
+                      child: Text('$ayah',
+                          style: _latin.copyWith(fontSize: 12.5, fontWeight: FontWeight.w700, color: _violet)),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: MaskedText(
+                        text: h.latinOf(serial),
+                        level: level,
+                        textDirection: TextDirection.ltr,
+                        style: _latin.copyWith(
+                            fontSize: 17, height: 1.6, fontStyle: FontStyle.italic, color: Colors.black),
+                      ),
+                    ),
+                  ])
                 : MaskedText(
                     text: '${h.arabicOf(serial)} ${arabicDigits(ayah)}',
                     level: level,

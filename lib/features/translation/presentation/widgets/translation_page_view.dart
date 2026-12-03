@@ -209,17 +209,33 @@ class _VerseCard extends StatelessWidget {
                             color: Color(0xFF7A5A12))),
                   ),
                 ),
+              // Translittération : numéro du verset dans une pastille au
+              // début, texte et traduction alignés à côté.
               if (latin)
-                Text(
-                  '$arabic ($ayah)',
-                  style: const TextStyle(
-                      fontFamily: 'Roboto',
-                      fontSize: 17.5,
-                      height: 1.6,
-                      fontStyle: FontStyle.italic,
-                      color: Color(0xFF1B4D2E)),
-                )
-              else
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  _AyahBadge(ayah),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      Text(
+                        arabic,
+                        style: const TextStyle(
+                            fontFamily: 'Roboto',
+                            fontSize: 17.5,
+                            height: 1.6,
+                            fontStyle: FontStyle.italic,
+                            color: Color(0xFF1B4D2E)),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        translation,
+                        style: const TextStyle(
+                            fontFamily: 'Roboto', fontSize: 15, height: 1.45, color: Colors.black87),
+                      ),
+                    ]),
+                  ),
+                ])
+              else ...[
                 Text(
                   '$arabic ${arabicDigits(ayah)}',
                   textDirection: TextDirection.rtl,
@@ -233,10 +249,34 @@ class _VerseCard extends StatelessWidget {
                 style: const TextStyle(
                     fontFamily: 'Roboto', fontSize: 15, height: 1.45, color: Colors.black87),
               ),
+              ],
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// Numéro du verset dans une pastille (mode translittération).
+class _AyahBadge extends StatelessWidget {
+  const _AyahBadge(this.ayah);
+  final int ayah;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(top: 3),
+        constraints: const BoxConstraints(minWidth: 30),
+        height: 30,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.rectangle,
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(color: const Color(0xFF006437), width: 1.4),
+        ),
+        child: Text('$ayah',
+            style: const TextStyle(
+                fontFamily: 'Roboto', fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF006437))),
+      );
 }
