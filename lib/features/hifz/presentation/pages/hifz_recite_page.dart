@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -60,6 +61,15 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
   StreamSubscription<WhisperStreamUpdate>? _updates;
   bool _stopping = false;
 
+  // micro et diagnostic : niveau sonore, texte entendu, durée analysée
+  WhisperRecorder? _recorder;
+  StreamSubscription<RecordingChunk>? _levelSub;
+  double _level = 0;
+  double _peak = 0;
+  DateTime? _startedAt;
+  String _heard = '';
+  Duration _analysed = Duration.zero;
+
   int get _serial => widget.surah.firstSerial + _ayah - 1;
 
   @override
@@ -77,6 +87,12 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
   }
 
   Future<void> _shutdown() async {
+    await _levelSub?.cancel();
+    _levelSub = null;
+    try {
+      await _recorder?.stop();
+    } catch (_) {}
+    _recorder = null;
     await _updates?.cancel();
     final task = _task;
     _task = null;
@@ -180,31 +196,72 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
     setState(() {
       _message = null;
       _stopping = false;
+      _heard = '';
+      _analysed = Duration.zero;
+      _level = 0;
+      _peak = 0;
       _verdicts = List.filled(_matcher.words.length, WordVerdict.pending);
       _phase = _Phase.listening;
     });
+    final recorder = WhisperRecorder();
     try {
-      final task = await engine.transcribeMicrophone(
+      if (!await recorder.requestPermission()) {
+        throw const WhisperException('permission');
+      }
+      // Le même son va au niveau sonore (affiché) et à l'IA.
+      final audio = (await recorder.start()).asBroadcastStream();
+      _recorder = recorder;
+      _startedAt = DateTime.now();
+      _levelSub = audio.listen((chunk) {
+        final x = chunk.samples;
+        if (x.isEmpty || !mounted) return;
+        var sum = 0.0;
+        for (final v in x) {
+          sum += v * v;
+        }
+        final rms = math.sqrt(sum / x.length);
+        setState(() {
+          _level = (rms * 12).clamp(0.0, 1.0);
+          if (_level > _peak) _peak = _level;
+        });
+      });
+      final task = engine.transcribeStream(
+        audio,
         options: const TranscribeOptions(language: 'ar', threads: 4),
         config: const WhisperStreamConfig(updateInterval: Duration(milliseconds: 1500)),
       );
       _task = task;
       _updates = task.updates.listen((u) {
         if (!mounted || _phase != _Phase.listening) return;
-        final v = _matcher.match('${u.confirmedText} ${u.partialText}', finished: false);
-        setState(() => _verdicts = v);
+        final heard = '${u.confirmedText} ${u.partialText}'.trim();
+        final v = _matcher.match(heard, finished: false);
+        setState(() {
+          _heard = heard;
+          _analysed = u.audioDuration;
+          _verdicts = v;
+        });
         // Tout le verset reconnu : on arrête de lui-même.
         if (v.isNotEmpty && v.every((x) => x == WordVerdict.correct)) unawaited(_stop());
-      }, onError: (Object e) => debugPrint('Récitation : $e'));
+      }, onError: (Object e) {
+        debugPrint('Récitation : $e');
+        if (!mounted) return;
+        setState(() => _message = 'Erreur de l\'analyse : $e');
+      });
     } catch (e) {
       debugPrint('Récitation : $e');
+      try {
+        await recorder.stop();
+      } catch (_) {}
+      _recorder = null;
+      await _levelSub?.cancel();
+      _levelSub = null;
       if (!mounted) return;
       setState(() {
         _phase = _Phase.ready;
         _message = '$e'.contains('permission')
             ? 'L\'accès au micro est nécessaire pour écouter votre récitation. '
                 'Autorisez-le dans les réglages du téléphone (Applications › eKitabay › Autorisations).'
-            : 'Impossible de démarrer l\'écoute.';
+            : 'Impossible de démarrer l\'écoute : $e';
       });
     }
   }
@@ -217,26 +274,43 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
     setState(() => _phase = _Phase.analysing);
     try {
       final last = await task.stop();
+      await _levelSub?.cancel();
+      _levelSub = null;
+      try {
+        await _recorder?.stop();
+      } catch (_) {}
+      _recorder = null;
       await _updates?.cancel();
       _updates = null;
       _task = null;
       if (!mounted) return;
       final heard = '${last.confirmedText} ${last.partialText}'.trim();
       setState(() {
+        _heard = heard;
         _verdicts = _matcher.match(heard, finished: true);
         _phase = _Phase.result;
         _showText = true;
         if (heard.isEmpty) {
-          _message = 'Rien n\'a été entendu. Parlez plus près du téléphone, dans un endroit calme.';
+          _message = _peak < 0.05
+              ? 'Le micro n\'a capté aucun son. Vérifiez qu\'aucune autre application '
+                  'ne l\'utilise, puis réessayez.'
+              : 'Le son a bien été capté, mais l\'IA n\'a reconnu aucun mot. '
+                  'Récitez distinctement, près du téléphone, dans un endroit calme.';
         }
       });
     } catch (e) {
       debugPrint('Récitation : $e');
       _task = null;
+      await _levelSub?.cancel();
+      _levelSub = null;
+      try {
+        await _recorder?.stop();
+      } catch (_) {}
+      _recorder = null;
       if (mounted) {
         setState(() {
           _phase = _Phase.ready;
-          _message = 'L\'analyse a échoué. Réessayez.';
+          _message = 'L\'analyse a échoué : $e';
         });
       }
     }
@@ -300,6 +374,8 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
             children: [
               _verseView(),
+              if (_phase == _Phase.listening || _phase == _Phase.analysing || _heard.isNotEmpty)
+                _listeningInfo(),
               const SizedBox(height: 18),
               if (_message != null)
                 Padding(
@@ -359,6 +435,55 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
           _legend(_close, 'Presque'),
           _legend(_bad, 'À revoir'),
         ]),
+      ]),
+    );
+  }
+
+  /// Ce que l'application capte et comprend : niveau du micro, durée déjà
+  /// analysée par l'IA, et texte reconnu.
+  Widget _listeningInfo() {
+    final listening = _phase == _Phase.listening;
+    final elapsed = _startedAt == null ? 0 : DateTime.now().difference(_startedAt!).inSeconds;
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (listening) ...[
+          Row(children: [
+            Icon(Icons.graphic_eq_rounded, size: 18, color: _level > 0.05 ? _violet : Colors.black26),
+            const SizedBox(width: 8),
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: LinearProgressIndicator(
+                  value: _level,
+                  minHeight: 8,
+                  color: _violet,
+                  backgroundColor: const Color(0xFFE6E3EF),
+                ),
+              ),
+            ),
+          ]),
+          const SizedBox(height: 6),
+          Text(
+            _peak < 0.05 && elapsed >= 3
+                ? 'Le micro ne capte presque rien : parlez plus fort ou rapprochez-vous.'
+                : _analysed == Duration.zero
+                    ? 'Écoute en cours… première analyse dans quelques secondes.'
+                    : 'Analysé : ${_analysed.inSeconds} s de récitation',
+            textAlign: TextAlign.center,
+            style: _latin.copyWith(fontSize: 12, color: _muted),
+          ),
+        ],
+        if (_heard.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text('Entendu :', style: _latin.copyWith(fontSize: 11.5, color: _muted)),
+          Text(
+            _heard,
+            textDirection: TextDirection.rtl,
+            textAlign: TextAlign.right,
+            style: const TextStyle(fontSize: 18, color: _muted, height: 1.6),
+          ),
+        ],
       ]),
     );
   }
