@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -64,6 +66,8 @@ class _HifzSurahPageState extends State<HifzSurahPage> {
               switch (v) {
                 case 'all':
                   _audio.playRange(serials.first, serials.last, repeat: 1);
+                case 'level':
+                  pickValidationLevel(context);
                 case 'group':
                   pickAyahRange(context, surah).then((r) {
                     if (r == null || !context.mounted) return;
@@ -76,11 +80,14 @@ class _HifzSurahPageState extends State<HifzSurahPage> {
                   h.setStatuses(serials, HifzStatus.fresh);
               }
             },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'all', child: Text('Écouter toute la sourate', style: _latin)),
-              PopupMenuItem(value: 'group', child: Text('Réciter un groupe de versets (IA)', style: _latin)),
-              PopupMenuItem(value: 'done', child: Text('Tout marquer « mémorisé »', style: _latin)),
-              PopupMenuItem(value: 'reset', child: Text('Remettre à zéro', style: _latin)),
+            itemBuilder: (_) => [
+              const PopupMenuItem(value: 'all', child: Text('Écouter toute la sourate', style: _latin)),
+              const PopupMenuItem(value: 'group', child: Text('Réciter un groupe de versets (IA)', style: _latin)),
+              const PopupMenuItem(value: 'level', child: Text('Niveau de validation…', style: _latin)),
+              // Avec la validation par récitation, pas de « tout cocher » sans réciter.
+              if (h.validationLevel == 0)
+                const PopupMenuItem(value: 'done', child: Text('Tout marquer « mémorisé »', style: _latin)),
+              const PopupMenuItem(value: 'reset', child: Text('Remettre à zéro', style: _latin)),
             ],
           ),
         ],
@@ -165,6 +172,19 @@ class _HifzSurahPageState extends State<HifzSurahPage> {
                     context,
                     MaterialPageRoute(builder: (_) => HifzRecitePage(surah: surah, ayah: i)),
                   ),
+                  // « Mémorisé » se valide en récitant (selon le niveau choisi).
+                  onValidate: h.validationLevel == 0
+                      ? null
+                      : () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => HifzRecitePage(
+                                surah: surah,
+                                ayah: math.max(1, i - h.previousVerses),
+                                lastAyah: i,
+                              ),
+                            ),
+                          ),
                 );
               },
             ),
@@ -183,6 +203,7 @@ class _AyahCard extends StatelessWidget {
     required this.playing,
     required this.onListen,
     required this.onRecite,
+    this.onValidate,
   });
 
   final int ayah;
@@ -193,6 +214,10 @@ class _AyahCard extends StatelessWidget {
 
   /// Réciter ce verset de mémoire, vérifié par la reconnaissance vocale.
   final VoidCallback onRecite;
+
+  /// Si non nul, « Mémorisé » ouvre la récitation de validation au lieu de
+  /// cocher directement.
+  final VoidCallback? onValidate;
 
   @override
   Widget build(BuildContext context) {
@@ -205,7 +230,13 @@ class _AyahCard extends StatelessWidget {
         tooltip: tip,
         visualDensity: VisualDensity.compact,
         icon: Icon(icon, color: on ? color : Colors.black26),
-        onPressed: () => h.setStatus(serial, s),
+        onPressed: () {
+          if (s == HifzStatus.memorized && status != HifzStatus.memorized && onValidate != null) {
+            onValidate!();
+          } else {
+            h.setStatus(serial, s);
+          }
+        },
       );
     }
 

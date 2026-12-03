@@ -155,6 +155,18 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
     _verdicts = List.filled(_matcher.words.length, WordVerdict.pending);
   }
 
+  /// Verset validé : 90 % ou plus, ainsi que les [prev] versets qui le
+  /// précèdent (récités dans la même récitation).
+  bool _validated(int ayah, int prev) {
+    if (_scoreOf(ayah) < 90) return false;
+    final first = math.max(1, ayah - prev);
+    if (first < _ayah) return false;
+    for (var a = first; a < ayah; a++) {
+      if (_scoreOf(a) < 90) return false;
+    }
+    return true;
+  }
+
   /// Score (0-100) du verset [ayah] du groupe.
   int _scoreOf(int ayah) {
     final k = ayah - _ayah;
@@ -552,11 +564,13 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
       if (!mounted) return;
       final heard = result.text.trim();
       final verdicts = _matcher.match(heard, finished: true);
-      // Groupe : chaque verset réussi à 90 % ou plus est marqué mémorisé.
+      // Chaque verset validé (90 % ou plus, avec les versets précédents
+      // exigés par le niveau de validation) est marqué mémorisé.
       var passed = const <int>[];
-      if (_group && heard.isNotEmpty) {
+      if (heard.isNotEmpty) {
         _verdicts = verdicts;
-        passed = [for (var a = _ayah; a <= _last; a++) if (_scoreOf(a) >= 90) a];
+        final prev = context.read<HifzProvider>().previousVerses;
+        passed = [for (var a = _ayah; a <= _last; a++) if (_validated(a, prev)) a];
         if (passed.isNotEmpty) {
           await context.read<HifzProvider>().setStatuses(
               [for (final a in passed) widget.surah.firstSerial + a - 1], HifzStatus.memorized);
@@ -635,8 +649,13 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
           PopupMenuButton<String>(
             onSelected: (v) {
               if (v == 'delete') _deleteModel();
+              if (v == 'level') pickValidationLevel(context);
             },
             itemBuilder: (_) => const [
+              PopupMenuItem(
+                value: 'level',
+                child: Text('Niveau de validation…', style: _latin),
+              ),
               PopupMenuItem(
                 value: 'delete',
                 child: Text('Supprimer le modèle de reconnaissance', style: _latin),
@@ -904,8 +923,9 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
               : _passed.isEmpty
                   ? 'Aucun verset n\'atteint 90 % : revoyez les mots en rouge.'
                   : '${_passed.length} verset${_passed.length > 1 ? 's' : ''} sur $count '
-                      'marqué${_passed.length > 1 ? 's' : ''} comme mémorisé${_passed.length > 1 ? 's' : ''} '
-                      '(90 % ou plus) ; les autres sont à revoir.',
+                      'validé${_passed.length > 1 ? 's' : ''} et marqué${_passed.length > 1 ? 's' : ''} '
+                      'comme mémorisé${_passed.length > 1 ? 's' : ''}.'
+                      '${context.read<HifzProvider>().previousVerses > 0 ? ' Un verset n\'est validé que si les ${context.read<HifzProvider>().previousVerses} versets qui le précèdent sont aussi réussis (90 %).' : ' Les autres sont à revoir.'}',
           textAlign: TextAlign.center,
           style: _latin.copyWith(fontSize: 14, color: _muted, height: 1.4),
         ),
@@ -967,7 +987,8 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
     final score = RecitationMatcher.score(_verdicts);
     final wrong = _verdicts.where((v) => v == WordVerdict.wrong).length;
     final h = context.read<HifzProvider>();
-    final memorized = h.statusOf(_serial) == HifzStatus.memorized;
+    final prev = h.previousVerses;
+    final validated = _passed.contains(_ayah);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -992,18 +1013,25 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
           style: _latin.copyWith(fontSize: 14, color: _muted),
         ),
         const SizedBox(height: 14),
-        if (score >= 90 && !memorized)
+        if (validated)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              const Icon(Icons.check_circle_rounded, color: _good, size: 20),
+              const SizedBox(width: 6),
+              Text('Verset validé : marqué comme mémorisé.',
+                  style: _latin.copyWith(color: _good, fontWeight: FontWeight.w700)),
+            ]),
+          )
+        else if (score >= 90 && prev > 0)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
                   backgroundColor: _good, minimumSize: const Size.fromHeight(46)),
-              onPressed: () async {
-                await h.setStatus(_serial, HifzStatus.memorized);
-                if (mounted) setState(() {});
-              },
-              icon: const Icon(Icons.check_circle_rounded),
-              label: const Text('Marquer ce verset comme mémorisé', style: _latin),
+              onPressed: () => _goTo(math.max(1, _ayah - prev), _ayah),
+              icon: const Icon(Icons.verified_outlined),
+              label: Text('Valider : réciter avec les $prev versets précédents', style: _latin),
             ),
           ),
         Row(children: [
@@ -1171,6 +1199,44 @@ Future<(int, int)?> pickAyahRange(BuildContext context, MushafSurah surah,
           ],
         );
       },
+    ),
+  );
+}
+
+/// Réglage du niveau de validation d'un verset « mémorisé ».
+Future<void> pickValidationLevel(BuildContext context) {
+  final h = context.read<HifzProvider>();
+  const levels = [
+    ('Sans vérification', 'Cocher « mémorisé » directement, sans réciter.'),
+    ('Niveau 1 · verset seul', 'Réciter le verset seul (90 % ou plus).'),
+    ('Niveau 2 · avec les 2 précédents', 'Réciter le verset avec les 2 versets qui le précèdent.'),
+    ('Niveau 3 · avec les 4 précédents', 'Réciter le verset avec les 4 versets qui le précèdent.'),
+  ];
+  return showDialog<void>(
+    context: context,
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, setD) => AlertDialog(
+        title: const Text('Valider un verset mémorisé', style: _latin),
+        contentPadding: const EdgeInsets.fromLTRB(8, 16, 8, 0),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          for (final (i, l) in levels.indexed)
+            RadioListTile<int>(
+              value: i,
+              groupValue: h.validationLevel,
+              activeColor: _violet,
+              title: Text(l.$1, style: _latin.copyWith(fontSize: 14.5, fontWeight: FontWeight.w600)),
+              subtitle: Text(l.$2, style: _latin.copyWith(fontSize: 12.5, color: _muted)),
+              onChanged: (v) async {
+                if (v == null) return;
+                await h.setValidationLevel(v);
+                setD(() {});
+              },
+            ),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Fermer', style: _latin)),
+        ],
+      ),
     ),
   );
 }

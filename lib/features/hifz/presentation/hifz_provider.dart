@@ -17,6 +17,23 @@ class HifzProvider extends ChangeNotifier {
   final TranslationRepository texts;
 
   static const _key = 'hifz_quran_v1';
+  static const _levelKey = 'hifz_validation_level_v1';
+
+  /// Niveau de validation d'un verset « mémorisé » par la récitation (IA) :
+  /// 0 sans vérification, 1 verset seul, 2 avec les 2 précédents,
+  /// 3 avec les 4 précédents.
+  int _validationLevel = 1;
+  int get validationLevel => _validationLevel;
+
+  /// Nombre de versets précédents à réciter avec le verset à valider.
+  int get previousVerses => const [0, 0, 2, 4][_validationLevel];
+
+  Future<void> setValidationLevel(int level) async {
+    _validationLevel = level.clamp(0, 3);
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_levelKey, _validationLevel);
+  }
 
   List<String>? _arabic;
   bool get isReady => _arabic != null;
@@ -48,6 +65,7 @@ class HifzProvider extends ChangeNotifier {
 
   Future<void> restore() async {
     final prefs = await SharedPreferences.getInstance();
+    _validationLevel = (prefs.getInt(_levelKey) ?? 1).clamp(0, 3);
     final raw = prefs.getString(_key);
     if (raw != null) {
       try {
