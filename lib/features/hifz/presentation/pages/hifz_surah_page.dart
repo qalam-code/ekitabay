@@ -62,6 +62,12 @@ class _HifzSurahPageState extends State<HifzSurahPage> {
               switch (v) {
                 case 'all':
                   _audio.playRange(serials.first, serials.last, repeat: 1);
+                case 'group':
+                  pickAyahRange(context, surah).then((r) {
+                    if (r == null || !context.mounted) return;
+                    Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => HifzRecitePage(surah: surah, ayah: r.$1, lastAyah: r.$2)));
+                  });
                 case 'done':
                   h.setStatuses(serials, HifzStatus.memorized);
                 case 'reset':
@@ -70,6 +76,7 @@ class _HifzSurahPageState extends State<HifzSurahPage> {
             },
             itemBuilder: (_) => const [
               PopupMenuItem(value: 'all', child: Text('Écouter toute la sourate', style: _latin)),
+              PopupMenuItem(value: 'group', child: Text('Réciter un groupe de versets (IA)', style: _latin)),
               PopupMenuItem(value: 'done', child: Text('Tout marquer « mémorisé »', style: _latin)),
               PopupMenuItem(value: 'reset', child: Text('Remettre à zéro', style: _latin)),
             ],

@@ -33,10 +33,13 @@ enum _Phase { checking, needModel, downloading, loading, ready, listening, analy
 /// texte mot par mot. Les mots restent masqués et apparaissent quand ils
 /// sont récités ; à la fin, chaque mot est juste, approximatif ou à revoir.
 class HifzRecitePage extends StatefulWidget {
-  const HifzRecitePage({super.key, required this.surah, required this.ayah});
+  const HifzRecitePage({super.key, required this.surah, required this.ayah, this.lastAyah});
 
   final MushafSurah surah;
   final int ayah;
+
+  /// Dernier verset d'un groupe récité d'une traite (sinon un seul verset).
+  final int? lastAyah;
 
   @override
   State<HifzRecitePage> createState() => _HifzRecitePageState();
@@ -48,6 +51,12 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
   _Phase _phase = _Phase.checking;
   String? _message;
   late int _ayah = widget.ayah;
+  late int _last = math.max(widget.lastAyah ?? widget.ayah, widget.ayah);
+  bool get _group => _last > _ayah;
+  // indice du premier mot de chaque verset (+ nombre total de mots à la fin)
+  List<int> _bounds = const [0];
+  // versets du groupe marqués mémorisés après l'analyse
+  List<int> _passed = const [];
   late RecitationMatcher _matcher;
   List<WordVerdict> _verdicts = const [];
   bool _showText = false;
@@ -125,15 +134,32 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
     _engine = null;
   }
 
-  /// Texte du verset (sans la basmala placée devant le 1er verset des sourates).
+  /// Texte du verset, ou des versets du groupe mis bout à bout (sans la
+  /// basmala placée devant le 1er verset des sourates).
   void _prepareVerse() {
-    var text = context.read<HifzProvider>().arabicOf(_serial);
-    if (_ayah == 1 && widget.surah.number != 1 && text.startsWith('بِسْمِ')) {
-      final words = text.split(' ');
-      if (words.length > 4) text = words.skip(4).join(' ');
+    final h = context.read<HifzProvider>();
+    final all = <String>[];
+    final bounds = [0];
+    for (var a = _ayah; a <= _last; a++) {
+      var text = h.arabicOf(widget.surah.firstSerial + a - 1);
+      if (a == 1 && widget.surah.number != 1 && text.startsWith('بِسْمِ')) {
+        final words = text.split(' ');
+        if (words.length > 4) text = words.skip(4).join(' ');
+      }
+      all.addAll(RecitationMatcher(text).words);
+      bounds.add(all.length);
     }
-    _matcher = RecitationMatcher(text);
+    _bounds = bounds;
+    _passed = const [];
+    _matcher = RecitationMatcher(all.join(' '));
     _verdicts = List.filled(_matcher.words.length, WordVerdict.pending);
+  }
+
+  /// Score (0-100) du verset [ayah] du groupe.
+  int _scoreOf(int ayah) {
+    final k = ayah - _ayah;
+    if (k < 0 || k + 1 >= _bounds.length || _verdicts.length < _bounds[k + 1]) return 0;
+    return RecitationMatcher.score(_verdicts.sublist(_bounds[k], _bounds[k + 1]));
   }
 
   Future<void> _boot() async {
@@ -262,8 +288,10 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
           _analysed = now.difference(_startedAt!);
         });
         // Fin du verset : 2 s de silence après avoir récité, ou 90 s au plus.
+        // En groupe, les pauses entre versets sont normales : l'analyse est
+        // lancée à la main (ou quand tous les mots sont reconnus), 10 min au plus.
         final silent = _spoke && _lastVoice != null && now.difference(_lastVoice!).inMilliseconds > 2000;
-        if (silent || _analysed.inSeconds >= 90) unawaited(_stop());
+        if ((!_group && silent) || _analysed.inSeconds >= (_group ? 600 : 90)) unawaited(_stop());
       });
     } catch (e) {
       debugPrint('Récitation : $e');
@@ -523,9 +551,22 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
       _job = null;
       if (!mounted) return;
       final heard = result.text.trim();
+      final verdicts = _matcher.match(heard, finished: true);
+      // Groupe : chaque verset réussi à 90 % ou plus est marqué mémorisé.
+      var passed = const <int>[];
+      if (_group && heard.isNotEmpty) {
+        _verdicts = verdicts;
+        passed = [for (var a = _ayah; a <= _last; a++) if (_scoreOf(a) >= 90) a];
+        if (passed.isNotEmpty) {
+          await context.read<HifzProvider>().setStatuses(
+              [for (final a in passed) widget.surah.firstSerial + a - 1], HifzStatus.memorized);
+        }
+        if (!mounted) return;
+      }
       setState(() {
         _heard = heard;
-        _verdicts = _matcher.match(heard, finished: true);
+        _verdicts = verdicts;
+        _passed = passed;
         _phase = _Phase.result;
         _showText = true;
         if (heard.isEmpty) {
@@ -547,9 +588,10 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
     }
   }
 
-  void _goTo(int ayah) {
+  void _goTo(int ayah, [int? last]) {
     setState(() {
       _ayah = ayah;
+      _last = math.max(last ?? ayah, ayah);
       _prepareVerse();
       _message = null;
       _showText = false;
@@ -571,9 +613,19 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
       appBar: AppBar(
         backgroundColor: _paper,
         foregroundColor: _ink,
-        title: Text('Réciter · ${widget.surah.englishName} ${widget.surah.number}:$_ayah',
+        title: Text(
+            'Réciter · ${widget.surah.englishName} ${widget.surah.number}:$_ayah${_group ? '–$_last' : ''}',
             style: _latin.copyWith(fontSize: 16)),
         actions: [
+          if (_phase == _Phase.ready || _phase == _Phase.result)
+            IconButton(
+              tooltip: 'Choisir les versets (groupe)',
+              icon: const Icon(Icons.format_list_numbered_rounded),
+              onPressed: () async {
+                final r = await pickAyahRange(context, widget.surah, from: _ayah, to: _last);
+                if (r != null && mounted) _goTo(r.$1, r.$2);
+              },
+            ),
           if (_phase == _Phase.ready || _phase == _Phase.result || _phase == _Phase.listening)
             IconButton(
               tooltip: _showText ? 'Masquer le texte' : 'Afficher le texte',
@@ -654,9 +706,11 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              for (var i = 0; i < _matcher.words.length; i++) _word(i),
-              Text(arabicDigits(_ayah),
-                  style: const TextStyle(fontFamily: 'UthmanicHafs', fontSize: 24, color: _muted)),
+              for (var v = 0; v + 1 < _bounds.length; v++) ...[
+                for (var i = _bounds[v]; i < _bounds[v + 1]; i++) _word(i),
+                Text(arabicDigits(_ayah + v),
+                    style: const TextStyle(fontFamily: 'UthmanicHafs', fontSize: 24, color: _muted)),
+              ],
             ],
           ),
         ),
@@ -700,7 +754,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
                 ? 'Le micro ne capte presque rien : parlez plus fort ou rapprochez-vous.'
                 : 'Enregistrement : ${_analysed.inSeconds} s'
                     '${_previewMs > 0 ? ' · aperçu IA : ${(_previewMs / 1000).toStringAsFixed(1)} s' : ''}'
-                    ' · s\'arrête seul après 2 s de silence',
+                    '${_group ? '' : ' · s\'arrête seul après 2 s de silence'}',
             textAlign: TextAlign.center,
             style: _latin.copyWith(fontSize: 12, color: _muted),
           ),
@@ -798,11 +852,24 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
         analysing
             ? 'Analyse de la récitation… $_progress %'
             : listening
-                ? 'Récitez : les mots apparaissent au fil de la récitation\n(quelques secondes de décalage). Pause de 2 s ou touchez pour terminer.'
-                : 'Touchez le micro puis récitez le verset de mémoire.',
+                ? _group
+                    ? 'Récitez les versets à la suite : les mots apparaissent au fil de la récitation.\nTouchez ■ pour lancer l\'analyse.'
+                    : 'Récitez : les mots apparaissent au fil de la récitation\n(quelques secondes de décalage). Pause de 2 s ou touchez pour terminer.'
+                : _group
+                    ? 'Touchez le micro puis récitez les versets $_ayah à $_last de mémoire, d\'une traite.'
+                    : 'Touchez le micro puis récitez le verset de mémoire.',
         textAlign: TextAlign.center,
         style: _latin.copyWith(fontSize: 13.5, color: _muted, height: 1.4),
       ),
+      if (listening && _group) ...[
+        const SizedBox(height: 10),
+        FilledButton.icon(
+          style: FilledButton.styleFrom(backgroundColor: _violet),
+          onPressed: _stop,
+          icon: const Icon(Icons.fact_check_outlined),
+          label: const Text('Lancer l\'analyse', style: _latin),
+        ),
+      ],
       const SizedBox(height: 14),
       Text(
         'La reconnaissance vérifie les mots, pas les règles de tajwid. '
@@ -813,7 +880,90 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
     ]);
   }
 
+  Widget _groupResult() {
+    final score = RecitationMatcher.score(_verdicts);
+    final count = _last - _ayah + 1;
+    final next = _last < widget.surah.ayahCount;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: _line),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('$score %',
+            textAlign: TextAlign.center,
+            style: _latin.copyWith(
+                fontSize: 34,
+                fontWeight: FontWeight.w800,
+                color: score >= 90 ? _good : (score >= 60 ? _close : _bad))),
+        Text(
+          _passed.length == count
+              ? 'Tous les versets sont réussis : marqués comme mémorisés.'
+              : _passed.isEmpty
+                  ? 'Aucun verset n\'atteint 90 % : revoyez les mots en rouge.'
+                  : '${_passed.length} verset${_passed.length > 1 ? 's' : ''} sur $count '
+                      'marqué${_passed.length > 1 ? 's' : ''} comme mémorisé${_passed.length > 1 ? 's' : ''} '
+                      '(90 % ou plus) ; les autres sont à revoir.',
+          textAlign: TextAlign.center,
+          style: _latin.copyWith(fontSize: 14, color: _muted, height: 1.4),
+        ),
+        const SizedBox(height: 12),
+        Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 6, children: [
+          for (var a = _ayah; a <= _last; a++)
+            Builder(builder: (_) {
+              final sc = _scoreOf(a);
+              final ok = _passed.contains(a);
+              final c = ok ? _good : (sc >= 60 ? _close : _bad);
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: c.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: c.withValues(alpha: 0.4)),
+                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(ok ? Icons.check_circle_rounded : Icons.replay_circle_filled_outlined,
+                      size: 16, color: c),
+                  const SizedBox(width: 4),
+                  Text('v. $a · $sc %',
+                      style: _latin.copyWith(fontSize: 12.5, fontWeight: FontWeight.w700, color: c)),
+                ]),
+              );
+            }),
+        ]),
+        const SizedBox(height: 14),
+        Row(children: [
+          Expanded(
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                  foregroundColor: _violet, minimumSize: const Size.fromHeight(46)),
+              onPressed: () => _goTo(_ayah, _last),
+              icon: const Icon(Icons.replay_rounded),
+              label: const Text('Recommencer', style: _latin),
+            ),
+          ),
+          if (next) ...[
+            const SizedBox(width: 10),
+            Expanded(
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                    backgroundColor: _violet, minimumSize: const Size.fromHeight(46)),
+                onPressed: () =>
+                    _goTo(_last + 1, math.min(_last + count, widget.surah.ayahCount)),
+                icon: const Icon(Icons.arrow_back_rounded),
+                label: const Text('Groupe suivant', style: _latin),
+              ),
+            ),
+          ],
+        ]),
+      ]),
+    );
+  }
+
   Widget _resultCard(bool hasNext) {
+    if (_group) return _groupResult();
     final score = RecitationMatcher.score(_verdicts);
     final wrong = _verdicts.where((v) => v == WordVerdict.wrong).length;
     final h = context.read<HifzProvider>();
@@ -967,4 +1117,60 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
       'Téléchargement de l\'IA de reconnaissance…',
     );
   }
+}
+
+/// Choix d'un groupe de versets à réciter d'une traite (20 au plus).
+Future<(int, int)?> pickAyahRange(BuildContext context, MushafSurah surah,
+    {int from = 1, int? to}) {
+  const maxCount = 20;
+  final n = surah.ayahCount;
+  var range = RangeValues(from.toDouble(), (to ?? math.min(from + 4, n)).toDouble());
+  return showDialog<(int, int)>(
+    context: context,
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, setD) {
+        final a = range.start.round(), b = range.end.round();
+        return AlertDialog(
+          title: const Text('Réciter un groupe de versets', style: _latin),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(a == b ? 'Verset $a' : 'Versets $a à $b (${b - a + 1})',
+                style: _latin.copyWith(fontSize: 16, fontWeight: FontWeight.w700, color: _ink)),
+            if (n > 1)
+              RangeSlider(
+                values: range,
+                min: 1,
+                max: n.toDouble(),
+                divisions: n - 1,
+                activeColor: _violet,
+                onChanged: (r) => setD(() {
+                  var s = r.start.round(), e = r.end.round();
+                  if (e - s + 1 > maxCount) {
+                    // on garde la poignée déplacée, l'autre suit
+                    if (s != range.start.round()) {
+                      e = s + maxCount - 1;
+                    } else {
+                      s = e - maxCount + 1;
+                    }
+                  }
+                  range = RangeValues(s.toDouble(), e.toDouble());
+                }),
+              ),
+            Text(
+              'Récitez-les d\'une traite ; chaque verset réussi à 90 % ou plus '
+              'sera marqué comme mémorisé. $maxCount versets au plus.',
+              style: _latin.copyWith(fontSize: 12.5, color: _muted, height: 1.4),
+            ),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler', style: _latin)),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: _violet),
+              onPressed: () => Navigator.pop(ctx, (a, b)),
+              child: const Text('Valider', style: _latin),
+            ),
+          ],
+        );
+      },
+    ),
+  );
 }
