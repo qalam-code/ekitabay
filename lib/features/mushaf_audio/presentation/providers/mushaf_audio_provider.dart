@@ -116,6 +116,19 @@ class MushafAudioProvider extends ChangeNotifier {
   /// lecteur ne doivent plus déclencher de répétition.
   int? _haltedAt;
 
+  /// La fin du verset en cours ne compte qu'une fois par passage : elle est
+  /// « réarmée » seulement quand la lecture est revue nettement avant la fin
+  /// du verset. Sans cela, une position ancienne reçue après un retour en
+  /// arrière (téléphone lent) comptait comme une nouvelle fin et relançait
+  /// la répétition sans fin.
+  bool _endArmed = false;
+
+  /// Après un saut (début de lecture, répétition), verset attendu : tant que
+  /// le lecteur n'y est pas réellement, ses positions sont ignorées (elles
+  /// pourraient faire croire à un changement de verset et remettre le
+  /// compteur de répétitions à zéro).
+  int? _awaiting;
+
   /// Verset en cours de récitation (numéro en série), ou null.
   int? get currentSerial => _currentSerial;
   bool get isPlaying => player.playing;
@@ -260,6 +273,8 @@ class MushafAudioProvider extends ChangeNotifier {
     _error = null;
     _loading = true;
     _haltedAt = null;
+    _endArmed = false;
+    _awaiting = serial;
     _currentSerial = serial;
     _verseCount = 1;
     notifyListeners();
@@ -391,6 +406,8 @@ class MushafAudioProvider extends ChangeNotifier {
     final t = _timingOf(serial);
     if (t == null) return;
     _repeating = true;
+    _endArmed = false;
+    _awaiting = serial;
     if (_settings.pauseSeconds > 0) {
       await player.pause();
       await Future.delayed(Duration(seconds: _settings.pauseSeconds));
@@ -444,12 +461,23 @@ class MushafAudioProvider extends ChangeNotifier {
     if (DateTime.now().difference(_lastJump).inMilliseconds < 400) return;
     final ms = position.inMilliseconds;
 
+    final awaited = _awaiting;
+    if (awaited != null) {
+      final t = _timingOf(awaited);
+      if (t != null && !(ms >= t.start - 300 && ms < t.end - 200)) return;
+      _awaiting = null;
+    }
+
     // Fin du verset en cours atteinte ?
     final current = _currentSerial;
     if (current != null) {
       final t = _timingOf(current);
-      if (t != null && ms >= t.end - 60 && ms < t.end + 1500) {
-        if (_onVerseEnd(current)) return;
+      if (t != null) {
+        if (ms >= t.start - 200 && ms < t.end - 300) _endArmed = true;
+        if (_endArmed && ms >= t.end - 60 && ms < t.end + 1500) {
+          _endArmed = false;
+          if (_onVerseEnd(current)) return;
+        }
       }
     }
 
