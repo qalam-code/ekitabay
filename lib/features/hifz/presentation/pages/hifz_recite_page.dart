@@ -64,6 +64,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
   bool _previewBusy = false;
   int _pcmSamples = 0;
   int _previewedSamples = 0;
+  int _previewMs = 0; // durée de la dernière analyse rapide
   bool _stopping = false;
 
   // micro et diagnostic : niveau sonore, texte entendu, durée analysée
@@ -221,6 +222,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
       _pcm.clear();
       _pcmSamples = 0;
       _previewedSamples = 0;
+      _previewMs = 0;
       _verdicts = List.filled(_matcher.words.length, WordVerdict.pending);
       _phase = _Phase.listening;
     });
@@ -286,22 +288,31 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
     final engine = _engine;
     if (engine == null || _previewBusy || _stopping || _phase != _Phase.listening) return;
     if (_pcmRate != 16000 || _pcmSamples < 16000) return;
-    if (_pcmSamples - _previewedSamples < 24000) return;
+    if (_pcmSamples - _previewedSamples < 12000) return;
     _previewBusy = true;
     _previewedSamples = _pcmSamples;
     unawaited(_runPreview(engine));
   }
 
   Future<void> _runPreview(WhisperEngine engine) async {
+    final t0 = DateTime.now();
     try {
       final prompt = _previousVerse();
+      final samples = _recording();
+      // Whisper traite d'habitude une fenêtre fixe de 30 s, même pour 3 s de
+      // voix : c'est ce qui rendait l'aperçu si lent. On limite la fenêtre à
+      // la durée réellement enregistrée (50 trames par seconde, + marge).
+      final ctx = math.min(1500, (samples.length / 320).ceil() + 64);
       final job = engine.transcribe(
-        _recording(),
+        samples,
         options: TranscribeOptions(
           language: 'ar',
           threads: 4,
           strategy: WhisperSamplingStrategy.greedy,
+          greedyBestOf: 1,
           temperature: 0,
+          temperatureIncrement: 0, // pas de nouvelles tentatives : vitesse
+          audioContext: ctx,
           noContext: true,
           suppressNonSpeechTokens: true,
           noTimestamps: true,
@@ -311,6 +322,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
       );
       _preview = job;
       final heard = (await job.result).text.trim();
+      _previewMs = DateTime.now().difference(t0).inMilliseconds;
       if (!mounted || _stopping || _phase != _Phase.listening || heard.isEmpty) return;
       final now = _matcher.match(heard, finished: false);
       setState(() {
@@ -618,7 +630,9 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
           Text(
             _peak < 0.05 && elapsed >= 3
                 ? 'Le micro ne capte presque rien : parlez plus fort ou rapprochez-vous.'
-                : 'Enregistrement : ${_analysed.inSeconds} s · s\'arrête seul après 2 s de silence',
+                : 'Enregistrement : ${_analysed.inSeconds} s'
+                    '${_previewMs > 0 ? ' · aperçu IA : ${(_previewMs / 1000).toStringAsFixed(1)} s' : ''}'
+                    ' · s\'arrête seul après 2 s de silence',
             textAlign: TextAlign.center,
             style: _latin.copyWith(fontSize: 12, color: _muted),
           ),
