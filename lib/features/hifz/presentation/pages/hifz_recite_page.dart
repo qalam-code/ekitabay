@@ -104,7 +104,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
     _job = null;
     if (job != null) {
       try {
-        await job.cancel();
+        job.cancel();
       } catch (_) {}
     }
     try {
