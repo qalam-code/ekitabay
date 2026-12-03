@@ -111,6 +111,11 @@ class MushafAudioProvider extends ChangeNotifier {
   int _rangeRepeat = 1;
   int _rangeCount = 1; // passage en cours dans la plage
 
+  /// Plage terminée : la lecture est mise en pause à la fin de ce verset.
+  /// Tant qu'elle n'est pas relancée, les dernières positions reçues du
+  /// lecteur ne doivent plus déclencher de répétition.
+  int? _haltedAt;
+
   /// Verset en cours de récitation (numéro en série), ou null.
   int? get currentSerial => _currentSerial;
   bool get isPlaying => player.playing;
@@ -254,6 +259,7 @@ class MushafAudioProvider extends ChangeNotifier {
     final surah = ref.surah.number;
     _error = null;
     _loading = true;
+    _haltedAt = null;
     _currentSerial = serial;
     _verseCount = 1;
     notifyListeners();
@@ -350,6 +356,8 @@ class MushafAudioProvider extends ChangeNotifier {
 
   void resume() {
     if (_surah == null) return;
+    _haltedAt = null;
+    _verseCount = 1;
     unawaited(player.play());
   }
 
@@ -373,6 +381,7 @@ class MushafAudioProvider extends ChangeNotifier {
     _surah = null;
     _timings = const [];
     _currentSerial = null;
+    _haltedAt = null;
     _clearRange();
     notifyListeners();
   }
@@ -418,6 +427,7 @@ class MushafAudioProvider extends ChangeNotifier {
         unawaited(_jumpBack(_rangeStart!));
       } else {
         // plage terminée : on s'arrête à la fin du dernier verset
+        _haltedAt = serial;
         player.pause();
         _clearRange();
       }
@@ -429,7 +439,7 @@ class MushafAudioProvider extends ChangeNotifier {
 
   void _onPosition(Duration position) {
     final surah = _surah;
-    if (surah == null || _timings.isEmpty || _loading || _repeating) return;
+    if (surah == null || _timings.isEmpty || _loading || _repeating || _haltedAt != null) return;
     // juste après un retour en arrière, on ignore les positions encore anciennes
     if (DateTime.now().difference(_lastJump).inMilliseconds < 400) return;
     final ms = position.inMilliseconds;
@@ -473,7 +483,10 @@ class MushafAudioProvider extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    if (state.processingState == ProcessingState.completed && !_advancing && !_repeating) {
+    if (state.processingState == ProcessingState.completed &&
+        !_advancing &&
+        !_repeating &&
+        _haltedAt == null) {
       final surah = _surah;
       final current = _currentSerial;
       // Dernier verset de la sourate : il peut encore devoir être répété.
