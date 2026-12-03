@@ -15,18 +15,20 @@ class RecitationModel {
     required this.label,
     required this.description,
     required this.sizeMb,
-    required this.url,
+    required this.urls,
   });
 
   final String id;
   final String label;
   final String description;
   final int sizeMb;
-  final String url;
+  /// Sources, essayées dans l'ordre (GitHub, puis Hugging Face).
+  final List<String> urls;
 
   String get fileName => 'quran-$id.bin';
 }
 
+const _gh = 'https://github.com/qalam-code/ayahpainter-douri-assets/releases/download/v1.0.0/';
 const _hf = 'https://huggingface.co/ram-a-dhan/tarteel-whisper-quran-ggml/resolve/main/';
 
 const recitationModels = <RecitationModel>[
@@ -35,14 +37,14 @@ const recitationModels = <RecitationModel>[
     label: 'Précis',
     description: 'Recommandé : reconnaît mieux la récitation.',
     sizeMb: 82,
-    url: '${_hf}tarteel-ai-whisper-base-ar-quran-ggml-q8_0.bin',
+    urls: ['${_gh}quran-base-q8.bin', '${_hf}tarteel-ai-whisper-base-ar-quran-ggml-q8_0.bin'],
   ),
   RecitationModel(
     id: 'tiny-q8',
     label: 'Rapide',
     description: 'Plus léger et plus rapide, pour les téléphones modestes ; un peu moins précis.',
     sizeMb: 44,
-    url: '${_hf}tarteel-ai-whisper-tiny-ar-quran-ggml-q8_0.bin',
+    urls: ['${_gh}quran-tiny-q8.bin', '${_hf}tarteel-ai-whisper-tiny-ar-quran-ggml-q8_0.bin'],
   ),
 ];
 
@@ -91,10 +93,45 @@ class RecitationModelRepository {
     final dir = await _dir();
     final target = File('${dir.path}/${model.fileName}');
     final part = File('${target.path}.part');
-    if (await part.exists()) await part.delete();
+    Object? error;
+    for (final url in model.urls) {
+      if (await part.exists()) await part.delete();
+      try {
+        await _fetch(url, model, part, onProgress: onProgress, isCancelled: isCancelled);
+        error = null;
+        break;
+      } on RecitationModelCancelled {
+        rethrow;
+      } catch (e) {
+        error = e;
+      }
+    }
+    if (error != null) throw error;
 
+    await _fixTextContext(part);
+
+    // Un seul modèle gardé à la fois.
+    for (final m in recitationModels) {
+      final f = File('${dir.path}/${m.fileName}');
+      if (m.id != model.id && await f.exists()) await f.delete();
+    }
+    if (await target.exists()) await target.delete();
+    await part.rename(target.path);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_key, model.id);
+    return target.path;
+  }
+
+  /// Télécharge depuis une source dans [part] et vérifie le fichier reçu.
+  Future<void> _fetch(
+    String url,
+    RecitationModel model,
+    File part, {
+    void Function(int received, int total)? onProgress,
+    bool Function()? isCancelled,
+  }) async {
     final res = await _client
-        .send(http.Request('GET', Uri.parse(model.url)))
+        .send(http.Request('GET', Uri.parse(url)))
         .timeout(const Duration(seconds: 30));
     if (res.statusCode != 200) throw Exception('Le serveur a répondu ${res.statusCode}.');
     final total = res.contentLength ?? model.sizeMb * 1000000;
@@ -127,19 +164,6 @@ class RecitationModelRepository {
       await part.delete();
       throw Exception('Fichier reçu invalide.');
     }
-
-    await _fixTextContext(part);
-
-    // Un seul modèle gardé à la fois.
-    for (final m in recitationModels) {
-      final f = File('${dir.path}/${m.fileName}');
-      if (m.id != model.id && await f.exists()) await f.delete();
-    }
-    if (await target.exists()) await target.delete();
-    await part.rename(target.path);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_key, model.id);
-    return target.path;
   }
 
   /// La conversion publiée du modèle « base » annonce dans son en-tête une

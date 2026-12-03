@@ -59,6 +59,11 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
 
   WhisperEngine? _engine;
   WhisperTask? _job;
+  // aperçu pendant la récitation (analyse rapide répétée)
+  WhisperTask? _preview;
+  bool _previewBusy = false;
+  int _pcmSamples = 0;
+  int _previewedSamples = 0;
   bool _stopping = false;
 
   // micro et diagnostic : niveau sonore, texte entendu, durée analysée
@@ -100,6 +105,10 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
       await _recorder?.stop();
     } catch (_) {}
     _recorder = null;
+    try {
+      _preview?.cancel();
+    } catch (_) {}
+    _preview = null;
     final job = _job;
     _job = null;
     if (job != null) {
@@ -210,6 +219,8 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
       _spoke = false;
       _lastVoice = null;
       _pcm.clear();
+      _pcmSamples = 0;
+      _previewedSamples = 0;
       _verdicts = List.filled(_matcher.words.length, WordVerdict.pending);
       _phase = _Phase.listening;
     });
@@ -225,7 +236,9 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
         final x = chunk.samples;
         if (x.isEmpty || !mounted || _phase != _Phase.listening) return;
         _pcm.add(Float32List.fromList(x));
+        _pcmSamples += x.length;
         _pcmRate = chunk.sampleRate;
+        _maybePreview();
         var sum = 0.0;
         for (final v in x) {
           sum += v * v;
@@ -262,6 +275,63 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
                 'Autorisez-le dans les réglages du téléphone (Applications › eKitabay › Autorisations).'
             : 'Impossible de démarrer l\'écoute : $e';
       });
+    }
+  }
+
+  /// Pendant la récitation : dès que l'IA est libre et qu'au moins 1,5 s
+  /// nouvelle a été enregistrée, analyse rapide de tout ce qui a été récité
+  /// pour dévoiler les mots reconnus. Le verdict final vient de l'analyse
+  /// soignée, à la fin.
+  void _maybePreview() {
+    final engine = _engine;
+    if (engine == null || _previewBusy || _stopping || _phase != _Phase.listening) return;
+    if (_pcmRate != 16000 || _pcmSamples < 16000) return;
+    if (_pcmSamples - _previewedSamples < 24000) return;
+    _previewBusy = true;
+    _previewedSamples = _pcmSamples;
+    unawaited(_runPreview(engine));
+  }
+
+  Future<void> _runPreview(WhisperEngine engine) async {
+    try {
+      final prompt = _previousVerse();
+      final job = engine.transcribe(
+        _recording(),
+        options: TranscribeOptions(
+          language: 'ar',
+          threads: 4,
+          strategy: WhisperSamplingStrategy.greedy,
+          temperature: 0,
+          noContext: true,
+          suppressNonSpeechTokens: true,
+          noTimestamps: true,
+          tokenTimestamps: false,
+          initialPrompt: prompt.isEmpty ? null : prompt,
+        ),
+      );
+      _preview = job;
+      final heard = (await job.result).text.trim();
+      if (!mounted || _stopping || _phase != _Phase.listening || heard.isEmpty) return;
+      final now = _matcher.match(heard, finished: false);
+      setState(() {
+        _heard = heard;
+        // On ne fait qu'ajouter des mots reconnus ; pas de rouge pendant
+        // la récitation.
+        _verdicts = [
+          for (var i = 0; i < now.length; i++)
+            _verdicts[i] != WordVerdict.pending
+                ? _verdicts[i]
+                : (now[i] == WordVerdict.correct || now[i] == WordVerdict.close)
+                    ? WordVerdict.correct
+                    : WordVerdict.pending,
+        ];
+      });
+      if (_verdicts.every((v) => v == WordVerdict.correct)) unawaited(_stop());
+    } catch (e) {
+      debugPrint('Aperçu récitation : $e');
+    } finally {
+      _preview = null;
+      _previewBusy = false;
     }
   }
 
@@ -317,6 +387,20 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
       await _recorder?.stop();
     } catch (_) {}
     _recorder = null;
+
+    // L'aperçu en cours doit libérer l'IA avant l'analyse finale.
+    final preview = _preview;
+    if (preview != null) {
+      try {
+        preview.cancel();
+      } catch (_) {}
+      try {
+        await preview.result.timeout(const Duration(seconds: 15));
+      } catch (_) {}
+    }
+    for (var i = 0; i < 50 && _previewBusy; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
 
     final engine = _engine;
     final samples = _recording();
@@ -632,7 +716,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
         analysing
             ? 'Analyse de la récitation… $_progress %'
             : listening
-                ? 'Récitez le verset, puis marquez une pause :\nl\'analyse démarre seule (ou touchez pour terminer).'
+                ? 'Récitez : les mots apparaissent au fil de la récitation\n(quelques secondes de décalage). Pause de 2 s ou touchez pour terminer.'
                 : 'Touchez le micro puis récitez le verset de mémoire.',
         textAlign: TextAlign.center,
         style: _latin.copyWith(fontSize: 13.5, color: _muted, height: 1.4),
