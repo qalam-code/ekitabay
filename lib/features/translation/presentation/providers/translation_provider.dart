@@ -17,6 +17,12 @@ class TranslationProvider extends ChangeNotifier {
 
   static const _modeKey = 'reading_mode_v1';
   static const _editionKey = 'translation_edition_v1';
+  static const _scriptKey = 'reading_transliteration_v1';
+
+  /// Afficher la translittération (lettres latines) à la place de l'arabe.
+  bool _translit = false;
+  List<String>? _latin;
+  bool get transliteration => _translit && _latin != null;
 
   ReadingMode _mode = ReadingMode.mushaf;
   ReadingMode get mode => _mode;
@@ -41,6 +47,7 @@ class TranslationProvider extends ChangeNotifier {
 
   String arabicOf(int serial) => _arabic![serial - 1];
   String translationOf(int serial) => _translation![serial - 1];
+  String transliterationOf(int serial) => _latin![serial - 1];
 
   /// Au démarrage : reprend le mode et la traduction mémorisés.
   Future<void> restore() async {
@@ -54,10 +61,50 @@ class TranslationProvider extends ChangeNotifier {
         _translation = await repository.load(_editionId);
         if (savedMode == ReadingMode.translation.name) _mode = ReadingMode.translation;
       }
+      if ((prefs.getBool(_scriptKey) ?? false) &&
+          await repository.isDownloaded(TranslationRepository.transliterationEdition)) {
+        _latin = await repository.load(TranslationRepository.transliterationEdition);
+        _translit = true;
+      }
     } catch (_) {
       _arabic = _translation = null;
     }
     notifyListeners();
+  }
+
+  /// Arabe ou translittération pour le texte des versets ; la
+  /// translittération est téléchargée la première fois (≈ 1 Mo).
+  Future<bool> setTransliteration(bool on) async {
+    if (_downloading != null) return false;
+    _error = null;
+    if (on && _latin == null) {
+      const id = TranslationRepository.transliterationEdition;
+      try {
+        if (!await repository.isDownloaded(id)) {
+          _downloading = id;
+          _receivedBytes = 0;
+          notifyListeners();
+          await repository.download(id, onProgress: (b) {
+            _receivedBytes = b;
+            notifyListeners();
+          });
+        }
+        _latin = await repository.load(id);
+      } catch (e) {
+        _error = e is SocketException
+            ? 'Pas de connexion Internet. Vérifiez votre réseau puis réessayez.'
+            : 'Téléchargement de la translittération impossible. Réessayez.';
+        _downloading = null;
+        notifyListeners();
+        return false;
+      }
+      _downloading = null;
+    }
+    _translit = on;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_scriptKey, on);
+    return true;
   }
 
   Future<void> setMode(ReadingMode mode) async {

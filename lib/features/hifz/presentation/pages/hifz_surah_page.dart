@@ -66,6 +66,14 @@ class _HifzSurahPageState extends State<HifzSurahPage> {
                   _audio.playRange(serials.first, serials.last, repeat: 1);
                 case 'level':
                   pickValidationLevel(context);
+                case 'latin':
+                  h.setLatin(!h.showLatin).then((ok) {
+                    if (!ok && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                          content: Text('Téléchargement de la translittération impossible. Vérifiez la connexion.',
+                              style: _latin)));
+                    }
+                  });
                 case 'group':
                   pickAyahRange(context, surah).then((r) {
                     if (r == null || !context.mounted) return;
@@ -82,6 +90,11 @@ class _HifzSurahPageState extends State<HifzSurahPage> {
               const PopupMenuItem(value: 'all', child: Text('Écouter toute la sourate', style: _latin)),
               const PopupMenuItem(value: 'group', child: Text('Réciter un groupe de versets (IA)', style: _latin)),
               const PopupMenuItem(value: 'level', child: Text('Niveau de validation…', style: _latin)),
+              PopupMenuItem(
+                value: 'latin',
+                child: Text(h.showLatin ? 'Afficher le texte arabe' : 'Afficher la translittération',
+                    style: _latin),
+              ),
               // Avec la validation par récitation, pas de « tout cocher » sans réciter.
               if (h.validationLevel == 0)
                 const PopupMenuItem(value: 'done', child: Text('Tout marquer « mémorisé »', style: _latin)),
@@ -243,11 +256,19 @@ class _AyahCard extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(right: 6),
-            child: MaskedText(
-              text: '${h.arabicOf(serial)} ${arabicDigits(ayah)}',
-              level: level,
-              style: _quran,
-            ),
+            child: h.showLatin
+                ? MaskedText(
+                    text: '${h.latinOf(serial)} ($ayah)',
+                    level: level,
+                    textDirection: TextDirection.ltr,
+                    style: _latin.copyWith(
+                        fontSize: 17, height: 1.6, fontStyle: FontStyle.italic, color: Colors.black),
+                  )
+                : MaskedText(
+                    text: '${h.arabicOf(serial)} ${arabicDigits(ayah)}',
+                    level: level,
+                    style: _quran,
+                  ),
           ),
           Row(children: [
             Container(

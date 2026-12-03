@@ -48,6 +48,41 @@ class HifzProvider extends ChangeNotifier {
   final Map<int, HifzStatus> _status = {};
 
   String arabicOf(int serial) => _arabic![serial - 1];
+
+  // --- Translittération (lettres latines) à la place de l'arabe ---
+  static const _latinKey = 'hifz_transliteration_v1';
+  bool _wantLatin = false;
+  List<String>? _latin;
+  bool _latinLoading = false;
+  bool get latinLoading => _latinLoading;
+
+  /// La translittération est affichée (et prête).
+  bool get showLatin => _wantLatin && _latin != null;
+  String latinOf(int serial) => _latin![serial - 1];
+
+  /// Active ou non la translittération ; la télécharge la première fois.
+  Future<bool> setLatin(bool on) async {
+    if (on && _latin == null) {
+      const id = TranslationRepository.transliterationEdition;
+      _latinLoading = true;
+      notifyListeners();
+      try {
+        if (!await texts.isDownloaded(id)) await texts.download(id);
+        _latin = await texts.load(id);
+      } catch (e) {
+        debugPrint('Hifz : $e');
+        _latinLoading = false;
+        notifyListeners();
+        return false;
+      }
+      _latinLoading = false;
+    }
+    _wantLatin = on;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_latinKey, on);
+    return true;
+  }
   HifzStatus statusOf(int serial) => _status[serial] ?? HifzStatus.fresh;
 
   int get memorizedTotal => _status.values.where((s) => s == HifzStatus.memorized).length;
@@ -66,6 +101,15 @@ class HifzProvider extends ChangeNotifier {
   Future<void> restore() async {
     final prefs = await SharedPreferences.getInstance();
     _validationLevel = (prefs.getInt(_levelKey) ?? 1).clamp(0, 3);
+    if (prefs.getBool(_latinKey) ?? false) {
+      try {
+        const id = TranslationRepository.transliterationEdition;
+        if (await texts.isDownloaded(id)) {
+          _latin = await texts.load(id);
+          _wantLatin = true;
+        }
+      } catch (_) {}
+    }
     final raw = prefs.getString(_key);
     if (raw != null) {
       try {

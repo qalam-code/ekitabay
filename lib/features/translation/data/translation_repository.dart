@@ -46,6 +46,9 @@ class TranslationRepository {
   final Map<String, List<String>> _memory = {};
 
   static const arabicEdition = 'quran-uthmani';
+
+  /// Translittération en lettres latines (Tanzil, via alquran.cloud).
+  static const transliterationEdition = 'en.transliteration';
   static const defaultEdition = TranslationEdition(
       'fr.hamidullah', 'fr', 'Hamidullah', 'Muhammad Hamidullah');
   static const _api = 'https://api.alquran.cloud/v1';
@@ -106,6 +109,8 @@ class TranslationRepository {
       final surahNumber = s['number'] as int;
       for (final a in s['ayahs'] as List) {
         var text = (a['text'] as String).replaceAll('﻿', '').trim();
+        // Par prudence : pas de balises HTML dans la translittération.
+        if (id == transliterationEdition) text = text.replaceAll(RegExp(r'<[^>]+>'), '');
         // Le texte arabe d'alquran.cloud fait précéder le 1er verset de chaque
         // sourate de la basmala (sauf Al-Fatiha, où elle est le verset 1, et
         // At-Tawba) : elle est affichée à part, on la retire ici.

@@ -98,7 +98,8 @@ class _TranslationPageViewState extends State<TranslationPageView> {
       children.add(_VerseCard(
         key: _keys.putIfAbsent(serial, GlobalKey.new),
         ayah: ref.ayah,
-        arabic: tr.arabicOf(serial),
+        arabic: tr.transliteration ? tr.transliterationOf(serial) : tr.arabicOf(serial),
+        latin: tr.transliteration,
         translation: tr.translationOf(serial),
         background: background,
         isPlaying: serial == playing,
@@ -160,6 +161,7 @@ class _VerseCard extends StatelessWidget {
     required this.arabic,
     required this.translation,
     required this.onLongPress,
+    this.latin = false,
     required this.onDoubleTap,
     this.onTap,
     this.background,
@@ -169,6 +171,9 @@ class _VerseCard extends StatelessWidget {
   final int ayah;
   final String arabic;
   final String translation;
+
+  /// [arabic] contient la translittération (lettres latines).
+  final bool latin;
   final Color? background;
   final bool isPlaying;
   final VoidCallback? onTap;
@@ -204,13 +209,24 @@ class _VerseCard extends StatelessWidget {
                             color: Color(0xFF7A5A12))),
                   ),
                 ),
-              Text(
-                '$arabic ${arabicDigits(ayah)}',
-                textDirection: TextDirection.rtl,
-                textAlign: TextAlign.right,
-                style: const TextStyle(
-                    fontFamily: 'UthmanicHafs', fontSize: 25, height: 1.9, color: Colors.black),
-              ),
+              if (latin)
+                Text(
+                  '$arabic ($ayah)',
+                  style: const TextStyle(
+                      fontFamily: 'Roboto',
+                      fontSize: 17.5,
+                      height: 1.6,
+                      fontStyle: FontStyle.italic,
+                      color: Color(0xFF1B4D2E)),
+                )
+              else
+                Text(
+                  '$arabic ${arabicDigits(ayah)}',
+                  textDirection: TextDirection.rtl,
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(
+                      fontFamily: 'UthmanicHafs', fontSize: 25, height: 1.9, color: Colors.black),
+                ),
               const SizedBox(height: 6),
               Text(
                 '$ayah. $translation',

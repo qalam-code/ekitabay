@@ -83,10 +83,43 @@ class _TranslationSettingsPageState extends State<TranslationSettingsPage> {
                   child: Text(
                     provider.downloading == TranslationRepository.arabicEdition
                         ? 'Téléchargement du texte arabe… ${(provider.receivedBytes / 1024).round()} Ko'
-                        : 'Téléchargement de la traduction… ${(provider.receivedBytes / 1024).round()} Ko',
+                        : provider.downloading == TranslationRepository.transliterationEdition
+                            ? 'Téléchargement de la translittération… ${(provider.receivedBytes / 1024).round()} Ko'
+                            : 'Téléchargement de la traduction… ${(provider.receivedBytes / 1024).round()} Ko',
                     style: latin,
                   ),
                 ),
+              // Texte des versets : arabe ou translittération.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Text('Texte des versets',
+                      style: latin.copyWith(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.black54)),
+                  const SizedBox(height: 8),
+                  SegmentedButton<bool>(
+                    showSelectedIcon: false,
+                    style: SegmentedButton.styleFrom(
+                      selectedBackgroundColor: const Color(0xFF006437),
+                      selectedForegroundColor: Colors.white,
+                    ),
+                    segments: const [
+                      ButtonSegment(value: false, label: Text('Arabe')),
+                      ButtonSegment(value: true, label: Text('Translittération', style: latin)),
+                    ],
+                    selected: {provider.transliteration},
+                    onSelectionChanged: provider.downloading != null
+                        ? null
+                        : (s) => provider.setTransliteration(s.first),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'La translittération (lettres latines) remplace l\'arabe dans la lecture avec traduction. '
+                    'Elle aide à lire, mais ne rend pas toutes les lettres arabes : apprenez l\'arabe pour une récitation juste.',
+                    style: latin.copyWith(fontSize: 11.5, color: Colors.black54),
+                  ),
+                ]),
+              ),
+              const Divider(height: 20),
               if (provider.errorMessage != null)
                 Container(
                   width: double.infinity,
