@@ -49,7 +49,9 @@ class _HifzSurahPageState extends State<HifzSurahPage> {
       backgroundColor: _paper,
       appBar: AppBar(
         backgroundColor: _paper,
-        title: Text('${surah.number}. ${surah.englishName}', style: _latin),
+        foregroundColor: _ink, // titre, retour et menu ⋮ lisibles sur fond clair
+        surfaceTintColor: Colors.transparent,
+        title: Text('${surah.number}. ${surah.englishName}', style: _latin.copyWith(color: _ink)),
         actions: [
           if (audio.hasSession || audio.isDownloading)
             IconButton(
