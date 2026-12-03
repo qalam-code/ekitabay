@@ -29,13 +29,17 @@ class _VerseBlock extends _Block {
   final String reference;
 }
 
-final _marks = RegExp(r'(﴿[^﴾]*﴾|\{[^}]*\})|(«[^»]*»|“[^”]*”|"[^"]*")');
+/// 1 : verset (﴿ ﴾ ou { }) ; 2 : citation entre guillemets ; 3 : passage entre
+/// crochets (certaines traductions y mettent le sens des versets). Les
+/// renvois de notes « [12] » et les références « [Sourate …] » n'en sont pas.
+final _marks = RegExp(
+    r'(﴿[^﴾]*﴾|\{[^}]*\})|(«[^»]*»|“[^”]*”|"[^"]*")|(\[(?!\s*(?:Sourate|S\.|\d))[^\]]{12,}\])');
 
 /// Référence qui suit un verset : « [Sourate 51 - … : 56] » ou
 /// « Sourate Al-Moujâdalah (La Discussion) : 58/22 ».
 final _reference = RegExp(
   r'^([\s.,;:]*)'
-  r'(\[(?:Sourate|S\.)[^\]]*\]|Sourate\s[^:{}«»\[\]]{1,70}?:\s*\d+(?:\s*/\s*\d+)?(?:\s*[-–]\s*\d+)?)'
+  r'(\[(?:Sourate|S\.)[^\]]*\]|\((?:[Ss]ourate|S\.)[^()]{1,90}\)|Sourate\s[^:{}«»\[\]]{1,70}?:\s*\d+(?:\s*/\s*\d+)?(?:\s*[-–]\s*\d+)?)'
   r'(\s*[.,;]?)',
 );
 final _punctuation = RegExp(r'^[\s.,;:،؛]*');
@@ -96,7 +100,21 @@ List<_Block> _blocks(String p, bool arabic) {
       }
       spans.add(_Span(t, _SpanKind.verse));
     } else {
-      spans.add(_Span(t, _isHadith(t, arabic) ? _SpanKind.hadith : _SpanKind.plain));
+      // Citation ou passage entre crochets suivi d'une référence coranique
+      // (« … » (Sourate 2 La vache - verset 183)) : c'est le sens d'un verset.
+      final rest = p.substring(m.end);
+      final ref = _reference.firstMatch(rest);
+      if (ref != null) {
+        flush();
+        out.add(_VerseBlock('$t${ref.group(1)!.trimRight()}', '${ref.group(2)}${ref.group(3)}'.trim()));
+        last = m.end + ref.end;
+        continue;
+      }
+      if (m.group(3) != null) {
+        spans.add(_Span(t)); // crochets sans référence : texte ordinaire
+      } else {
+        spans.add(_Span(t, _isHadith(t, arabic) ? _SpanKind.hadith : _SpanKind.plain));
+      }
     }
     last = m.end;
   }
