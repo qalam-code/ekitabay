@@ -65,6 +65,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
   int _pcmSamples = 0;
   int _previewedSamples = 0;
   int _previewMs = 0; // durée de la dernière analyse rapide
+  int _anchor = 0; // début (en échantillons) de la fenêtre analysée en direct
   bool _stopping = false;
 
   // micro et diagnostic : niveau sonore, texte entendu, durée analysée
@@ -223,6 +224,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
       _pcmSamples = 0;
       _previewedSamples = 0;
       _previewMs = 0;
+      _anchor = 0;
       _verdicts = List.filled(_matcher.words.length, WordVerdict.pending);
       _phase = _Phase.listening;
     });
@@ -288,7 +290,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
     final engine = _engine;
     if (engine == null || _previewBusy || _stopping || _phase != _Phase.listening) return;
     if (_pcmRate != 16000 || _pcmSamples < 16000) return;
-    if (_pcmSamples - _previewedSamples < 12000) return;
+    if (_pcmSamples - _previewedSamples < 8000) return;
     _previewBusy = true;
     _previewedSamples = _pcmSamples;
     unawaited(_runPreview(engine));
@@ -297,12 +299,25 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
   Future<void> _runPreview(WhisperEngine engine) async {
     final t0 = DateTime.now();
     try {
-      final prompt = _previousVerse();
-      final samples = _recording();
-      // Whisper traite d'habitude une fenêtre fixe de 30 s, même pour 3 s de
-      // voix : c'est ce qui rendait l'aperçu si lent. On limite la fenêtre à
-      // la durée réellement enregistrée (50 trames par seconde, + marge).
-      final ctx = math.min(1500, (samples.length / 320).ceil() + 64);
+      // On n'analyse que la fin de l'enregistrement : à partir du dernier mot
+      // dévoilé (avec un recouvrement), 8 s au plus. L'analyse reste courte
+      // quelle que soit la longueur du verset.
+      final total = _pcmSamples;
+      final from = math.max(_anchor, total - 8 * 16000);
+      final samples = _recording(from);
+      final ctx = math.min(1500, (samples.length / 320).ceil() + 32);
+
+      // Mots déjà dévoilés : on compare la fenêtre à la suite du verset,
+      // en reprenant les 3 derniers mots dévoilés (recouvrement).
+      var last = -1;
+      for (var k = 0; k < _verdicts.length; k++) {
+        if (_verdicts[k] != WordVerdict.pending) last = k;
+      }
+      final start = math.max(0, last + 1 - 3);
+      final prompt = last >= 0
+          ? _plain(_matcher.words.sublist(math.max(0, last - 7), last + 1).join(' '))
+          : _previousVerse();
+
       final job = engine.transcribe(
         samples,
         options: TranscribeOptions(
@@ -312,7 +327,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
           greedyBestOf: 1,
           temperature: 0,
           temperatureIncrement: 0, // pas de nouvelles tentatives : vitesse
-          audioContext: ctx,
+          audioContext: ctx, // fenêtre limitée à la durée analysée
           noContext: true,
           suppressNonSpeechTokens: true,
           noTimestamps: true,
@@ -324,19 +339,24 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
       final heard = (await job.result).text.trim();
       _previewMs = DateTime.now().difference(t0).inMilliseconds;
       if (!mounted || _stopping || _phase != _Phase.listening || heard.isEmpty) return;
-      final now = _matcher.match(heard, finished: false);
+
+      final sub = RecitationMatcher(_matcher.words.sublist(start).join(' '));
+      final now = sub.match(heard, finished: false);
+      var added = false;
+      final next = List<WordVerdict>.from(_verdicts);
+      for (var k = 0; k < now.length && start + k < next.length; k++) {
+        if (next[start + k] == WordVerdict.pending &&
+            (now[k] == WordVerdict.correct || now[k] == WordVerdict.close)) {
+          next[start + k] = WordVerdict.correct;
+          added = true;
+        }
+      }
+      // Nouveaux mots reconnus : la prochaine fenêtre repart un peu avant
+      // la fin de celle-ci (2 s de recouvrement).
+      if (added) _anchor = math.max(_anchor, total - 2 * 16000);
       setState(() {
         _heard = heard;
-        // On ne fait qu'ajouter des mots reconnus ; pas de rouge pendant
-        // la récitation.
-        _verdicts = [
-          for (var i = 0; i < now.length; i++)
-            _verdicts[i] != WordVerdict.pending
-                ? _verdicts[i]
-                : (now[i] == WordVerdict.correct || now[i] == WordVerdict.close)
-                    ? WordVerdict.correct
-                    : WordVerdict.pending,
-        ];
+        _verdicts = next;
       });
       if (_verdicts.every((v) => v == WordVerdict.correct)) unawaited(_stop());
     } catch (e) {
@@ -344,8 +364,15 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
     } finally {
       _preview = null;
       _previewBusy = false;
+      // L'audio arrivé pendant l'analyse peut être analysé tout de suite.
+      _maybePreview();
     }
   }
+
+  static String _plain(String t) => t
+      .replaceAll(RegExp(r'[ؐ-ًؚ-ٰٟۖ-ۭـ]'), '')
+      .replaceAll('ٱ', 'ا')
+      .trim();
 
   /// Texte du verset précédent, sans voyelles : donné à l'IA comme contexte
   /// (où en est la récitation), pas comme réponse attendue.
@@ -360,21 +387,29 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
 
   /// Tout l'enregistrement, ramené à un volume normal (la voix trop faible
   /// est moins bien reconnue).
-  Float32List _recording() {
+  Float32List _recording([int from = 0]) {
     var n = 0;
     for (final c in _pcm) {
       n += c.length;
     }
-    final out = Float32List(n);
+    from = math.min(math.max(from, 0), n);
+    final out = Float32List(n - from);
+    var pos = 0; // position dans l'enregistrement complet
     var o = 0;
     var peak = 0.0;
     for (final c in _pcm) {
-      out.setAll(o, c);
-      o += c.length;
-      for (final v in c) {
-        final a = v.abs();
-        if (a > peak) peak = a;
+      final end = pos + c.length;
+      if (end > from) {
+        final skip = math.max(0, from - pos);
+        final part = skip == 0 ? c : Float32List.sublistView(c, skip);
+        out.setAll(o, part);
+        o += part.length;
+        for (final v in part) {
+          final a = v.abs();
+          if (a > peak) peak = a;
+        }
       }
+      pos = end;
     }
     if (peak > 0.001 && peak < 0.7) {
       final gain = math.min(0.85 / peak, 8.0);
