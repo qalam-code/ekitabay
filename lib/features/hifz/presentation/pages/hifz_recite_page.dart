@@ -66,6 +66,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
   int _previewedSamples = 0;
   int _previewMs = 0; // durée de la dernière analyse rapide
   int _anchor = 0; // début (en échantillons) de la fenêtre analysée en direct
+  int _anchorWord = 0; // mot du verset prononcé au début de cette fenêtre
   bool _stopping = false;
 
   // micro et diagnostic : niveau sonore, texte entendu, durée analysée
@@ -225,6 +226,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
       _previewedSamples = 0;
       _previewMs = 0;
       _anchor = 0;
+      _anchorWord = 0;
       _verdicts = List.filled(_matcher.words.length, WordVerdict.pending);
       _phase = _Phase.listening;
     });
@@ -299,23 +301,17 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
   Future<void> _runPreview(WhisperEngine engine) async {
     final t0 = DateTime.now();
     try {
-      // On n'analyse que la fin de l'enregistrement : à partir du dernier mot
-      // dévoilé (avec un recouvrement), 8 s au plus. L'analyse reste courte
-      // quelle que soit la longueur du verset.
+      // La fenêtre analysée commence exactement au début du dernier mot
+      // dévoilé (instant donné par l'IA elle-même), pas avant : l'analyse
+      // reste courte et ne coupe jamais un mot. Tant qu'aucun repère n'est
+      // connu, tout l'enregistrement est analysé.
       final total = _pcmSamples;
-      final from = math.max(_anchor, total - 8 * 16000);
+      final from = _anchor;
+      final start = _anchorWord;
       final samples = _recording(from);
-      final ctx = math.min(1500, (samples.length / 320).ceil() + 32);
-
-      // Mots déjà dévoilés : on compare la fenêtre à la suite du verset,
-      // en reprenant les 3 derniers mots dévoilés (recouvrement).
-      var last = -1;
-      for (var k = 0; k < _verdicts.length; k++) {
-        if (_verdicts[k] != WordVerdict.pending) last = k;
-      }
-      final start = math.max(0, last + 1 - 3);
-      final prompt = last >= 0
-          ? _plain(_matcher.words.sublist(math.max(0, last - 7), last + 1).join(' '))
+      final ctx = math.min(1500, (samples.length / 320).ceil() + 64);
+      final prompt = start > 0
+          ? _plain(_matcher.words.sublist(math.max(0, start - 8), start).join(' '))
           : _previousVerse();
 
       final job = engine.transcribe(
@@ -330,30 +326,49 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
           audioContext: ctx, // fenêtre limitée à la durée analysée
           noContext: true,
           suppressNonSpeechTokens: true,
-          noTimestamps: true,
-          tokenTimestamps: false,
+          noTimestamps: false,
+          tokenTimestamps: true, // instant de chaque mot, pour le repère
           initialPrompt: prompt.isEmpty ? null : prompt,
         ),
       );
       _preview = job;
-      final heard = (await job.result).text.trim();
+      final result = await job.result;
+      final heard = result.text.trim();
       _previewMs = DateTime.now().difference(t0).inMilliseconds;
       if (!mounted || _stopping || _phase != _Phase.listening || heard.isEmpty) return;
 
       final sub = RecitationMatcher(_matcher.words.sublist(start).join(' '));
       final now = sub.match(heard, finished: false);
-      var added = false;
       final next = List<WordVerdict>.from(_verdicts);
       for (var k = 0; k < now.length && start + k < next.length; k++) {
         if (next[start + k] == WordVerdict.pending &&
             (now[k] == WordVerdict.correct || now[k] == WordVerdict.close)) {
           next[start + k] = WordVerdict.correct;
-          added = true;
         }
       }
-      // Nouveaux mots reconnus : la prochaine fenêtre repart un peu avant
-      // la fin de celle-ci (2 s de recouvrement).
-      if (added) _anchor = math.max(_anchor, total - 2 * 16000);
+      // Pas de trou : un mot caché entre deux mots reconnus a forcément été
+      // récité (l'IA l'a seulement mal saisi) ; le verdict final tranchera.
+      var last = -1;
+      for (var k = 0; k < next.length; k++) {
+        if (next[k] != WordVerdict.pending) last = k;
+      }
+      for (var k = 0; k < last; k++) {
+        if (next[k] == WordVerdict.pending) next[k] = WordVerdict.correct;
+      }
+
+      // Nouveau repère : début du dernier mot reconnu dans cette fenêtre.
+      if (last > start) {
+        final h = sub.heardIndex[last - start];
+        final starts = _wordStarts(result);
+        final words = heard.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+        if (h >= 0 && starts.length == words && h < starts.length) {
+          final at = from + starts[h] * 16 - 4000; // ms → échantillons, −0,25 s
+          if (at > _anchor && at < total) {
+            _anchor = at;
+            _anchorWord = last;
+          }
+        }
+      }
       setState(() {
         _heard = heard;
         _verdicts = next;
@@ -367,6 +382,24 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
       // L'audio arrivé pendant l'analyse peut être analysé tout de suite.
       _maybePreview();
     }
+  }
+
+  /// Début (en ms dans la fenêtre) de chaque mot du texte reconnu, d'après
+  /// les instants des jetons : un jeton qui commence par une espace ouvre
+  /// un nouveau mot.
+  static List<int> _wordStarts(WhisperResult r) {
+    final out = <int>[];
+    for (final seg in r.segments) {
+      var first = true;
+      for (final t in seg.tokens) {
+        final txt = t.text;
+        if (txt.isEmpty || txt.startsWith('[') || txt.startsWith('<|')) continue;
+        if (txt.trim().isEmpty) continue;
+        if (first || txt.startsWith(' ')) out.add(t.start.inMilliseconds);
+        first = false;
+      }
+    }
+    return out;
   }
 
   static String _plain(String t) => t

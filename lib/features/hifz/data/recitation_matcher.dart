@@ -27,6 +27,10 @@ class RecitationMatcher {
   final List<String> words;
   late final List<String> _keys;
 
+  /// Après [match] : pour chaque mot attendu, l'indice du (premier) mot
+  /// entendu qui lui correspond, ou -1.
+  List<int> heardIndex = const [];
+
   static bool _hasLetter(String w) => RegExp(r'[ء-يٱ]').hasMatch(w);
 
   /// Verdict de chaque mot pour le texte reconnu [heard].
@@ -36,6 +40,7 @@ class RecitationMatcher {
     final said = heard.split(RegExp(r'\s+')).map(normalizeArabic).where((w) => w.isNotEmpty).toList();
     final n = _keys.length, m = said.length;
     final out = List.filled(n, finished ? WordVerdict.wrong : WordVerdict.pending);
+    heardIndex = List.filled(n, -1);
     if (m == 0 || n == 0) return out;
 
     // Alignement par programmation dynamique : coût minimal pour faire
@@ -111,10 +116,12 @@ class RecitationMatcher {
           j--;
         case 3:
           out[i - 1] = _verdict(similarity(_keys[i - 1], said[j - 1]));
+          heardIndex[i - 1] = j - 1;
           i--;
           j--;
         case 4:
           out[i - 1] = _verdict(similarity(_keys[i - 1], said[j - 2] + said[j - 1]));
+          heardIndex[i - 1] = j - 2;
           i--;
           j -= 2;
         default:
