@@ -11,6 +11,7 @@ import '../../../mushaf_audio/presentation/pages/reciter_picker_page.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 import '../../../tafsir/presentation/pages/tafsir_settings_page.dart';
 import '../../../tafsir/presentation/tafsir_provider.dart';
+import '../../../translation/data/translation_repository.dart';
 import '../../../translation/presentation/pages/translation_settings_page.dart';
 import '../../../translation/presentation/providers/translation_provider.dart';
 
@@ -103,6 +104,41 @@ class SettingsPage extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Text(
               'En mode « avec traduction », chaque verset est affiché en arabe avec sa traduction en dessous.',
+              style: _latin.copyWith(fontSize: 12, color: Colors.black54),
+            ),
+          ),
+          // Texte des versets en mode « avec traduction » : arabe ou translittération.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+            child: Text('Texte des versets (lecture avec traduction)',
+                style: _latin.copyWith(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.black87)),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: SegmentedButton<bool>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(value: false, label: Text('Arabe')),
+                ButtonSegment(value: true, label: Text('Translittération', style: _latin)),
+              ],
+              selected: {tr.transliteration},
+              onSelectionChanged: tr.downloading != null
+                  ? null
+                  : (s) async {
+                      final ok = await tr.setTransliteration(s.first);
+                      if (!ok && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                            content: Text(tr.errorMessage ?? 'Téléchargement impossible.', style: _latin)));
+                      }
+                    },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+            child: Text(
+              tr.downloading == TranslationRepository.transliterationEdition
+                  ? 'Téléchargement de la translittération… ${(tr.receivedBytes / 1024).round()} Ko'
+                  : 'La translittération (lettres latines) remplace l\'arabe ; la traduction reste en dessous.',
               style: _latin.copyWith(fontSize: 12, color: Colors.black54),
             ),
           ),
