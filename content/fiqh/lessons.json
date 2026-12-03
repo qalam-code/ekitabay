@@ -1,0 +1,1747 @@
+{
+ "version": 1,
+ "title": "Le fiqh des piliers de l'islam",
+ "credit": "Leçons résumées pour l'application à partir des ouvrages cités sous chaque leçon (Ibn Bāz, al-ʿUthaymīn, al-Fawzān), selon l'avis appuyé par les preuves. Pour une question précise, consultez un savant de confiance.",
+ "pillars": [
+  {
+   "id": "shahada",
+   "title": "L'attestation de foi",
+   "arabic": "الشَّهَادَتَانِ"
+  },
+  {
+   "id": "tahara",
+   "title": "La purification",
+   "arabic": "الطَّهَارَةُ",
+   "note": "Condition de la prière"
+  },
+  {
+   "id": "salat",
+   "title": "La prière",
+   "arabic": "الصَّلَاةُ"
+  },
+  {
+   "id": "zakat",
+   "title": "La zakat",
+   "arabic": "الزَّكَاةُ"
+  },
+  {
+   "id": "sawm",
+   "title": "Le jeûne",
+   "arabic": "الصِّيَامُ"
+  },
+  {
+   "id": "hajj",
+   "title": "Le pèlerinage",
+   "arabic": "الحَجُّ"
+  }
+ ],
+ "lessons": [
+  {
+   "id": "piliers",
+   "pillar": "shahada",
+   "title": "Les cinq piliers et la double attestation",
+   "arabic": "الشَّهَادَتَانِ",
+   "goal": "Connaître les piliers de l'islam, le sens de « lā ilāha illā Allāh » et de « Muḥammad rasūlu Allāh ».",
+   "blocks": [
+    {
+     "type": "text",
+     "fr": "L'islam repose sur cinq piliers. Le premier, la double attestation de foi, est la porte d'entrée de la religion : les autres actes d'adoration ne sont acceptés que s'ils sont bâtis sur elle."
+    },
+    {
+     "type": "evidence",
+     "ar": "بُنِيَ الإِسْلاَمُ عَلَى خَمْسٍ: شَهَادَةِ أَنْ لاَ إِلَهَ إِلاَّ اللَّهُ وَأَنَّ مُحَمَّدًا رَسُولُ اللَّهِ، وَإِقَامِ الصَّلاَةِ، وَإِيتَاءِ الزَّكَاةِ، وَالْحَجِّ، وَصَوْمِ رَمَضَانَ",
+     "fr": "L'islam est bâti sur cinq [piliers] : attester qu'il n'y a de divinité [digne d'adoration] qu'Allah et que Muḥammad est le Messager d'Allah, accomplir la prière, s'acquitter de la zakat, le pèlerinage et le jeûne de Ramadan.",
+     "ref": "Rapporté par al-Bukhārī (8) et Muslim (16), d'après Ibn ʿUmar"
+    },
+    {
+     "type": "rule",
+     "fr": "« Lā ilāha illā Allāh » signifie : nul n'est en droit d'être adoré en vérité, si ce n'est Allah."
+    },
+    {
+     "type": "list",
+     "title": "Ses deux piliers",
+     "items": [
+      {
+       "fr": "La négation : « lā ilāha » rejette tout ce qui est adoré en dehors d'Allah.",
+       "ar": "النَّفْيُ"
+      },
+      {
+       "fr": "L'affirmation : « illā Allāh » réserve toute l'adoration à Allah seul, sans associé.",
+       "ar": "الإِثْبَاتُ"
+      }
+     ]
+    },
+    {
+     "type": "evidence",
+     "ar": "فَمَنْ يَكْفُرْ بِالطَّاغُوتِ وَيُؤْمِنْ بِاللَّهِ فَقَدِ اسْتَمْسَكَ بِالْعُرْوَةِ الْوُثْقَى",
+     "fr": "Sens : quiconque renie ce qui est adoré à tort et croit en Allah s'est saisi de l'anse la plus solide.",
+     "ref": "Sourate al-Baqara (2), verset 256"
+    },
+    {
+     "type": "list",
+     "title": "Ses conditions (sans lesquelles elle ne profite pas)",
+     "items": [
+      {
+       "fr": "La science (ʿilm), qui s'oppose à l'ignorance : connaître ce qu'elle nie et ce qu'elle affirme.",
+       "ar": "العِلْمُ"
+      },
+      {
+       "fr": "La certitude (yaqīn), qui s'oppose au doute.",
+       "ar": "اليَقِينُ"
+      },
+      {
+       "fr": "L'acceptation (qabūl), qui s'oppose au rejet.",
+       "ar": "القَبُولُ"
+      },
+      {
+       "fr": "La soumission (inqiyād), qui s'oppose à l'abandon des actes qu'elle exige.",
+       "ar": "الانْقِيَادُ"
+      },
+      {
+       "fr": "La sincérité (ikhlāṣ), qui s'oppose à l'association.",
+       "ar": "الإِخْلَاصُ"
+      },
+      {
+       "fr": "La véracité (ṣidq), qui s'oppose au mensonge et à l'hypocrisie.",
+       "ar": "الصِّدْقُ"
+      },
+      {
+       "fr": "L'amour (maḥabba) de cette parole et de ce qu'elle implique, qui s'oppose à la haine.",
+       "ar": "المَحَبَّةُ"
+      }
+     ]
+    },
+    {
+     "type": "note",
+     "fr": "Certains savants, dont Ibn Bāz, ajoutent une huitième condition : renier tout ce qui est adoré en dehors d'Allah (al-kufr bi-ṭ-ṭāghūt)."
+    },
+    {
+     "type": "rule",
+     "fr": "« Muḥammad rasūlu Allāh » signifie : croire ce qu'il a annoncé, obéir à ce qu'il a ordonné, s'écarter de ce qu'il a interdit, et n'adorer Allah que de la manière qu'il a enseignée."
+    }
+   ],
+   "sources": "Ibn Bāz, « Les leçons importantes pour toute la communauté » (ad-Durūs al-muhimma) ; al-ʿUthaymīn, « L'unicité, la signification des deux témoignages… ».",
+   "quiz": [
+    {
+     "q": "Que signifie « lā ilāha illā Allāh » ?",
+     "options": [
+      "Allah existe",
+      "Nul n'est en droit d'être adoré en vérité sauf Allah",
+      "Allah est le seul Créateur",
+      "Il n'y a pas d'autre religion"
+     ],
+     "answer": 1,
+     "why": "C'est l'unicité dans l'adoration : la création seule était reconnue même par les polythéistes de La Mecque."
+    },
+    {
+     "q": "Quels sont les deux piliers de « lā ilāha illā Allāh » ?",
+     "options": [
+      "La foi et l'action",
+      "La négation et l'affirmation",
+      "La parole et l'intention",
+      "L'amour et la crainte"
+     ],
+     "answer": 1,
+     "why": "« Lā ilāha » nie toute divinité autre qu'Allah, « illā Allāh » affirme l'adoration pour Lui seul."
+    },
+    {
+     "q": "La condition de « certitude » s'oppose à…",
+     "options": [
+      "l'ignorance",
+      "le doute",
+      "le rejet",
+      "le mensonge"
+     ],
+     "answer": 1,
+     "why": "Celui qui doute de cette parole ne l'a pas réellement attestée."
+    },
+    {
+     "q": "Combien de piliers compte l'islam ?",
+     "options": [
+      "Trois",
+      "Cinq",
+      "Six",
+      "Sept"
+     ],
+     "answer": 1,
+     "why": "Hadith d'Ibn ʿUmar : l'islam est bâti sur cinq."
+    },
+    {
+     "q": "Laquelle de ces choses fait partie du sens de « Muḥammad rasūlu Allāh » ?",
+     "options": [
+      "Adorer Allah par des pratiques qu'il n'a pas enseignées",
+      "Croire ce qu'il a annoncé et obéir à ses ordres",
+      "Le prier pour obtenir un bien",
+      "Le considérer comme une divinité"
+     ],
+     "answer": 1,
+     "why": "On n'adore Allah que selon ce que le Messager ﷺ a enseigné."
+    }
+   ]
+  },
+  {
+   "id": "annulatifs",
+   "pillar": "shahada",
+   "title": "Les annulatifs de l'islam",
+   "arabic": "نَوَاقِضُ الإِسْلَامِ",
+   "goal": "Connaître les dix actes qui font sortir de l'islam, pour s'en préserver.",
+   "blocks": [
+    {
+     "type": "text",
+     "fr": "De même que les ablutions s'annulent, l'islam d'une personne peut être annulé par certains actes ou croyances. Les savants en ont cité dix principaux, que l'on apprend pour s'en éloigner."
+    },
+    {
+     "type": "list",
+     "title": "Les dix annulatifs",
+     "items": [
+      {
+       "fr": "L'association (shirk) dans l'adoration d'Allah, comme invoquer les morts, leur demander secours, leur faire des vœux ou des sacrifices."
+      },
+      {
+       "fr": "Placer entre soi et Allah des intermédiaires que l'on invoque, à qui l'on demande l'intercession et sur qui l'on s'en remet."
+      },
+      {
+       "fr": "Ne pas considérer les polythéistes comme mécréants, douter de leur mécréance ou approuver leur religion."
+      },
+      {
+       "fr": "Croire qu'une autre voie est plus parfaite que celle du Prophète ﷺ, ou qu'un autre jugement est meilleur que le sien."
+      },
+      {
+       "fr": "Détester une chose qu'a apportée le Messager ﷺ, même si on la pratique."
+      },
+      {
+       "fr": "Se moquer d'une chose de la religion, de sa récompense ou de son châtiment."
+      },
+      {
+       "fr": "La sorcellerie, la pratiquer ou l'agréer."
+      },
+      {
+       "fr": "Soutenir les polythéistes et les aider contre les musulmans."
+      },
+      {
+       "fr": "Croire que certaines personnes peuvent se dispenser de la législation de Muḥammad ﷺ."
+      },
+      {
+       "fr": "Se détourner de la religion d'Allah : ne pas l'apprendre et ne pas la pratiquer."
+      }
+     ]
+    },
+    {
+     "type": "rule",
+     "fr": "L'auteur de cette liste précise qu'il n'y a pas de différence, pour ces actes, entre celui qui plaisante, celui qui est sérieux et celui qui a peur, à l'exception de celui qui y est contraint."
+    },
+    {
+     "type": "note",
+     "fr": "Ces règles décrivent des actes. Juger qu'une personne précise est sortie de l'islam est une affaire grave qui revient aux savants : il faut que les conditions soient réunies (connaissance, intention, libre choix) et que les empêchements soient levés (ignorance excusable, contrainte, interprétation…)."
+    }
+   ],
+   "sources": "Muḥammad ibn ʿAbd al-Wahhāb, « Les annulatifs de l'islam » ; Ibn Bāz, « Les leçons importantes pour toute la communauté » (ad-Durūs al-muhimma).",
+   "quiz": [
+    {
+     "q": "Quel est le plus grave des annulatifs de l'islam ?",
+     "options": [
+      "La sorcellerie",
+      "L'association dans l'adoration d'Allah",
+      "Se détourner de la religion",
+      "Se moquer de la religion"
+     ],
+     "answer": 1,
+     "why": "Le shirk est le plus grand des péchés et le premier des annulatifs cités."
+    },
+    {
+     "q": "Se moquer d'un acte de la religion par plaisanterie…",
+     "options": [
+      "n'a aucune conséquence",
+      "fait partie des annulatifs",
+      "est seulement déconseillé",
+      "annule seulement les ablutions"
+     ],
+     "answer": 1,
+     "why": "Plaisanter ou être sérieux ne change rien pour ces actes, sauf en cas de contrainte."
+    },
+    {
+     "q": "Qui est excusé parmi ceux qui commettent l'un de ces actes ?",
+     "options": [
+      "Celui qui plaisante",
+      "Celui qui a peur",
+      "Celui qui y est contraint",
+      "Personne"
+     ],
+     "answer": 2,
+     "why": "Seul le contraint est excusé dans la liste de l'auteur."
+    },
+    {
+     "q": "À qui revient le jugement de mécréance sur une personne précise ?",
+     "options": [
+      "À tout musulman",
+      "Aux savants, après vérification des conditions et des empêchements",
+      "À l'imam de la mosquée seul",
+      "À personne, jamais"
+     ],
+     "answer": 1,
+     "why": "Les règles générales ne s'appliquent à un individu qu'après vérification."
+    }
+   ]
+  },
+  {
+   "id": "ablutions",
+   "pillar": "tahara",
+   "title": "Les ablutions (wuḍūʾ)",
+   "arabic": "الوُضُوءُ",
+   "goal": "Connaître les conditions, les obligations, les actes recommandés et les annulatifs des ablutions.",
+   "blocks": [
+    {
+     "type": "text",
+     "fr": "La purification est la clé de la prière : une prière accomplie sans purification n'est pas acceptée."
+    },
+    {
+     "type": "evidence",
+     "ar": "لاَ تُقْبَلُ صَلاَةُ أَحَدِكُمْ إِذَا أَحْدَثَ حَتَّى يَتَوَضَّأَ",
+     "fr": "La prière de l'un d'entre vous n'est pas acceptée s'il a perdu son état de pureté, jusqu'à ce qu'il fasse ses ablutions.",
+     "ref": "Rapporté par al-Bukhārī et Muslim, d'après Abū Hurayra"
+    },
+    {
+     "type": "evidence",
+     "ar": "يَا أَيُّهَا الَّذِينَ آمَنُوا إِذَا قُمْتُمْ إِلَى الصَّلَاةِ فَاغْسِلُوا وُجُوهَكُمْ وَأَيْدِيَكُمْ إِلَى الْمَرَافِقِ وَامْسَحُوا بِرُءُوسِكُمْ وَأَرْجُلَكُمْ إِلَى الْكَعْبَيْنِ",
+     "fr": "Sens : ô vous qui croyez ! Lorsque vous vous levez pour la prière, lavez vos visages et vos mains jusqu'aux coudes, passez les mains mouillées sur vos têtes et [lavez] vos pieds jusqu'aux chevilles.",
+     "ref": "Sourate al-Māʾida (5), verset 6"
+    },
+    {
+     "type": "list",
+     "title": "Les conditions (10)",
+     "items": [
+      {
+       "fr": "L'islam."
+      },
+      {
+       "fr": "La raison."
+      },
+      {
+       "fr": "Le discernement (l'âge de raison)."
+      },
+      {
+       "fr": "L'intention (dans le cœur, sans la prononcer)."
+      },
+      {
+       "fr": "Garder cette intention jusqu'à la fin des ablutions."
+      },
+      {
+       "fr": "La cessation de ce qui les rend obligatoires (urine, etc.)."
+      },
+      {
+       "fr": "Le nettoyage des parties intimes avec de l'eau (istinjāʾ) ou des pierres (istijmār) auparavant, si nécessaire."
+      },
+      {
+       "fr": "Une eau purifiante et licite (non volée)."
+      },
+      {
+       "fr": "Enlever ce qui empêche l'eau d'atteindre la peau (vernis, pâte…)."
+      },
+      {
+       "fr": "L'entrée de l'heure de la prière pour celui dont l'impureté est permanente (incontinence, etc.)."
+      }
+     ]
+    },
+    {
+     "type": "list",
+     "title": "Les obligations (6)",
+     "items": [
+      {
+       "fr": "Laver le visage, ce qui comprend se rincer la bouche et le nez.",
+       "ar": "غَسْلُ الوَجْهِ"
+      },
+      {
+       "fr": "Laver les mains et avant-bras jusqu'aux coudes inclus.",
+       "ar": "غَسْلُ اليَدَيْنِ"
+      },
+      {
+       "fr": "Passer les mains mouillées sur toute la tête, oreilles comprises.",
+       "ar": "مَسْحُ الرَّأْسِ"
+      },
+      {
+       "fr": "Laver les pieds jusqu'aux chevilles incluses.",
+       "ar": "غَسْلُ الرِّجْلَيْنِ"
+      },
+      {
+       "fr": "Respecter l'ordre cité dans le verset.",
+       "ar": "التَّرْتِيبُ"
+      },
+      {
+       "fr": "La continuité : ne pas laisser sécher un membre avant de laver le suivant.",
+       "ar": "المُوَالَاةُ"
+      }
+     ]
+    },
+    {
+     "type": "list",
+     "title": "Quelques actes recommandés (sunna)",
+     "items": [
+      {
+       "fr": "Le siwāk (cure-dents naturel)."
+      },
+      {
+       "fr": "Dire « bismillāh » au début."
+      },
+      {
+       "fr": "Laver les mains trois fois au début."
+      },
+      {
+       "fr": "Bien aspirer l'eau dans le nez, sauf en état de jeûne."
+      },
+      {
+       "fr": "Passer les doigts entre les doigts et dans la barbe épaisse."
+      },
+      {
+       "fr": "Commencer par la droite, laver chaque membre trois fois."
+      },
+      {
+       "fr": "Dire après : « Ash-hadu an lā ilāha illā Allāh waḥdahu lā sharīka lah, wa ash-hadu anna Muḥammadan ʿabduhu wa rasūluh »."
+      }
+     ]
+    },
+    {
+     "type": "list",
+     "title": "Ce qui annule les ablutions (6)",
+     "items": [
+      {
+       "fr": "Ce qui sort des deux voies (urine, selles, gaz…)."
+      },
+      {
+       "fr": "Une sortie impure abondante du reste du corps."
+      },
+      {
+       "fr": "La perte de la raison : sommeil profond, évanouissement, ivresse…"
+      },
+      {
+       "fr": "Toucher directement ses parties intimes avec la main, sans barrière."
+      },
+      {
+       "fr": "Manger de la viande de chameau."
+      },
+      {
+       "fr": "L'apostasie (sortir de l'islam)."
+      }
+     ]
+    },
+    {
+     "type": "note",
+     "fr": "Ibn Bāz mentionne aussi le fait de laver un mort selon l'avis de la majorité, et précise que toucher une femme, même avec désir, n'annule pas les ablutions tant que rien ne sort, selon l'avis le plus juste. Ce sont des points de divergence entre savants."
+    }
+   ],
+   "sources": "Ibn Bāz, « Les leçons importantes pour toute la communauté » (ad-Durūs al-muhimma) ; al-ʿUthaymīn, « Épître sur les ablutions, les ablutions majeures et la prière ».",
+   "quiz": [
+    {
+     "q": "Combien d'obligations les ablutions comptent-elles ?",
+     "options": [
+      "Quatre",
+      "Six",
+      "Huit",
+      "Dix"
+     ],
+     "answer": 1,
+     "why": "Visage, mains, tête, pieds, l'ordre et la continuité."
+    },
+    {
+     "q": "Le rinçage de la bouche et du nez fait partie de…",
+     "options": [
+      "l'essuyage de la tête",
+      "le lavage du visage",
+      "la sunna uniquement",
+      "le lavage des mains"
+     ],
+     "answer": 1,
+     "why": "La bouche et le nez font partie du visage."
+    },
+    {
+     "q": "Qu'est-ce que la « continuité » (muwālāt) ?",
+     "options": [
+      "Faire les ablutions avant chaque prière",
+      "Ne pas laisser sécher un membre avant de laver le suivant",
+      "Laver chaque membre trois fois",
+      "Commencer par la droite"
+     ],
+     "answer": 1,
+     "why": "C'est l'une des six obligations."
+    },
+    {
+     "q": "Lequel de ces actes annule les ablutions ?",
+     "options": [
+      "Manger de la viande de mouton",
+      "Manger de la viande de chameau",
+      "Boire du lait",
+      "Se couper les ongles"
+     ],
+     "answer": 1,
+     "why": "Hadith de Jābir ibn Samura rapporté par Muslim."
+    },
+    {
+     "q": "Où se formule l'intention des ablutions ?",
+     "options": [
+      "À voix haute",
+      "Dans le cœur",
+      "Par écrit",
+      "Il n'y a pas d'intention"
+     ],
+     "answer": 1,
+     "why": "L'intention est un acte du cœur ; la prononcer n'a pas été enseigné par le Prophète ﷺ."
+    }
+   ]
+  },
+  {
+   "id": "ghusl",
+   "pillar": "tahara",
+   "title": "Le grand lavage et l'ablution sèche",
+   "arabic": "الغُسْلُ وَالتَّيَمُّمُ",
+   "goal": "Savoir quand le grand lavage est obligatoire, comment l'accomplir, et quand recourir à l'ablution sèche.",
+   "blocks": [
+    {
+     "type": "list",
+     "title": "Ce qui rend le grand lavage (ghusl) obligatoire",
+     "items": [
+      {
+       "fr": "L'émission de sperme avec plaisir à l'état d'éveil, ou toute émission pendant le sommeil (pollution nocturne) dont on voit la trace."
+      },
+      {
+       "fr": "Le rapport conjugal, même sans émission."
+      },
+      {
+       "fr": "La fin des menstrues et la fin des lochies (saignement après l'accouchement)."
+      },
+      {
+       "fr": "La mort : le défunt musulman est lavé."
+      },
+      {
+       "fr": "L'entrée d'un non-musulman dans l'islam, selon l'avis de nombreux savants."
+      }
+     ]
+    },
+    {
+     "type": "rule",
+     "fr": "Le lavage valide minimal : l'intention, puis faire parvenir l'eau sur tout le corps, y compris en se rinçant la bouche et le nez."
+    },
+    {
+     "type": "list",
+     "title": "Le lavage complet, selon la Sunna",
+     "items": [
+      {
+       "fr": "Formuler l'intention et dire « bismillāh »."
+      },
+      {
+       "fr": "Se laver les mains, puis laver les parties intimes."
+      },
+      {
+       "fr": "Faire des ablutions complètes, comme pour la prière."
+      },
+      {
+       "fr": "Verser l'eau sur la tête trois fois en faisant pénétrer l'eau jusqu'à la racine des cheveux."
+      },
+      {
+       "fr": "Laver le reste du corps en commençant par le côté droit."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "fr": "L'ablution sèche (tayammum) remplace l'ablution ou le grand lavage lorsque l'eau est absente, ou que son usage est nuisible (maladie, froid dangereux sans moyen de chauffer l'eau)."
+    },
+    {
+     "type": "evidence",
+     "ar": "فَلَمْ تَجِدُوا مَاءً فَتَيَمَّمُوا صَعِيدًا طَيِّبًا فَامْسَحُوا بِوُجُوهِكُمْ وَأَيْدِيكُمْ مِنْهُ",
+     "fr": "Sens : … et que vous ne trouvez pas d'eau, recourez alors à une terre pure, et passez-en sur vos visages et vos mains.",
+     "ref": "Sourate al-Māʾida (5), verset 6"
+    },
+    {
+     "type": "list",
+     "title": "Comment faire l'ablution sèche",
+     "items": [
+      {
+       "fr": "Formuler l'intention."
+      },
+      {
+       "fr": "Frapper la terre (sol, sable, pierre poussiéreuse) une fois avec les paumes."
+      },
+      {
+       "fr": "Passer les paumes sur le visage, puis sur le dos des mains."
+      }
+     ]
+    },
+    {
+     "type": "rule",
+     "fr": "L'ablution sèche est annulée par tout ce qui annule les ablutions, et aussi lorsque l'on trouve de l'eau ou que l'on redevient capable de l'utiliser."
+    },
+    {
+     "type": "note",
+     "fr": "Cette manière (une seule frappe, le visage puis les mains) est celle du hadith de ʿAmmār ibn Yāsir rapporté par al-Bukhārī et Muslim."
+    }
+   ],
+   "sources": "al-ʿUthaymīn, « Épître sur les ablutions, les ablutions majeures et la prière » ; al-Fawzān, « al-Mulakhkhaṣ al-fiqhī ».",
+   "quiz": [
+    {
+     "q": "Le rapport conjugal sans émission rend-il le grand lavage obligatoire ?",
+     "options": [
+      "Non",
+      "Oui",
+      "Seulement pour l'homme",
+      "Seulement de nuit"
+     ],
+     "answer": 1,
+     "why": "Le hadith : « Lorsqu'il s'assoit entre ses quatre membres et fait effort, le lavage est obligatoire » (al-Bukhārī, Muslim)."
+    },
+    {
+     "q": "Que faut-il au minimum pour un grand lavage valide ?",
+     "options": [
+      "Des ablutions seulement",
+      "L'intention et l'eau sur tout le corps, bouche et nez compris",
+      "Laver la tête trois fois",
+      "Utiliser du savon"
+     ],
+     "answer": 1,
+     "why": "Le reste fait partie de la manière complète recommandée."
+    },
+    {
+     "q": "Quand l'ablution sèche est-elle permise ?",
+     "options": [
+      "Quand on est pressé",
+      "En l'absence d'eau ou si son usage est nuisible",
+      "Toujours en voyage",
+      "Quand l'eau est froide mais sans danger"
+     ],
+     "answer": 1,
+     "why": "C'est une facilité pour celui qui ne trouve pas d'eau ou ne peut pas l'utiliser."
+    },
+    {
+     "q": "Sur quoi passe-t-on les mains lors de l'ablution sèche ?",
+     "options": [
+      "La tête et les pieds",
+      "Le visage et les mains",
+      "Tout le corps",
+      "Les bras jusqu'aux coudes et les pieds"
+     ],
+     "answer": 1,
+     "why": "Comme l'indiquent le verset et le hadith de ʿAmmār."
+    }
+   ]
+  },
+  {
+   "id": "priere-conditions",
+   "pillar": "salat",
+   "title": "La prière : obligation, conditions et horaires",
+   "arabic": "شُرُوطُ الصَّلَاةِ",
+   "goal": "Connaître la place de la prière, ses neuf conditions et les horaires des cinq prières.",
+   "blocks": [
+    {
+     "type": "text",
+     "fr": "La prière est le deuxième pilier de l'islam et le premier acte sur lequel le serviteur sera jugé. Cinq prières sont obligatoires chaque jour et chaque nuit pour tout musulman pubère et sensé ; la femme en est dispensée pendant ses menstrues et ses lochies, sans rattrapage."
+    },
+    {
+     "type": "evidence",
+     "ar": "إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا",
+     "fr": "Sens : la prière demeure, pour les croyants, une prescription à des temps déterminés.",
+     "ref": "Sourate an-Nisāʾ (4), verset 103"
+    },
+    {
+     "type": "note",
+     "fr": "Abandonner la prière est un péché d'une extrême gravité. Celui qui nie son obligation est mécréant par consensus ; pour celui qui la délaisse par paresse, des savants comme Ibn Bāz et al-ʿUthaymīn le jugent mécréant d'après les hadiths, tandis que d'autres le considèrent comme un grand pécheur."
+    },
+    {
+     "type": "list",
+     "title": "Les conditions de la prière (9)",
+     "items": [
+      {
+       "fr": "L'islam."
+      },
+      {
+       "fr": "La raison."
+      },
+      {
+       "fr": "Le discernement."
+      },
+      {
+       "fr": "Être en état de pureté (ablutions ou grand lavage)."
+      },
+      {
+       "fr": "Enlever les impuretés (najāsa) du corps, des vêtements et du lieu de prière."
+      },
+      {
+       "fr": "Couvrir la ʿawra : pour l'homme, du nombril aux genoux (et une épaule si possible) ; pour la femme, tout le corps sauf le visage (et les mains selon de nombreux savants) en dehors de la présence d'hommes étrangers."
+      },
+      {
+       "fr": "L'entrée de l'heure de la prière."
+      },
+      {
+       "fr": "S'orienter vers la qibla (la Kaʿba)."
+      },
+      {
+       "fr": "L'intention."
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "head": [
+      "Prière",
+      "Unités",
+      "Début",
+      "Fin"
+     ],
+     "rows": [
+      [
+       "Fajr (aube)",
+       "2",
+       "Apparition de l'aube véritable",
+       "Lever du soleil"
+      ],
+      [
+       "Ẓuhr (midi)",
+       "4",
+       "Le soleil passe le zénith",
+       "L'ombre d'un objet égale sa longueur (en plus de l'ombre du zénith)"
+      ],
+      [
+       "ʿAṣr (après-midi)",
+       "4",
+       "Fin de l'heure du ẓuhr",
+       "Jaunissement du soleil (par nécessité : jusqu'au coucher)"
+      ],
+      [
+       "Maghrib (coucher)",
+       "3",
+       "Coucher du soleil",
+       "Disparition de la lueur rouge du crépuscule"
+      ],
+      [
+       "ʿIshāʾ (nuit)",
+       "4",
+       "Disparition de la lueur rouge",
+       "Milieu de la nuit"
+      ]
+     ]
+    },
+    {
+     "type": "note",
+     "fr": "Les horaires proviennent du hadith de ʿAbd Allāh ibn ʿAmr rapporté par Muslim. En pratique, on suit le calendrier des prières de son lieu."
+    }
+   ],
+   "sources": "Ibn Bāz, « Les leçons importantes pour toute la communauté » (ad-Durūs al-muhimma) ; Ibn Bāz, « Questions/Réponses importantes sur la prière ».",
+   "quiz": [
+    {
+     "q": "Combien de conditions la prière compte-t-elle ?",
+     "options": [
+      "Six",
+      "Neuf",
+      "Quatorze",
+      "Huit"
+     ],
+     "answer": 1,
+     "why": "Islam, raison, discernement, pureté, absence d'impureté, ʿawra couverte, entrée de l'heure, qibla, intention."
+    },
+    {
+     "q": "Quand se termine l'heure de la prière du Fajr ?",
+     "options": [
+      "Au lever du soleil",
+      "À midi",
+      "Au milieu de la matinée",
+      "À l'apparition de l'aube"
+     ],
+     "answer": 0,
+     "why": "Elle commence à l'aube véritable et se termine au lever du soleil."
+    },
+    {
+     "q": "Combien d'unités (rakʿa) compte la prière du Maghrib ?",
+     "options": [
+      "2",
+      "3",
+      "4",
+      "5"
+     ],
+     "answer": 1,
+     "why": "C'est la seule prière de trois unités."
+    },
+    {
+     "q": "Quelle est la ʿawra de l'homme dans la prière ?",
+     "options": [
+      "Tout le corps",
+      "Du nombril aux genoux",
+      "Seulement les parties intimes",
+      "La tête"
+     ],
+     "answer": 1,
+     "why": "Il est aussi demandé de couvrir une épaule quand c'est possible."
+    },
+    {
+     "q": "La femme en période de menstrues…",
+     "options": [
+      "prie normalement",
+      "ne prie pas et ne rattrape pas",
+      "ne prie pas et rattrape tout",
+      "prie assise"
+     ],
+     "answer": 1,
+     "why": "Elle rattrape les jours de jeûne, mais pas les prières."
+    }
+   ]
+  },
+  {
+   "id": "priere-piliers",
+   "pillar": "salat",
+   "title": "Piliers et obligations de la prière",
+   "arabic": "أَرْكَانُ الصَّلَاةِ وَوَاجِبَاتُهَا",
+   "goal": "Distinguer les 14 piliers, les 8 obligations et les actes recommandés, et savoir quoi faire en cas d'oubli.",
+   "blocks": [
+    {
+     "type": "evidence",
+     "ar": "صَلُّوا كَمَا رَأَيْتُمُونِي أُصَلِّي",
+     "fr": "Priez comme vous m'avez vu prier.",
+     "ref": "Rapporté par al-Bukhārī, d'après Mālik ibn al-Ḥuwayrith"
+    },
+    {
+     "type": "list",
+     "title": "Les piliers (14)",
+     "items": [
+      {
+       "fr": "Se tenir debout pour celui qui le peut (prière obligatoire)."
+      },
+      {
+       "fr": "Le takbīr d'entrée : « Allāhu akbar »."
+      },
+      {
+       "fr": "La récitation de la Fātiḥa."
+      },
+      {
+       "fr": "L'inclinaison (rukūʿ)."
+      },
+      {
+       "fr": "Se redresser après l'inclinaison."
+      },
+      {
+       "fr": "La prosternation sur les sept membres : front avec le nez, les deux mains, les deux genoux, les orteils des deux pieds."
+      },
+      {
+       "fr": "Se relever de la prosternation."
+      },
+      {
+       "fr": "S'asseoir entre les deux prosternations."
+      },
+      {
+       "fr": "La sérénité (ṭumaʾnīna) dans chacun de ces actes."
+      },
+      {
+       "fr": "L'ordre entre les piliers."
+      },
+      {
+       "fr": "Le dernier tashahhud."
+      },
+      {
+       "fr": "S'asseoir pour le réciter."
+      },
+      {
+       "fr": "La prière sur le Prophète ﷺ."
+      },
+      {
+       "fr": "Les deux salutations finales (taslīm)."
+      }
+     ]
+    },
+    {
+     "type": "evidence",
+     "ar": "لاَ صَلاَةَ لِمَنْ لَمْ يَقْرَأْ بِفَاتِحَةِ الْكِتَابِ",
+     "fr": "Pas de prière pour celui qui ne récite pas la Fātiḥa.",
+     "ref": "Rapporté par al-Bukhārī et Muslim, d'après ʿUbāda ibn aṣ-Ṣāmit"
+    },
+    {
+     "type": "list",
+     "title": "Les obligations (8)",
+     "items": [
+      {
+       "fr": "Tous les takbīr sauf celui d'entrée."
+      },
+      {
+       "fr": "Dire « samiʿa Allāhu li-man ḥamidah » (pour l'imam et celui qui prie seul)."
+      },
+      {
+       "fr": "Dire « rabbanā wa laka-l-ḥamd » (pour tous)."
+      },
+      {
+       "fr": "Dire « subḥāna rabbiya-l-ʿaẓīm » dans l'inclinaison."
+      },
+      {
+       "fr": "Dire « subḥāna rabbiya-l-aʿlā » dans la prosternation."
+      },
+      {
+       "fr": "Dire « rabbi-ghfir lī » entre les deux prosternations."
+      },
+      {
+       "fr": "Le premier tashahhud."
+      },
+      {
+       "fr": "S'asseoir pour le premier tashahhud."
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "head": [
+      "Ce qui est omis",
+      "Volontairement",
+      "Par oubli"
+     ],
+     "rows": [
+      [
+       "Un pilier",
+       "La prière est annulée",
+       "On revient l'accomplir (ou on refait l'unité), puis prosternation de l'oubli"
+      ],
+      [
+       "Une obligation",
+       "La prière est annulée",
+       "Elle tombe ; prosternation de l'oubli"
+      ],
+      [
+       "Une sunna",
+       "Prière valide",
+       "Prière valide ; rien n'est exigé"
+      ]
+     ]
+    },
+    {
+     "type": "rule",
+     "fr": "Tout ce qui n'est ni pilier ni obligation, en paroles ou en gestes, fait partie des actes recommandés (sunna) : on est récompensé de les accomplir, sans péché si on les délaisse."
+    }
+   ],
+   "sources": "Ibn Bāz, « Les leçons importantes pour toute la communauté » (ad-Durūs al-muhimma) ; Ibn Bāz, « La description de la prière du Prophète ».",
+   "quiz": [
+    {
+     "q": "La récitation de la Fātiḥa est…",
+     "options": [
+      "une sunna",
+      "une obligation (wājib)",
+      "un pilier",
+      "facultative"
+     ],
+     "answer": 2,
+     "why": "« Pas de prière pour celui qui ne récite pas la Fātiḥa »."
+    },
+    {
+     "q": "Combien de membres touchent le sol lors de la prosternation ?",
+     "options": [
+      "Cinq",
+      "Six",
+      "Sept",
+      "Huit"
+     ],
+     "answer": 2,
+     "why": "Le front avec le nez, les deux mains, les deux genoux et les deux pieds."
+    },
+    {
+     "q": "Le premier tashahhud est…",
+     "options": [
+      "un pilier",
+      "une obligation",
+      "une sunna",
+      "interdit"
+     ],
+     "answer": 1,
+     "why": "Oublié, il est compensé par la prosternation de l'oubli."
+    },
+    {
+     "q": "Si l'on oublie une obligation (wājib)…",
+     "options": [
+      "la prière est nulle",
+      "on fait la prosternation de l'oubli",
+      "on recommence toute la prière",
+      "rien n'est demandé"
+     ],
+     "answer": 1,
+     "why": "L'obligation oubliée tombe et l'oubli est réparé par deux prosternations."
+    },
+    {
+     "q": "La sérénité (ṭumaʾnīna) dans les gestes est…",
+     "options": [
+      "un pilier",
+      "une sunna",
+      "une obligation",
+      "propre à l'imam"
+     ],
+     "answer": 0,
+     "why": "Le Prophète ﷺ a ordonné de refaire sa prière à celui qui priait sans sérénité."
+    }
+   ]
+  },
+  {
+   "id": "priere-description",
+   "pillar": "salat",
+   "title": "Comment prier, et ce qui annule la prière",
+   "arabic": "صِفَةُ الصَّلَاةِ",
+   "goal": "Suivre pas à pas la prière du Prophète ﷺ et connaître ce qui l'annule.",
+   "blocks": [
+    {
+     "type": "list",
+     "title": "Une unité de prière, pas à pas",
+     "items": [
+      {
+       "fr": "Se tourner vers la qibla avec l'intention dans le cœur, sans la prononcer."
+      },
+      {
+       "fr": "Dire « Allāhu akbar » en levant les mains à hauteur des épaules ou des oreilles.",
+       "ar": "اللهُ أَكْبَرُ"
+      },
+      {
+       "fr": "Placer la main droite sur la main gauche, sur la poitrine."
+      },
+      {
+       "fr": "Réciter une invocation d'ouverture, par exemple « Subḥānaka-llāhumma wa bi-ḥamdik, wa tabāraka-smuk, wa taʿālā jadduk, wa lā ilāha ghayruk ».",
+       "ar": "سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ"
+      },
+      {
+       "fr": "Dire « Aʿūdhu bi-llāhi mina-sh-shayṭāni-r-rajīm », « Bismi-llāhi-r-raḥmāni-r-raḥīm », réciter la Fātiḥa puis « āmīn »."
+      },
+      {
+       "fr": "Réciter ce qui est facile du Coran (dans les deux premières unités)."
+      },
+      {
+       "fr": "S'incliner en disant « Allāhu akbar », le dos droit, les mains sur les genoux, et dire « Subḥāna rabbiya-l-ʿaẓīm » (trois fois ou plus).",
+       "ar": "سُبْحَانَ رَبِّيَ العَظِيمِ"
+      },
+      {
+       "fr": "Se redresser en disant « Samiʿa-llāhu li-man ḥamidah », puis « Rabbanā wa laka-l-ḥamd »."
+      },
+      {
+       "fr": "Se prosterner sur les sept membres en disant « Allāhu akbar », et dire « Subḥāna rabbiya-l-aʿlā » (trois fois ou plus).",
+       "ar": "سُبْحَانَ رَبِّيَ الأَعْلَى"
+      },
+      {
+       "fr": "S'asseoir sur le pied gauche, le pied droit dressé, et dire « Rabbi-ghfir lī »."
+      },
+      {
+       "fr": "Se prosterner une seconde fois comme la première, puis se relever pour l'unité suivante."
+      }
+     ]
+    },
+    {
+     "type": "evidence",
+     "ar": "التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ",
+     "fr": "Les salutations sont à Allah, ainsi que les prières et les bonnes choses. Que la paix soit sur toi, ô Prophète, ainsi que la miséricorde d'Allah et Ses bénédictions. Que la paix soit sur nous et sur les vertueux serviteurs d'Allah. J'atteste qu'il n'y a de divinité [digne d'adoration] qu'Allah et j'atteste que Muḥammad est Son serviteur et Son messager.",
+     "ref": "Le tashahhud, rapporté par al-Bukhārī et Muslim, d'après Ibn Masʿūd"
+    },
+    {
+     "type": "rule",
+     "fr": "Après la deuxième unité, on s'assoit pour le premier tashahhud. Au dernier tashahhud, on ajoute la prière sur le Prophète ﷺ (« Allāhumma ṣalli ʿalā Muḥammad… »), on demande protection contre quatre choses (le châtiment de l'Enfer, celui de la tombe, l'épreuve de la vie et de la mort, celle du faux messie), puis on salue à droite et à gauche : « As-salāmu ʿalaykum wa raḥmatu-llāh »."
+    },
+    {
+     "type": "list",
+     "title": "Ce qui annule la prière (8)",
+     "items": [
+      {
+       "fr": "Parler volontairement, en sachant que c'est interdit et en s'en souvenant."
+      },
+      {
+       "fr": "Rire aux éclats."
+      },
+      {
+       "fr": "Manger."
+      },
+      {
+       "fr": "Boire."
+      },
+      {
+       "fr": "Découvrir sa ʿawra volontairement."
+      },
+      {
+       "fr": "Se détourner nettement de la qibla."
+      },
+      {
+       "fr": "Des mouvements nombreux et successifs sans nécessité."
+      },
+      {
+       "fr": "L'annulation de la pureté (perte des ablutions)."
+      }
+     ]
+    },
+    {
+     "type": "rule",
+     "fr": "La prosternation de l'oubli (sujūd as-sahw) : deux prosternations faites à la fin de la prière, pour réparer un ajout, un manque ou un doute. Selon les cas, elles se font avant ou après le salut final."
+    }
+   ],
+   "sources": "Ibn Bāz, « La description de la prière du Prophète » ; Ibn Bāz, « Les leçons importantes pour toute la communauté » (ad-Durūs al-muhimma).",
+   "quiz": [
+    {
+     "q": "Où place-t-on les mains debout après le takbīr ?",
+     "options": [
+      "Le long du corps",
+      "La droite sur la gauche, sur la poitrine",
+      "Sur les genoux",
+      "Derrière le dos"
+     ],
+     "answer": 1,
+     "why": "C'est ce que décrit Ibn Bāz d'après les hadiths de Wāʾil ibn Ḥujr et d'autres."
+    },
+    {
+     "q": "Que dit-on dans l'inclinaison ?",
+     "options": [
+      "Subḥāna rabbiya-l-aʿlā",
+      "Subḥāna rabbiya-l-ʿaẓīm",
+      "Rabbi-ghfir lī",
+      "Allāhu akbar seulement"
+     ],
+     "answer": 1,
+     "why": "« Subḥāna rabbiya-l-aʿlā » se dit dans la prosternation."
+    },
+    {
+     "q": "Que dit-on entre les deux prosternations ?",
+     "options": [
+      "Āmīn",
+      "Rabbi-ghfir lī",
+      "Samiʿa-llāhu li-man ḥamidah",
+      "As-salāmu ʿalaykum"
+     ],
+     "answer": 1,
+     "why": "C'est l'une des huit obligations de la prière."
+    },
+    {
+     "q": "Lequel de ces actes annule la prière ?",
+     "options": [
+      "Pleurer de crainte d'Allah",
+      "Rire aux éclats",
+      "Un petit mouvement pour ajuster son vêtement",
+      "Regarder l'endroit de la prosternation"
+     ],
+     "answer": 1,
+     "why": "Le rire aux éclats annule la prière, par consensus des savants."
+    },
+    {
+     "q": "La prosternation de l'oubli consiste en…",
+     "options": [
+      "une unité de prière en plus",
+      "deux prosternations",
+      "refaire toute la prière",
+      "une invocation"
+     ],
+     "answer": 1,
+     "why": "Deux prosternations, avant ou après le salut selon les cas."
+    }
+   ]
+  },
+  {
+   "id": "zakat",
+   "pillar": "zakat",
+   "title": "La zakat",
+   "arabic": "الزَّكَاةُ",
+   "goal": "Savoir sur qui et sur quels biens la zakat est due, combien donner et à qui.",
+   "blocks": [
+    {
+     "type": "text",
+     "fr": "La zakat est le troisième pilier de l'islam : une part déterminée de certains biens, donnée à des catégories précises de bénéficiaires. Elle purifie les biens et l'âme."
+    },
+    {
+     "type": "evidence",
+     "ar": "وَأَقِيمُوا الصَّلَاةَ وَآتُوا الزَّكَاةَ",
+     "fr": "Sens : accomplissez la prière et acquittez la zakat.",
+     "ref": "Sourate al-Baqara (2), verset 43"
+    },
+    {
+     "type": "list",
+     "title": "Conditions de son obligation",
+     "items": [
+      {
+       "fr": "L'islam."
+      },
+      {
+       "fr": "La liberté."
+      },
+      {
+       "fr": "Posséder le minimum imposable (niṣāb)."
+      },
+      {
+       "fr": "Une possession complète et stable du bien."
+      },
+      {
+       "fr": "Le passage d'une année lunaire (ḥawl) sur ce bien, sauf pour les récoltes et les fruits (dus à la récolte) ; le bénéfice des marchandises et le croît du bétail suivent l'année de leur capital."
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "head": [
+      "Bien",
+      "Minimum (niṣāb)",
+      "Taux"
+     ],
+     "rows": [
+      [
+       "Or",
+       "85 g environ (20 mithqāl)",
+       "2,5 %"
+      ],
+      [
+       "Argent",
+       "595 g environ (200 dirhams)",
+       "2,5 %"
+      ],
+      [
+       "Argent liquide, comptes",
+       "Valeur du niṣāb de l'or ou de l'argent",
+       "2,5 %"
+      ],
+      [
+       "Marchandises destinées à la vente",
+       "Valeur estimée en fin d'année",
+       "2,5 %"
+      ],
+      [
+       "Céréales et fruits conservables",
+       "5 wasq, environ 612 kg (estimation)",
+       "10 % sans irrigation coûteuse, 5 % avec"
+      ],
+      [
+       "Moutons et chèvres (en pâturage)",
+       "40 têtes",
+       "1 tête jusqu'à 120"
+      ],
+      [
+       "Bovins (en pâturage)",
+       "30 têtes",
+       "1 veau d'un an"
+      ],
+      [
+       "Chameaux (en pâturage)",
+       "5 têtes",
+       "1 mouton"
+      ]
+     ]
+    },
+    {
+     "type": "note",
+     "fr": "Pour l'argent liquide, plusieurs savants, dont Ibn Bāz, retiennent le niṣāb de l'argent (métal), plus bas, car plus favorable aux pauvres. Les équivalences en grammes sont des estimations courantes ; renseignez-vous sur le cours du jour."
+    },
+    {
+     "type": "evidence",
+     "ar": "إِنَّمَا الصَّدَقَاتُ لِلْفُقَرَاءِ وَالْمَسَاكِينِ وَالْعَامِلِينَ عَلَيْهَا وَالْمُؤَلَّفَةِ قُلُوبُهُمْ وَفِي الرِّقَابِ وَالْغَارِمِينَ وَفِي سَبِيلِ اللَّهِ وَابْنِ السَّبِيلِ",
+     "fr": "Sens : les aumônes [obligatoires] sont pour les pauvres, les nécessiteux, ceux qui y travaillent, ceux dont on gagne les cœurs, l'affranchissement des esclaves, les endettés, la cause d'Allah et le voyageur en détresse.",
+     "ref": "Sourate at-Tawba (9), verset 60"
+    },
+    {
+     "type": "rule",
+     "fr": "La zakat de la rupture du jeûne (zakāt al-fiṭr) : obligatoire pour tout musulman qui possède plus que sa nourriture du jour de l'ʿĪd. On donne un ṣāʿ (environ 2,5 à 3 kg) de l'aliment de base du pays (riz, mil, dattes, blé…) par personne à charge, avant la prière de l'ʿĪd ; il est permis de la donner un ou deux jours avant."
+    },
+    {
+     "type": "evidence",
+     "ar": "فَرَضَ رَسُولُ اللَّهِ صلى الله عليه وسلم زَكَاةَ الْفِطْرِ صَاعًا مِنْ تَمْرٍ أَوْ صَاعًا مِنْ شَعِيرٍ",
+     "fr": "Le Messager d'Allah ﷺ a prescrit la zakat de la rupture : un ṣāʿ de dattes ou un ṣāʿ d'orge…",
+     "ref": "Rapporté par al-Bukhārī et Muslim, d'après Ibn ʿUmar"
+    },
+    {
+     "type": "note",
+     "fr": "La majorité des savants, dont Ibn Bāz et al-ʿUthaymīn, exigent de la donner en nourriture comme le faisaient le Prophète ﷺ et ses Compagnons ; d'autres permettent sa valeur en argent."
+    }
+   ],
+   "sources": "al-ʿUthaymīn, « Épîtres sur le jeûne, la prière de tarāwīḥ et la zakat » ; Ibn Bāz, « Deux épîtres concises sur la zakat et le jeûne ».",
+   "quiz": [
+    {
+     "q": "Quel est le taux de la zakat sur l'argent et l'or ?",
+     "options": [
+      "1 %",
+      "2,5 %",
+      "5 %",
+      "10 %"
+     ],
+     "answer": 1,
+     "why": "Un quarantième, soit 2,5 %."
+    },
+    {
+     "q": "Quelle condition ne s'applique pas aux récoltes ?",
+     "options": [
+      "Le niṣāb",
+      "Le passage d'une année",
+      "L'islam",
+      "La possession"
+     ],
+     "answer": 1,
+     "why": "La zakat des récoltes est due au moment de la récolte."
+    },
+    {
+     "q": "Combien de catégories de bénéficiaires le Coran cite-t-il ?",
+     "options": [
+      "Quatre",
+      "Six",
+      "Huit",
+      "Dix"
+     ],
+     "answer": 2,
+     "why": "Sourate at-Tawba, verset 60."
+    },
+    {
+     "q": "Quel est le niṣāb des moutons ?",
+     "options": [
+      "5 têtes",
+      "30 têtes",
+      "40 têtes",
+      "100 têtes"
+     ],
+     "answer": 2,
+     "why": "À partir de 40 moutons en pâturage, on donne une tête."
+    },
+    {
+     "q": "Quand donner la zakat al-fiṭr ?",
+     "options": [
+      "Après la prière de l'ʿĪd",
+      "Avant la prière de l'ʿĪd",
+      "Au début du Ramadan uniquement",
+      "N'importe quand dans l'année"
+     ],
+     "answer": 1,
+     "why": "Il est permis de l'avancer d'un ou deux jours."
+    }
+   ]
+  },
+  {
+   "id": "jeune",
+   "pillar": "sawm",
+   "title": "Le jeûne du Ramadan",
+   "arabic": "الصِّيَامُ",
+   "goal": "Connaître qui doit jeûner, ce qui rompt le jeûne, et les dispenses.",
+   "blocks": [
+    {
+     "type": "evidence",
+     "ar": "يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ كَمَا كُتِبَ عَلَى الَّذِينَ مِنْ قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ",
+     "fr": "Sens : ô vous qui croyez ! Le jeûne vous a été prescrit comme il a été prescrit à ceux d'avant vous, afin que vous soyez pieux.",
+     "ref": "Sourate al-Baqara (2), verset 183"
+    },
+    {
+     "type": "text",
+     "fr": "Le mois de Ramadan commence par l'observation du croissant, ou en complétant trente jours au mois de Shaʿbān."
+    },
+    {
+     "type": "list",
+     "title": "Le jeûne est obligatoire pour…",
+     "items": [
+      {
+       "fr": "le musulman"
+      },
+      {
+       "fr": "pubère"
+      },
+      {
+       "fr": "sain d'esprit"
+      },
+      {
+       "fr": "capable de jeûner"
+      },
+      {
+       "fr": "résident (non voyageur)"
+      },
+      {
+       "fr": "et, pour la femme, en dehors des menstrues et des lochies."
+      }
+     ]
+    },
+    {
+     "type": "list",
+     "title": "Ses deux piliers",
+     "items": [
+      {
+       "fr": "L'intention, formulée de nuit avant l'aube pour le jeûne obligatoire (une intention en début de mois suffit selon plusieurs savants, tant qu'on ne l'interrompt pas)."
+      },
+      {
+       "fr": "S'abstenir de ce qui rompt le jeûne, de l'aube véritable au coucher du soleil."
+      }
+     ]
+    },
+    {
+     "type": "list",
+     "title": "Ce qui rompt le jeûne",
+     "items": [
+      {
+       "fr": "Le rapport conjugal : il oblige en plus à l'expiation (affranchir un esclave, sinon jeûner deux mois consécutifs, sinon nourrir soixante pauvres)."
+      },
+      {
+       "fr": "Provoquer l'éjaculation (masturbation, caresses…)."
+      },
+      {
+       "fr": "Manger ou boire."
+      },
+      {
+       "fr": "Ce qui en tient lieu : injections nutritives, transfusion de sang."
+      },
+      {
+       "fr": "Vomir volontairement."
+      },
+      {
+       "fr": "L'arrivée des menstrues ou des lochies."
+      },
+      {
+       "fr": "La ventouse (ḥijāma), selon l'avis d'Ibn Bāz et d'al-ʿUthaymīn ; d'autres savants ne la comptent pas."
+      }
+     ]
+    },
+    {
+     "type": "rule",
+     "fr": "Ces choses ne rompent le jeûne que si l'on sait qu'elles sont interdites, qu'on s'en souvient et qu'on les fait par libre choix."
+    },
+    {
+     "type": "evidence",
+     "ar": "مَنْ نَسِيَ وَهُوَ صَائِمٌ فَأَكَلَ أَوْ شَرِبَ فَلْيُتِمَّ صَوْمَهُ، فَإِنَّمَا أَطْعَمَهُ اللَّهُ وَسَقَاهُ",
+     "fr": "Celui qui oublie qu'il jeûne et mange ou boit, qu'il complète son jeûne : c'est Allah qui l'a nourri et abreuvé.",
+     "ref": "Rapporté par al-Bukhārī et Muslim, d'après Abū Hurayra"
+    },
+    {
+     "type": "table",
+     "head": [
+      "Situation",
+      "Pendant le Ramadan",
+      "Ensuite"
+     ],
+     "rows": [
+      [
+       "Malade (guérison attendue), voyageur",
+       "Peut rompre",
+       "Rattrape les jours"
+      ],
+      [
+       "Vieillard, malade chronique",
+       "Ne jeûne pas",
+       "Nourrit un pauvre par jour"
+      ],
+      [
+       "Femme enceinte ou qui allaite",
+       "Peut rompre si elle craint pour elle ou l'enfant",
+       "Rattrape les jours (des savants ajoutent la nourriture)"
+      ],
+      [
+       "Menstrues, lochies",
+       "Ne doit pas jeûner",
+       "Rattrape les jours"
+      ]
+     ]
+    },
+    {
+     "type": "list",
+     "title": "Quelques actes recommandés",
+     "items": [
+      {
+       "fr": "Prendre le repas de l'aube (suḥūr) et le retarder."
+      },
+      {
+       "fr": "Rompre le jeûne dès le coucher du soleil, avec des dattes fraîches, sinon sèches, sinon de l'eau."
+      },
+      {
+       "fr": "Multiplier la lecture du Coran, les invocations et l'aumône."
+      },
+      {
+       "fr": "Préserver sa langue du mensonge, de la médisance et des disputes."
+      }
+     ]
+    }
+   ],
+   "sources": "al-ʿUthaymīn, « Épîtres sur le jeûne, la prière de tarāwīḥ et la zakat » ; Ibn Bāz, « Deux épîtres concises sur la zakat et le jeûne ».",
+   "quiz": [
+    {
+     "q": "Que doit faire celui qui mange par oubli pendant son jeûne ?",
+     "options": [
+      "Il rompt et rattrape",
+      "Il complète son jeûne",
+      "Il fait une expiation",
+      "Il jeûne deux jours"
+     ],
+     "answer": 1,
+     "why": "« C'est Allah qui l'a nourri et abreuvé »."
+    },
+    {
+     "q": "Quelle est l'expiation du rapport conjugal dans la journée du Ramadan, pour qui ne peut affranchir ?",
+     "options": [
+      "Nourrir dix pauvres",
+      "Jeûner deux mois consécutifs",
+      "Jeûner trois jours",
+      "Donner la zakat"
+     ],
+     "answer": 1,
+     "why": "Sinon, nourrir soixante pauvres."
+    },
+    {
+     "q": "Que fait le vieillard qui ne peut plus jeûner ?",
+     "options": [
+      "Il rattrape plus tard",
+      "Il nourrit un pauvre par jour",
+      "Il jeûne la moitié du jour",
+      "Rien"
+     ],
+     "answer": 1,
+     "why": "Selon la parole d'Ibn ʿAbbās sur le verset 184 de la sourate al-Baqara."
+    },
+    {
+     "q": "Pour le jeûne obligatoire, quand formuler l'intention ?",
+     "options": [
+      "Avant l'aube",
+      "À midi",
+      "Au coucher du soleil",
+      "Ce n'est pas nécessaire"
+     ],
+     "answer": 0,
+     "why": "Le jeûne obligatoire demande une intention formée de nuit."
+    },
+    {
+     "q": "Le vomissement involontaire…",
+     "options": [
+      "rompt le jeûne",
+      "ne rompt pas le jeûne",
+      "oblige à l'expiation",
+      "oblige à jeûner deux jours"
+     ],
+     "answer": 1,
+     "why": "Seul le vomissement provoqué volontairement rompt le jeûne."
+    }
+   ]
+  },
+  {
+   "id": "hajj",
+   "pillar": "hajj",
+   "title": "Le pèlerinage et la ʿumra",
+   "arabic": "الحَجُّ وَالعُمْرَةُ",
+   "goal": "Connaître les conditions, les piliers et les obligations du pèlerinage et de la ʿumra, et le déroulement des jours.",
+   "blocks": [
+    {
+     "type": "evidence",
+     "ar": "وَلِلَّهِ عَلَى النَّاسِ حِجُّ الْبَيْتِ مَنِ اسْتَطَاعَ إِلَيْهِ سَبِيلًا",
+     "fr": "Sens : c'est un devoir envers Allah, pour les gens qui en ont les moyens, d'aller faire le pèlerinage de la Maison.",
+     "ref": "Sourate Āl ʿImrān (3), verset 97"
+    },
+    {
+     "type": "text",
+     "fr": "Le pèlerinage est obligatoire une fois dans la vie, et il faut se hâter de l'accomplir dès qu'on en a la capacité."
+    },
+    {
+     "type": "list",
+     "title": "Ses conditions",
+     "items": [
+      {
+       "fr": "L'islam."
+      },
+      {
+       "fr": "La raison."
+      },
+      {
+       "fr": "La puberté."
+      },
+      {
+       "fr": "La liberté."
+      },
+      {
+       "fr": "La capacité : physique et financière (frais du voyage et de la famille restée sur place)."
+      },
+      {
+       "fr": "Pour la femme : être accompagnée d'un maḥram (mari ou proche qu'elle ne peut épouser)."
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "head": [
+      "Type",
+      "Description",
+      "Sacrifice (hady)"
+     ],
+     "rows": [
+      [
+       "Tamattuʿ",
+       "ʿUmra pendant les mois du pèlerinage, sortie de l'état de sacralisation, puis ihram du pèlerinage le 8",
+       "Oui"
+      ],
+      [
+       "Qirān",
+       "ʿUmra et pèlerinage ensemble, sans sortir de l'état de sacralisation",
+       "Oui"
+      ],
+      [
+       "Ifrād",
+       "Pèlerinage seul",
+       "Non"
+      ]
+     ]
+    },
+    {
+     "type": "list",
+     "title": "Les piliers du pèlerinage (4)",
+     "items": [
+      {
+       "fr": "L'entrée en état de sacralisation (iḥrām) : l'intention d'entrer dans le rite."
+      },
+      {
+       "fr": "La station à ʿArafa."
+      },
+      {
+       "fr": "Le tour de la Kaʿba du retour (ṭawāf al-ifāḍa)."
+      },
+      {
+       "fr": "Le parcours entre Ṣafā et Marwa (saʿy)."
+      }
+     ]
+    },
+    {
+     "type": "list",
+     "title": "Les obligations du pèlerinage (7)",
+     "items": [
+      {
+       "fr": "Entrer en iḥrām à partir du mīqāt."
+      },
+      {
+       "fr": "Rester à ʿArafa jusqu'au coucher du soleil pour qui y est de jour."
+      },
+      {
+       "fr": "Passer la nuit à Muzdalifa."
+      },
+      {
+       "fr": "Passer les nuits des jours de tashrīq à Minā."
+      },
+      {
+       "fr": "Lapider les stèles (jamarāt)."
+      },
+      {
+       "fr": "Se raser ou se raccourcir les cheveux."
+      },
+      {
+       "fr": "Le tour d'adieu (ṭawāf al-wadāʿ), dont la femme en menstrues est dispensée."
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "head": [
+      "Omis",
+      "Conséquence"
+     ],
+     "rows": [
+      [
+       "Un pilier",
+       "Le pèlerinage n'est pas complet tant qu'il n'est pas accompli (et la station à ʿArafa manquée fait perdre le pèlerinage)"
+      ],
+      [
+       "Une obligation",
+       "Pèlerinage valide ; un sacrifice (dam) est dû, distribué aux pauvres du territoire sacré"
+      ],
+      [
+       "Une sunna",
+       "Rien n'est dû"
+      ]
+     ]
+    },
+    {
+     "type": "rule",
+     "fr": "La ʿumra a trois piliers (iḥrām, ṭawāf, saʿy) et deux obligations (l'iḥrām depuis le mīqāt, puis se raser ou se raccourcir les cheveux)."
+    },
+    {
+     "type": "list",
+     "title": "Interdits de l'état de sacralisation",
+     "items": [
+      {
+       "fr": "Enlever des cheveux ou des poils, couper les ongles."
+      },
+      {
+       "fr": "Se parfumer."
+      },
+      {
+       "fr": "Pour l'homme : se couvrir la tête et porter des vêtements cousus à la forme du corps."
+      },
+      {
+       "fr": "Pour la femme : le niqāb et les gants (elle se voile devant les hommes étrangers par un autre moyen)."
+      },
+      {
+       "fr": "Chasser le gibier terrestre."
+      },
+      {
+       "fr": "Conclure un mariage."
+      },
+      {
+       "fr": "Le rapport conjugal (il annule le pèlerinage s'il a lieu avant la première sortie de sacralisation) et les caresses avec désir."
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "head": [
+      "Jour",
+      "Rites"
+     ],
+     "rows": [
+      [
+       "8 Dhū-l-ḥijja",
+       "Iḥrām (pour le tamattuʿ), départ pour Minā"
+      ],
+      [
+       "9 (ʿArafa)",
+       "Station à ʿArafa jusqu'au coucher, puis nuit à Muzdalifa"
+      ],
+      [
+       "10 (ʿĪd)",
+       "Lapidation de la grande stèle, sacrifice, rasage, ṭawāf al-ifāḍa et saʿy"
+      ],
+      [
+       "11, 12 (13)",
+       "Nuits à Minā, lapidation des trois stèles après le zénith ; départ possible le 12 avant le coucher"
+      ],
+      [
+       "Départ",
+       "Tour d'adieu"
+      ]
+     ]
+    }
+   ],
+   "sources": "al-Fawzān, « Guide du pèlerin (hajj et ʿumra) » ; Ibn Bāz, « Vérification et éclaircissement de nombreuses questions relatives au hajj ».",
+   "quiz": [
+    {
+     "q": "Combien de fois le pèlerinage est-il obligatoire ?",
+     "options": [
+      "Chaque année",
+      "Une fois dans la vie",
+      "Deux fois",
+      "Jamais, il est recommandé"
+     ],
+     "answer": 1,
+     "why": "Pour celui qui en a la capacité."
+    },
+    {
+     "q": "Lequel de ces actes est un pilier du pèlerinage ?",
+     "options": [
+      "Passer la nuit à Muzdalifa",
+      "La station à ʿArafa",
+      "La lapidation",
+      "Le tour d'adieu"
+     ],
+     "answer": 1,
+     "why": "Les autres sont des obligations (wājib)."
+    },
+    {
+     "q": "Que doit celui qui omet une obligation du pèlerinage ?",
+     "options": [
+      "Il recommence le pèlerinage",
+      "Un sacrifice (dam)",
+      "Rien",
+      "Un jeûne de trois jours seulement"
+     ],
+     "answer": 1,
+     "why": "Son pèlerinage reste valide."
+    },
+    {
+     "q": "Combien de piliers compte la ʿumra ?",
+     "options": [
+      "Deux",
+      "Trois",
+      "Quatre",
+      "Sept"
+     ],
+     "answer": 1,
+     "why": "L'iḥrām, le ṭawāf et le saʿy."
+    },
+    {
+     "q": "Quel type de pèlerinage ne demande pas de sacrifice ?",
+     "options": [
+      "Tamattuʿ",
+      "Qirān",
+      "Ifrād",
+      "Tous en demandent"
+     ],
+     "answer": 2,
+     "why": "Le hady est dû pour le tamattuʿ et le qirān."
+    }
+   ]
+  }
+ ]
+}

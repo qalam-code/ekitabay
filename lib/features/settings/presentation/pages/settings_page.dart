@@ -195,6 +195,7 @@ class SettingsPage extends StatelessWidget {
                       'Hadith : hadith-api (fawazahmed0).\n'
                       'Invocations : Hisn al-Muslim de Sa\'îd al-Qahtânî (Adhkar-json).\n'
                       'Usul : textes arabes du projet OpenITI (CC BY-NC-SA 4.0), traductions françaises d\'IslamHouse.com.\n'
+                      'Fiqh : leçons eKitabay résumées d\'Ibn Bāz, al-ʿUthaymīn et al-Fawzān ; livres d\'IslamHouse.com.\n'
                       'Arabe : leçons eKitabay ; Ājurrūmiyya d\'après OpenITI, traduction eKitabay.'
                   : 'Mushaf : Mushaf de Médine 1441 H, complexe du roi Fahd pour l\'impression du Noble Coran (riwaya Hafs ʿan ʿĀsim).\n'
                       'Récitations et minutage des versets : mp3quran.net.\n'

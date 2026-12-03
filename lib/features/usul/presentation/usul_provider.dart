@@ -32,7 +32,8 @@ class UsulProvider extends ChangeNotifier {
   static String _key(UsulText t, UsulLang l) => '${t.id}-${l.name}';
 
   /// Langue à afficher pour [text] : la préférée si elle existe, sinon l'arabe.
-  UsulLang langFor(UsulText text) => text.has(_lang) ? _lang : UsulLang.ar;
+  UsulLang langFor(UsulText text) =>
+      text.has(_lang) ? _lang : (text.has(UsulLang.ar) ? UsulLang.ar : UsulLang.fr);
 
   List<UsulSection>? sections(UsulText t, UsulLang l) => _loaded[_key(t, l)];
   bool isLoading(UsulText t, UsulLang l) => _loading.contains(_key(t, l));
@@ -69,6 +70,8 @@ class UsulProvider extends ChangeNotifier {
   }
 
   Future<void> markRead(UsulText text, UsulLang lang, int section) async {
+    // « Reprendre la lecture » ne concerne que les textes du module Usul.
+    if (!usulTexts.any((t) => t.id == text.id)) return;
     _last = (id: text.id, lang: lang, section: section);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_lastKey, '${text.id}|${lang.name}|$section');

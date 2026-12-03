@@ -51,7 +51,10 @@ class UsulText {
   final String arabicTitle;
   final String author;
   final String note;
-  final UsulSource arabic;
+
+  /// Texte arabe ; null pour un livre disponible seulement en français
+  /// (bibliothèque du module Fiqh).
+  final UsulSource? arabic;
   final UsulSource? french;
 
   /// Affiché quand la traduction française n'est pas (encore) disponible.

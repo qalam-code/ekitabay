@@ -24,6 +24,7 @@ import 'features/tajwid/data/tajwid_audio_repository.dart';
 import 'features/tajwid/data/tajwid_repository.dart';
 import 'features/tajwid/presentation/tajwid_provider.dart';
 import 'features/usul/data/usul_repository.dart';
+import 'features/fiqh/data/fiqh_content.dart';
 import 'features/usul/presentation/usul_provider.dart';
 import 'features/hadith/presentation/hadith_provider.dart';
 import 'features/tafsir/data/tafsir_repository.dart';
@@ -86,6 +87,9 @@ Future<void> init() async {
   // --- Module Usul : textes arabes (OpenITI) et traductions (IslamHouse) ---
   sl.registerLazySingleton(() => UsulRepository());
   sl.registerLazySingleton(() => UsulProvider(repository: sl()));
+
+  // --- Module Fiqh : leçons (GitHub, content/fiqh) ; livres lus avec le lecteur Usul ---
+  sl.registerLazySingleton(() => FiqhContentRepository());
 
   // --- Module Arabe : prononciation par la voix du téléphone ---
   sl.registerLazySingleton(() => ArabicSpeaker());

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../adhkar/presentation/pages/adhkar_home_page.dart';
 import '../arabic/presentation/pages/arabic_home_page.dart';
+import '../fiqh/presentation/pages/fiqh_pages.dart';
 import '../hadith/presentation/pages/hadith_library_page.dart';
 import '../hifz/presentation/pages/hifz_home_page.dart';
 import '../tajwid/presentation/pages/tajwid_home_page.dart';
@@ -86,6 +87,14 @@ final appModules = <AppModule>[
     subtitle: 'Les textes fondamentaux de la croyance, en arabe et en français',
     color: const Color(0xFF3A4A6B),
     builder: (_) => const UsulHomePage(),
+  ),
+  AppModule(
+    id: 'fiqh',
+    title: 'Fiqh',
+    arabic: 'الفقه',
+    subtitle: 'Les piliers de l\'islam : purification, prière, zakat, jeûne, pèlerinage',
+    color: fiqhColor,
+    builder: (_) => const FiqhHomePage(),
   ),
   AppModule(
     id: 'arabic',

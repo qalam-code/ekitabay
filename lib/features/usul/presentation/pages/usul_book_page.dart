@@ -84,6 +84,8 @@ class _UsulBookPageState extends State<UsulBookPage> {
               textAlign: TextAlign.center,
               style: usulLatin.copyWith(fontSize: 13, color: usulMuted)),
           const SizedBox(height: 16),
+          // Choix de la langue seulement si le texte existe dans les deux.
+          if (text.has(UsulLang.ar) && text.has(UsulLang.fr))
           SegmentedButton<UsulLang>(
             showSelectedIcon: false,
             style: SegmentedButton.styleFrom(
