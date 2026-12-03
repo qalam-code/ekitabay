@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -173,18 +171,7 @@ class _HifzSurahPageState extends State<HifzSurahPage> {
                     MaterialPageRoute(builder: (_) => HifzRecitePage(surah: surah, ayah: i)),
                   ),
                   // « Mémorisé » se valide en récitant (selon le niveau choisi).
-                  onValidate: h.validationLevel == 0
-                      ? null
-                      : () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => HifzRecitePage(
-                                surah: surah,
-                                ayah: math.max(1, i - h.previousVerses),
-                                lastAyah: i,
-                              ),
-                            ),
-                          ),
+                  onValidate: h.validationLevel == 0 ? null : () => askValidation(context, surah, i),
                 );
               },
             ),

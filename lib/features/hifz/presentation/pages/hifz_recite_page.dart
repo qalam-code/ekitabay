@@ -33,13 +33,18 @@ enum _Phase { checking, needModel, downloading, loading, ready, listening, analy
 /// texte mot par mot. Les mots restent masqués et apparaissent quand ils
 /// sont récités ; à la fin, chaque mot est juste, approximatif ou à revoir.
 class HifzRecitePage extends StatefulWidget {
-  const HifzRecitePage({super.key, required this.surah, required this.ayah, this.lastAyah});
+  const HifzRecitePage(
+      {super.key, required this.surah, required this.ayah, this.lastAyah, this.validateAyah});
 
   final MushafSurah surah;
   final int ayah;
 
   /// Dernier verset d'un groupe récité d'une traite (sinon un seul verset).
   final int? lastAyah;
+
+  /// Verset dont on veut valider la mémorisation (ouvert depuis ✓) : permet
+  /// de le valider sans réciter si l'IA n'est pas disponible.
+  final int? validateAyah;
 
   @override
   State<HifzRecitePage> createState() => _HifzRecitePageState();
@@ -671,7 +676,10 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
           ),
         _Phase.needModel => _modelChoice(),
         _Phase.downloading => _downloading(),
-        _Phase.error => _centered(const Icon(Icons.error_outline, color: _bad, size: 40), _message),
+        _Phase.error => ListView(children: [
+            _centered(const Icon(Icons.error_outline, color: _bad, size: 40), _message),
+            _forceButton(),
+          ]),
         _ => ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
             children: [
@@ -1061,6 +1069,27 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
     );
   }
 
+  /// Valider sans réciter (IA absente ou en panne) : seulement quand la page
+  /// a été ouverte pour valider un verset.
+  Widget _forceButton() {
+    final a = widget.validateAyah;
+    if (a == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: TextButton.icon(
+        style: TextButton.styleFrom(foregroundColor: _good),
+        onPressed: () async {
+          await context
+              .read<HifzProvider>()
+              .setStatus(widget.surah.firstSerial + a - 1, HifzStatus.memorized);
+          if (mounted) Navigator.of(context).pop();
+        },
+        icon: const Icon(Icons.check_circle_outline_rounded),
+        label: Text('Marquer le verset $a comme mémorisé sans réciter', style: _latin),
+      ),
+    );
+  }
+
   Widget _modelChoice() {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
@@ -1120,6 +1149,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
         const SizedBox(height: 6),
         Text('Téléchargement conseillé en Wi-Fi.',
             textAlign: TextAlign.center, style: _latin.copyWith(fontSize: 12, color: _muted)),
+        _forceButton(),
       ],
     );
   }
@@ -1239,4 +1269,57 @@ Future<void> pickValidationLevel(BuildContext context) {
       ),
     ),
   );
+}
+
+/// Toucher ✓ « Mémorisé » avec la validation activée : réciter pour valider
+/// (recommandé) ou valider directement (IA absente, ou utilisateur sûr de lui).
+Future<void> askValidation(BuildContext context, MushafSurah surah, int ayah) async {
+  final h = context.read<HifzProvider>();
+  final prev = h.previousVerses;
+  final from = math.max(1, ayah - prev);
+  final hasModel = await sl<RecitationModelRepository>().installed() != null;
+  if (!context.mounted) return;
+  final choice = await showModalBottomSheet<String>(
+    context: context,
+    backgroundColor: _paper,
+    showDragHandle: true,
+    builder: (ctx) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('Valider le verset $ayah',
+              textAlign: TextAlign.center,
+              style: _latin.copyWith(fontSize: 17, fontWeight: FontWeight.w800, color: _ink)),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(backgroundColor: _violet, minimumSize: const Size.fromHeight(48)),
+            onPressed: () => Navigator.pop(ctx, 'recite'),
+            icon: const Icon(Icons.mic_rounded),
+            label: Text(from < ayah ? 'Réciter les versets $from à $ayah' : 'Réciter le verset', style: _latin),
+          ),
+          if (!hasModel)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text('L\'IA de reconnaissance n\'est pas encore téléchargée sur ce téléphone.',
+                  textAlign: TextAlign.center, style: _latin.copyWith(fontSize: 12, color: _muted)),
+            ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(foregroundColor: _good, minimumSize: const Size.fromHeight(48)),
+            onPressed: () => Navigator.pop(ctx, 'force'),
+            icon: const Icon(Icons.check_circle_outline_rounded),
+            label: const Text('Valider sans réciter (je suis sûr de moi)', style: _latin),
+          ),
+        ]),
+      ),
+    ),
+  );
+  if (!context.mounted || choice == null) return;
+  if (choice == 'force') {
+    await h.setStatus(surah.firstSerial + ayah - 1, HifzStatus.memorized);
+  } else {
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => HifzRecitePage(surah: surah, ayah: from, lastAyah: ayah, validateAyah: ayah),
+    ));
+  }
 }
