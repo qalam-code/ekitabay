@@ -52,6 +52,15 @@ class TranslationRepository {
   static const defaultEdition = TranslationEdition(
       'fr.hamidullah', 'fr', 'Hamidullah', 'Muhammad Hamidullah');
   static const _api = 'https://api.alquran.cloud/v1';
+
+  /// Traductions absentes d'alquran.cloud, hébergées avec l'application
+  /// (dossier content/translations du dépôt) : liste JSON de 6 236 versets.
+  static const extraEditions = [
+    TranslationEdition('wo.lo', 'wo', 'Sëriñ Seexunaa Lóo Ngaabu', 'Wolof · Sëriñ Seexunaa Lóo Ngaabu'),
+  ];
+  static const _extraBase =
+      'https://raw.githubusercontent.com/qalam-code/ekitabay/main/content/translations/';
+  static bool _isExtra(String id) => extraEditions.any((e) => e.id == id);
   static const _totalAyahs = 6236;
 
   Future<Directory> _dir() async {
@@ -64,7 +73,10 @@ class TranslationRepository {
   Future<bool> isDownloaded(String id) async => (await _file(id)).exists();
 
   /// Liste des traductions proposées (mise en cache pour le hors ligne).
-  Future<List<TranslationEdition>> availableEditions() async {
+  Future<List<TranslationEdition>> availableEditions() async =>
+      [...extraEditions, ...await _remoteEditions()];
+
+  Future<List<TranslationEdition>> _remoteEditions() async {
     final cache = File('${(await _dir()).path}/editions.json');
     try {
       final res = await _client
@@ -92,6 +104,7 @@ class TranslationRepository {
   /// Télécharge une édition complète (texte arabe ou traduction).
   /// [onProgress] reçoit le nombre d'octets reçus.
   Future<void> download(String id, {void Function(int bytes)? onProgress}) async {
+    if (_isExtra(id)) return _downloadExtra(id, onProgress: onProgress);
     final request = http.Request('GET', Uri.parse('$_api/quran/$id'));
     final response = await _client.send(request).timeout(const Duration(seconds: 30));
     if (response.statusCode != 200) {
@@ -126,6 +139,28 @@ class TranslationRepository {
       throw TranslationException('Données incomplètes (${texts.length} versets).');
     }
 
+    final file = await _file(id);
+    await file.parent.create(recursive: true);
+    await file.writeAsString(json.encode(texts));
+    _memory[id] = texts;
+  }
+
+  Future<void> _downloadExtra(String id, {void Function(int bytes)? onProgress}) async {
+    final response = await _client
+        .send(http.Request('GET', Uri.parse('$_extraBase$id.json')))
+        .timeout(const Duration(seconds: 30));
+    if (response.statusCode != 200) {
+      throw TranslationException('Le serveur a répondu ${response.statusCode}.');
+    }
+    final bytes = <int>[];
+    await for (final chunk in response.stream.timeout(const Duration(seconds: 30))) {
+      bytes.addAll(chunk);
+      onProgress?.call(bytes.length);
+    }
+    final texts = (json.decode(utf8.decode(bytes)) as List).cast<String>();
+    if (texts.length != _totalAyahs) {
+      throw TranslationException('Données incomplètes (${texts.length} versets).');
+    }
     final file = await _file(id);
     await file.parent.create(recursive: true);
     await file.writeAsString(json.encode(texts));

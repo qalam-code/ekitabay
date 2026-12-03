@@ -28,7 +28,7 @@ class _TranslationSettingsPageState extends State<TranslationSettingsPage> {
     'it': 'Italien', 'pt': 'Portugais', 'nl': 'Néerlandais', 'tr': 'Turc', 'ur': 'Ourdou',
     'id': 'Indonésien', 'ms': 'Malais', 'ru': 'Russe', 'zh': 'Chinois', 'ha': 'Haoussa',
     'sw': 'Swahili', 'so': 'Somali', 'am': 'Amharique', 'ber': 'Berbère', 'fa': 'Persan',
-    'bn': 'Bengali', 'hi': 'Hindi', 'bs': 'Bosniaque', 'sq': 'Albanais', 'az': 'Azéri',
+    'wo': 'Wolof', 'bn': 'Bengali', 'hi': 'Hindi', 'bs': 'Bosniaque', 'sq': 'Albanais', 'az': 'Azéri',
   };
 
   @override
@@ -68,7 +68,7 @@ class _TranslationSettingsPageState extends State<TranslationSettingsPage> {
           if (!snap.hasData) return const Center(child: CircularProgressIndicator());
           final list = [...snap.data!]..sort((a, b) {
               // la traduction française d'abord, puis par langue
-              int rank(TranslationEdition e) => e.language == 'fr' ? 0 : 1;
+              int rank(TranslationEdition e) => e.language == 'fr' ? 0 : e.language == 'wo' ? 1 : 2;
               final r = rank(a).compareTo(rank(b));
               return r != 0 ? r : (_languageNames[a.language] ?? a.language)
                   .compareTo(_languageNames[b.language] ?? b.language);
