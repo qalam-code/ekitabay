@@ -52,6 +52,8 @@ class _HadithPageState extends State<HadithPage> {
       backgroundColor: _paper,
       appBar: AppBar(
         backgroundColor: _paper,
+        foregroundColor: _ink,
+        surfaceTintColor: Colors.transparent,
         title: Text(current == null ? p.collection.title : '${p.collection.title} · n° ${current.label}',
             maxLines: 1, overflow: TextOverflow.ellipsis, style: _latin),
         actions: [

@@ -107,6 +107,8 @@ class ArabicHomePage extends StatelessWidget {
       backgroundColor: _paper,
       appBar: AppBar(
         backgroundColor: _paper,
+        foregroundColor: _ink,
+        surfaceTintColor: Colors.transparent,
         title: Row(children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
@@ -227,7 +229,9 @@ class AlphabetPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(backgroundColor: _paper, title: const Text('L\'alphabet', style: _latin)),
+      appBar: AppBar(backgroundColor: _paper,
+      foregroundColor: _ink,
+      surfaceTintColor: Colors.transparent, title: const Text('L\'alphabet', style: _latin)),
       body: Directionality(
         textDirection: TextDirection.rtl,
         child: GridView.count(
@@ -265,7 +269,9 @@ class SignsPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(
-          backgroundColor: _paper, title: const Text('Voyelles et signes', style: _latin)),
+          backgroundColor: _paper,
+          foregroundColor: _ink,
+          surfaceTintColor: Colors.transparent, title: const Text('Voyelles et signes', style: _latin)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
@@ -348,6 +354,8 @@ class _LetterQuizPageState extends State<LetterQuizPage> {
       backgroundColor: _paper,
       appBar: AppBar(
         backgroundColor: _paper,
+        foregroundColor: _ink,
+        surfaceTintColor: Colors.transparent,
         title: const Text('Reconnaître les lettres', style: _latin),
         actions: [
           Center(
@@ -422,6 +430,8 @@ class _WordsPageState extends State<WordsPage> {
       backgroundColor: _paper,
       appBar: AppBar(
         backgroundColor: _paper,
+        foregroundColor: _ink,
+        surfaceTintColor: Colors.transparent,
         title: const Text('Lire ses premiers mots', style: _latin),
         actions: [
           IconButton(

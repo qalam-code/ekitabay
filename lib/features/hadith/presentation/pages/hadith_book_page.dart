@@ -48,7 +48,9 @@ class _HadithBookPageState extends State<HadithBookPage> {
 
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(backgroundColor: _paper, title: Text(c.title, style: _latin)),
+      appBar: AppBar(backgroundColor: _paper,
+      foregroundColor: _ink,
+      surfaceTintColor: Colors.transparent, title: Text(c.title, style: _latin)),
       body: book == null
           ? Center(
               child: Padding(
@@ -217,6 +219,8 @@ class _SectionPage extends StatelessWidget {
       backgroundColor: _paper,
       appBar: AppBar(
           backgroundColor: _paper,
+          foregroundColor: _ink,
+          surfaceTintColor: Colors.transparent,
           title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: _latin)),
       body: ListView.builder(
         padding: const EdgeInsets.only(bottom: 24),

@@ -56,6 +56,8 @@ class HadithLibraryPage extends StatelessWidget {
       backgroundColor: _paper,
       appBar: AppBar(
         backgroundColor: _paper,
+        foregroundColor: _ink,
+        surfaceTintColor: Colors.transparent,
         title: Row(children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(8),

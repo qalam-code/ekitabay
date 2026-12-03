@@ -74,6 +74,8 @@ class _AdhkarCategoryPageState extends State<AdhkarCategoryPage> {
       backgroundColor: _paper,
       appBar: AppBar(
         backgroundColor: _paper,
+        foregroundColor: _ink,
+        surfaceTintColor: Colors.transparent,
         title: Text(c.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: _latin),
         actions: [
           IconButton(

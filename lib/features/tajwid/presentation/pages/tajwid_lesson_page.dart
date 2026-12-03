@@ -48,6 +48,8 @@ class _TajwidLessonPageState extends State<TajwidLessonPage> {
       backgroundColor: _paper,
       appBar: AppBar(
         backgroundColor: _paper,
+        foregroundColor: _ink,
+        surfaceTintColor: Colors.transparent,
         title: Text('Leçon ${widget.index + 1} / ${last + 1}', style: _latin),
       ),
       body: ListView(

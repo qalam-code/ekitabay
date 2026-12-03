@@ -84,6 +84,8 @@ class _TajwidSurahPageState extends State<TajwidSurahPage> {
       backgroundColor: _paper,
       appBar: AppBar(
         backgroundColor: _paper,
+        foregroundColor: Color(0xFF1E2A24),
+        surfaceTintColor: Colors.transparent,
         title: Text('${surah.number}. ${surah.englishName}', style: _latin),
         actions: [
           IconButton(

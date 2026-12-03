@@ -27,6 +27,8 @@ class TajwidHomePage extends StatelessWidget {
       backgroundColor: _paper,
       appBar: AppBar(
         backgroundColor: _paper,
+        foregroundColor: _ink,
+        surfaceTintColor: Colors.transparent,
         title: Row(children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
@@ -183,7 +185,9 @@ class _SurahPicker extends StatelessWidget {
     final surahs = sl<MushafRepository>().surahs;
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(backgroundColor: _paper, title: const Text('Choisir une sourate', style: _latin)),
+      appBar: AppBar(backgroundColor: _paper,
+      foregroundColor: _ink,
+      surfaceTintColor: Colors.transparent, title: const Text('Choisir une sourate', style: _latin)),
       body: ListView.builder(
         itemCount: surahs.length,
         itemBuilder: (_, i) {
