@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -57,8 +58,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
   bool _cancelDownload = false;
 
   WhisperEngine? _engine;
-  WhisperStreamTask? _task;
-  StreamSubscription<WhisperStreamUpdate>? _updates;
+  WhisperTask? _job;
   bool _stopping = false;
 
   // micro et diagnostic : niveau sonore, texte entendu, durée analysée
@@ -69,6 +69,13 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
   DateTime? _startedAt;
   String _heard = '';
   Duration _analysed = Duration.zero;
+
+  // enregistrement complet du verset, analysé en une fois à la fin
+  final List<Float32List> _pcm = [];
+  int _pcmRate = 16000;
+  DateTime? _lastVoice;
+  bool _spoke = false;
+  int _progress = 0;
 
   int get _serial => widget.surah.firstSerial + _ayah - 1;
 
@@ -93,12 +100,11 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
       await _recorder?.stop();
     } catch (_) {}
     _recorder = null;
-    await _updates?.cancel();
-    final task = _task;
-    _task = null;
-    if (task != null) {
+    final job = _job;
+    _job = null;
+    if (job != null) {
       try {
-        await task.cancel();
+        await job.cancel();
       } catch (_) {}
     }
     try {
@@ -200,6 +206,10 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
       _analysed = Duration.zero;
       _level = 0;
       _peak = 0;
+      _progress = 0;
+      _spoke = false;
+      _lastVoice = null;
+      _pcm.clear();
       _verdicts = List.filled(_matcher.words.length, WordVerdict.pending);
       _phase = _Phase.listening;
     });
@@ -208,44 +218,33 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
       if (!await recorder.requestPermission()) {
         throw const WhisperException('permission');
       }
-      // Le même son va au niveau sonore (affiché) et à l'IA.
-      final audio = (await recorder.start()).asBroadcastStream();
+      final audio = await recorder.start(sampleRate: 16000);
       _recorder = recorder;
       _startedAt = DateTime.now();
       _levelSub = audio.listen((chunk) {
         final x = chunk.samples;
-        if (x.isEmpty || !mounted) return;
+        if (x.isEmpty || !mounted || _phase != _Phase.listening) return;
+        _pcm.add(Float32List.fromList(x));
+        _pcmRate = chunk.sampleRate;
         var sum = 0.0;
         for (final v in x) {
           sum += v * v;
         }
-        final rms = math.sqrt(sum / x.length);
+        final level = (math.sqrt(sum / x.length) * 12).clamp(0.0, 1.0);
+        final now = DateTime.now();
+        // Voix : au-dessus du bruit de fond, relatif au plus fort entendu.
+        if (level > math.max(0.06, _peak * 0.25)) {
+          _lastVoice = now;
+          if (level > 0.08) _spoke = true;
+        }
         setState(() {
-          _level = (rms * 12).clamp(0.0, 1.0);
-          if (_level > _peak) _peak = _level;
+          _level = level;
+          if (level > _peak) _peak = level;
+          _analysed = now.difference(_startedAt!);
         });
-      });
-      final task = engine.transcribeStream(
-        audio,
-        options: const TranscribeOptions(language: 'ar', threads: 4),
-        config: const WhisperStreamConfig(updateInterval: Duration(milliseconds: 1500)),
-      );
-      _task = task;
-      _updates = task.updates.listen((u) {
-        if (!mounted || _phase != _Phase.listening) return;
-        final heard = '${u.confirmedText} ${u.partialText}'.trim();
-        final v = _matcher.match(heard, finished: false);
-        setState(() {
-          _heard = heard;
-          _analysed = u.audioDuration;
-          _verdicts = v;
-        });
-        // Tout le verset reconnu : on arrête de lui-même.
-        if (v.isNotEmpty && v.every((x) => x == WordVerdict.correct)) unawaited(_stop());
-      }, onError: (Object e) {
-        debugPrint('Récitation : $e');
-        if (!mounted) return;
-        setState(() => _message = 'Erreur de l\'analyse : $e');
+        // Fin du verset : 2 s de silence après avoir récité, ou 90 s au plus.
+        final silent = _spoke && _lastVoice != null && now.difference(_lastVoice!).inMilliseconds > 2000;
+        if (silent || _analysed.inSeconds >= 90) unawaited(_stop());
       });
     } catch (e) {
       debugPrint('Récitation : $e');
@@ -266,25 +265,100 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
     }
   }
 
+  /// Texte du verset précédent, sans voyelles : donné à l'IA comme contexte
+  /// (où en est la récitation), pas comme réponse attendue.
+  String _previousVerse() {
+    if (_ayah <= 1) return widget.surah.number == 9 ? '' : 'بسم الله الرحمن الرحيم';
+    final prev = context.read<HifzProvider>().arabicOf(_serial - 1);
+    return prev
+        .replaceAll(RegExp(r'[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]'), '')
+        .replaceAll('ٱ', 'ا')
+        .trim();
+  }
+
+  /// Tout l'enregistrement, ramené à un volume normal (la voix trop faible
+  /// est moins bien reconnue).
+  Float32List _recording() {
+    var n = 0;
+    for (final c in _pcm) {
+      n += c.length;
+    }
+    final out = Float32List(n);
+    var o = 0;
+    var peak = 0.0;
+    for (final c in _pcm) {
+      out.setAll(o, c);
+      o += c.length;
+      for (final v in c) {
+        final a = v.abs();
+        if (a > peak) peak = a;
+      }
+    }
+    if (peak > 0.001 && peak < 0.7) {
+      final gain = math.min(0.85 / peak, 8.0);
+      for (var i = 0; i < out.length; i++) {
+        out[i] *= gain;
+      }
+    }
+    return out;
+  }
+
   Future<void> _stop() async {
-    final task = _task;
-    if (task == null || _stopping) return;
+    if (_stopping || _phase != _Phase.listening) return;
     _stopping = true;
     HapticFeedback.lightImpact();
-    setState(() => _phase = _Phase.analysing);
+    setState(() {
+      _phase = _Phase.analysing;
+      _progress = 0;
+    });
+    await _levelSub?.cancel();
+    _levelSub = null;
     try {
-      final last = await task.stop();
-      await _levelSub?.cancel();
-      _levelSub = null;
-      try {
-        await _recorder?.stop();
-      } catch (_) {}
-      _recorder = null;
-      await _updates?.cancel();
-      _updates = null;
-      _task = null;
+      await _recorder?.stop();
+    } catch (_) {}
+    _recorder = null;
+
+    final engine = _engine;
+    final samples = _recording();
+    if (engine == null || samples.length < 8000 || _pcmRate != 16000) {
       if (!mounted) return;
-      final heard = '${last.confirmedText} ${last.partialText}'.trim();
+      setState(() {
+        _phase = _Phase.ready;
+        _message = samples.length < 8000
+            ? 'Enregistrement trop court : touchez le micro, récitez le verset, puis attendez.'
+            : 'Format audio inattendu ($_pcmRate Hz).';
+      });
+      return;
+    }
+
+    try {
+      // Analyse soignée de tout le verset en une fois : recherche en faisceau
+      // (plusieurs hypothèses comparées), verset précédent comme contexte.
+      final prompt = _previousVerse();
+      final job = engine.transcribe(
+        samples,
+        options: TranscribeOptions(
+          language: 'ar',
+          threads: 4,
+          strategy: WhisperSamplingStrategy.beamSearch,
+          beamSize: 5,
+          temperature: 0,
+          noContext: true,
+          suppressNonSpeechTokens: true,
+          noTimestamps: true,
+          tokenTimestamps: false,
+          initialPrompt: prompt.isEmpty ? null : prompt,
+        ),
+      );
+      _job = job;
+      final sub = job.progress.listen((p) {
+        if (mounted) setState(() => _progress = p);
+      });
+      final result = await job.result;
+      await sub.cancel();
+      _job = null;
+      if (!mounted) return;
+      final heard = result.text.trim();
       setState(() {
         _heard = heard;
         _verdicts = _matcher.match(heard, finished: true);
@@ -300,13 +374,6 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
       });
     } catch (e) {
       debugPrint('Récitation : $e');
-      _task = null;
-      await _levelSub?.cancel();
-      _levelSub = null;
-      try {
-        await _recorder?.stop();
-      } catch (_) {}
-      _recorder = null;
       if (mounted) {
         setState(() {
           _phase = _Phase.ready;
@@ -467,9 +534,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
           Text(
             _peak < 0.05 && elapsed >= 3
                 ? 'Le micro ne capte presque rien : parlez plus fort ou rapprochez-vous.'
-                : _analysed == Duration.zero
-                    ? 'Écoute en cours… première analyse dans quelques secondes.'
-                    : 'Analysé : ${_analysed.inSeconds} s de récitation',
+                : 'Enregistrement : ${_analysed.inSeconds} s · s\'arrête seul après 2 s de silence',
             textAlign: TextAlign.center,
             style: _latin.copyWith(fontSize: 12, color: _muted),
           ),
@@ -565,9 +630,9 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
       const SizedBox(height: 12),
       Text(
         analysing
-            ? 'Analyse de la récitation…'
+            ? 'Analyse de la récitation… $_progress %'
             : listening
-                ? 'Récitez le verset… les mots apparaissent quand ils sont reconnus.\nTouchez pour terminer.'
+                ? 'Récitez le verset, puis marquez une pause :\nl\'analyse démarre seule (ou touchez pour terminer).'
                 : 'Touchez le micro puis récitez le verset de mémoire.',
         textAlign: TextAlign.center,
         style: _latin.copyWith(fontSize: 13.5, color: _muted, height: 1.4),
