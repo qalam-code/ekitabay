@@ -15,6 +15,7 @@
 | Fiqh | 10 leçons sur les piliers (attestation, purification, prière, zakat, jeûne, pèlerinage) avec preuves et exercices, bibliothèque IslamHouse |
 | Arabe | Alphabet, voyelles, cours de naḥw et ṣarf, Ājurrūmiyya |
 | Wird | Pratiques régulières (Coran, mémorisation, hadith, leçon, adhkâr…), jours et heure de rappel, case « fait », série de jours |
+| Partage | Texte, image (6 modèles, taille ajustée à la longueur) ou vidéo (image + récitation ou voix de l'utilisateur), signature eKitabay ; bouton Partager dans les notifications du jour |
 | Rappels | Notifications locales : adhkâr du matin (6 h 30), verset du jour (8 h), hadith du jour (13 h), adhkâr du soir (17 h 30), heures réglables |
 
 ### Dernières corrections (1.0.x)
@@ -23,7 +24,8 @@
 - Répétition audio : le nombre réglé est respecté (Mushaf, traduction, Mémorisation).
 - Basmala entendue en début de sourate ; numérotation corrigée quand mp3quran compte à partir de 0 (al-Ḥuṣarī, Al-Fātiḥa).
 - Mushaf : page agrandie à la zone de texte, zoom à deux doigts (×3), pleine largeur en paysage, rendu plus net ; pages 1 et 2 agrandies.
-- Nouveau : rappels quotidiens et module Wird (à tester sur téléphone).
+- Nouveau : rappels quotidiens et module Wird ; partage en texte, image et vidéo (à tester sur téléphone).
+- Audio : correction du décalage du minutage limitée à Al-Fātiḥa (al-Ḥudhayfī, Al-Anfāl sautait le verset 1).
 
 ## Améliorations à venir
 
@@ -32,6 +34,18 @@
 - [ ] **Images en plus haute résolution** (1920 px de large, mêmes proportions) pour garder un texte net en zoom et en paysage. Les coordonnées des versets se convertissent par simple multiplication.
 - [ ] **Mushaf dessiné avec les polices de la King Fahd** (méthode de quran.com) : texte net à toute taille, même mise en page que le Mushaf de Médine. Solution définitive, chantier important.
 - [ ] **Taille réglable du texte arabe** dans la lecture avec traduction.
+
+### Audio : minutage des récitateurs
+
+- [ ] **Vérification automatique du minutage** au téléchargement : comparer la durée de chaque verset à sa longueur (cadres des versets du Mushaf) pour corriger un décalage d'un verset, reconnaître une entrée 0 (basmala ou verset), repérer les versets manquants et les données incohérentes.
+- [ ] Script de contrôle à lancer une fois sur le PC : parcourir tous les récitateurs et toutes les sourates de mp3quran et produire un rapport des anomalies.
+- Connu : al-Ḥudhayfī, Al-Anfāl : mp3quran ne fournit pas le minutage du verset 75.
+
+### Partage
+
+- [ ] Découper un texte très long en plusieurs images (1/2, 2/2).
+- [ ] Vidéo d'une suite de versets ; vidéo sur iPhone (code iOS à écrire).
+- [ ] Remplacer le lien provisoire (page GitHub) par le lien du Play Store dans `lib/core/share/share_content.dart`.
 
 ### Publication
 
