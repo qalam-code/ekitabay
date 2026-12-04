@@ -60,6 +60,20 @@ class PlayerSettings {
 /// Lecture audio verset par verset : la sourate est lue en streaming et le
 /// verset en cours est déduit de la position de lecture grâce au minutage.
 /// Gère la répétition de chaque verset et la répétition d'une plage de versets.
+/// Positionnement exact dans les MP3 de récitation.
+///
+/// Par défaut, Android suppose un débit constant pour aller à une position :
+/// avec les MP3 à débit variable de certains récitateurs, il arrive quelques
+/// secondes trop tôt, dans la fin du verset précédent. L'index des trames
+/// (construit une fois à l'ouverture du fichier) donne la position exacte.
+const _preciseSeek = ProgressiveAudioSourceOptions(
+  androidExtractorOptions: AndroidExtractorOptions(
+    constantBitrateSeekingEnabled: false,
+    mp3Flags: AndroidExtractorOptions.flagMp3EnableIndexSeeking,
+  ),
+  darwinAssetOptions: DarwinAssetOptions(preferPreciseDurationAndTiming: true),
+);
+
 class MushafAudioProvider extends ChangeNotifier {
   MushafAudioProvider({
     required this.player,
@@ -218,7 +232,7 @@ class MushafAudioProvider extends ChangeNotifier {
       await player.setAudioSources([
         for (var i = 0; i < times; i++)
           ClippingAudioSource(
-            child: AudioSource.file(path),
+            child: ProgressiveAudioSource(Uri.file(path), options: _preciseSeek),
             start: start,
             end: end,
             // affiché dans la notification et sur l'écran verrouillé
@@ -312,8 +326,9 @@ class MushafAudioProvider extends ChangeNotifier {
         );
         _downloading = false;
         if (token != _downloadToken) return; // arrêté pendant le téléchargement
-        await player.setAudioSource(AudioSource.file(
-          file.path,
+        await player.setAudioSource(ProgressiveAudioSource(
+          Uri.file(file.path),
+          options: _preciseSeek,
           // affiché dans la notification et sur l'écran verrouillé
           tag: MediaItem(
             id: '${_reciter.readId}-$surah',
