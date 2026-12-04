@@ -40,20 +40,28 @@ class NotificationService {
   final ValueNotifier<String?> pendingPayload = ValueNotifier(null);
 
   static const _prefix = 'reminder_';
+  // Son sobre propre à eKitabay (android/app/src/main/res/raw/rappel.ogg).
+  // Le son d'un canal Android ne peut plus changer une fois créé : d'où
+  // les identifiants « _v2 » (les anciens canaux sont supprimés à l'ouverture).
+  static const _sound = RawResourceAndroidNotificationSound('rappel');
+  static const _oldChannels = ['ekitabay_rappels', 'ekitabay_wird'];
+
   static const _channelDaily = AndroidNotificationDetails(
-    'ekitabay_rappels',
+    'ekitabay_rappels_v2',
     'Rappels quotidiens',
     channelDescription: 'Verset du jour, hadith du jour, adhkâr du matin et du soir',
     importance: Importance.defaultImportance,
     priority: Priority.defaultPriority,
+    sound: _sound,
     styleInformation: BigTextStyleInformation(''),
   );
   static const _channelWird = AndroidNotificationDetails(
-    'ekitabay_wird',
+    'ekitabay_wird_v2',
     'Wird',
     channelDescription: 'Rappels de vos pratiques régulières',
     importance: Importance.high,
     priority: Priority.high,
+    sound: _sound,
     styleInformation: BigTextStyleInformation(''),
   );
 
@@ -76,6 +84,12 @@ class NotificationService {
         ),
         onDidReceiveNotificationResponse: (r) => pendingPayload.value = _payloadOf(r),
       );
+      final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      for (final id in _oldChannels) {
+        try {
+          await android?.deleteNotificationChannel(id);
+        } catch (_) {}
+      }
       final launch = await _plugin.getNotificationAppLaunchDetails();
       if (launch?.didNotificationLaunchApp ?? false) {
         final r = launch!.notificationResponse;
@@ -198,6 +212,8 @@ class NotificationService {
             channelDescription: details.channelDescription,
             importance: details.importance,
             priority: details.priority,
+            sound: details.sound,
+            playSound: true,
             styleInformation: BigTextStyleInformation(body),
             // Partager le verset ou le hadith du jour depuis la notification.
             actions: shareAction
