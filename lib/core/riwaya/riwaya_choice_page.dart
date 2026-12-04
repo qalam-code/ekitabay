@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../notifications/notification_router.dart';
 import '../../features/home/home_page.dart';
 import '../../features/mushaf_assets/presentation/widgets/mushaf_assets_gate.dart';
 import 'riwaya_config.dart';
@@ -17,7 +18,8 @@ class RiwayaGate extends StatelessWidget {
     if (riwaya == null) return const RiwayaChoicePage();
     return MushafAssetsGate(
       key: ValueKey(riwaya.id),
-      child: HomePage(key: ValueKey('home_${riwaya.id}')),
+      // Les notifications touchées s'ouvrent une fois l'accueil prêt.
+      child: NotificationRouter(child: HomePage(key: ValueKey('home_${riwaya.id}'))),
     );
   }
 }

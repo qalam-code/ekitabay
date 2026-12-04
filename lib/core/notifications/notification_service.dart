@@ -1,0 +1,317 @@
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/data/latest_all.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
+
+import '../../features/hadith/data/hadith_repository.dart';
+import '../../features/mushaf/data/mushaf_repository.dart';
+import '../../features/translation/data/translation_repository.dart';
+import '../../features/wird/data/wird.dart';
+import '../../injection_container.dart';
+
+/// Un rappel quotidien : activé ou non, et son heure (minutes depuis minuit).
+class DailyReminder {
+  const DailyReminder(this.id, this.title, this.subtitle, this.defaultMinutes);
+  final String id;
+  final String title;
+  final String subtitle;
+  final int defaultMinutes;
+}
+
+/// Rappels quotidiens proposés, chacun à une heure différente par défaut.
+const dailyReminders = [
+  DailyReminder('adhkar_morning', 'Adhkâr du matin', 'Les invocations du matin (Ḥiṣn al-Muslim)', 6 * 60 + 30),
+  DailyReminder('verse', 'Verset du jour', 'Un verset à méditer, avec sa traduction', 8 * 60),
+  DailyReminder('hadith', 'Hadith du jour', 'Un hadith des 40 de an-Nawawī', 13 * 60),
+  DailyReminder('adhkar_evening', 'Adhkâr du soir', 'Les invocations du soir (Ḥiṣn al-Muslim)', 17 * 60 + 30),
+];
+
+/// Notifications locales : rappels quotidiens et rappels des wirds, programmés
+/// sur le téléphone (aucun serveur). Le contenu du verset et du hadith du jour
+/// est préparé pour les 30 prochains jours, et reprogrammé à chaque ouverture.
+class NotificationService {
+  final _plugin = FlutterLocalNotificationsPlugin();
+  bool _ready = false;
+
+  /// Notification touchée, à ouvrir quand l'accueil est prêt.
+  final ValueNotifier<String?> pendingPayload = ValueNotifier(null);
+
+  static const _prefix = 'reminder_';
+  static const _channelDaily = AndroidNotificationDetails(
+    'ekitabay_rappels',
+    'Rappels quotidiens',
+    channelDescription: 'Verset du jour, hadith du jour, adhkâr du matin et du soir',
+    importance: Importance.defaultImportance,
+    priority: Priority.defaultPriority,
+    styleInformation: BigTextStyleInformation(''),
+  );
+  static const _channelWird = AndroidNotificationDetails(
+    'ekitabay_wird',
+    'Wird',
+    channelDescription: 'Rappels de vos pratiques régulières',
+    importance: Importance.high,
+    priority: Priority.high,
+    styleInformation: BigTextStyleInformation(''),
+  );
+
+  Future<void> init() async {
+    try {
+      tzdata.initializeTimeZones();
+      try {
+        tz.setLocalLocation(tz.getLocation(await FlutterTimezone.getLocalTimezone()));
+      } catch (_) {
+        tz.setLocalLocation(tz.UTC);
+      }
+      await _plugin.initialize(
+        const InitializationSettings(
+          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+          iOS: DarwinInitializationSettings(
+            requestAlertPermission: false,
+            requestBadgePermission: false,
+            requestSoundPermission: false,
+          ),
+        ),
+        onDidReceiveNotificationResponse: (r) => pendingPayload.value = r.payload,
+      );
+      final launch = await _plugin.getNotificationAppLaunchDetails();
+      if (launch?.didNotificationLaunchApp ?? false) {
+        pendingPayload.value = launch!.notificationResponse?.payload;
+      }
+      _ready = true;
+    } catch (e) {
+      debugPrint('Notifications : $e');
+    }
+  }
+
+  /// Demande l'autorisation d'afficher des notifications (Android 13+, iOS).
+  Future<bool> requestPermission() async {
+    if (!_ready) return false;
+    final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    if (android != null) return await android.requestNotificationsPermission() ?? false;
+    final ios = _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+    return await ios?.requestPermissions(alert: true, badge: true, sound: true) ?? false;
+  }
+
+  // --- réglages des rappels quotidiens ---
+
+  Future<bool> isEnabled(DailyReminder r) async =>
+      (await SharedPreferences.getInstance()).getBool('$_prefix${r.id}_on') ?? true;
+
+  Future<int> minutesOf(DailyReminder r) async =>
+      (await SharedPreferences.getInstance()).getInt('$_prefix${r.id}_min') ?? r.defaultMinutes;
+
+  Future<void> setReminder(DailyReminder r, {bool? enabled, int? minutes}) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (enabled != null) await prefs.setBool('$_prefix${r.id}_on', enabled);
+    if (minutes != null) await prefs.setInt('$_prefix${r.id}_min', minutes);
+    await reschedule();
+  }
+
+  // --- programmation ---
+
+  bool _busy = false;
+  bool _again = false;
+
+  /// Reprogramme tous les rappels (à l'ouverture de l'accueil et après chaque
+  /// changement de réglage ou de wird).
+  Future<void> reschedule() async {
+    if (!_ready) return;
+    if (_busy) {
+      _again = true;
+      return;
+    }
+    _busy = true;
+    try {
+      await _plugin.cancelAll();
+      final now = tz.TZDateTime.now(tz.local);
+      for (final r in dailyReminders) {
+        if (!await isEnabled(r)) continue;
+        final minutes = await minutesOf(r);
+        switch (r.id) {
+          case 'adhkar_morning':
+          case 'adhkar_evening':
+            // Même contenu chaque jour : une notification répétée.
+            final morning = r.id == 'adhkar_morning';
+            await _schedule(
+              id: morning ? 3000 : 3001,
+              title: morning ? 'Adhkâr du matin' : 'Adhkâr du soir',
+              body: morning
+                  ? 'C\'est le moment des invocations du matin. Touchez pour les ouvrir.'
+                  : 'C\'est le moment des invocations du soir. Touchez pour les ouvrir.',
+              when: _next(now, minutes),
+              payload: 'adhkar:1',
+              details: _channelDaily,
+              repeat: DateTimeComponents.time,
+            );
+          case 'verse':
+            await _scheduleVerses(now, minutes);
+          case 'hadith':
+            await _scheduleHadiths(now, minutes);
+        }
+      }
+      await _scheduleWirds(now);
+    } catch (e) {
+      debugPrint('Notifications : $e');
+    } finally {
+      _busy = false;
+    }
+    if (_again) {
+      _again = false;
+      await reschedule();
+    }
+  }
+
+  tz.TZDateTime _next(tz.TZDateTime now, int minutes, {int dayOffset = 0}) {
+    var t = tz.TZDateTime(tz.local, now.year, now.month, now.day, minutes ~/ 60, minutes % 60)
+        .add(Duration(days: dayOffset));
+    if (dayOffset == 0 && !t.isAfter(now)) t = t.add(const Duration(days: 1));
+    return t;
+  }
+
+  Future<void> _schedule({
+    required int id,
+    required String title,
+    required String body,
+    required tz.TZDateTime when,
+    required String payload,
+    required AndroidNotificationDetails details,
+    DateTimeComponents? repeat,
+  }) =>
+      _plugin.zonedSchedule(
+        id,
+        title,
+        body,
+        when,
+        NotificationDetails(
+          android: AndroidNotificationDetails(
+            details.channelId,
+            details.channelName,
+            channelDescription: details.channelDescription,
+            importance: details.importance,
+            priority: details.priority,
+            styleInformation: BigTextStyleInformation(body),
+          ),
+          iOS: const DarwinNotificationDetails(),
+        ),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        matchDateTimeComponents: repeat,
+        payload: payload,
+      );
+
+  /// Jour de l'année depuis une date fixe : un contenu différent chaque jour.
+  static int _dayIndex(DateTime d) => DateTime.utc(d.year, d.month, d.day).difference(DateTime.utc(2024)).inDays;
+
+  Future<void> _scheduleVerses(tz.TZDateTime now, int minutes) async {
+    final repo = sl<MushafRepository>();
+    final texts = sl<TranslationRepository>();
+    List<String>? arabic;
+    List<String>? translation;
+    try {
+      if (await texts.isDownloaded(TranslationRepository.arabicEdition)) {
+        arabic = await texts.load(TranslationRepository.arabicEdition);
+      }
+      final prefs = await SharedPreferences.getInstance();
+      final edition = prefs.getString('translation_edition_v1') ?? TranslationRepository.defaultEdition.id;
+      if (await texts.isDownloaded(edition)) translation = await texts.load(edition);
+    } catch (_) {}
+    final first = _next(now, minutes);
+    for (var d = 0; d < 30; d++) {
+      final when = first.add(Duration(days: d));
+      final (surah, ayah) = dailyVerses[_dayIndex(when) % dailyVerses.length];
+      final s = repo.surahs[surah - 1];
+      final serial = s.firstSerial + ayah - 1;
+      final tr = translation?[serial - 1];
+      final ar = arabic?[serial - 1];
+      final body = tr != null
+          ? '$tr\n\n${s.englishName} $surah:$ayah'
+          : ar != null
+              ? '$ar\n\n${s.englishName} $surah:$ayah'
+              : '${s.englishName}, verset $ayah. Touchez pour le lire.';
+      await _schedule(
+        id: 1000 + d,
+        title: 'Verset du jour · ${s.englishName} $surah:$ayah',
+        body: body,
+        when: when,
+        payload: 'verse:$serial',
+        details: _channelDaily,
+      );
+    }
+  }
+
+  Future<void> _scheduleHadiths(tz.TZDateTime now, int minutes) async {
+    final repo = sl<HadithRepository>();
+    final nawawi = HadithRepository.byId('nawawi');
+    List<Hadith>? hadiths;
+    try {
+      // Recueil court (42 hadiths) : téléchargé si besoin, discrètement.
+      hadiths = (await repo.book(nawawi, 'fr')).hadiths.where((h) => h.translation.isNotEmpty).toList();
+    } catch (_) {}
+    final first = _next(now, minutes);
+    for (var d = 0; d < 30; d++) {
+      final when = first.add(Duration(days: d));
+      if (hadiths == null || hadiths.isEmpty) {
+        await _schedule(
+          id: 2000 + d,
+          title: 'Hadith du jour',
+          body: 'Un hadith des 40 de an-Nawawī vous attend. Touchez pour le lire.',
+          when: when,
+          payload: 'hadith:nawawi:0',
+          details: _channelDaily,
+        );
+        continue;
+      }
+      final i = _dayIndex(when) % hadiths.length;
+      final h = hadiths[i];
+      var text = h.translation.trim();
+      if (text.length > 600) text = '${text.substring(0, 600)}…';
+      await _schedule(
+        id: 2000 + d,
+        title: 'Hadith du jour · an-Nawawī n° ${h.label}',
+        body: text,
+        when: when,
+        payload: 'hadith:nawawi:$i',
+        details: _channelDaily,
+      );
+    }
+  }
+
+  Future<void> _scheduleWirds(tz.TZDateTime now) async {
+    final wirds = sl<WirdProvider>().items;
+    for (final (i, w) in wirds.indexed) {
+      if (!w.reminder) continue;
+      for (final day in w.weekdays) {
+        // Prochain jour de la semaine voulu, à l'heure du wird ; répété chaque semaine.
+        var when = tz.TZDateTime(tz.local, now.year, now.month, now.day, w.minutes ~/ 60, w.minutes % 60);
+        while (when.weekday != day || !when.isAfter(now)) {
+          when = when.add(const Duration(days: 1));
+        }
+        await _schedule(
+          id: 10000 + i * 10 + day,
+          title: 'Wird · ${w.title}',
+          body: w.detail,
+          when: when,
+          payload: 'wird:${w.id}',
+          details: _channelWird,
+          repeat: DateTimeComponents.dayOfWeekAndTime,
+        );
+      }
+    }
+  }
+
+  /// Pour le diagnostic : nombre de rappels programmés.
+  Future<int> pendingCount() async => _ready ? (await _plugin.pendingNotificationRequests()).length : 0;
+
+}
+
+/// Versets du jour : versets connus et courts, à méditer.
+const dailyVerses = <(int, int)>[
+  (2, 152), (2, 153), (2, 186), (2, 201), (2, 255), (2, 286), (3, 8), (3, 26),
+  (3, 103), (3, 139), (3, 173), (3, 190), (3, 200), (6, 162), (7, 23), (9, 51),
+  (13, 28), (14, 7), (16, 97), (16, 128), (17, 23), (17, 80), (18, 10), (20, 25),
+  (20, 114), (21, 87), (23, 1), (25, 74), (29, 69), (33, 41), (33, 56), (39, 53),
+  (40, 60), (49, 13), (51, 56), (55, 13), (57, 4), (59, 22), (64, 16), (65, 2),
+  (65, 3), (67, 2), (94, 5), (94, 6), (103, 3), (112, 1),
+];

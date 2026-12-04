@@ -12,6 +12,7 @@ import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart'
 import '../../../tafsir/presentation/pages/tafsir_settings_page.dart';
 import '../../../tafsir/presentation/tafsir_provider.dart';
 import '../../../translation/data/translation_repository.dart';
+import '../../../wird/presentation/pages/wird_pages.dart';
 import '../../../translation/presentation/pages/translation_settings_page.dart';
 import '../../../translation/presentation/providers/translation_provider.dart';
 
@@ -142,6 +143,28 @@ class SettingsPage extends StatelessWidget {
               style: _latin.copyWith(fontSize: 12, color: Colors.black54),
             ),
           ),
+          ],
+
+          if (global) ...[
+            _section('Rappels'),
+            _card([
+              ListTile(
+                leading: const Icon(Icons.notifications_active_outlined),
+                title: const Text('Rappels quotidiens', style: _latin),
+                subtitle: const Text('Verset et hadith du jour, adhkâr du matin et du soir', style: _latin),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.push(
+                    context, MaterialPageRoute(builder: (_) => const RemindersSettingsPage())),
+              ),
+              ListTile(
+                leading: const Icon(Icons.event_repeat_rounded),
+                title: const Text('Mon wird', style: _latin),
+                subtitle: const Text('Pratiques régulières, rappels et suivi', style: _latin),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.push(
+                    context, MaterialPageRoute(builder: (_) => const WirdHomePage())),
+              ),
+            ]),
           ],
 
           _section(global ? 'Récitation (Coran et Mémorisation)' : 'Récitation'),

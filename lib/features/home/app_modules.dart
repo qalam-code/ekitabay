@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../adhkar/presentation/pages/adhkar_home_page.dart';
 import '../arabic/presentation/pages/arabic_home_page.dart';
 import '../fiqh/presentation/pages/fiqh_pages.dart';
+import '../wird/presentation/pages/wird_pages.dart';
 import '../hadith/presentation/pages/hadith_library_page.dart';
 import '../hifz/presentation/pages/hifz_home_page.dart';
 import '../tajwid/presentation/pages/tajwid_home_page.dart';
@@ -71,6 +72,14 @@ final appModules = <AppModule>[
     subtitle: 'Apprendre le Coran par cœur, verset par verset',
     color: const Color(0xFF4B3B8F),
     builder: (_) => const HifzHomePage(),
+  ),
+  AppModule(
+    id: 'wird',
+    title: 'Wird',
+    arabic: 'الورد',
+    subtitle: 'Vos pratiques régulières, avec rappels et suivi',
+    color: wirdColor,
+    builder: (_) => const WirdHomePage(),
   ),
   AppModule(
     id: 'tajwid',

@@ -25,6 +25,8 @@ import 'features/tajwid/data/tajwid_repository.dart';
 import 'features/tajwid/presentation/tajwid_provider.dart';
 import 'features/usul/data/usul_repository.dart';
 import 'features/fiqh/data/fiqh_content.dart';
+import 'features/wird/data/wird.dart';
+import 'core/notifications/notification_service.dart';
 import 'features/usul/presentation/usul_provider.dart';
 import 'features/hadith/presentation/hadith_provider.dart';
 import 'features/tafsir/data/tafsir_repository.dart';
@@ -91,6 +93,10 @@ Future<void> init() async {
   // --- Module Fiqh : leçons (GitHub, content/fiqh) ; livres lus avec le lecteur Usul ---
   sl.registerLazySingleton(() => FiqhContentRepository());
 
+  // --- Rappels (notifications locales) et wirds de l'utilisateur ---
+  sl.registerLazySingleton(() => NotificationService());
+  sl.registerLazySingleton(() => WirdProvider());
+
   // --- Module Arabe : prononciation par la voix du téléphone ---
   sl.registerLazySingleton(() => ArabicSpeaker());
   // Leçons et Ājurrūmiyya, téléchargées depuis GitHub (dossier content/arabic).
@@ -115,4 +121,7 @@ Future<void> init() async {
   await sl<HifzProvider>().restore();
   await sl<TajwidProvider>().restore();
   await sl<UsulProvider>().restore();
+  await sl<WirdProvider>().restore();
+  sl<WirdProvider>().onChanged = () => sl<NotificationService>().reschedule();
+  await sl<NotificationService>().init();
 }

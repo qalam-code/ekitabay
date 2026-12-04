@@ -1,0 +1,89 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../features/adhkar/presentation/adhkar_provider.dart';
+import '../../features/adhkar/presentation/pages/adhkar_category_page.dart';
+import '../../features/hadith/data/hadith_repository.dart';
+import '../../features/hadith/presentation/pages/hadith_page.dart';
+import '../../features/mushaf/data/mushaf_repository.dart';
+import '../../features/mushaf/presentation/pages/mushaf_reader_page.dart';
+import '../../features/wird/presentation/pages/wird_pages.dart';
+import '../../injection_container.dart';
+import 'notification_service.dart';
+
+/// Placé autour de l'accueil (Mushaf chargé) : reprogramme les rappels à
+/// chaque ouverture et ouvre le contenu d'une notification touchée.
+class NotificationRouter extends StatefulWidget {
+  const NotificationRouter({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<NotificationRouter> createState() => _NotificationRouterState();
+}
+
+class _NotificationRouterState extends State<NotificationRouter> {
+  final _service = sl<NotificationService>();
+
+  @override
+  void initState() {
+    super.initState();
+    _service.pendingPayload.addListener(_open);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _askOnce();
+      unawaited(_service.reschedule());
+      _open();
+    });
+  }
+
+  /// Les rappels quotidiens sont actifs par défaut : on demande l'autorisation
+  /// d'afficher des notifications une seule fois, au premier accueil.
+  Future<void> _askOnce() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool('notifications_asked_v1') ?? false) return;
+    await prefs.setBool('notifications_asked_v1', true);
+    await _service.requestPermission();
+  }
+
+  @override
+  void dispose() {
+    _service.pendingPayload.removeListener(_open);
+    super.dispose();
+  }
+
+  Future<void> _open() async {
+    final payload = _service.pendingPayload.value;
+    if (payload == null || !mounted) return;
+    _service.pendingPayload.value = null;
+    final parts = payload.split(':');
+    final nav = Navigator.of(context);
+    try {
+      switch (parts.first) {
+        case 'verse':
+          final serial = int.parse(parts[1]);
+          final page = sl<MushafRepository>().pageOf(serial);
+          await nav.push(MaterialPageRoute(
+              builder: (_) => MushafReaderPage(initialPage: page, focusSerial: serial)));
+        case 'adhkar':
+          final adhkar = sl<AdhkarProvider>();
+          if (adhkar.categories == null) unawaited(adhkar.load());
+          await nav.push(MaterialPageRoute(
+              builder: (_) => AdhkarCategoryPage(categoryId: int.parse(parts[1]))));
+        case 'hadith':
+          final book = await sl<HadithRepository>().book(HadithRepository.byId(parts[1]), 'fr');
+          final list = book.hadiths.where((h) => h.translation.isNotEmpty).toList();
+          if (!mounted || list.isEmpty) return;
+          final i = int.parse(parts[2]).clamp(0, list.length - 1);
+          await nav.push(MaterialPageRoute(builder: (_) => HadithPage(hadiths: list, initialIndex: i)));
+        case 'wird':
+          await nav.push(MaterialPageRoute(builder: (_) => WirdHomePage(highlight: parts.length > 1 ? parts[1] : null)));
+      }
+    } catch (e) {
+      debugPrint('Notification : $e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
