@@ -14,13 +14,16 @@
 | Usul | Textes fondamentaux de la croyance, arabe / français |
 | Fiqh | 10 leçons sur les piliers (attestation, purification, prière, zakat, jeûne, pèlerinage) avec preuves et exercices, bibliothèque IslamHouse |
 | Arabe | Alphabet, voyelles, cours de naḥw et ṣarf, Ājurrūmiyya |
+| Wird | Pratiques régulières (Coran, mémorisation, hadith, leçon, adhkâr…), jours et heure de rappel, case « fait », série de jours |
+| Rappels | Notifications locales : adhkâr du matin (6 h 30), verset du jour (8 h), hadith du jour (13 h), adhkâr du soir (17 h 30), heures réglables |
 
 ### Dernières corrections (1.0.x)
 
 - Barres de titre lisibles sur fond clair (Invocations, Hadith, Tajwid, Arabe, Mémorisation).
 - Répétition audio : le nombre réglé est respecté (Mushaf, traduction, Mémorisation).
 - Basmala entendue en début de sourate ; numérotation corrigée quand mp3quran compte à partir de 0 (al-Ḥuṣarī, Al-Fātiḥa).
-- Mushaf : page agrandie à la zone de texte, zoom à deux doigts (×3), pleine largeur en paysage, rendu plus net.
+- Mushaf : page agrandie à la zone de texte, zoom à deux doigts (×3), pleine largeur en paysage, rendu plus net ; pages 1 et 2 agrandies.
+- Nouveau : rappels quotidiens et module Wird (à tester sur téléphone).
 
 ## Améliorations à venir
 
