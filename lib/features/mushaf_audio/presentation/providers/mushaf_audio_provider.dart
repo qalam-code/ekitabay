@@ -281,7 +281,7 @@ class MushafAudioProvider extends ChangeNotifier {
     int? token; // jeton du téléchargement lancé par cet appel
     try {
       if (_surah != surah) {
-        final t = await timings.forSurah(_reciter.readId, surah);
+        final t = await timings.forSurah(_reciter.readId, surah, ayahCount: ref.surah.ayahCount);
         // Minutage incomplet chez certains récitateurs (un verset manquant) :
         // on lit quand même, le surlignage de ce verset sera approximatif.
         _warning = t.length != ref.surah.ayahCount
@@ -326,7 +326,12 @@ class MushafAudioProvider extends ChangeNotifier {
         _surah = surah;
       }
       final timing = _timingOf(serial);
-      await player.seek(Duration(milliseconds: timing?.start ?? 0));
+      // Début de sourate : on part du tout début du fichier pour entendre la
+      // basmala (et l'isti'âdha) que le récitateur prononce avant le verset 1.
+      // Pas pour la répétition d'un seul verset (mémorisation).
+      final singleVerse = _rangeStart != null && _rangeStart == _rangeEnd;
+      final fromStart = ref.ayah == 1 && !singleVerse;
+      await player.seek(Duration(milliseconds: fromStart ? 0 : (timing?.start ?? 0)));
       _lastJump = DateTime.now();
       _loading = false;
       notifyListeners();

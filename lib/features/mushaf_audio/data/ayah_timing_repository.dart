@@ -26,11 +26,13 @@ class AyahTimingRepository {
 
   Future<File> _file(int readId, int surah) async {
     final dir = await getApplicationSupportDirectory();
-    return File('${dir.path}/timings/$readId/$surah.json');
+    // « timings2 » : minutage normalisé (numérotation corrigée), voir [_normalize].
+    return File('${dir.path}/timings2/$readId/$surah.json');
   }
 
-  /// Minutage de la sourate [surah] pour la lecture mp3quran [readId].
-  Future<List<AyahTiming>> forSurah(int readId, int surah) async {
+  /// Minutage de la sourate [surah] (de [ayahCount] versets) pour la lecture
+  /// mp3quran [readId].
+  Future<List<AyahTiming>> forSurah(int readId, int surah, {required int ayahCount}) async {
     final key = '$readId:$surah';
     final cached = _memory[key];
     if (cached != null) return cached;
@@ -56,15 +58,14 @@ class AyahTimingRepository {
       if (res.statusCode != 200) {
         throw HttpException('Minutage indisponible (${res.statusCode})');
       }
-      timings = [
+      timings = _normalize([
         for (final m in json.decode(res.body) as List)
-          if ((m['ayah'] as num) > 0)
-            AyahTiming(
-              (m['ayah'] as num).toInt(),
-              (m['start_time'] as num).toInt(),
-              (m['end_time'] as num).toInt(),
-            )
-      ]..sort((a, b) => a.start.compareTo(b.start));
+          AyahTiming(
+            (m['ayah'] as num).toInt(),
+            (m['start_time'] as num).toInt(),
+            (m['end_time'] as num).toInt(),
+          )
+      ]..sort((a, b) => a.start.compareTo(b.start)), ayahCount);
       await file.parent.create(recursive: true);
       await file.writeAsString(
           json.encode([for (final t in timings) [t.ayah, t.start, t.end]]));
@@ -72,5 +73,20 @@ class AyahTimingRepository {
 
     _memory[key] = timings;
     return timings;
+  }
+
+  /// mp3quran numérote d'habitude les versets à partir de 1, l'entrée 0 étant
+  /// ce qui précède le premier verset (isti'âdha, basmala). Pour certains
+  /// récitateurs (ex. al-Ḥuṣarī, Al-Fâtiḥa), la liste est numérotée à partir
+  /// de 0 : l'entrée 0 est alors le verset 1 (la basmala de la Fâtiḥa) et
+  /// tout est décalé d'un verset. On la remet à la bonne numérotation.
+  static List<AyahTiming> _normalize(List<AyahTiming> raw, int ayahCount) {
+    final hasZero = raw.any((t) => t.ayah == 0);
+    final positive = raw.where((t) => t.ayah > 0).toList();
+    final maxAyah = positive.isEmpty ? 0 : positive.map((t) => t.ayah).reduce((a, b) => a > b ? a : b);
+    if (hasZero && positive.length == ayahCount - 1 && maxAyah == ayahCount - 1) {
+      return [for (final t in raw) AyahTiming(t.ayah + 1, t.start, t.end)];
+    }
+    return positive;
   }
 }
