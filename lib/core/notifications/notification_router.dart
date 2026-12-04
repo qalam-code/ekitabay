@@ -9,6 +9,7 @@ import '../../features/hadith/data/hadith_repository.dart';
 import '../../features/hadith/presentation/pages/hadith_page.dart';
 import '../../features/mushaf/data/mushaf_repository.dart';
 import '../../features/mushaf/presentation/pages/mushaf_reader_page.dart';
+import '../../features/wird/data/wird.dart';
 import '../../features/wird/presentation/pages/wird_pages.dart';
 import '../../injection_container.dart';
 import '../../features/translation/data/translation_repository.dart';
@@ -34,6 +35,11 @@ class _NotificationRouterState extends State<NotificationRouter> {
   void initState() {
     super.initState();
     _service.pendingPayload.addListener(_open);
+    // Libellé des versets dans les wirds (« Al-Baqara 2:255 »).
+    Wird.describeSerial = (serial) {
+      final r = sl<MushafRepository>().refOf(serial);
+      return '${r.surah.englishName} ${r.surah.number}:${r.ayah}';
+    };
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _askOnce();
       unawaited(_service.reschedule());

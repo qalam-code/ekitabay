@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -30,6 +31,11 @@ class Wird {
     this.ayahFrom,
     this.ayahTo,
     this.module,
+    this.startSerial,
+    this.endSerial,
+    this.readSerial,
+    this.goal,
+    this.count = 0,
     Set<int>? weekdays,
     this.minutes = 20 * 60,
     this.reminder = true,
@@ -53,6 +59,40 @@ class Wird {
 
   /// Leçon : module à ouvrir (fiqh, arabic, tajwid, usul…).
   String? module;
+
+  /// Lecture du Coran : du verset [startSerial] au verset [endSerial]
+  /// (numéros 1 à 6236), et dernier verset lu ([readSerial], avancement).
+  int? startSerial;
+  int? endSerial;
+  int? readSerial;
+
+  /// Autres wirds : objectif facultatif (ex. 10 leçons) et nombre accompli.
+  int? goal;
+  int count;
+
+  /// Libellé d'un verset (« Al-Baqara 2:255 ») : fourni par l'application
+  /// une fois le Mushaf chargé.
+  static String Function(int serial)? describeSerial;
+
+  static String _ref(int serial) => describeSerial?.call(serial) ?? 'verset $serial';
+
+  /// Avancement de la lecture (0 à 1), ou null si rien n'est encore lu.
+  double? get readProgress {
+    final s = startSerial, e = endSerial, r = readSerial;
+    if (s == null || e == null || r == null || e < s) return null;
+    return ((r - s + 1) / (e - s + 1)).clamp(0.0, 1.0);
+  }
+
+  bool get readFinished => readSerial != null && endSerial != null && readSerial! >= endSerial!;
+
+  /// Verset où reprendre la lecture.
+  int? get resumeSerial {
+    final s = startSerial;
+    if (s == null) return null;
+    final r = readSerial;
+    if (r == null || readFinished) return s;
+    return r + 1;
+  }
 
   /// Jours du rappel : 1 = lundi … 7 = dimanche (DateTime.weekday).
   Set<int> weekdays;
@@ -91,7 +131,12 @@ class Wird {
     final parts = <String>[];
     switch (kind) {
       case WirdKind.quranRead:
-        if (pageFrom != null) {
+        if (startSerial != null && endSerial != null) {
+          parts.add(startSerial == endSerial
+              ? _ref(startSerial!)
+              : 'De ${_ref(startSerial!)} à ${_ref(endSerial!)}');
+          if (readSerial != null && !readFinished) parts.add('reprendre à ${_ref(resumeSerial!)}');
+        } else if (pageFrom != null) {
           parts.add(pageTo != null && pageTo != pageFrom ? 'Pages $pageFrom à $pageTo' : 'Page $pageFrom');
         }
       case WirdKind.quranMemorize:
@@ -101,7 +146,7 @@ class Wird {
               : 'Sourate $surah');
         }
       default:
-        break;
+        if (goal != null) parts.add('$count / $goal');
     }
     if (note.trim().isNotEmpty) parts.add(note.trim());
     return parts.isEmpty ? kind.hint : parts.join(' · ');
@@ -121,6 +166,11 @@ class Wird {
         'ayahFrom': ayahFrom,
         'ayahTo': ayahTo,
         'module': module,
+        'startSerial': startSerial,
+        'endSerial': endSerial,
+        'readSerial': readSerial,
+        'goal': goal,
+        'count': count,
         'weekdays': weekdays.toList()..sort(),
         'minutes': minutes,
         'reminder': reminder,
@@ -139,6 +189,11 @@ class Wird {
         ayahFrom: j['ayahFrom'] as int?,
         ayahTo: j['ayahTo'] as int?,
         module: j['module'] as String?,
+        startSerial: j['startSerial'] as int?,
+        endSerial: j['endSerial'] as int?,
+        readSerial: j['readSerial'] as int?,
+        goal: j['goal'] as int?,
+        count: j['count'] as int? ?? 0,
         weekdays: {for (final d in (j['weekdays'] as List? ?? const [])) d as int},
         minutes: j['minutes'] as int? ?? 20 * 60,
         reminder: j['reminder'] as bool? ?? true,
@@ -196,6 +251,18 @@ class WirdProvider extends ChangeNotifier {
   Future<void> remove(String id) async {
     _items.removeWhere((w) => w.id == id);
     await _save();
+  }
+
+  /// Avancement de la lecture : dernier verset lu (null = recommencer).
+  Future<void> setRead(Wird w, int? serial) async {
+    w.readSerial = serial;
+    await _save();
+  }
+
+  /// Avancement compté (leçons, hadiths…), entre 0 et l'objectif.
+  Future<void> setCount(Wird w, int count) async {
+    w.count = w.goal != null ? count.clamp(0, w.goal!) : math.max(0, count);
+    await _save(reschedule: false);
   }
 
   Future<void> toggleDone(Wird w, DateTime day) async {

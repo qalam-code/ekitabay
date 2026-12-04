@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'dart:math' as math;
+
 import 'package:provider/provider.dart';
 
 import '../../../../core/notifications/notification_service.dart';
 import '../../../../injection_container.dart';
 import '../../../adhkar/presentation/pages/adhkar_home_page.dart';
+import '../../../bookmarks/bookmarks_provider.dart';
 import '../../../hadith/presentation/pages/hadith_library_page.dart';
 import '../../../hifz/presentation/hifz_provider.dart';
 import '../../../hifz/presentation/pages/hifz_home_page.dart';
@@ -164,12 +167,41 @@ class _WirdCard extends StatelessWidget {
   final DateTime today;
   final bool highlighted;
 
+  /// Lecture : ouvre le Mushaf au verset où reprendre ; au retour, la
+  /// dernière page affichée donne l'avancement (jamais en arrière).
+  Future<void> _read(BuildContext context) async {
+    final repo = sl<MushafRepository>();
+    final p = context.read<WirdProvider>();
+    final resume = wird.resumeSerial;
+    final page = resume != null ? repo.pageOf(resume) : (wird.pageFrom ?? 1).clamp(1, 604);
+    await Navigator.push(
+        context, MaterialPageRoute(builder: (_) => MushafReaderPage(initialPage: page, focusSerial: resume)));
+    final last = sl<BookmarksProvider>().lastPage;
+    final s = wird.startSerial, e = wird.endSerial;
+    if (last == null || s == null || e == null) return;
+    final ayahs = repo.layout(last).ayahs;
+    if (ayahs.isEmpty) return;
+    final reached = math.min(ayahs.last.serial, e);
+    if (reached >= s && reached > (wird.readSerial ?? s - 1)) await p.setRead(wird, reached);
+  }
+
+  /// Avancement réglé à la main : sourate et verset atteints.
+  Future<void> _editProgress(BuildContext context) async {
+    final p = context.read<WirdProvider>();
+    final picked = await pickVerse(context,
+        title: 'Lu jusqu\'à', initial: wird.readSerial ?? wird.startSerial ?? 1);
+    if (picked == null) return;
+    final s = wird.startSerial ?? 1, e = wird.endSerial ?? 6236;
+    await p.setRead(wird, picked < s ? null : math.min(picked, e));
+  }
+
   /// Ouvre le contenu du wird dans le bon module.
   void _open(BuildContext context) {
     Widget? page;
     switch (wird.kind) {
       case WirdKind.quranRead:
-        page = MushafReaderPage(initialPage: (wird.pageFrom ?? 1).clamp(1, 604));
+        _read(context);
+        return;
       case WirdKind.quranMemorize:
         page = wird.surah != null && sl<HifzProvider>().isReady
             ? HifzSurahPage(surahNumber: wird.surah!)
@@ -245,6 +277,7 @@ class _WirdCard extends StatelessWidget {
                     onChanged: (_) => p.toggleDone(wird, today),
                   ),
               ]),
+              _progress(context),
               Row(children: [
                 if (streak > 0)
                   Padding(
@@ -258,7 +291,11 @@ class _WirdCard extends StatelessWidget {
                     style: TextButton.styleFrom(foregroundColor: wirdColor, visualDensity: VisualDensity.compact),
                     onPressed: () => _open(context),
                     icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                    label: const Text('Ouvrir', style: _latin),
+                    label: Text(
+                        wird.kind == WirdKind.quranRead && wird.readSerial != null && !wird.readFinished
+                            ? 'Reprendre'
+                            : 'Ouvrir',
+                        style: _latin),
                   ),
               ]),
             ]),
@@ -267,6 +304,142 @@ class _WirdCard extends StatelessWidget {
       ),
     );
   }
+}
+
+extension on _WirdCard {
+  /// État d'avancement du wird : lecture, mémorisation, ou compteur.
+  Widget _progress(BuildContext context) {
+    final p = context.read<WirdProvider>();
+    double? value;
+    String? label;
+    List<Widget> actions = const [];
+    switch (wird.kind) {
+      case WirdKind.quranRead when wird.startSerial != null && wird.endSerial != null:
+        final total = wird.endSerial! - wird.startSerial! + 1;
+        final done = wird.readSerial == null ? 0 : wird.readSerial! - wird.startSerial! + 1;
+        value = wird.readProgress ?? 0;
+        label = wird.readFinished
+            ? 'Lecture terminée ($total versets)'
+            : done == 0
+                ? 'Pas encore commencé · $total versets'
+                : 'Lu jusqu\'à ${Wird.describeSerial?.call(wird.readSerial!) ?? ''} · $done / $total';
+        actions = [
+          IconButton(
+            tooltip: 'Régler l\'avancement',
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.edit_note_rounded, color: wirdColor),
+            onPressed: () => _editProgress(context),
+          ),
+          if (wird.readFinished)
+            IconButton(
+              tooltip: 'Recommencer la lecture',
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.restart_alt_rounded, color: wirdColor),
+              onPressed: () => p.setRead(wird, null),
+            ),
+        ];
+      case WirdKind.quranMemorize when wird.surah != null:
+        final h = context.watch<HifzProvider>();
+        final s = sl<MushafRepository>().surahs[wird.surah! - 1];
+        final from = (wird.ayahFrom ?? 1).clamp(1, s.ayahCount);
+        final to = (wird.ayahTo ?? s.ayahCount).clamp(from, s.ayahCount);
+        var n = 0;
+        for (var a = from; a <= to; a++) {
+          if (h.statusOf(s.firstSerial + a - 1) == HifzStatus.memorized) n++;
+        }
+        final total = to - from + 1;
+        value = n / total;
+        label = '$n / $total versets mémorisés';
+      default:
+        final g = wird.goal;
+        if (g == null || g <= 0) return const SizedBox.shrink();
+        value = wird.count / g;
+        label = '${wird.count} / $g accompli${wird.count > 1 ? 's' : ''}';
+        actions = [
+          IconButton(
+            tooltip: 'Retirer un',
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.remove_circle_outline, color: wirdColor),
+            onPressed: wird.count > 0 ? () => p.setCount(wird, wird.count - 1) : null,
+          ),
+          IconButton(
+            tooltip: 'Ajouter un',
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.add_circle_outline, color: wirdColor),
+            onPressed: wird.count < g ? () => p.setCount(wird, wird.count + 1) : null,
+          ),
+        ];
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(50, 6, 4, 0),
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: (value ?? 0).clamp(0.0, 1.0),
+                minHeight: 6,
+                color: (value ?? 0) >= 1 ? _good : wirdColor,
+                backgroundColor: const Color(0xFFEDE6EF),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(label ?? '', style: _latin.copyWith(fontSize: 12, color: _muted)),
+          ]),
+        ),
+        ...actions,
+      ]),
+    );
+  }
+}
+
+/// Choix d'un verset : sourate puis numéro du verset. Renvoie son numéro (1 à 6236).
+Future<int?> pickVerse(BuildContext context, {required String title, int initial = 1}) {
+  final repo = sl<MushafRepository>();
+  final ref = repo.refOf(initial.clamp(1, 6236));
+  var surah = ref.surah.number;
+  final ayah = TextEditingController(text: '${ref.ayah}');
+  return showDialog<int>(
+    context: context,
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, setD) {
+        final s = repo.surahs[surah - 1];
+        return AlertDialog(
+          title: Text(title, style: _latin),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            DropdownButtonFormField<int>(
+              value: surah,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Sourate'),
+              items: [
+                for (final x in repo.surahs)
+                  DropdownMenuItem(value: x.number, child: Text('${x.number}. ${x.englishName}', style: _latin)),
+              ],
+              onChanged: (v) => setD(() => surah = v ?? surah),
+            ),
+            TextField(
+              controller: ayah,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: 'Verset (1 à ${s.ayahCount})'),
+              style: _latin,
+            ),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler', style: _latin)),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: wirdColor),
+              onPressed: () {
+                final a = (int.tryParse(ayah.text.trim()) ?? 1).clamp(1, s.ayahCount);
+                Navigator.pop(ctx, s.firstSerial + a - 1);
+              },
+              child: const Text('Valider', style: _latin),
+            ),
+          ],
+        );
+      },
+    ),
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -284,8 +457,18 @@ class WirdEditPage extends StatefulWidget {
 class _WirdEditPageState extends State<WirdEditPage> {
   late final _title = TextEditingController(text: widget.wird?.title ?? '');
   late final _note = TextEditingController(text: widget.wird?.note ?? '');
-  late final _pageFrom = TextEditingController(text: widget.wird?.pageFrom?.toString() ?? '');
-  late final _pageTo = TextEditingController(text: widget.wird?.pageTo?.toString() ?? '');
+  late final _goal = TextEditingController(text: widget.wird?.goal?.toString() ?? '');
+  // Lecture : premier et dernier verset (numéros 1 à 6236).
+  late int _start = widget.wird?.startSerial ?? _legacyPage(widget.wird?.pageFrom, first: true) ?? 1;
+  late int _end = widget.wird?.endSerial ?? _legacyPage(widget.wird?.pageTo ?? widget.wird?.pageFrom, first: false) ?? 7;
+
+  /// Anciens wirds réglés en pages : premier ou dernier verset de la page.
+  static int? _legacyPage(int? page, {required bool first}) {
+    if (page == null) return null;
+    final ayahs = sl<MushafRepository>().layout(page.clamp(1, 604)).ayahs;
+    if (ayahs.isEmpty) return null;
+    return first ? ayahs.first.serial : ayahs.last.serial;
+  }
   late final _ayahFrom = TextEditingController(text: widget.wird?.ayahFrom?.toString() ?? '');
   late final _ayahTo = TextEditingController(text: widget.wird?.ayahTo?.toString() ?? '');
   late WirdKind _kind = widget.wird?.kind ?? WirdKind.quranRead;
@@ -304,7 +487,7 @@ class _WirdEditPageState extends State<WirdEditPage> {
 
   @override
   void dispose() {
-    for (final c in [_title, _note, _pageFrom, _pageTo, _ayahFrom, _ayahTo]) {
+    for (final c in [_title, _note, _goal, _ayahFrom, _ayahTo]) {
       c.dispose();
     }
     super.dispose();
@@ -322,6 +505,11 @@ class _WirdEditPageState extends State<WirdEditPage> {
       };
 
   Future<void> _save() async {
+    if (_kind == WirdKind.quranRead && _end < _start) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Le verset de fin doit venir après celui du début.', style: _latin)));
+      return;
+    }
     if (_days.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Choisissez au moins un jour.', style: _latin)));
@@ -332,8 +520,19 @@ class _WirdEditPageState extends State<WirdEditPage> {
       ..title = _title.text.trim().isEmpty ? _defaultTitle() : _title.text.trim()
       ..kind = _kind
       ..note = _note.text.trim()
-      ..pageFrom = _kind == WirdKind.quranRead ? _int(_pageFrom)?.clamp(1, 604) : null
-      ..pageTo = _kind == WirdKind.quranRead ? _int(_pageTo)?.clamp(1, 604) : null
+      ..pageFrom = null
+      ..pageTo = null
+      ..startSerial = _kind == WirdKind.quranRead ? _start : null
+      ..endSerial = _kind == WirdKind.quranRead ? _end : null
+      // avancement gardé s'il reste dans la nouvelle plage
+      ..readSerial = _kind == WirdKind.quranRead &&
+              w.readSerial != null &&
+              w.readSerial! >= _start &&
+              w.readSerial! <= _end
+          ? w.readSerial
+          : null
+      ..goal = _kind == WirdKind.quranRead || _kind == WirdKind.quranMemorize ? null : _int(_goal)
+      ..count = w.count
       ..surah = _kind == WirdKind.quranMemorize ? _surah : null
       ..ayahFrom = _kind == WirdKind.quranMemorize ? _int(_ayahFrom) : null
       ..ayahTo = _kind == WirdKind.quranMemorize ? _int(_ayahTo) : null
@@ -362,6 +561,28 @@ class _WirdEditPageState extends State<WirdEditPage> {
     if (ok != true || !mounted) return;
     await context.read<WirdProvider>().remove(widget.wird!.id);
     if (mounted) Navigator.pop(context);
+  }
+
+  /// Sourate et verset de début ou de fin de la lecture.
+  Widget _verseTile(String label, int serial, ValueChanged<int> onPicked) {
+    final ref = sl<MushafRepository>().refOf(serial.clamp(1, 6236));
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(12),
+      child: ListTile(
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12), side: const BorderSide(color: Color(0xFFBDB5C2))),
+        leading: const Icon(Icons.bookmark_border_rounded, color: wirdColor),
+        title: Text(label, style: _latin.copyWith(fontSize: 12.5, color: _muted)),
+        subtitle: Text('${ref.surah.number}. ${ref.surah.englishName}, verset ${ref.ayah}',
+            style: _latin.copyWith(fontSize: 15, fontWeight: FontWeight.w600, color: _ink)),
+        trailing: const Icon(Icons.chevron_right_rounded),
+        onTap: () async {
+          final v = await pickVerse(context, title: label, initial: serial);
+          if (v != null) onPicked(v);
+        },
+      ),
+    );
   }
 
   InputDecoration _field(String label, {String? hint}) => InputDecoration(
@@ -406,24 +627,28 @@ class _WirdEditPageState extends State<WirdEditPage> {
           const SizedBox(height: 16),
           TextField(controller: _title, decoration: _field('Nom', hint: _defaultTitle()), style: _latin),
           const SizedBox(height: 12),
-          if (_kind == WirdKind.quranRead)
-            Row(children: [
-              Expanded(
-                child: TextField(
-                    controller: _pageFrom,
-                    keyboardType: TextInputType.number,
-                    decoration: _field('Page de début', hint: '1 à 604'),
-                    style: _latin),
+          if (_kind == WirdKind.quranRead) ...[
+            _verseTile('Début', _start, (v) => setState(() => _start = v)),
+            const SizedBox(height: 8),
+            _verseTile('Fin', _end, (v) => setState(() => _end = v)),
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                _end >= _start ? '${_end - _start + 1} versets' : 'La fin doit venir après le début.',
+                style: _latin.copyWith(fontSize: 12.5, color: _end >= _start ? _muted : Colors.red.shade700),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: TextField(
-                    controller: _pageTo,
-                    keyboardType: TextInputType.number,
-                    decoration: _field('Page de fin'),
-                    style: _latin),
+            ),
+          ],
+          if (_kind != WirdKind.quranRead && _kind != WirdKind.quranMemorize)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: TextField(
+                controller: _goal,
+                keyboardType: TextInputType.number,
+                decoration: _field('Objectif (facultatif)', hint: 'ex. 10 leçons, 40 hadiths'),
+                style: _latin,
               ),
-            ]),
+            ),
           if (_kind == WirdKind.quranMemorize) ...[
             DropdownButtonFormField<int>(
               value: _surah,
