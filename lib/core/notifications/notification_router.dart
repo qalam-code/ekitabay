@@ -40,6 +40,8 @@ class _NotificationRouterState extends State<NotificationRouter> {
       final r = sl<MushafRepository>().refOf(serial);
       return '${r.surah.englishName} ${r.surah.number}:${r.ayah}';
     };
+    // Anciens wirds de mémorisation (sourate + versets) : point de départ.
+    sl<WirdProvider>().migrate((surah, ayah) => sl<MushafRepository>().surahs[surah - 1].firstSerial + ayah - 1);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _askOnce();
       unawaited(_service.reschedule());

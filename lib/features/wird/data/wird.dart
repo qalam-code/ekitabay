@@ -36,6 +36,10 @@ class Wird {
     this.readSerial,
     this.goal,
     this.count = 0,
+    this.perSession,
+    this.collection,
+    this.chapter,
+    this.subject,
     Set<int>? weekdays,
     this.minutes = 20 * 60,
     this.reminder = true,
@@ -67,8 +71,21 @@ class Wird {
   int? readSerial;
 
   /// Autres wirds : objectif facultatif (ex. 10 leçons) et nombre accompli.
+  /// Hadith : [count] = hadiths déjà lus, [goal] = hadiths du recueil.
   int? goal;
   int count;
+
+  /// Mémorisation : versets par séance ; hadith : hadiths par séance.
+  int? perSession;
+
+  /// Hadith : recueil (bukhari, nawawi…).
+  String? collection;
+
+  /// Invocations : chapitre de Ḥiṣn al-Muslim.
+  int? chapter;
+
+  /// Titre du recueil, du chapitre ou du module, pour l'affichage.
+  String? subject;
 
   /// Libellé d'un verset (« Al-Baqara 2:255 ») : fourni par l'application
   /// une fois le Mushaf chargé.
@@ -139,12 +156,37 @@ class Wird {
         } else if (pageFrom != null) {
           parts.add(pageTo != null && pageTo != pageFrom ? 'Pages $pageFrom à $pageTo' : 'Page $pageFrom');
         }
+      case WirdKind.quranMemorize when startSerial != null:
+        final per = perSession ?? 3;
+        if (readFinished) {
+          parts.add('Objectif atteint, jusqu\'à ${_ref(endSerial!)}');
+        } else {
+          final from = resumeSerial!;
+          var to = from + per - 1;
+          if (endSerial != null && to > endSerial!) to = endSerial!;
+          parts.add(from == to
+              ? 'Mémoriser ${_ref(from)}'
+              : 'Mémoriser ${to - from + 1} versets : ${_ref(from)} → ${_ref(to)}');
+        }
       case WirdKind.quranMemorize:
         if (surah != null) {
           parts.add(ayahFrom != null
               ? 'Sourate $surah, versets $ayahFrom${ayahTo != null && ayahTo != ayahFrom ? ' à $ayahTo' : ''}'
               : 'Sourate $surah');
         }
+      case WirdKind.hadith when collection != null:
+        final per = perSession ?? 1;
+        final from = count + 1;
+        if (goal != null && count >= goal!) {
+          parts.add('${subject ?? 'Recueil'} terminé');
+        } else {
+          final to = goal != null ? math.min(count + per, goal!) : count + per;
+          parts.add('${subject ?? 'Hadith'} · ${from == to ? 'n° $from' : 'n° $from à $to'}');
+        }
+      case WirdKind.lesson when subject != null:
+        parts.add(subject!);
+      case WirdKind.adhkar when subject != null:
+        parts.add(subject!);
       default:
         if (goal != null) parts.add('$count / $goal');
     }
@@ -171,6 +213,10 @@ class Wird {
         'readSerial': readSerial,
         'goal': goal,
         'count': count,
+        'perSession': perSession,
+        'collection': collection,
+        'chapter': chapter,
+        'subject': subject,
         'weekdays': weekdays.toList()..sort(),
         'minutes': minutes,
         'reminder': reminder,
@@ -194,6 +240,10 @@ class Wird {
         readSerial: j['readSerial'] as int?,
         goal: j['goal'] as int?,
         count: j['count'] as int? ?? 0,
+        perSession: j['perSession'] as int?,
+        collection: j['collection'] as String?,
+        chapter: j['chapter'] as int?,
+        subject: j['subject'] as String?,
         weekdays: {for (final d in (j['weekdays'] as List? ?? const [])) d as int},
         minutes: j['minutes'] as int? ?? 20 * 60,
         reminder: j['reminder'] as bool? ?? true,
@@ -259,10 +309,25 @@ class WirdProvider extends ChangeNotifier {
     await _save();
   }
 
+  /// Anciens wirds de mémorisation (sourate + versets) : convertis en point
+  /// de départ / fin ([serialOf] donne le numéro d'un verset).
+  Future<void> migrate(int Function(int surah, int ayah) serialOf) async {
+    var changed = false;
+    for (final w in _items) {
+      if (w.kind == WirdKind.quranMemorize && w.startSerial == null && w.surah != null) {
+        w.startSerial = serialOf(w.surah!, w.ayahFrom ?? 1);
+        if (w.ayahTo != null) w.endSerial = serialOf(w.surah!, w.ayahTo!);
+        w.perSession ??= 3;
+        changed = true;
+      }
+    }
+    if (changed) await _save(reschedule: false);
+  }
+
   /// Avancement compté (leçons, hadiths…), entre 0 et l'objectif.
-  Future<void> setCount(Wird w, int count) async {
+  Future<void> setCount(Wird w, int count, {bool reschedule = false}) async {
     w.count = w.goal != null ? count.clamp(0, w.goal!) : math.max(0, count);
-    await _save(reschedule: false);
+    await _save(reschedule: reschedule);
   }
 
   Future<void> toggleDone(Wird w, DateTime day) async {

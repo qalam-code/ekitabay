@@ -19,7 +19,10 @@ const _arabicStyle = TextStyle(fontSize: 23, height: 1.9, color: Colors.black);
 /// Un hadith : lecture, ou mémorisation avec masquage progressif.
 /// On glisse d'un hadith à l'autre.
 class HadithPage extends StatefulWidget {
-  const HadithPage({super.key, required this.hadiths, required this.initialIndex});
+  const HadithPage({super.key, required this.hadiths, required this.initialIndex, this.onIndexChanged});
+
+  /// Hadith affiché (suivi d'avancement d'un wird).
+  final ValueChanged<int>? onIndexChanged;
 
   /// Les hadiths entre lesquels on glisse (un livre du recueil, ou tout le recueil).
   final List<Hadith> hadiths;
@@ -123,7 +126,10 @@ class _HadithPageState extends State<HadithPage> {
               controller: _controller,
               reverse: true, // sens arabe : le suivant à gauche
               itemCount: list.length,
-              onPageChanged: (i) => setState(() => _index = i),
+              onPageChanged: (i) {
+                setState(() => _index = i);
+                widget.onIndexChanged?.call(i);
+              },
               itemBuilder: (_, i) => _HadithView(
                 hadith: list[i],
                 memorize: _memorize,

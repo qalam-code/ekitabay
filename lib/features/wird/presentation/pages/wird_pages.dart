@@ -1,20 +1,24 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/notifications/notification_service.dart';
 import '../../../../injection_container.dart';
-import '../../../adhkar/presentation/pages/adhkar_home_page.dart';
+import '../../../adhkar/presentation/adhkar_provider.dart';
+import '../../../adhkar/presentation/pages/adhkar_category_page.dart';
 import '../../../bookmarks/bookmarks_provider.dart';
+import '../../../hadith/data/hadith_repository.dart';
 import '../../../hadith/presentation/pages/hadith_library_page.dart';
+import '../../../hadith/presentation/pages/hadith_page.dart';
 import '../../../hifz/presentation/hifz_provider.dart';
-import '../../../hifz/presentation/pages/hifz_home_page.dart';
+import '../../../hifz/presentation/pages/hifz_recite_page.dart';
 import '../../../hifz/presentation/pages/hifz_surah_page.dart';
-import '../../../home/app_modules.dart';
 import '../../../mushaf/data/mushaf_repository.dart';
 import '../../../mushaf/presentation/pages/mushaf_reader_page.dart';
 import '../../data/wird.dart';
+import '../../data/wird_lessons.dart';
 
 const wirdColor = Color(0xFF6B3E75);
 const _paper = Color(0xFFF7F6F2);
@@ -161,15 +165,45 @@ class WirdHomePage extends StatelessWidget {
       );
 }
 
-class _WirdCard extends StatelessWidget {
+class _WirdCard extends StatefulWidget {
   const _WirdCard({required this.wird, required this.today, this.highlighted = false});
   final Wird wird;
   final DateTime today;
   final bool highlighted;
 
+  @override
+  State<_WirdCard> createState() => _WirdCardState();
+}
+
+class _WirdCardState extends State<_WirdCard> {
+  Wird get wird => widget.wird;
+  Future<LessonPlan>? _lesson;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLesson();
+  }
+
+  @override
+  void didUpdateWidget(covariant _WirdCard old) {
+    super.didUpdateWidget(old);
+    if (old.wird.module != wird.module) _loadLesson();
+  }
+
+  void _loadLesson() {
+    _lesson = wird.kind == WirdKind.lesson && wird.module != null ? lessonPlan(wird.module!) : null;
+  }
+
+  void _toast(String m) {
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m, style: _latin)));
+  }
+
+  // --- ouverture ---
+
   /// Lecture : ouvre le Mushaf au verset où reprendre ; au retour, la
   /// dernière page affichée donne l'avancement (jamais en arrière).
-  Future<void> _read(BuildContext context) async {
+  Future<void> _read() async {
     final repo = sl<MushafRepository>();
     final p = context.read<WirdProvider>();
     final resume = wird.resumeSerial;
@@ -185,53 +219,260 @@ class _WirdCard extends StatelessWidget {
     if (reached >= s && reached > (wird.readSerial ?? s - 1)) await p.setRead(wird, reached);
   }
 
-  /// Avancement réglé à la main : sourate et verset atteints.
-  Future<void> _editProgress(BuildContext context) async {
+  /// Mémorisation : versets de la séance (dans une même sourate).
+  (int, int)? get _portion {
+    final from = wird.resumeSerial;
+    if (from == null || wird.readFinished) return null;
+    final ref = sl<MushafRepository>().refOf(from);
+    var to = from + (wird.perSession ?? 3) - 1;
+    final lastOfSurah = ref.surah.firstSerial + ref.surah.ayahCount - 1;
+    if (to > lastOfSurah) to = lastOfSurah;
+    if (wird.endSerial != null && to > wird.endSerial!) to = wird.endSerial!;
+    return (from, to);
+  }
+
+  Future<void> _memorize({required bool recite}) async {
+    final portion = _portion;
+    if (portion == null) return;
+    final hifz = sl<HifzProvider>();
+    if (!hifz.isReady) {
+      _toast('Préparation du texte du Coran…');
+      await hifz.ensureText();
+      if (!hifz.isReady) {
+        _toast(hifz.errorMessage ?? 'Texte du Coran indisponible.');
+        return;
+      }
+    }
+    if (!mounted) return;
+    final repo = sl<MushafRepository>();
+    final a = repo.refOf(portion.$1), b = repo.refOf(portion.$2);
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => recite
+            ? HifzRecitePage(surah: a.surah, ayah: a.ayah, lastAyah: b.ayah)
+            : HifzSurahPage(surahNumber: a.surah.number),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _hadith() async {
     final p = context.read<WirdProvider>();
-    final picked = await pickVerse(context,
-        title: 'Lu jusqu\'à', initial: wird.readSerial ?? wird.startSerial ?? 1);
+    final c = HadithRepository.byId(wird.collection ?? 'nawawi');
+    _toast('Ouverture de ${c.title}…');
+    try {
+      final book = await sl<HadithRepository>().book(c, 'fr');
+      final list = book.hadiths;
+      if (list.isEmpty || !mounted) return;
+      if (wird.goal != list.length) {
+        wird.goal = list.length;
+        await p.setCount(wird, wird.count);
+      }
+      if (!mounted) return;
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => HadithPage(
+            hadiths: list,
+            initialIndex: wird.count.clamp(0, list.length - 1),
+            onIndexChanged: (i) {
+              if (i + 1 > wird.count) p.setCount(wird, i + 1);
+            },
+          ),
+        ),
+      );
+      await p.setCount(wird, wird.count, reschedule: true); // notification à jour
+    } catch (e) {
+      _toast('Téléchargement du recueil impossible. Vérifiez la connexion.');
+    }
+  }
+
+  Future<void> _lessonOpen() async {
+    try {
+      final plan = await (_lesson ?? lessonPlan(wird.module ?? 'fiqh'));
+      if (!mounted) return;
+      await Navigator.push(context, MaterialPageRoute(builder: (_) => plan.page(plan.next)));
+      if (mounted) setState(_loadLesson);
+    } catch (e) {
+      _toast('Téléchargement du cours impossible. Vérifiez la connexion.');
+    }
+  }
+
+  Future<void> _adhkar() async {
+    final a = sl<AdhkarProvider>();
+    if (a.categories == null) unawaited(a.load());
+    await Navigator.push(
+        context, MaterialPageRoute(builder: (_) => AdhkarCategoryPage(categoryId: wird.chapter ?? 1)));
+  }
+
+  /// Le bouton principal de la carte : libellé et action.
+  (String, VoidCallback)? get _action => switch (wird.kind) {
+        WirdKind.quranRead => (wird.readSerial != null && !wird.readFinished ? 'Reprendre' : 'Lire', _read),
+        WirdKind.quranMemorize when _portion != null => ('Apprendre', () => _memorize(recite: false)),
+        WirdKind.hadith when wird.collection != null => ('Lire', _hadith),
+        WirdKind.hadith => ('Ouvrir', () => Navigator.push(
+            context, MaterialPageRoute(builder: (_) => const HadithLibraryPage()))),
+        WirdKind.lesson when wird.module != null => ('Leçon suivante', _lessonOpen),
+        WirdKind.adhkar => ('Réciter', _adhkar),
+        _ => null,
+      };
+
+  // --- avancement ---
+
+  Future<void> _editRead({required String title}) async {
+    final p = context.read<WirdProvider>();
+    final picked = await pickVerse(context, title: title, initial: wird.readSerial ?? wird.startSerial ?? 1);
     if (picked == null) return;
     final s = wird.startSerial ?? 1, e = wird.endSerial ?? 6236;
     await p.setRead(wird, picked < s ? null : math.min(picked, e));
   }
 
-  /// Ouvre le contenu du wird dans le bon module.
-  void _open(BuildContext context) {
-    Widget? page;
+  Widget _bar(double? value, String label, List<Widget> actions) => Padding(
+        padding: const EdgeInsets.fromLTRB(50, 6, 4, 0),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (value != null)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: value.clamp(0.0, 1.0),
+                    minHeight: 6,
+                    color: value >= 1 ? _good : wirdColor,
+                    backgroundColor: const Color(0xFFEDE6EF),
+                  ),
+                ),
+              const SizedBox(height: 4),
+              Text(label, style: _latin.copyWith(fontSize: 12, color: _muted)),
+            ]),
+          ),
+          ...actions,
+        ]),
+      );
+
+  IconButton _iconBtn(String tip, IconData icon, VoidCallback? onTap) => IconButton(
+        tooltip: tip,
+        visualDensity: VisualDensity.compact,
+        icon: Icon(icon, color: wirdColor),
+        onPressed: onTap,
+      );
+
+  Widget _progress() {
+    final p = context.read<WirdProvider>();
+    final ref = Wird.describeSerial;
     switch (wird.kind) {
-      case WirdKind.quranRead:
-        _read(context);
-        return;
-      case WirdKind.quranMemorize:
-        page = wird.surah != null && sl<HifzProvider>().isReady
-            ? HifzSurahPage(surahNumber: wird.surah!)
-            : const HifzHomePage();
-      case WirdKind.hadith:
-        page = const HadithLibraryPage();
-      case WirdKind.adhkar:
-        page = const AdhkarHomePage();
-      case WirdKind.lesson:
-        final m = appModules.where((m) => m.id == wird.module && m.available).firstOrNull;
-        if (m != null) {
-          Navigator.push(context, MaterialPageRoute(builder: m.builder!));
-          return;
+      case WirdKind.quranRead when wird.startSerial != null && wird.endSerial != null:
+        final total = wird.endSerial! - wird.startSerial! + 1;
+        final done = wird.readSerial == null ? 0 : wird.readSerial! - wird.startSerial! + 1;
+        return _bar(
+          wird.readProgress ?? 0,
+          wird.readFinished
+              ? 'Lecture terminée ($total versets)'
+              : done == 0
+                  ? 'Pas encore commencé · $total versets'
+                  : 'Lu jusqu\'à ${ref?.call(wird.readSerial!) ?? ''} · $done / $total',
+          [
+            _iconBtn('Régler l\'avancement', Icons.edit_note_rounded, () => _editRead(title: 'Lu jusqu\'à')),
+            if (wird.readFinished) _iconBtn('Recommencer', Icons.restart_alt_rounded, () => p.setRead(wird, null)),
+          ],
+        );
+      case WirdKind.quranMemorize when wird.startSerial != null:
+        // Avancement : versets mémorisés à la suite depuis le départ (statut
+        // « mémorisé » de la Mémorisation), ou réglé à la main.
+        final h = context.watch<HifzProvider>();
+        final start = wird.startSerial!;
+        final end = wird.endSerial;
+        var auto = start - 1;
+        while (auto + 1 <= (end ?? 6236) && h.statusOf(auto + 1) == HifzStatus.memorized) {
+          auto++;
         }
-      case WirdKind.other:
-        break;
-    }
-    if (page != null) {
-      final p = page;
-      Navigator.push(context, MaterialPageRoute(builder: (_) => p));
+        final pos = math.max(wird.readSerial ?? start - 1, auto);
+        if (pos > (wird.readSerial ?? start - 1)) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => p.setRead(wird, pos));
+        }
+        final done = pos - start + 1;
+        final total = end != null ? end - start + 1 : null;
+        final portion = _portion;
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _bar(
+            total != null ? done / total : null,
+            total != null
+                ? (done >= total ? 'Objectif atteint ($total versets)' : '$done / $total versets mémorisés')
+                : done == 0
+                    ? 'Pas encore commencé'
+                    : '$done verset${done > 1 ? 's' : ''} mémorisé${done > 1 ? 's' : ''} · jusqu\'à ${ref?.call(pos) ?? ''}',
+            [
+              _iconBtn('Régler l\'avancement', Icons.edit_note_rounded, () => _editRead(title: 'Mémorisé jusqu\'à')),
+              if (wird.readFinished) _iconBtn('Recommencer', Icons.restart_alt_rounded, () => p.setRead(wird, null)),
+            ],
+          ),
+          if (portion != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 50, top: 2),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  style: TextButton.styleFrom(foregroundColor: wirdColor, visualDensity: VisualDensity.compact),
+                  onPressed: () => _memorize(recite: true),
+                  icon: const Icon(Icons.mic_none_rounded, size: 18),
+                  label: const Text('Réciter la séance (IA)', style: _latin),
+                ),
+              ),
+            ),
+        ]);
+      case WirdKind.hadith when wird.collection != null:
+        final g = wird.goal;
+        return _bar(
+          g != null && g > 0 ? wird.count / g : null,
+          g != null ? '${wird.count} / $g hadiths lus' : '${wird.count} hadiths lus',
+          [
+            _iconBtn('Un de moins', Icons.remove_circle_outline,
+                wird.count > 0 ? () => p.setCount(wird, wird.count - 1, reschedule: true) : null),
+            _iconBtn('Un de plus', Icons.add_circle_outline,
+                g == null || wird.count < g ? () => p.setCount(wird, wird.count + 1, reschedule: true) : null),
+          ],
+        );
+      case WirdKind.lesson when _lesson != null:
+        return FutureBuilder<LessonPlan>(
+          future: _lesson,
+          builder: (_, snap) {
+            final plan = snap.data;
+            if (plan == null) {
+              return _bar(null, snap.hasError ? 'Cours non téléchargé' : 'Chargement du cours…', const []);
+            }
+            return _bar(
+              plan.total == 0 ? 0 : plan.done / plan.total,
+              plan.done >= plan.total
+                  ? 'Cours terminé (${plan.total} leçons)'
+                  : '${plan.done} / ${plan.total} leçons validées · prochaine : leçon ${plan.next + 1}',
+              const [],
+            );
+          },
+        );
+      case WirdKind.adhkar:
+        final n = wird.done.length;
+        return _bar(null, n == 0 ? 'Pas encore récité' : 'Récité $n fois', const []);
+      default:
+        final g = wird.goal;
+        if (g == null || g <= 0) return const SizedBox.shrink();
+        return _bar(wird.count / g, '${wird.count} / $g accompli${wird.count > 1 ? 's' : ''}', [
+          _iconBtn('Retirer un', Icons.remove_circle_outline,
+              wird.count > 0 ? () => p.setCount(wird, wird.count - 1) : null),
+          _iconBtn('Ajouter un', Icons.add_circle_outline,
+              wird.count < g ? () => p.setCount(wird, wird.count + 1) : null),
+        ]);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final p = context.read<WirdProvider>();
+    final today = widget.today;
     final due = wird.isDue(today);
     final done = wird.isDone(today);
     final streak = wird.streak(today);
-    final canOpen = wird.kind != WirdKind.other && (wird.kind != WirdKind.lesson || wird.module != null);
+    final action = _action;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -240,12 +481,15 @@ class _WirdCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => WirdEditPage(wird: wird))),
+          onTap: () async {
+            await Navigator.push(context, MaterialPageRoute(builder: (_) => WirdEditPage(wird: wird)));
+            if (mounted) setState(_loadLesson);
+          },
           child: Container(
             padding: const EdgeInsets.fromLTRB(12, 12, 8, 10),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: highlighted ? wirdColor : _line, width: highlighted ? 2 : 1),
+              border: Border.all(color: widget.highlighted ? wirdColor : _line, width: widget.highlighted ? 2 : 1),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -258,26 +502,19 @@ class _WirdCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(wird.title,
-                        style: _latin.copyWith(fontSize: 15.5, fontWeight: FontWeight.w700, color: _ink)),
+                    Text(wird.title, style: _latin.copyWith(fontSize: 15.5, fontWeight: FontWeight.w700, color: _ink)),
                     const SizedBox(height: 2),
                     Text(wird.detail, style: _latin.copyWith(fontSize: 13, color: _ink.withValues(alpha: 0.8))),
                     const SizedBox(height: 4),
                     Text(
-                      '${_days(wird.weekdays)}'
-                      '${wird.reminder ? ' · rappel à ${wird.timeLabel}' : ' · sans rappel'}',
+                      '${_days(wird.weekdays)}${wird.reminder ? ' · rappel à ${wird.timeLabel}' : ' · sans rappel'}',
                       style: _latin.copyWith(fontSize: 12, color: _muted),
                     ),
                   ]),
                 ),
-                if (due)
-                  Checkbox(
-                    value: done,
-                    activeColor: _good,
-                    onChanged: (_) => p.toggleDone(wird, today),
-                  ),
+                if (due) Checkbox(value: done, activeColor: _good, onChanged: (_) => p.toggleDone(wird, today)),
               ]),
-              _progress(context),
+              _progress(),
               Row(children: [
                 if (streak > 0)
                   Padding(
@@ -286,110 +523,18 @@ class _WirdCard extends StatelessWidget {
                         style: _latin.copyWith(fontSize: 12.5, fontWeight: FontWeight.w600, color: const Color(0xFFB0571C))),
                   ),
                 const Spacer(),
-                if (canOpen)
+                if (action != null)
                   TextButton.icon(
                     style: TextButton.styleFrom(foregroundColor: wirdColor, visualDensity: VisualDensity.compact),
-                    onPressed: () => _open(context),
+                    onPressed: action.$2,
                     icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                    label: Text(
-                        wird.kind == WirdKind.quranRead && wird.readSerial != null && !wird.readFinished
-                            ? 'Reprendre'
-                            : 'Ouvrir',
-                        style: _latin),
+                    label: Text(action.$1, style: _latin),
                   ),
               ]),
             ]),
           ),
         ),
       ),
-    );
-  }
-}
-
-extension on _WirdCard {
-  /// État d'avancement du wird : lecture, mémorisation, ou compteur.
-  Widget _progress(BuildContext context) {
-    final p = context.read<WirdProvider>();
-    double? value;
-    String? label;
-    List<Widget> actions = const [];
-    switch (wird.kind) {
-      case WirdKind.quranRead when wird.startSerial != null && wird.endSerial != null:
-        final total = wird.endSerial! - wird.startSerial! + 1;
-        final done = wird.readSerial == null ? 0 : wird.readSerial! - wird.startSerial! + 1;
-        value = wird.readProgress ?? 0;
-        label = wird.readFinished
-            ? 'Lecture terminée ($total versets)'
-            : done == 0
-                ? 'Pas encore commencé · $total versets'
-                : 'Lu jusqu\'à ${Wird.describeSerial?.call(wird.readSerial!) ?? ''} · $done / $total';
-        actions = [
-          IconButton(
-            tooltip: 'Régler l\'avancement',
-            visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.edit_note_rounded, color: wirdColor),
-            onPressed: () => _editProgress(context),
-          ),
-          if (wird.readFinished)
-            IconButton(
-              tooltip: 'Recommencer la lecture',
-              visualDensity: VisualDensity.compact,
-              icon: const Icon(Icons.restart_alt_rounded, color: wirdColor),
-              onPressed: () => p.setRead(wird, null),
-            ),
-        ];
-      case WirdKind.quranMemorize when wird.surah != null:
-        final h = context.watch<HifzProvider>();
-        final s = sl<MushafRepository>().surahs[wird.surah! - 1];
-        final from = (wird.ayahFrom ?? 1).clamp(1, s.ayahCount);
-        final to = (wird.ayahTo ?? s.ayahCount).clamp(from, s.ayahCount);
-        var n = 0;
-        for (var a = from; a <= to; a++) {
-          if (h.statusOf(s.firstSerial + a - 1) == HifzStatus.memorized) n++;
-        }
-        final total = to - from + 1;
-        value = n / total;
-        label = '$n / $total versets mémorisés';
-      default:
-        final g = wird.goal;
-        if (g == null || g <= 0) return const SizedBox.shrink();
-        value = wird.count / g;
-        label = '${wird.count} / $g accompli${wird.count > 1 ? 's' : ''}';
-        actions = [
-          IconButton(
-            tooltip: 'Retirer un',
-            visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.remove_circle_outline, color: wirdColor),
-            onPressed: wird.count > 0 ? () => p.setCount(wird, wird.count - 1) : null,
-          ),
-          IconButton(
-            tooltip: 'Ajouter un',
-            visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.add_circle_outline, color: wirdColor),
-            onPressed: wird.count < g ? () => p.setCount(wird, wird.count + 1) : null,
-          ),
-        ];
-    }
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(50, 6, 4, 0),
-      child: Row(children: [
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: (value ?? 0).clamp(0.0, 1.0),
-                minHeight: 6,
-                color: (value ?? 0) >= 1 ? _good : wirdColor,
-                backgroundColor: const Color(0xFFEDE6EF),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(label ?? '', style: _latin.copyWith(fontSize: 12, color: _muted)),
-          ]),
-        ),
-        ...actions,
-      ]),
     );
   }
 }
@@ -458,9 +603,22 @@ class _WirdEditPageState extends State<WirdEditPage> {
   late final _title = TextEditingController(text: widget.wird?.title ?? '');
   late final _note = TextEditingController(text: widget.wird?.note ?? '');
   late final _goal = TextEditingController(text: widget.wird?.goal?.toString() ?? '');
-  // Lecture : premier et dernier verset (numéros 1 à 6236).
+  late WirdKind _kind = widget.wird?.kind ?? WirdKind.quranRead;
+
+  // Lecture et mémorisation : premier et dernier verset (numéros 1 à 6236).
   late int _start = widget.wird?.startSerial ?? _legacyPage(widget.wird?.pageFrom, first: true) ?? 1;
   late int _end = widget.wird?.endSerial ?? _legacyPage(widget.wird?.pageTo ?? widget.wird?.pageFrom, first: false) ?? 7;
+  late bool _hasEnd = widget.wird?.kind != WirdKind.quranMemorize || widget.wird?.endSerial != null;
+  late int _per = widget.wird?.perSession ?? 3;
+
+  late String _collection = widget.wird?.collection ?? 'nawawi';
+  late int _hadithPer = widget.wird?.kind == WirdKind.hadith ? (widget.wird?.perSession ?? 1) : 1;
+  late String _module = lessonModules.containsKey(widget.wird?.module) ? widget.wird!.module! : 'fiqh';
+  late int _chapter = widget.wird?.chapter ?? 1;
+
+  late Set<int> _days = {...?widget.wird?.weekdays ?? {1, 2, 3, 4, 5, 6, 7}};
+  late int _minutes = widget.wird?.minutes ?? 20 * 60;
+  late bool _reminder = widget.wird?.reminder ?? true;
 
   /// Anciens wirds réglés en pages : premier ou dernier verset de la page.
   static int? _legacyPage(int? page, {required bool first}) {
@@ -469,25 +627,17 @@ class _WirdEditPageState extends State<WirdEditPage> {
     if (ayahs.isEmpty) return null;
     return first ? ayahs.first.serial : ayahs.last.serial;
   }
-  late final _ayahFrom = TextEditingController(text: widget.wird?.ayahFrom?.toString() ?? '');
-  late final _ayahTo = TextEditingController(text: widget.wird?.ayahTo?.toString() ?? '');
-  late WirdKind _kind = widget.wird?.kind ?? WirdKind.quranRead;
-  late int? _surah = widget.wird?.surah;
-  late String? _module = widget.wird?.module;
-  late Set<int> _days = {...?widget.wird?.weekdays ?? {1, 2, 3, 4, 5, 6, 7}};
-  late int _minutes = widget.wird?.minutes ?? 20 * 60;
-  late bool _reminder = widget.wird?.reminder ?? true;
 
-  static const _lessonModules = {
-    'fiqh': 'Fiqh des piliers',
-    'arabic': 'Arabe',
-    'tajwid': 'Tajwid',
-    'usul': 'Usul',
-  };
+  @override
+  void initState() {
+    super.initState();
+    final a = sl<AdhkarProvider>();
+    if (a.categories == null) a.load();
+  }
 
   @override
   void dispose() {
-    for (final c in [_title, _note, _goal, _ayahFrom, _ayahTo]) {
+    for (final c in [_title, _note, _goal]) {
       c.dispose();
     }
     super.dispose();
@@ -498,45 +648,103 @@ class _WirdEditPageState extends State<WirdEditPage> {
   String _defaultTitle() => switch (_kind) {
         WirdKind.quranRead => 'Lecture du Coran',
         WirdKind.quranMemorize => 'Mémorisation',
-        WirdKind.hadith => 'Hadith',
-        WirdKind.lesson => _lessonModules[_module] ?? 'Leçon',
-        WirdKind.adhkar => 'Adhkâr',
+        WirdKind.hadith => HadithRepository.byId(_collection).title,
+        WirdKind.lesson => lessonModules[_module] ?? 'Leçon',
+        WirdKind.adhkar => sl<AdhkarProvider>().byId(_chapter)?.title ?? 'Adhkâr',
         WirdKind.other => 'Mon wird',
       };
 
+  /// Contenu à télécharger avant d'enregistrer (recueil, cours) : une fenêtre
+  /// d'attente pendant le téléchargement. Renvoie false en cas d'échec.
+  Future<bool> _download(String message, Future<void> Function() task) async {
+    var ok = true;
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => AlertDialog(
+        content: Row(children: [
+          const CircularProgressIndicator(color: wirdColor),
+          const SizedBox(width: 16),
+          Expanded(child: Text(message, style: _latin)),
+        ]),
+      ),
+    );
+    try {
+      await task();
+    } catch (e) {
+      ok = false;
+    }
+    if (mounted) Navigator.of(context, rootNavigator: true).pop();
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Téléchargement impossible. Vérifiez la connexion.', style: _latin)));
+    }
+    return ok;
+  }
+
   Future<void> _save() async {
-    if (_kind == WirdKind.quranRead && _end < _start) {
+    final quran = _kind == WirdKind.quranRead || _kind == WirdKind.quranMemorize;
+    if (quran && (_kind == WirdKind.quranRead || _hasEnd) && _end < _start) {
       ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Le verset de fin doit venir après celui du début.', style: _latin)));
       return;
     }
     if (_days.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Choisissez au moins un jour.', style: _latin)));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Choisissez au moins un jour.', style: _latin)));
       return;
     }
-    final w = widget.wird ?? Wird(id: DateTime.now().microsecondsSinceEpoch.toString(), title: '', kind: _kind);
+    // Télécharger ce qu'il faut, si ce n'est pas déjà fait.
+    int? hadithCount;
+    if (_kind == WirdKind.hadith) {
+      final c = HadithRepository.byId(_collection);
+      final ok = await _download('Téléchargement de ${c.title}…', () async {
+        hadithCount = (await sl<HadithRepository>().book(c, 'fr')).hadiths.length;
+      });
+      if (!ok) return;
+    } else if (_kind == WirdKind.lesson) {
+      final ok = await _download('Téléchargement du cours…', () => lessonPlan(_module));
+      if (!ok) return;
+    }
+
+    final old = widget.wird;
+    final w = old ?? Wird(id: DateTime.now().microsecondsSinceEpoch.toString(), title: '', kind: _kind);
+    final sameRange = old != null && old.kind == _kind && old.startSerial == _start;
+    final sameBook = old != null && old.kind == _kind && old.collection == _collection;
     w
       ..title = _title.text.trim().isEmpty ? _defaultTitle() : _title.text.trim()
       ..kind = _kind
-      ..note = _note.text.trim()
+      ..note = _kind == WirdKind.other ? _note.text.trim() : ''
       ..pageFrom = null
       ..pageTo = null
-      ..startSerial = _kind == WirdKind.quranRead ? _start : null
-      ..endSerial = _kind == WirdKind.quranRead ? _end : null
+      ..surah = null
+      ..ayahFrom = null
+      ..ayahTo = null
+      ..startSerial = quran ? _start : null
+      ..endSerial = _kind == WirdKind.quranRead || (_kind == WirdKind.quranMemorize && _hasEnd) ? _end : null
       // avancement gardé s'il reste dans la nouvelle plage
-      ..readSerial = _kind == WirdKind.quranRead &&
-              w.readSerial != null &&
-              w.readSerial! >= _start &&
-              w.readSerial! <= _end
+      ..readSerial = quran && sameRange && w.readSerial != null && (w.endSerial == null || w.readSerial! <= w.endSerial!)
           ? w.readSerial
           : null
-      ..goal = _kind == WirdKind.quranRead || _kind == WirdKind.quranMemorize ? null : _int(_goal)
-      ..count = w.count
-      ..surah = _kind == WirdKind.quranMemorize ? _surah : null
-      ..ayahFrom = _kind == WirdKind.quranMemorize ? _int(_ayahFrom) : null
-      ..ayahTo = _kind == WirdKind.quranMemorize ? _int(_ayahTo) : null
+      ..perSession = _kind == WirdKind.quranMemorize ? _per : (_kind == WirdKind.hadith ? _hadithPer : null)
+      ..collection = _kind == WirdKind.hadith ? _collection : null
       ..module = _kind == WirdKind.lesson ? _module : null
+      ..chapter = _kind == WirdKind.adhkar ? _chapter : null
+      ..subject = switch (_kind) {
+        WirdKind.hadith => HadithRepository.byId(_collection).title,
+        WirdKind.lesson => lessonModules[_module],
+        WirdKind.adhkar => sl<AdhkarProvider>().byId(_chapter)?.title,
+        _ => null,
+      }
+      ..goal = switch (_kind) {
+        WirdKind.hadith => hadithCount,
+        WirdKind.other => _int(_goal),
+        _ => null,
+      }
+      ..count = switch (_kind) {
+        WirdKind.hadith => sameBook ? w.count : 0,
+        WirdKind.other => w.count,
+        _ => 0,
+      }
       ..weekdays = _days
       ..minutes = _minutes
       ..reminder = _reminder;
@@ -563,7 +771,15 @@ class _WirdEditPageState extends State<WirdEditPage> {
     if (mounted) Navigator.pop(context);
   }
 
-  /// Sourate et verset de début ou de fin de la lecture.
+  InputDecoration _field(String label, {String? hint}) => InputDecoration(
+        labelText: label,
+        hintText: hint,
+        filled: true,
+        fillColor: Colors.white,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      );
+
+  /// Sourate et verset (début, fin…).
   Widget _verseTile(String label, int serial, ValueChanged<int> onPicked) {
     final ref = sl<MushafRepository>().refOf(serial.clamp(1, 6236));
     return Material(
@@ -585,17 +801,165 @@ class _WirdEditPageState extends State<WirdEditPage> {
     );
   }
 
-  InputDecoration _field(String label, {String? hint}) => InputDecoration(
-        labelText: label,
-        hintText: hint,
-        filled: true,
-        fillColor: Colors.white,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+  /// Nombre réglable (versets ou hadiths par séance).
+  Widget _stepper(String label, int value, int min, int max, ValueChanged<int> onChanged) => Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 6, 4),
+          child: Row(children: [
+            Expanded(child: Text(label, style: _latin.copyWith(fontSize: 15, color: _ink))),
+            IconButton(
+              tooltip: 'Moins',
+              onPressed: value > min ? () => onChanged(value - 1) : null,
+              icon: const Icon(Icons.remove_circle_outline, color: wirdColor),
+            ),
+            SizedBox(
+              width: 34,
+              child: Text('$value',
+                  textAlign: TextAlign.center,
+                  style: _latin.copyWith(fontSize: 18, fontWeight: FontWeight.w700, color: _ink)),
+            ),
+            IconButton(
+              tooltip: 'Plus',
+              onPressed: value < max ? () => onChanged(value + 1) : null,
+              icon: const Icon(Icons.add_circle_outline, color: wirdColor),
+            ),
+          ]),
+        ),
       );
+
+  List<Widget> _kindFields() {
+    switch (_kind) {
+      case WirdKind.quranRead:
+        return [
+          _verseTile('Début', _start, (v) => setState(() => _start = v)),
+          const SizedBox(height: 8),
+          _verseTile('Fin', _end, (v) => setState(() => _end = v)),
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              _end >= _start ? '${_end - _start + 1} versets' : 'La fin doit venir après le début.',
+              style: _latin.copyWith(fontSize: 12.5, color: _end >= _start ? _muted : Colors.red.shade700),
+            ),
+          ),
+        ];
+      case WirdKind.quranMemorize:
+        return [
+          _verseTile('Commencer à', _start, (v) => setState(() {
+                _start = v;
+                if (_end < v) _end = v;
+              })),
+          const SizedBox(height: 8),
+          _stepper('Versets par séance', _per, 1, 20, (v) => setState(() => _per = v)),
+          const SizedBox(height: 4),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _hasEnd,
+            activeColor: wirdColor,
+            title: const Text('Fixer un objectif final', style: _latin),
+            subtitle: Text('Ex. la fin de la sourate ou du juzʾ', style: _latin.copyWith(fontSize: 12.5)),
+            onChanged: (v) => setState(() => _hasEnd = v),
+          ),
+          if (_hasEnd) _verseTile('Jusqu\'à', _end, (v) => setState(() => _end = v)),
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              'L\'avancement suit les versets marqués « mémorisé » dans la Mémorisation, à partir du verset de départ.',
+              style: _latin.copyWith(fontSize: 12.5, color: _muted, height: 1.35),
+            ),
+          ),
+        ];
+      case WirdKind.hadith:
+        return [
+          DropdownButtonFormField<String>(
+            value: _collection,
+            isExpanded: true,
+            decoration: _field('Recueil'),
+            items: [
+              for (final c in HadithRepository.all)
+                DropdownMenuItem(value: c.id, child: Text('${c.title} · ${c.size}', style: _latin)),
+            ],
+            onChanged: (v) => setState(() => _collection = v ?? _collection),
+          ),
+          const SizedBox(height: 8),
+          _stepper('Hadiths par séance', _hadithPer, 1, 20, (v) => setState(() => _hadithPer = v)),
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text('Le recueil est téléchargé à l\'enregistrement s\'il ne l\'est pas déjà.',
+                style: _latin.copyWith(fontSize: 12.5, color: _muted)),
+          ),
+        ];
+      case WirdKind.lesson:
+        return [
+          DropdownButtonFormField<String>(
+            value: _module,
+            isExpanded: true,
+            decoration: _field('Cours'),
+            items: [
+              for (final e in lessonModules.entries)
+                DropdownMenuItem(value: e.key, child: Text(e.value, style: _latin)),
+            ],
+            onChanged: (v) => setState(() => _module = v ?? _module),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+                'L\'avancement suit les leçons validées (exercice réussi) ; « Leçon suivante » ouvre la première non validée.',
+                style: _latin.copyWith(fontSize: 12.5, color: _muted, height: 1.35)),
+          ),
+        ];
+      case WirdKind.adhkar:
+        final cats = context.watch<AdhkarProvider>().categories;
+        if (cats == null) {
+          return [
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(children: [
+                const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: wirdColor)),
+                const SizedBox(width: 12),
+                Text('Chargement des chapitres…', style: _latin.copyWith(color: _muted)),
+              ]),
+            ),
+          ];
+        }
+        final daily = [for (final id in AdhkarProvider.daily) ...cats.where((c) => c.id == id)];
+        final others = cats.where((c) => !AdhkarProvider.daily.contains(c.id));
+        return [
+          DropdownButtonFormField<int>(
+            value: cats.any((c) => c.id == _chapter) ? _chapter : cats.first.id,
+            isExpanded: true,
+            decoration: _field('Chapitre de Ḥiṣn al-Muslim'),
+            items: [
+              for (final c in [...daily, ...others])
+                DropdownMenuItem(
+                    value: c.id,
+                    child: Text(c.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: _latin)),
+            ],
+            onChanged: (v) => setState(() => _chapter = v ?? _chapter),
+          ),
+        ];
+      case WirdKind.other:
+        return [
+          TextField(
+            controller: _note,
+            maxLines: 2,
+            decoration: _field('Précision (facultatif)', hint: 'ex. réviser avant de dormir'),
+            style: _latin,
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _goal,
+            keyboardType: TextInputType.number,
+            decoration: _field('Objectif (facultatif)', hint: 'ex. 30 jours'),
+            style: _latin,
+          ),
+        ];
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final surahs = sl<MushafRepository>().surahs;
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(
@@ -627,84 +991,7 @@ class _WirdEditPageState extends State<WirdEditPage> {
           const SizedBox(height: 16),
           TextField(controller: _title, decoration: _field('Nom', hint: _defaultTitle()), style: _latin),
           const SizedBox(height: 12),
-          if (_kind == WirdKind.quranRead) ...[
-            _verseTile('Début', _start, (v) => setState(() => _start = v)),
-            const SizedBox(height: 8),
-            _verseTile('Fin', _end, (v) => setState(() => _end = v)),
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(
-                _end >= _start ? '${_end - _start + 1} versets' : 'La fin doit venir après le début.',
-                style: _latin.copyWith(fontSize: 12.5, color: _end >= _start ? _muted : Colors.red.shade700),
-              ),
-            ),
-          ],
-          if (_kind != WirdKind.quranRead && _kind != WirdKind.quranMemorize)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: TextField(
-                controller: _goal,
-                keyboardType: TextInputType.number,
-                decoration: _field('Objectif (facultatif)', hint: 'ex. 10 leçons, 40 hadiths'),
-                style: _latin,
-              ),
-            ),
-          if (_kind == WirdKind.quranMemorize) ...[
-            DropdownButtonFormField<int>(
-              value: _surah,
-              isExpanded: true,
-              decoration: _field('Sourate'),
-              items: [
-                for (final s in surahs)
-                  DropdownMenuItem(value: s.number, child: Text('${s.number}. ${s.englishName}', style: _latin)),
-              ],
-              onChanged: (v) => setState(() => _surah = v),
-            ),
-            const SizedBox(height: 12),
-            Row(children: [
-              Expanded(
-                child: TextField(
-                    controller: _ayahFrom,
-                    keyboardType: TextInputType.number,
-                    decoration: _field('Du verset'),
-                    style: _latin),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: TextField(
-                    controller: _ayahTo,
-                    keyboardType: TextInputType.number,
-                    decoration: _field('Au verset'),
-                    style: _latin),
-              ),
-            ]),
-          ],
-          if (_kind == WirdKind.lesson)
-            DropdownButtonFormField<String>(
-              value: _module,
-              isExpanded: true,
-              decoration: _field('Module'),
-              items: [
-                for (final e in _lessonModules.entries)
-                  DropdownMenuItem(value: e.key, child: Text(e.value, style: _latin)),
-              ],
-              onChanged: (v) => setState(() => _module = v),
-            ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _note,
-            maxLines: 2,
-            decoration: _field(
-              'Précision (facultatif)',
-              hint: switch (_kind) {
-                WirdKind.hadith => 'ex. Hadith n° 5 de an-Nawawī',
-                WirdKind.lesson => 'ex. Leçon 3 : les ablutions',
-                WirdKind.adhkar => 'ex. Adhkâr du matin',
-                _ => 'ex. réviser avant de dormir',
-              },
-            ),
-            style: _latin,
-          ),
+          ..._kindFields(),
           const SizedBox(height: 20),
           Text('Jours', style: _latin.copyWith(fontWeight: FontWeight.w700, color: _ink)),
           const SizedBox(height: 8),
@@ -722,8 +1009,7 @@ class _WirdEditPageState extends State<WirdEditPage> {
                     border: Border.all(color: _days.contains(d) ? wirdColor : _line),
                   ),
                   child: Text(_dayLetters[d - 1],
-                      style: _latin.copyWith(
-                          fontWeight: FontWeight.w700, color: _days.contains(d) ? Colors.white : _ink)),
+                      style: _latin.copyWith(fontWeight: FontWeight.w700, color: _days.contains(d) ? Colors.white : _ink)),
                 ),
               ),
           ]),
