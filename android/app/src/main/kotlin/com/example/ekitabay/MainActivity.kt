@@ -32,6 +32,22 @@ class MainActivity : AudioServiceActivity() {
                             Intent(Settings.ACTION_SETTINGS),
                         )
                     )
+                    // Vidéo de partage : image + son (récitation ou voix de l'utilisateur).
+                    "makeVideo" -> {
+                        val image = call.argument<String>("image")!!
+                        val audio = call.argument<String>("audio")!!
+                        val start = (call.argument<Number>("startMs") ?: 0).toLong()
+                        val end = (call.argument<Number>("endMs") ?: 0).toLong()
+                        val out = call.argument<String>("out")!!
+                        Thread {
+                            try {
+                                val ms = VideoMaker.make(image, audio, start, end, out)
+                                runOnUiThread { result.success(ms) }
+                            } catch (e: Exception) {
+                                runOnUiThread { result.error("video", e.message ?: e.toString(), null) }
+                            }
+                        }.start()
+                    }
                     else -> result.notImplemented()
                 }
             }

@@ -15,6 +15,7 @@ class ShareContent {
     required this.translation,
     required this.refShort,
     required this.refLong,
+    this.serial,
     this.surahNumber,
     this.ayah,
     this.surahName,
@@ -34,6 +35,8 @@ class ShareContent {
   /// Référence complète (« Sourate Ar-Raʿd, verset 28 », source d'un hadith).
   final String refLong;
 
+  /// Numéro du verset dans le Coran (1 à 6236) : son audio pour la vidéo.
+  final int? serial;
   final int? surahNumber;
   final int? ayah;
   final String? surahName;

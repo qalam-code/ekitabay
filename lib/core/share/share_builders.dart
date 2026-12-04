@@ -16,6 +16,7 @@ ShareContent verseShareContent(
       translation: translation,
       refShort: '${ref.surah.englishName} · ${ref.surah.number}:${ref.ayah}',
       refLong: 'Sourate ${ref.surah.englishName}, verset ${ref.ayah}',
+      serial: ref.serial,
       surahNumber: ref.surah.number,
       ayah: ref.ayah,
       surahName: ref.surah.englishName,
