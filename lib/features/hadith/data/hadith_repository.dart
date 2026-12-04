@@ -54,6 +54,7 @@ class HadithCollection {
     required this.size,
     required this.note,
     this.hasFrench = true,
+    this.baseUrl,
   });
 
   final String id; // identifiant de la source, ex. bukhari
@@ -64,9 +65,13 @@ class HadithCollection {
   final String note;
   final bool hasFrench;
 
+  /// Adresse des éditions quand elles ne viennent pas de hadith-api
+  /// (recueils préparés pour eKitabay, dossier content/hadith du dépôt).
+  final String? baseUrl;
+
   String get arabicEdition => 'ara-$id';
   String edition(String language) =>
-      language == 'fr' && hasFrench ? 'fra-$id' : 'eng-$id';
+      (language == 'fr' && hasFrench) || baseUrl != null ? 'fra-$id' : 'eng-$id';
 }
 
 class HadithException implements Exception {
@@ -86,6 +91,9 @@ class HadithRepository {
   final Map<String, _Edition> _memory = {};
 
   static const _base = 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions';
+
+  /// Recueils préparés pour eKitabay (même format que hadith-api).
+  static const ownBase = 'https://raw.githubusercontent.com/qalam-code/ekitabay/main/content/hadith';
 
   /// Les six livres (al-Kutub as-Sitta) dans l'ordre d'authenticité retenu
   /// par la majorité des savants du hadith, puis le Muwatta, puis des
@@ -160,6 +168,15 @@ class HadithRepository {
       size: '40 hadiths',
       note: 'Paroles d\'Allah rapportées par le Prophète ﷺ.',
     ),
+    HadithCollection(
+      id: 'hifz100',
+      title: '100 hadiths à mémoriser',
+      arabicTitle: '١٠٠ حديث للحفظ',
+      author: 'Shuʿbat Tawʿiyat al-Jāliyāt d\'az-Zulfī (1re partie)',
+      size: '100 hadiths',
+      note: 'Hadiths courts d\'al-Bukhārī et de Muslim, choisis pour être appris par cœur.',
+      baseUrl: ownBase,
+    ),
   ];
 
   static const others = <HadithCollection>[
@@ -188,8 +205,8 @@ class HadithRepository {
       await (await _file(c.edition(language))).exists();
 
   /// Télécharge une édition et n'en garde que l'utile (textes, livres, jugements).
-  Future<void> _download(String edition, void Function(int bytes)? onProgress) async {
-    final req = http.Request('GET', Uri.parse('$_base/$edition.min.json'));
+  Future<void> _download(String edition, String base, void Function(int bytes)? onProgress) async {
+    final req = http.Request('GET', Uri.parse('$base/$edition.min.json'));
     final res = await _client.send(req).timeout(const Duration(seconds: 30));
     if (res.statusCode != 200) {
       throw HadithException('Le serveur a répondu ${res.statusCode}.');
@@ -205,11 +222,11 @@ class HadithRepository {
     await file.writeAsString(compact);
   }
 
-  Future<_Edition> _load(String edition, void Function(int bytes)? onProgress) async {
+  Future<_Edition> _load(String edition, String base, void Function(int bytes)? onProgress) async {
     final cached = _memory[edition];
     if (cached != null) return cached;
     final file = await _file(edition);
-    if (!await file.exists()) await _download(edition, onProgress);
+    if (!await file.exists()) await _download(edition, base, onProgress);
     final parsed = await compute(_parse, await (await _file(edition)).readAsString());
     _memory[edition] = parsed;
     return parsed;
@@ -218,8 +235,9 @@ class HadithRepository {
   /// Le recueil, texte arabe et traduction réunis par numéro de hadith.
   Future<HadithBook> book(HadithCollection c, String language,
       {void Function(int bytes)? onProgress}) async {
-    final arabic = await _load(c.arabicEdition, onProgress);
-    final tr = await _load(c.edition(language), onProgress);
+    final base = c.baseUrl ?? _base;
+    final arabic = await _load(c.arabicEdition, base, onProgress);
+    final tr = await _load(c.edition(language), base, onProgress);
     final hadiths = <Hadith>[
       for (final h in arabic.hadiths)
         Hadith(
