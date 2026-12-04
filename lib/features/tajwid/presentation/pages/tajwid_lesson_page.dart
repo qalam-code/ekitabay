@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../injection_container.dart';
+import '../../../../core/widgets/lesson_validation_note.dart';
 import '../../../mushaf/data/mushaf_repository.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 import '../../data/tajwid_audio_repository.dart';
@@ -60,6 +61,12 @@ class _TajwidLessonPageState extends State<TajwidLessonPage> {
           Text(lesson.arabic,
               textDirection: TextDirection.rtl,
               style: const TextStyle(fontSize: 20, color: tajwidRed)),
+          const SizedBox(height: 12),
+          const LessonValidationNote(
+            color: tajwidRed,
+            text: 'Quand vous avez bien compris, validez la leçon avec le bouton '
+                '« J\'ai compris cette leçon » en bas de page.',
+          ),
           const SizedBox(height: 12),
           Text(lesson.intro, style: _latin.copyWith(fontSize: 15, height: 1.6, color: _ink)),
           if (lesson.points.isNotEmpty) ...[

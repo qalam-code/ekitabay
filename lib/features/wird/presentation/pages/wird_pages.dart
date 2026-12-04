@@ -302,6 +302,12 @@ class _WirdCardState extends State<_WirdCard> {
   /// Valider la leçon en cours : par l'exercice (s'il existe) ou directement.
   Future<void> _validateLesson(LessonPlan plan) async {
     final i = plan.next;
+    // Leçons avec exercice (fiqh, arabe) : validées uniquement en réussissant l'exercice.
+    if (plan.quiz != null) {
+      await Navigator.push(context, MaterialPageRoute(builder: (_) => plan.quiz!(i)));
+      if (mounted) setState(_loadLesson);
+      return;
+    }
     final choice = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
@@ -314,15 +320,6 @@ class _WirdCardState extends State<_WirdCard> {
                 textAlign: TextAlign.center,
                 style: _latin.copyWith(fontSize: 16, fontWeight: FontWeight.w700, color: _ink)),
             const SizedBox(height: 12),
-            if (plan.quiz != null) ...[
-              FilledButton.icon(
-                style: FilledButton.styleFrom(backgroundColor: wirdColor, minimumSize: const Size.fromHeight(48)),
-                onPressed: () => Navigator.pop(ctx, 'quiz'),
-                icon: const Icon(Icons.quiz_outlined),
-                label: const Text('Faire l\'exercice (validé à 75 %)', style: _latin),
-              ),
-              const SizedBox(height: 8),
-            ],
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(foregroundColor: _good, minimumSize: const Size.fromHeight(48)),
               onPressed: () => Navigator.pop(ctx, 'done'),
@@ -334,11 +331,7 @@ class _WirdCardState extends State<_WirdCard> {
       ),
     );
     if (choice == null || !mounted) return;
-    if (choice == 'quiz') {
-      await Navigator.push(context, MaterialPageRoute(builder: (_) => plan.quiz!(i)));
-    } else {
-      await plan.markDone(i);
-    }
+    await plan.markDone(i);
     if (mounted) setState(_loadLesson);
   }
 
@@ -495,8 +488,8 @@ class _WirdCardState extends State<_WirdCard> {
                   TextButton.icon(
                     style: TextButton.styleFrom(foregroundColor: _good, visualDensity: VisualDensity.compact),
                     onPressed: () => _validateLesson(plan),
-                    icon: const Icon(Icons.task_alt_rounded, size: 18),
-                    label: const Text('Valider', style: _latin),
+                    icon: Icon(plan.quiz != null ? Icons.quiz_outlined : Icons.task_alt_rounded, size: 18),
+                    label: Text(plan.quiz != null ? 'Exercice' : 'Valider', style: _latin),
                   ),
               ],
             );

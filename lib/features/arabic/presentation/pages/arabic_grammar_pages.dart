@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../injection_container.dart';
+import '../../../../core/widgets/lesson_validation_note.dart';
 import '../../data/arabic_content_repository.dart';
 import 'arabic_home_page.dart';
 
@@ -325,6 +326,14 @@ class ArabicLessonPage extends StatelessWidget {
           Text(lesson.goal,
               textAlign: TextAlign.center,
               style: _latin.copyWith(fontSize: 13.5, color: _muted, height: 1.4)),
+          if (lesson.quiz.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            const LessonValidationNote(
+              color: arabicOlive,
+              text: 'Cette leçon est validée quand vous réussissez l\'exercice en bas de page '
+                  '(au moins 75 % de bonnes réponses). Vous pouvez le refaire autant de fois que nécessaire.',
+            ),
+          ],
           const SizedBox(height: 16),
           for (final b in lesson.blocks) ...[
             _BlockView(block: b),

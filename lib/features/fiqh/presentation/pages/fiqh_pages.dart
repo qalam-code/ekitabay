@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../injection_container.dart';
+import '../../../../core/widgets/lesson_validation_note.dart';
 import '../../../usul/presentation/pages/usul_book_page.dart';
 import '../../data/fiqh_content.dart';
 
@@ -297,6 +298,14 @@ class FiqhLessonPage extends StatelessWidget {
           const SizedBox(height: 6),
           Text(lesson.goal,
               textAlign: TextAlign.center, style: _latin.copyWith(fontSize: 13.5, color: _muted, height: 1.4)),
+          if (lesson.quiz.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            const LessonValidationNote(
+              color: fiqhColor,
+              text: 'Cette leçon est validée quand vous réussissez l\'exercice en bas de page '
+                  '(au moins 75 % de bonnes réponses). Vous pouvez le refaire autant de fois que nécessaire.',
+            ),
+          ],
           const SizedBox(height: 16),
           for (final b in lesson.blocks) ...[
             _BlockView(block: b),
