@@ -122,7 +122,15 @@ class HadithLibraryPage extends StatelessWidget {
             ),
           _header('Pour commencer', 'Recueils courts, idéals pour mémoriser'),
           for (final c in HadithRepository.starters)
-            _BookTile(rank: '•', collection: c, onTap: () => _open(context, c)),
+            _BookTile(
+              rank: '•',
+              collection: c,
+              onTap: c.maintenance
+                  ? () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text('Ce recueil arrive bientôt, avec une traduction française revue.',
+                          style: _latin)))
+                  : () => _open(context, c),
+            ),
           _header('Les six livres (al-Kutub as-Sitta)',
               'Par ordre d\'authenticité selon la majorité des savants du hadith'),
           for (var i = 0; i < HadithRepository.sixBooks.length; i++)
@@ -176,7 +184,9 @@ class _BookTile extends StatelessWidget {
     final p = context.watch<HadithProvider>();
     final c = collection;
     final memorized = p.memorizedIn(c);
-    return InkWell(
+    return Opacity(
+      opacity: c.maintenance ? 0.6 : 1,
+      child: InkWell(
       onTap: onTap,
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 20),
@@ -218,6 +228,18 @@ class _BookTile extends StatelessWidget {
                       style: _latin.copyWith(fontSize: 12, color: _muted)),
                   const SizedBox(height: 3),
                   Text(c.note, style: _latin.copyWith(fontSize: 12, color: _ink, height: 1.3)),
+                  if (c.maintenance)
+                    Container(
+                      margin: const EdgeInsets.only(top: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEDEBE6),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text('En maintenance',
+                          style: _latin.copyWith(
+                              fontSize: 11.5, fontWeight: FontWeight.w600, color: _muted)),
+                    ),
                   if (memorized > 0)
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
@@ -232,6 +254,7 @@ class _BookTile extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

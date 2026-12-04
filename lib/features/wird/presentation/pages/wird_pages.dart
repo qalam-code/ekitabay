@@ -922,7 +922,7 @@ class _WirdEditPageState extends State<WirdEditPage> {
             isExpanded: true,
             decoration: _field('Recueil'),
             items: [
-              for (final c in HadithRepository.all)
+              for (final c in HadithRepository.all.where((c) => !c.maintenance))
                 DropdownMenuItem(value: c.id, child: Text('${c.title} · ${c.size}', style: _latin)),
             ],
             onChanged: (v) => setState(() => _collection = v ?? _collection),

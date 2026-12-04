@@ -55,6 +55,7 @@ class HadithCollection {
     required this.note,
     this.hasFrench = true,
     this.baseUrl,
+    this.maintenance = false,
   });
 
   final String id; // identifiant de la source, ex. bukhari
@@ -68,6 +69,9 @@ class HadithCollection {
   /// Adresse des éditions quand elles ne viennent pas de hadith-api
   /// (recueils préparés pour eKitabay, dossier content/hadith du dépôt).
   final String? baseUrl;
+
+  /// Recueil affiché mais pas encore ouvrable (traduction en préparation).
+  final bool maintenance;
 
   String get arabicEdition => 'ara-$id';
   String edition(String language) =>
@@ -176,6 +180,7 @@ class HadithRepository {
       size: '100 hadiths',
       note: 'Hadiths courts d\'al-Bukhārī et de Muslim, choisis pour être appris par cœur.',
       baseUrl: ownBase,
+      maintenance: true,
     ),
   ];
 
