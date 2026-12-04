@@ -25,6 +25,7 @@ class MushafPageView extends StatefulWidget {
     required this.pagesDir,
     this.focusSerial,
     this.onEmptyTap,
+    this.onZoomChanged,
   });
 
   final int page;
@@ -36,6 +37,10 @@ class MushafPageView extends StatefulWidget {
   /// Toucher simple (affiche ou masque les commandes du lecteur).
   final VoidCallback? onEmptyTap;
 
+  /// Page agrandie (zoom à deux doigts) ou revenue à sa taille : le lecteur
+  /// bloque le changement de page pendant le zoom.
+  final ValueChanged<bool>? onZoomChanged;
+
   @override
   State<MushafPageView> createState() => _MushafPageViewState();
 }
@@ -44,6 +49,19 @@ class _MushafPageViewState extends State<MushafPageView> {
   int? _selected;
   Timer? _focusTimer;
   Offset? _doubleTapPoint;
+
+  // --- zoom à deux doigts (géré à la main, sans gêner le glissement des pages) ---
+  final Map<int, Offset> _pointers = {};
+  double _zoom = 1;
+  Offset _offset = Offset.zero; // translation du contenu (repère de la vue)
+  double _pinchStartZoom = 1;
+  double _pinchStartDistance = 1;
+  Offset _pinchContentPoint = Offset.zero;
+  Size _viewSize = Size.zero;
+
+  /// Zone utile des images (texte), sans les marges blanches : la page est
+  /// agrandie à cette zone. Coordonnées dans l'image 960 × 1500.
+  static const _crop = Rect.fromLTRB(28, 22, 932, 1478);
 
   static const _ink = Color(0xFF4A3B22);
   static const _arabic = TextStyle(fontFamily: 'UthmanicHafs', fontSize: 15, color: _ink, height: 1.2);
@@ -64,7 +82,62 @@ class _MushafPageViewState extends State<MushafPageView> {
   @override
   void dispose() {
     _focusTimer?.cancel();
+    if (_zoom > 1) widget.onZoomChanged?.call(false);
     super.dispose();
+  }
+
+  Offset _clampOffset(Offset o, double zoom) {
+    final minX = _viewSize.width - _viewSize.width * zoom;
+    final minY = _viewSize.height - _viewSize.height * zoom;
+    return Offset(o.dx.clamp(minX, 0.0), o.dy.clamp(minY, 0.0));
+  }
+
+  void _setZoom(double zoom, Offset offset) {
+    final wasZoomed = _zoom > 1;
+    setState(() {
+      _zoom = zoom;
+      _offset = _clampOffset(offset, zoom);
+    });
+    final zoomed = _zoom > 1;
+    if (zoomed != wasZoomed) widget.onZoomChanged?.call(zoomed);
+  }
+
+  void _pointerDown(PointerDownEvent e) {
+    _pointers[e.pointer] = e.localPosition;
+    if (_pointers.length == 2) _startPinch();
+  }
+
+  void _startPinch() {
+    final pts = _pointers.values.toList();
+    _pinchStartDistance = math.max(1, (pts[0] - pts[1]).distance);
+    _pinchStartZoom = _zoom;
+    final focal = (pts[0] + pts[1]) / 2;
+    _pinchContentPoint = (focal - _offset) / _zoom;
+    if (_zoom == 1) widget.onZoomChanged?.call(true); // bloque le glissement dès le pincement
+  }
+
+  void _pointerMove(PointerMoveEvent e) {
+    final previous = _pointers[e.pointer];
+    if (previous == null) return;
+    _pointers[e.pointer] = e.localPosition;
+    if (_pointers.length >= 2) {
+      final pts = _pointers.values.take(2).toList();
+      final d = (pts[0] - pts[1]).distance;
+      final zoom = (_pinchStartZoom * d / _pinchStartDistance).clamp(1.0, 3.0);
+      final focal = (pts[0] + pts[1]) / 2;
+      _setZoom(zoom, focal - _pinchContentPoint * zoom);
+    } else if (_zoom > 1) {
+      _setZoom(_zoom, _offset + (e.localPosition - previous));
+    }
+  }
+
+  void _pointerUp(PointerEvent e) {
+    _pointers.remove(e.pointer);
+    if (_pointers.length == 2) _startPinch();
+    if (_pointers.isEmpty && _zoom < 1.05) {
+      _setZoom(1, Offset.zero);
+      widget.onZoomChanged?.call(false);
+    }
   }
 
   /// Appui long : fenêtre du verset (le verset reste mis en évidence).
@@ -135,46 +208,94 @@ class _MushafPageViewState extends State<MushafPageView> {
     const imgH = MushafAssetsConfig.imageHeight;
 
     return LayoutBuilder(builder: (context, constraints) {
-      final scale = math.min(constraints.maxWidth / imgW, constraints.maxHeight / imgH);
-      final w = imgW * scale;
-      final h = imgH * scale;
+      // En paysage, la page prend toute la largeur et défile verticalement :
+      // le texte est alors bien plus grand. En portrait, elle tient dans
+      // l'écran (zone de texte agrandie au maximum, zoom à deux doigts).
+      final landscape = constraints.maxWidth > constraints.maxHeight;
+      final scale = landscape
+          ? constraints.maxWidth / _crop.width
+          : math.min(constraints.maxWidth / _crop.width, constraints.maxHeight / _crop.height);
+      final w = _crop.width * scale;
+      final h = _crop.height * scale;
       final dpr = MediaQuery.devicePixelRatioOf(context);
+      Offset toImage(Offset local) => local / scale + _crop.topLeft;
 
-      return Center(
-        child: SizedBox(
-          width: w,
-          height: h,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: widget.onEmptyTap,
-            onDoubleTapDown: (d) => _doubleTapPoint = d.localPosition / scale,
-            onDoubleTap: _onDoubleTap,
-            onLongPressStart: (d) => _onLongPress(d.localPosition / scale),
-            child: Directionality(
-              textDirection: TextDirection.ltr,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image.file(
-                    File('${widget.pagesDir}/${MushafAssetsConfig.pageFileName(widget.page)}'),
-                    fit: BoxFit.fill,
-                    // Décodage à la taille affichée : économise la mémoire.
-                    cacheWidth: (w * dpr).round(),
-                    filterQuality: FilterQuality.medium,
-                    gaplessPlayback: true,
-                    errorBuilder: (_, __, ___) =>
-                        const Center(child: Text('Page introuvable')),
-                  ),
-                  CustomPaint(
-                    painter: HighlightPainter(
-                      layout: layout,
-                      highlights: highlights,
-                      scale: scale,
-                      selected: _selected,
-                      playing: playing,
+      Widget content = SizedBox(
+        width: w,
+        height: h,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onEmptyTap,
+          onDoubleTapDown: (d) => _doubleTapPoint = toImage(d.localPosition),
+          onDoubleTap: _onDoubleTap,
+          onLongPressStart: (d) => _onLongPress(toImage(d.localPosition)),
+          child: ClipRect(
+            child: OverflowBox(
+              alignment: Alignment.topLeft,
+              minWidth: 0,
+              minHeight: 0,
+              maxWidth: double.infinity,
+              maxHeight: double.infinity,
+              child: Transform.translate(
+                offset: -_crop.topLeft * scale,
+                child: SizedBox(
+                  width: imgW * scale,
+                  height: imgH * scale,
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image.file(
+                          File('${widget.pagesDir}/${MushafAssetsConfig.pageFileName(widget.page)}'),
+                          fit: BoxFit.fill,
+                          // Décodage à la taille affichée (×2 pour rester net au
+                          // zoom), sans dépasser la résolution de l'image.
+                          cacheWidth: math.min(imgW, (imgW * scale * dpr * (landscape ? 1 : 2)).round()),
+                          filterQuality: FilterQuality.high,
+                          isAntiAlias: true,
+                          gaplessPlayback: true,
+                          errorBuilder: (_, __, ___) => const Center(child: Text('Page introuvable')),
+                        ),
+                        CustomPaint(
+                          painter: HighlightPainter(
+                            layout: layout,
+                            highlights: highlights,
+                            scale: scale,
+                            selected: _selected,
+                            playing: playing,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      if (landscape) {
+        return SingleChildScrollView(child: Center(child: content));
+      }
+
+      _viewSize = Size(w, h);
+      return Center(
+        child: Listener(
+          onPointerDown: _pointerDown,
+          onPointerMove: _pointerMove,
+          onPointerUp: _pointerUp,
+          onPointerCancel: _pointerUp,
+          child: ClipRect(
+            child: SizedBox(
+              width: w,
+              height: h,
+              child: Transform(
+                transform: Matrix4.identity()
+                  ..translate(_offset.dx, _offset.dy)
+                  ..scale(_zoom, _zoom),
+                child: content,
               ),
             ),
           ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -139,6 +140,20 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
     _scheduleHide();
   }
 
+  bool _zoomed = false;
+
+  void _setZoomed(bool zoomed) {
+    if (!mounted || _zoomed == zoomed) return;
+    // Appelé aussi quand une page quitte l'écran (pendant la construction).
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _zoomed != zoomed) setState(() => _zoomed = zoomed);
+      });
+    } else {
+      setState(() => _zoomed = zoomed);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final surah = sl<MushafRepository>().surahForPage(_page);
@@ -162,6 +177,8 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
                   ? const Center(child: CircularProgressIndicator())
                   : PageView.builder(
                       controller: _controller,
+                      // Page agrandie : pas de changement de page pendant le zoom.
+                      physics: _zoomed ? const NeverScrollableScrollPhysics() : null,
                       // Sens de lecture arabe : la page suivante est à gauche.
                       reverse: true,
                       itemCount: MushafRepository.pageCount,
@@ -176,6 +193,7 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
                               pagesDir: _pagesDir!,
                               focusSerial: i + 1 == widget.initialPage ? widget.focusSerial : null,
                               onEmptyTap: _toggleControls,
+                              onZoomChanged: _setZoomed,
                             ),
                     ),
             ),
