@@ -63,6 +63,12 @@ class _MushafPageViewState extends State<MushafPageView> {
   /// agrandie à cette zone. Coordonnées dans l'image 960 × 1500.
   static const _crop = Rect.fromLTRB(28, 22, 932, 1478);
 
+  /// Al-Fātiḥa et le début d'al-Baqara (pages 1 et 2) : le texte est
+  /// resserré au centre (x ≈ 129 à 831) ; on rogne les côtés pour l'agrandir.
+  static const _cropOpening = Rect.fromLTRB(84, 22, 876, 1478);
+
+  Rect get _pageCrop => widget.page <= 2 ? _cropOpening : _crop;
+
   static const _ink = Color(0xFF4A3B22);
   static const _arabic = TextStyle(fontFamily: 'UthmanicHafs', fontSize: 15, color: _ink, height: 1.2);
 
@@ -207,18 +213,19 @@ class _MushafPageViewState extends State<MushafPageView> {
     const imgW = MushafAssetsConfig.imageWidth;
     const imgH = MushafAssetsConfig.imageHeight;
 
+    final crop = _pageCrop;
     return LayoutBuilder(builder: (context, constraints) {
       // En paysage, la page prend toute la largeur et défile verticalement :
       // le texte est alors bien plus grand. En portrait, elle tient dans
       // l'écran (zone de texte agrandie au maximum, zoom à deux doigts).
       final landscape = constraints.maxWidth > constraints.maxHeight;
       final scale = landscape
-          ? constraints.maxWidth / _crop.width
-          : math.min(constraints.maxWidth / _crop.width, constraints.maxHeight / _crop.height);
-      final w = _crop.width * scale;
-      final h = _crop.height * scale;
+          ? constraints.maxWidth / crop.width
+          : math.min(constraints.maxWidth / crop.width, constraints.maxHeight / crop.height);
+      final w = crop.width * scale;
+      final h = crop.height * scale;
       final dpr = MediaQuery.devicePixelRatioOf(context);
-      Offset toImage(Offset local) => local / scale + _crop.topLeft;
+      Offset toImage(Offset local) => local / scale + crop.topLeft;
 
       Widget content = SizedBox(
         width: w,
@@ -237,7 +244,7 @@ class _MushafPageViewState extends State<MushafPageView> {
               maxWidth: double.infinity,
               maxHeight: double.infinity,
               child: Transform.translate(
-                offset: -_crop.topLeft * scale,
+                offset: -crop.topLeft * scale,
                 child: SizedBox(
                   width: imgW * scale,
                   height: imgH * scale,
