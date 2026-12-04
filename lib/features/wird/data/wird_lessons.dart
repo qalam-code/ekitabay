@@ -19,13 +19,30 @@ const lessonModules = {
 
 /// Avancement d'un cours : leçons validées, total, et leçon à reprendre.
 class LessonPlan {
-  const LessonPlan({required this.done, required this.total, required this.next, required this.page});
+  const LessonPlan({
+    required this.done,
+    required this.total,
+    required this.next,
+    required this.page,
+    required this.titleOf,
+    required this.markDone,
+    this.quiz,
+  });
   final int done;
   final int total;
 
   /// Première leçon non validée (la dernière si tout est fait).
   final int next;
   final Widget Function(int index) page;
+
+  /// Titre de la leçon.
+  final String Function(int index) titleOf;
+
+  /// Valide la leçon sans passer par l'exercice.
+  final Future<void> Function(int index) markDone;
+
+  /// Exercice de la leçon (valide la leçon à 75 %), s'il existe.
+  final Widget Function(int index)? quiz;
 
   String nextLabel(int i) => 'Leçon ${i + 1}';
 }
@@ -38,7 +55,13 @@ Future<LessonPlan> lessonPlan(String module) async {
       final course = await repo.course();
       final scores = await repo.scores();
       final ok = [for (final l in course.lessons) (scores[l.id] ?? 0) >= 75];
-      return _plan(ok, (i) => FiqhLessonPage(course: course, index: i));
+      return _plan(
+        ok,
+        (i) => FiqhLessonPage(course: course, index: i),
+        titleOf: (i) => course.lessons[i].title,
+        markDone: (i) => repo.saveScore(course.lessons[i].id, 100),
+        quiz: (i) => FiqhQuizPage(lesson: course.lessons[i]),
+      );
     case 'arabic':
       final course = ArabicCourse.fromJson(await sl<ArabicContentRepository>().load('lessons.json'));
       final prefs = await SharedPreferences.getInstance();
@@ -47,20 +70,46 @@ Future<LessonPlan> lessonPlan(String module) async {
           if (e.contains(':')) e.split(':').first: int.tryParse(e.split(':').last) ?? 0,
       };
       final ok = [for (final l in course.lessons) (scores[l.id] ?? 0) >= 75];
-      return _plan(ok, (i) => ArabicLessonPage(course: course, index: i));
+      return _plan(
+        ok,
+        (i) => ArabicLessonPage(course: course, index: i),
+        titleOf: (i) => course.lessons[i].title,
+        markDone: (i) async {
+          final p = await SharedPreferences.getInstance();
+          scores[course.lessons[i].id] = 100;
+          await p.setStringList('arabic_lessons_score_v1', [for (final e in scores.entries) '${e.key}:${e.value}']);
+        },
+        quiz: (i) => ArabicQuizPage(lesson: course.lessons[i]),
+      );
     default: // tajwid
       final t = sl<TajwidProvider>();
       final ok = [for (final l in tajwidLessons) t.isDone(l.id)];
-      return _plan(ok, (i) => TajwidLessonPage(index: i));
+      return _plan(
+        ok,
+        (i) => TajwidLessonPage(index: i),
+        titleOf: (i) => tajwidLessons[i].title,
+        markDone: (i) async {
+          if (!t.isDone(tajwidLessons[i].id)) await t.toggle(tajwidLessons[i].id);
+        },
+      );
   }
 }
 
-LessonPlan _plan(List<bool> ok, Widget Function(int) page) {
+LessonPlan _plan(
+  List<bool> ok,
+  Widget Function(int) page, {
+  required String Function(int) titleOf,
+  required Future<void> Function(int) markDone,
+  Widget Function(int)? quiz,
+}) {
   final first = ok.indexWhere((x) => !x);
   return LessonPlan(
     done: ok.where((x) => x).length,
     total: ok.length,
     next: first >= 0 ? first : (ok.isEmpty ? 0 : ok.length - 1),
     page: page,
+    titleOf: titleOf,
+    markDone: markDone,
+    quiz: quiz,
   );
 }

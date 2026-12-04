@@ -299,6 +299,49 @@ class _WirdCardState extends State<_WirdCard> {
     }
   }
 
+  /// Valider la leçon en cours : par l'exercice (s'il existe) ou directement.
+  Future<void> _validateLesson(LessonPlan plan) async {
+    final i = plan.next;
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: _paper,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text('Leçon ${i + 1} : ${plan.titleOf(i)}',
+                textAlign: TextAlign.center,
+                style: _latin.copyWith(fontSize: 16, fontWeight: FontWeight.w700, color: _ink)),
+            const SizedBox(height: 12),
+            if (plan.quiz != null) ...[
+              FilledButton.icon(
+                style: FilledButton.styleFrom(backgroundColor: wirdColor, minimumSize: const Size.fromHeight(48)),
+                onPressed: () => Navigator.pop(ctx, 'quiz'),
+                icon: const Icon(Icons.quiz_outlined),
+                label: const Text('Faire l\'exercice (validé à 75 %)', style: _latin),
+              ),
+              const SizedBox(height: 8),
+            ],
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(foregroundColor: _good, minimumSize: const Size.fromHeight(48)),
+              onPressed: () => Navigator.pop(ctx, 'done'),
+              icon: const Icon(Icons.task_alt_rounded),
+              label: const Text('Marquer la leçon comme apprise', style: _latin),
+            ),
+          ]),
+        ),
+      ),
+    );
+    if (choice == null || !mounted) return;
+    if (choice == 'quiz') {
+      await Navigator.push(context, MaterialPageRoute(builder: (_) => plan.quiz!(i)));
+    } else {
+      await plan.markDone(i);
+    }
+    if (mounted) setState(_loadLesson);
+  }
+
   Future<void> _adhkar() async {
     final a = sl<AdhkarProvider>();
     if (a.categories == null) unawaited(a.load());
@@ -441,12 +484,21 @@ class _WirdCardState extends State<_WirdCard> {
             if (plan == null) {
               return _bar(null, snap.hasError ? 'Cours non téléchargé' : 'Chargement du cours…', const []);
             }
+            final finished = plan.done >= plan.total;
             return _bar(
               plan.total == 0 ? 0 : plan.done / plan.total,
-              plan.done >= plan.total
+              finished
                   ? 'Cours terminé (${plan.total} leçons)'
                   : '${plan.done} / ${plan.total} leçons validées · prochaine : leçon ${plan.next + 1}',
-              const [],
+              [
+                if (!finished)
+                  TextButton.icon(
+                    style: TextButton.styleFrom(foregroundColor: _good, visualDensity: VisualDensity.compact),
+                    onPressed: () => _validateLesson(plan),
+                    icon: const Icon(Icons.task_alt_rounded, size: 18),
+                    label: const Text('Valider', style: _latin),
+                  ),
+              ],
             );
           },
         );
