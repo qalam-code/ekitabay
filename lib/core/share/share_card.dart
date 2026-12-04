@@ -1,0 +1,488 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import 'share_content.dart';
+
+/// Modèles d'image. Dimensions en pixels de l'image finale ; la carte est
+/// dessinée au tiers (unités logiques) puis capturée au triple.
+enum ShareTemplate {
+  classique('Classique', 1080, 1350),
+  nuit('Nuit', 1080, 1350),
+  hadith('Carte', 1080, 1350),
+  story('Statut (9:16)', 1080, 1920),
+  carre('Carré (1:1)', 1080, 1080),
+  bandeau('Bandeau', 1080, 1350);
+
+  const ShareTemplate(this.label, this.width, this.height);
+  final String label;
+  final int width;
+  final int height;
+
+  /// Modèles proposés pour ce contenu (le bandeau porte le nom d'une sourate).
+  static List<ShareTemplate> forContent(ShareContent c) => c.isVerse
+      ? const [classique, nuit, bandeau, story, carre, hadith]
+      : const [hadith, classique, nuit, story, carre];
+}
+
+const _logo = AssetImage('assets/branding/ekitabay_logo_1024.png');
+const _green = Color(0xFF006437);
+const _gold = Color(0xFFB8965B);
+const _serif = 'serif';
+const _sans = 'Roboto';
+
+/// Une image de partage, dessinée à 1/3 de sa taille finale.
+class ShareCard extends StatelessWidget {
+  const ShareCard({
+    super.key,
+    required this.content,
+    required this.template,
+    this.withTranslation = true,
+    this.onFit,
+  });
+
+  final ShareContent content;
+  final ShareTemplate template;
+  final bool withTranslation;
+
+  /// Appelé avec false quand le texte ne tient pas, même à la taille minimale.
+  final ValueChanged<bool>? onFit;
+
+  static const double u = 1 / 3; // 1 px de l'image finale en unités logiques
+
+  @override
+  Widget build(BuildContext context) {
+    final w = template.width * u, h = template.height * u;
+    return MediaQuery(
+      // Taille du texte indépendante des réglages d'accessibilité du téléphone.
+      data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+      child: SizedBox(
+        width: w,
+        height: h,
+        child: Directionality(textDirection: TextDirection.ltr, child: _build()),
+      ),
+    );
+  }
+
+  String get _tr => withTranslation ? content.translation : '';
+
+  Widget _build() => switch (template) {
+        ShareTemplate.classique => _classique(),
+        ShareTemplate.nuit => _nuit(),
+        ShareTemplate.hadith => _carte(),
+        ShareTemplate.story => _story(),
+        ShareTemplate.carre => _carre(),
+        ShareTemplate.bandeau => _bandeau(),
+      };
+
+  // --- éléments communs ---
+
+  static TextStyle _s(double px, Color c, {FontWeight w = FontWeight.w400, double ls = 0, String f = _sans}) =>
+      TextStyle(fontFamily: f, fontSize: px * u, color: c, fontWeight: w, letterSpacing: ls * u, height: 1.25);
+
+  Widget _logoBox(double px) => ClipRRect(
+        borderRadius: BorderRadius.circular(px * 0.235 * u),
+        child: Image(image: _logo, width: px * u, height: px * u),
+      );
+
+  /// Signature : logo, nom, slogan et lien (toujours présente).
+  Widget _footer({required Color name, required Color muted, required Color line, double logo = 76}) => Container(
+        padding: EdgeInsets.only(top: 28 * u),
+        decoration: BoxDecoration(border: Border(top: BorderSide(color: line, width: 2 * u))),
+        child: Row(children: [
+          _logoBox(logo),
+          SizedBox(width: 18 * u),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text('eKitabay', style: _s(30, name, w: FontWeight.w700)),
+              Text(kAppTagline, style: _s(21, muted)),
+            ]),
+          ),
+          Text('Gratuit sur Android\n$kAppLinkLabel', textAlign: TextAlign.right, style: _s(19, muted)),
+        ]),
+      );
+
+  /// Texte arabe, filet et traduction, ajustés à la place disponible.
+  Widget _texts({
+    required double ar,
+    required double tr,
+    required Color arColor,
+    required Color trColor,
+    bool italic = true,
+    FontWeight trWeight = FontWeight.w400,
+    TextAlign arAlign = TextAlign.center,
+    TextAlign trAlign = TextAlign.center,
+    Widget? divider,
+    Widget? after,
+    double gap = 40,
+  }) =>
+      _FitTexts(
+        arabic: content.arabic,
+        translation: _tr,
+        arMax: ar * u,
+        trMax: tr * u,
+        arMin: math.min(30, ar) * u,
+        trMin: math.min(20, tr) * u,
+        arColor: arColor,
+        trColor: trColor,
+        italic: italic,
+        trWeight: trWeight,
+        arAlign: arAlign,
+        trAlign: trAlign,
+        divider: divider,
+        after: after,
+        gap: gap * u,
+        onFit: onFit,
+      );
+
+  // --- modèles ---
+
+  Widget _classique() => Container(
+        color: const Color(0xFFFBF8F1),
+        padding: EdgeInsets.all(56 * u),
+        child: Container(
+          padding: EdgeInsets.fromLTRB(72 * u, 64 * u, 72 * u, 48 * u),
+          decoration: BoxDecoration(
+            border: Border.all(color: _green, width: 3 * u),
+            borderRadius: BorderRadius.circular(28 * u),
+          ),
+          child: Container(
+            // filet doré intérieur
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                Text(content.label.toUpperCase(), style: _s(25, _green, w: FontWeight.w700, ls: 4)),
+                const Spacer(),
+                Text(content.refShort, style: _s(25, const Color(0xFF8A7A55))),
+              ]),
+              SizedBox(height: 32 * u),
+              Expanded(
+                child: _texts(
+                  ar: 66,
+                  tr: 38,
+                  arColor: const Color(0xFF1E2A24),
+                  trColor: const Color(0xFF3A4A40),
+                  divider: Container(width: 140 * u, height: 2 * u, color: _gold),
+                  after: Text(content.refLong,
+                      textAlign: TextAlign.center, style: _s(25, const Color(0xFF8A7A55))),
+                ),
+              ),
+              SizedBox(height: 28 * u),
+              _footer(name: _green, muted: const Color(0xFF6B6B5C), line: const Color(0xFFE6DCC4)),
+            ]),
+          ),
+        ),
+      );
+
+  Widget _nuit() {
+    const gold = Color(0xFFD4AF5A);
+    return Container(
+      color: const Color(0xFF0B3B26),
+      padding: EdgeInsets.fromLTRB(88 * u, 88 * u, 88 * u, 60 * u),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Center(
+          child: Transform.rotate(
+            angle: math.pi / 4,
+            child: Container(
+              width: 56 * u,
+              height: 56 * u,
+              decoration: BoxDecoration(border: Border.all(color: gold, width: 2 * u)),
+            ),
+          ),
+        ),
+        SizedBox(height: 30 * u),
+        Text(content.label.toUpperCase(),
+            textAlign: TextAlign.center, style: _s(26, gold, w: FontWeight.w600, ls: 5)),
+        SizedBox(height: 36 * u),
+        Expanded(
+          child: _texts(
+            ar: 70,
+            tr: 38,
+            italic: false,
+            arColor: const Color(0xFFF4E9CF),
+            trColor: const Color(0xFFD9E5DC),
+            after: Text(content.refShort, textAlign: TextAlign.center, style: _s(28, gold, w: FontWeight.w600)),
+            gap: 44,
+          ),
+        ),
+        SizedBox(height: 32 * u),
+        Container(
+          padding: EdgeInsets.only(top: 26 * u),
+          decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: const Color(0x40F4E9CF), width: 1.5 * u))),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            _logoBox(60),
+            SizedBox(width: 16 * u),
+            Text('eKitabay', style: _s(28, const Color(0xFFF4E9CF), w: FontWeight.w700)),
+            Flexible(child: Text('  ·  $kAppLinkLabel', style: _s(22, const Color(0xFFA9C2B2)))),
+          ]),
+        ),
+      ]),
+    );
+  }
+
+  Widget _carte() {
+    final accent = content.isVerse ? _green : const Color(0xFF8A4B12);
+    return Container(
+      color: const Color(0xFFF6EFE3),
+      padding: EdgeInsets.all(60 * u),
+      child: Container(
+        padding: EdgeInsets.fromLTRB(68 * u, 64 * u, 68 * u, 48 * u),
+        decoration: BoxDecoration(color: const Color(0xFFFFFDF8), borderRadius: BorderRadius.circular(32 * u)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 20 * u, vertical: 9 * u),
+              decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(40 * u)),
+              child: Text(content.label.toUpperCase(), style: _s(23, Colors.white, w: FontWeight.w700, ls: 3)),
+            ),
+            SizedBox(width: 16 * u),
+            Expanded(child: Text(content.refShort, style: _s(23, const Color(0xFF8A6A45)))),
+          ]),
+          SizedBox(height: 20 * u),
+          Text('“', style: TextStyle(fontFamily: _serif, fontSize: 130 * u, height: 0.8, color: const Color(0xFFE2CFA9))),
+          Expanded(
+            child: _texts(
+              ar: 58,
+              tr: 42,
+              italic: false,
+              arColor: const Color(0xFF3B2A16),
+              trColor: const Color(0xFF2E2418),
+              arAlign: TextAlign.right,
+              trAlign: TextAlign.left,
+              after: Text(content.refLong, style: _s(25, const Color(0xFF8A6A45))),
+              gap: 36,
+            ),
+          ),
+          SizedBox(height: 28 * u),
+          _footer(name: _green, muted: const Color(0xFF6B5B45), line: const Color(0xFFEFE3CC), logo: 72),
+        ]),
+      ),
+    );
+  }
+
+  Widget _story() => Container(
+        color: const Color(0xFFFBF8F1),
+        padding: EdgeInsets.fromLTRB(96 * u, 180 * u, 96 * u, 160 * u),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Center(child: _logoBox(120)),
+          SizedBox(height: 22 * u),
+          Text(content.label.toUpperCase(),
+              textAlign: TextAlign.center, style: _s(30, _green, w: FontWeight.w700, ls: 6)),
+          SizedBox(height: 50 * u),
+          Expanded(
+            child: Container(
+              padding: EdgeInsets.symmetric(vertical: 50 * u),
+              decoration: BoxDecoration(
+                border: Border.symmetric(horizontal: BorderSide(color: _gold, width: 3 * u)),
+              ),
+              child: _texts(
+                ar: 82,
+                tr: 46,
+                arColor: const Color(0xFF1E2A24),
+                trColor: const Color(0xFF3A4A40),
+                after: Text(content.refShort,
+                    textAlign: TextAlign.center, style: _s(32, const Color(0xFF8A7A55), w: FontWeight.w600)),
+                gap: 50,
+              ),
+            ),
+          ),
+          SizedBox(height: 50 * u),
+          Text('eKitabay', textAlign: TextAlign.center, style: _s(38, _green, w: FontWeight.w700)),
+          Text('Lire, comprendre et mémoriser le Coran',
+              textAlign: TextAlign.center, style: _s(27, const Color(0xFF6B6B5C))),
+          Text(kAppLinkLabel, textAlign: TextAlign.center, style: _s(25, const Color(0xFF6B6B5C))),
+        ]),
+      );
+
+  Widget _carre() => Container(
+        color: Colors.white,
+        padding: EdgeInsets.fromLTRB(90 * u, 80 * u, 90 * u, 60 * u),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Container(
+                width: 12 * u,
+                height: 12 * u,
+                decoration: BoxDecoration(color: _green, borderRadius: BorderRadius.circular(6 * u))),
+            SizedBox(width: 14 * u),
+            Expanded(child: Text(content.refShort, style: _s(24, _green, w: FontWeight.w600))),
+          ]),
+          SizedBox(height: 30 * u),
+          Expanded(
+            child: _texts(
+              ar: 64,
+              tr: 50,
+              italic: false,
+              trWeight: FontWeight.w600,
+              arColor: const Color(0xFF111A15),
+              trColor: const Color(0xFF111A15),
+              arAlign: TextAlign.right,
+              trAlign: TextAlign.left,
+              gap: 36,
+            ),
+          ),
+          SizedBox(height: 26 * u),
+          Row(children: [
+            _logoBox(54),
+            SizedBox(width: 14 * u),
+            Text('eKitabay', style: _s(26, const Color(0xFF111A15), w: FontWeight.w700)),
+            const Spacer(),
+            Text(kAppLinkLabel, style: _s(21, const Color(0xFF6B6F6A))),
+          ]),
+        ]),
+      );
+
+  Widget _bandeau() => Container(
+        color: Colors.white,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Container(
+            color: _green,
+            padding: EdgeInsets.fromLTRB(80 * u, 60 * u, 80 * u, 52 * u),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  Text(
+                    content.surahNumber != null
+                        ? 'SOURATE ${content.surahNumber} · VERSET ${content.ayah}'
+                        : content.label.toUpperCase(),
+                    style: _s(23, const Color(0xFFCFE3D6), w: FontWeight.w600, ls: 4),
+                  ),
+                  SizedBox(height: 6 * u),
+                  Text(content.surahName ?? content.refShort,
+                      style: _s(54, Colors.white, w: FontWeight.w700)),
+                ]),
+              ),
+              if (content.surahArabic != null)
+                Text(content.surahArabic!,
+                    textDirection: TextDirection.rtl,
+                    style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 64 * u, color: const Color(0xFFE9CF8E))),
+            ]),
+          ),
+          Container(height: 10 * u, color: const Color(0xFFC9A65A)),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(80 * u, 56 * u, 80 * u, 36 * u),
+              child: _texts(
+                ar: 64,
+                tr: 38,
+                italic: false,
+                arColor: const Color(0xFF1E2A24),
+                trColor: const Color(0xFF3A4A40),
+                gap: 44,
+              ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(80 * u, 0, 80 * u, 46 * u),
+            child: _footer(name: _green, muted: const Color(0xFF6B6B5C), line: const Color(0xFFEEE8DA), logo: 64),
+          ),
+        ]),
+      );
+}
+
+/// Arabe + traduction (+ filet, + référence) : la plus grande taille qui
+/// tient dans la place donnée, sans descendre sous le minimum lisible.
+class _FitTexts extends StatelessWidget {
+  const _FitTexts({
+    required this.arabic,
+    required this.translation,
+    required this.arMax,
+    required this.trMax,
+    required this.arMin,
+    required this.trMin,
+    required this.arColor,
+    required this.trColor,
+    required this.italic,
+    required this.trWeight,
+    required this.arAlign,
+    required this.trAlign,
+    required this.gap,
+    this.divider,
+    this.after,
+    this.onFit,
+  });
+
+  final String arabic;
+  final String translation;
+  final double arMax, trMax, arMin, trMin, gap;
+  final Color arColor, trColor;
+  final bool italic;
+  final FontWeight trWeight;
+  final TextAlign arAlign, trAlign;
+  final Widget? divider;
+  final Widget? after;
+  final ValueChanged<bool>? onFit;
+
+  TextStyle _ar(double s) => TextStyle(fontFamily: 'UthmanicHafs', fontSize: s, height: 1.85, color: arColor);
+  TextStyle _tr(double s) => TextStyle(
+      fontFamily: 'serif',
+      fontSize: s,
+      height: 1.45,
+      color: trColor,
+      fontWeight: trWeight,
+      fontStyle: italic ? FontStyle.italic : FontStyle.normal);
+
+  String get _trText => translation.isEmpty ? '' : (italic ? '« $translation »' : translation);
+
+  double _height(String text, TextStyle style, TextDirection dir, TextAlign align, double width) {
+    if (text.isEmpty) return 0;
+    final p = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: dir,
+      textAlign: align,
+      textScaler: TextScaler.noScaling,
+    )..layout(maxWidth: width);
+    final h = p.height;
+    p.dispose();
+    return h;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, c) {
+      final width = c.maxWidth;
+      // Hauteur fixe : filet, référence et espacements.
+      final parts = [if (arabic.isNotEmpty) 0, if (divider != null) 1, if (_trText.isNotEmpty) 2, if (after != null) 3];
+      final fixed = (parts.length - 1).clamp(0, 9) * gap + (divider != null ? 4 : 0) + (after != null ? 14 : 0);
+      var ar = arMax, tr = trMax;
+      var fits = false;
+      for (var f = 1.0; f >= 0.3; f -= 0.04) {
+        ar = math.max(arMin, arMax * f);
+        tr = math.max(trMin, trMax * f);
+        final total = _height(arabic, _ar(ar), TextDirection.rtl, arAlign, width) +
+            _height(_trText, _tr(tr), TextDirection.ltr, trAlign, width) +
+            fixed;
+        if (total <= c.maxHeight) {
+          fits = true;
+          break;
+        }
+        if (ar <= arMin && tr <= trMin) break;
+      }
+      if (onFit != null) WidgetsBinding.instance.addPostFrameCallback((_) => onFit!(fits));
+      // Au-delà du minimum, le bloc est encore réduit pour tenir (et le
+      // partage propose un format plus haut ou sans traduction).
+      return Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: SizedBox(
+            width: width,
+            child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, p) in parts.indexed) ...[
+              if (i > 0) SizedBox(height: gap),
+              switch (p) {
+                0 => Text(arabic, textDirection: TextDirection.rtl, textAlign: arAlign, style: _ar(ar)),
+                1 => Center(child: divider),
+                2 => Text(_trText, textAlign: trAlign, style: _tr(tr)),
+                _ => after!,
+              },
+            ],
+          ],
+            ),
+          ),
+        ),
+      );
+    });
+  }
+}

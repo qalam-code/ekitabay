@@ -1,0 +1,60 @@
+/// Lien de téléchargement affiché dans chaque partage (signature eKitabay).
+/// À remplacer par le lien du Play Store quand l'application y sera publiée.
+const kAppLink = 'https://github.com/qalam-code/ekitabay/releases';
+const kAppLinkLabel = 'github.com/qalam-code/ekitabay';
+const kAppTagline = 'Coran · Hadith · Mémorisation';
+
+enum ShareKind { verse, hadith }
+
+/// Ce qui est partagé : un verset ou un hadith, avec ses références.
+class ShareContent {
+  const ShareContent({
+    required this.kind,
+    required this.label,
+    required this.arabic,
+    required this.translation,
+    required this.refShort,
+    required this.refLong,
+    this.surahNumber,
+    this.ayah,
+    this.surahName,
+    this.surahArabic,
+  });
+
+  final ShareKind kind;
+
+  /// Bandeau du haut : « Verset du jour », « Verset », « Hadith du jour »…
+  final String label;
+  final String arabic;
+  final String translation;
+
+  /// Référence courte (« Ar-Raʿd · 13:28 », « an-Nawawī · n° 1 »).
+  final String refShort;
+
+  /// Référence complète (« Sourate Ar-Raʿd, verset 28 », source d'un hadith).
+  final String refLong;
+
+  final int? surahNumber;
+  final int? ayah;
+  final String? surahName;
+  final String? surahArabic;
+
+  bool get isVerse => kind == ShareKind.verse;
+
+  /// Partage en texte, toujours signé.
+  String asText({bool withTranslation = true}) {
+    final b = StringBuffer()..writeln(label);
+    if (arabic.isNotEmpty) b..writeln()..writeln(arabic);
+    if (withTranslation && translation.isNotEmpty) b..writeln()..writeln('« $translation »');
+    b
+      ..writeln()
+      ..writeln('— $refLong')
+      ..writeln()
+      ..writeln('Partagé avec eKitabay · $kAppTagline')
+      ..write(kAppLink);
+    return b.toString();
+  }
+}
+
+/// Ajoute la signature eKitabay à un texte copié ou partagé.
+String withSignature(String text) => '$text\n\nPartagé avec eKitabay · $kAppTagline\n$kAppLink';

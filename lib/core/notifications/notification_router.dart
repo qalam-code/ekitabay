@@ -11,6 +11,10 @@ import '../../features/mushaf/data/mushaf_repository.dart';
 import '../../features/mushaf/presentation/pages/mushaf_reader_page.dart';
 import '../../features/wird/presentation/pages/wird_pages.dart';
 import '../../injection_container.dart';
+import '../../features/translation/data/translation_repository.dart';
+import '../share/share_builders.dart';
+import '../share/share_content.dart';
+import '../share/share_sheet.dart';
 import 'notification_service.dart';
 
 /// Placé autour de l'accueil (Mushaf chargé) : reprogramme les rappels à
@@ -56,6 +60,10 @@ class _NotificationRouterState extends State<NotificationRouter> {
     final payload = _service.pendingPayload.value;
     if (payload == null || !mounted) return;
     _service.pendingPayload.value = null;
+    if (payload.startsWith('share|')) {
+      await _share(payload.substring(6));
+      return;
+    }
     final parts = payload.split(':');
     final nav = Navigator.of(context);
     try {
@@ -81,6 +89,34 @@ class _NotificationRouterState extends State<NotificationRouter> {
       }
     } catch (e) {
       debugPrint('Notification : $e');
+    }
+  }
+
+  /// « Partager » touché sur le verset ou le hadith du jour.
+  Future<void> _share(String payload) async {
+    final parts = payload.split(':');
+    try {
+      ShareContent? content;
+      if (parts.first == 'verse') {
+        final serial = int.parse(parts[1]);
+        final texts = sl<TranslationRepository>();
+        final prefs = await SharedPreferences.getInstance();
+        final edition = prefs.getString('translation_edition_v1') ?? TranslationRepository.defaultEdition.id;
+        final arabic = await texts.isDownloaded(TranslationRepository.arabicEdition)
+            ? (await texts.load(TranslationRepository.arabicEdition))[serial - 1]
+            : '';
+        final tr = await texts.isDownloaded(edition) ? (await texts.load(edition))[serial - 1] : '';
+        content = verseShareContent(sl<MushafRepository>().refOf(serial),
+            arabic: arabic, translation: tr, label: 'Verset du jour');
+      } else if (parts.first == 'hadith') {
+        final c = HadithRepository.byId(parts[1]);
+        final list = (await sl<HadithRepository>().book(c, 'fr')).hadiths.where((h) => h.translation.isNotEmpty).toList();
+        if (list.isEmpty) return;
+        content = hadithShareContent(c, list[int.parse(parts[2]).clamp(0, list.length - 1)], label: 'Hadith du jour');
+      }
+      if (content != null && mounted) await showShareSheet(context, content);
+    } catch (e) {
+      debugPrint('Partage depuis la notification : $e');
     }
   }
 

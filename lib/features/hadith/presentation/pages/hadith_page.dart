@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:share_plus/share_plus.dart';
+import '../../../../core/share/share_builders.dart';
+import '../../../../core/share/share_sheet.dart';
 
 import '../../data/hadith_repository.dart';
 import '../hadith_provider.dart';
 import '../widgets/masked_text.dart';
+import '../../../../core/share/share_content.dart';
 
 const _blue = Color(0xFF1F4E79);
 const _paper = Color(0xFFFBF8F1);
@@ -63,7 +65,7 @@ class _HadithPageState extends State<HadithPage> {
             onPressed: list.isEmpty
                 ? null
                 : () async {
-                    await Clipboard.setData(ClipboardData(text: _shareText(p, current!)));
+                    await Clipboard.setData(ClipboardData(text: withSignature(_shareText(p, current!))));
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('Hadith copié', style: _latin)));
@@ -74,9 +76,7 @@ class _HadithPageState extends State<HadithPage> {
             icon: const Icon(Icons.share_rounded),
             onPressed: list.isEmpty
                 ? null
-                : () => SharePlus.instance.share(ShareParams(
-                    text: _shareText(p, current!),
-                    subject: '${p.collection.title}, n° ${current.label}')),
+                : () => showShareSheet(context, hadithShareContent(p.collection, current!)),
           ),
         ],
       ),

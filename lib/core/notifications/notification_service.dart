@@ -74,17 +74,22 @@ class NotificationService {
             requestSoundPermission: false,
           ),
         ),
-        onDidReceiveNotificationResponse: (r) => pendingPayload.value = r.payload,
+        onDidReceiveNotificationResponse: (r) => pendingPayload.value = _payloadOf(r),
       );
       final launch = await _plugin.getNotificationAppLaunchDetails();
       if (launch?.didNotificationLaunchApp ?? false) {
-        pendingPayload.value = launch!.notificationResponse?.payload;
+        final r = launch!.notificationResponse;
+        if (r != null) pendingPayload.value = _payloadOf(r);
       }
       _ready = true;
     } catch (e) {
       debugPrint('Notifications : $e');
     }
   }
+
+  /// Bouton « Partager » d'une notification : « share|<contenu> ».
+  static String? _payloadOf(NotificationResponse r) =>
+      r.actionId == 'share' && r.payload != null ? 'share|${r.payload}' : r.payload;
 
   /// Demande l'autorisation d'afficher des notifications (Android 13+, iOS).
   Future<bool> requestPermission() async {
@@ -179,6 +184,7 @@ class NotificationService {
     required String payload,
     required AndroidNotificationDetails details,
     DateTimeComponents? repeat,
+    bool shareAction = false,
   }) =>
       _plugin.zonedSchedule(
         id,
@@ -193,6 +199,10 @@ class NotificationService {
             importance: details.importance,
             priority: details.priority,
             styleInformation: BigTextStyleInformation(body),
+            // Partager le verset ou le hadith du jour depuis la notification.
+            actions: shareAction
+                ? const [AndroidNotificationAction('share', 'Partager', showsUserInterface: true)]
+                : null,
           ),
           iOS: const DarwinNotificationDetails(),
         ),
@@ -237,6 +247,7 @@ class NotificationService {
         when: when,
         payload: 'verse:$serial',
         details: _channelDaily,
+        shareAction: tr != null || ar != null,
       );
     }
   }
@@ -274,6 +285,7 @@ class NotificationService {
         when: when,
         payload: 'hadith:nawawi:$i',
         details: _channelDaily,
+        shareAction: true,
       );
     }
   }

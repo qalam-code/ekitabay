@@ -3,6 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../../core/share/share_builders.dart';
+import '../../../../core/share/share_sheet.dart';
+
 import '../../../../injection_container.dart';
 import '../../../bookmarks/bookmarks_provider.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
@@ -14,6 +17,7 @@ import '../../data/juz.dart';
 import '../../data/models/mushaf_models.dart';
 import '../../data/mushaf_repository.dart';
 import '../providers/highlights_provider.dart';
+import '../../../../core/share/share_content.dart';
 
 const _latin = TextStyle(fontFamily: 'Roboto');
 const _green = Color(0xFF006437);
@@ -63,8 +67,8 @@ class _VerseSheet extends StatelessWidget {
 
   /// Texte copié ou partagé : arabe, traduction, référence.
   String _shareText(TranslationProvider tr) {
-    if (!tr.isReady) return _label();
-    return '${tr.arabicOf(ref.serial)}\n\n${tr.translationOf(ref.serial)}\n\n— ${_label()}';
+    if (!tr.isReady) return withSignature(_label());
+    return withSignature('${tr.arabicOf(ref.serial)}\n\n${tr.translationOf(ref.serial)}\n\n— ${_label()}');
   }
 
   Widget _texts(BuildContext context) {
@@ -220,8 +224,17 @@ class _VerseSheet extends StatelessWidget {
                     icon: Icons.share_rounded,
                     label: 'Partager',
                     onTap: () {
-                      final text = _shareText(context.read<TranslationProvider>());
-                      SharePlus.instance.share(ShareParams(text: text, subject: _label()));
+                      final tr = context.read<TranslationProvider>();
+                      if (!tr.isReady) {
+                        // Texte des versets pas encore téléchargé : partage simple.
+                        SharePlus.instance.share(ShareParams(text: _shareText(tr), subject: _label()));
+                        return;
+                      }
+                      showShareSheet(
+                        context,
+                        verseShareContent(ref,
+                            arabic: tr.arabicOf(ref.serial), translation: tr.translationOf(ref.serial)),
+                      );
                     },
                   ),
                 ],

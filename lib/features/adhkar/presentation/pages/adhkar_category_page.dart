@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../data/adhkar_repository.dart';
 import '../adhkar_provider.dart';
+import '../../../../core/share/share_content.dart';
 
 const _brown = Color(0xFF7A4E12);
 const _paper = Color(0xFFFBF8F1);
@@ -168,7 +169,7 @@ class _DhikrView extends StatelessWidget {
           children: [
             TextButton.icon(
               onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: dhikr.text));
+                await Clipboard.setData(ClipboardData(text: withSignature('${dhikr.text}\n\n— Hisn al-Muslim, $title')));
                 if (!context.mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Invocation copiée', style: _latin)));
@@ -178,7 +179,7 @@ class _DhikrView extends StatelessWidget {
             ),
             TextButton.icon(
               onPressed: () => SharePlus.instance
-                  .share(ShareParams(text: '${dhikr.text}\n\n— Hisn al-Muslim, $title')),
+                  .share(ShareParams(text: withSignature('${dhikr.text}\n\n— Hisn al-Muslim, $title'))),
               icon: const Icon(Icons.share_rounded, size: 18),
               label: const Text('Partager', style: _latin),
             ),
