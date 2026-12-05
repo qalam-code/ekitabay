@@ -38,17 +38,14 @@ class MainActivity : AudioServiceActivity() {
                     )
                     // Vidéo de partage : image + son (récitation ou voix de l'utilisateur).
                     "makeVideo" -> {
-                        // Une image, ou deux : le verset arabe pendant le son, puis la traduction.
-                        val images = call.argument<List<String>>("images")
-                            ?: listOf(call.argument<String>("image")!!)
+                        val image = call.argument<String>("image")!!
                         val audio = call.argument<String>("audio")!!
                         val start = (call.argument<Number>("startMs") ?: 0).toLong()
                         val end = (call.argument<Number>("endMs") ?: 0).toLong()
-                        val tail = (call.argument<Number>("tailMs") ?: 0).toLong()
                         val out = call.argument<String>("out")!!
                         Thread {
                             try {
-                                val ms = VideoMaker.make(images, audio, start, end, tail, out)
+                                val ms = VideoMaker.make(image, audio, start, end, out)
                                 runOnUiThread { result.success(ms) }
                             } catch (e: Exception) {
                                 runOnUiThread { result.error("video", e.message ?: e.toString(), null) }
