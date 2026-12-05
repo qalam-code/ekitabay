@@ -69,7 +69,10 @@ class _ShareSheetState extends State<_ShareSheet> {
 
   Future<File> _capture() async {
     final boundary = _cardKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    final image = await boundary.toImage(pixelRatio: 1 / ShareCard.u);
+    // Image : 1080 px de large. Vidéo : dessinée directement en 720 px (format
+    // le mieux conservé par le statut WhatsApp), sans réduction floue ensuite.
+    final ratio = _mode == _Mode.video ? 2 / 3 / ShareCard.u : 1 / ShareCard.u;
+    final image = await boundary.toImage(pixelRatio: ratio);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
     image.dispose();
     final dir = await getTemporaryDirectory();

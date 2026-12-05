@@ -8,6 +8,7 @@ import android.media.MediaCodecInfo
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMuxer
+import android.os.Build
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.RandomAccessFile
@@ -27,6 +28,7 @@ object VideoMaker {
     // Les images répétées ne coûtent presque rien (seuls les changements sont codés).
     private const val FPS = 30
     private const val TIMEOUT = 10_000L
+    private const val MAX_WIDTH = 720
 
     private class Sample(val data: ByteArray, val ptsUs: Long, val flags: Int)
 
@@ -222,10 +224,10 @@ object VideoMaker {
         val src = BitmapFactory.decodeFile(imagePath) ?: throw IllegalStateException("Image illisible")
         // Dimensions multiples de 16 (exigées par les encodeurs H.264) : on
         // complète les bords avec la couleur du fond au lieu de redimensionner,
-        // pour garder le texte net au pixel près. Les images trop grandes
-        // (rare) sont réduites à 1088 px de large.
-        val scaled = if (src.width > 1088) {
-            Bitmap.createScaledBitmap(src, 1088, (src.height.toLong() * 1088 / src.width).toInt(), true)
+        // pour garder le texte net au pixel près. L'application dessine déjà
+        // l'image en 720 px de large ; une image plus grande est réduite.
+        val scaled = if (src.width > MAX_WIDTH) {
+            Bitmap.createScaledBitmap(src, MAX_WIDTH, (src.height.toLong() * MAX_WIDTH / src.width).toInt(), true)
         } else src
         val w = (scaled.width + 15) / 16 * 16
         val h = (scaled.height + 15) / 16 * 16
@@ -253,13 +255,25 @@ object VideoMaker {
 
         val fmt = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, w, h)
         fmt.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible)
-        // Débit élevé : assez de données pour un texte fin et net (arabe vocalisé).
-        fmt.setInteger(MediaFormat.KEY_BIT_RATE, min(12_000_000, max(6_000_000, w * h * 4)))
+        // Format testé comme le mieux conservé par le statut WhatsApp :
+        // 720 px de large, H.264 Baseline 3.1, environ 1,2 Mb/s.
+        fmt.setInteger(MediaFormat.KEY_BIT_RATE, 1_200_000)
         fmt.setInteger(MediaFormat.KEY_BITRATE_MODE, MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR)
         fmt.setInteger(MediaFormat.KEY_FRAME_RATE, FPS)
-        fmt.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
+        fmt.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 2)
         val enc = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
-        enc.configure(fmt, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+        val baseline = MediaFormat(fmt).apply {
+            setInteger(MediaFormat.KEY_PROFILE, MediaCodecInfo.CodecProfileLevel.AVCProfileBaseline)
+            if (Build.VERSION.SDK_INT >= 23) {
+                setInteger(MediaFormat.KEY_LEVEL, MediaCodecInfo.CodecProfileLevel.AVCLevel31)
+            }
+        }
+        try {
+            enc.configure(baseline, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+        } catch (e: Exception) {
+            // Encodeur qui refuse le profil imposé : réglages par défaut.
+            enc.configure(fmt, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+        }
         enc.start()
 
         val frames = (durationUs * FPS / 1_000_000L).toInt() + 1
