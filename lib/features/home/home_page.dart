@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../mushaf/presentation/pages/surah_list_page.dart';
 import '../settings/presentation/pages/settings_page.dart';
 import 'app_modules.dart';
+import '../../core/resume/resume_service.dart';
 
 const _paper = Color(0xFFFBF8F1);
 const _ink = Color(0xFF1E2A24);
@@ -95,7 +96,10 @@ class _ModuleTile extends StatelessWidget {
       child: InkWell(
         onTap: () {
           if (m.available) {
-            Navigator.push(context, MaterialPageRoute(builder: m.builder!));
+            Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (ctx) => ResumeMarker(kind: 'module', args: {'id': m.id}, child: m.builder!(ctx))));
           } else {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()

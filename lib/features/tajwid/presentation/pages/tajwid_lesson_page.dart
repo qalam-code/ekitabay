@@ -11,6 +11,7 @@ import '../../data/tajwid_rules.dart';
 import '../tajwid_provider.dart';
 import '../widgets/tajwid_text.dart';
 import 'tajwid_home_page.dart' show tajwidRed;
+import '../../../../core/resume/resume_service.dart';
 
 const _paper = Color(0xFFFBF8F1);
 const _ink = Color(0xFF1E2A24);
@@ -39,7 +40,10 @@ class _TajwidLessonPageState extends State<TajwidLessonPage> {
       context, MaterialPageRoute(builder: (_) => TajwidLessonPage(index: index)));
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ResumeMarker(kind: 'tajwid_lesson', args: {'index': widget.index}, child: Builder(builder: _resumable));
+
+  Widget _resumable(BuildContext context) {
     final lesson = tajwidLessons[widget.index];
     final p = context.watch<TajwidProvider>();
     final done = p.isDone(lesson.id);

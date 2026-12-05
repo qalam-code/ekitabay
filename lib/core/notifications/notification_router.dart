@@ -16,6 +16,7 @@ import '../../features/translation/data/translation_repository.dart';
 import '../share/share_builders.dart';
 import '../share/share_content.dart';
 import '../share/share_sheet.dart';
+import '../resume/resume_restore.dart';
 import 'daily_content_page.dart';
 import 'notification_service.dart';
 
@@ -44,6 +45,11 @@ class _NotificationRouterState extends State<NotificationRouter> {
     // Anciens wirds de mémorisation (sourate + versets) : point de départ.
     sl<WirdProvider>().migrate((surah, ayah) => sl<MushafRepository>().surahs[surah - 1].firstSerial + ayah - 1);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // Application fermée par le téléphone : on rouvre l'écran où l'on était
+      // (sauf si on arrive par une notification, qui a sa propre page).
+      if (_service.pendingPayload.value == null && mounted) {
+        await restoreLastScreens(Navigator.of(context));
+      }
       await _askOnce();
       unawaited(_service.reschedule());
       _open();

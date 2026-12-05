@@ -7,6 +7,7 @@ import '../adhkar_provider.dart';
 import '../../../../core/share/share_builders.dart';
 import '../../../../core/share/share_content.dart';
 import '../../../../core/share/share_sheet.dart';
+import '../../../../core/resume/resume_service.dart';
 
 const _brown = Color(0xFF7A4E12);
 const _paper = Color(0xFFFBF8F1);
@@ -57,7 +58,10 @@ class _AdhkarCategoryPageState extends State<AdhkarCategoryPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ResumeMarker(kind: 'adhkar_category', args: {'id': widget.categoryId}, child: Builder(builder: _resumable));
+
+  Widget _resumable(BuildContext context) {
     final p = context.watch<AdhkarProvider>();
     final c = p.byId(widget.categoryId);
     if (c == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));

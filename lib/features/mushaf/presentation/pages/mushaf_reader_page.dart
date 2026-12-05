@@ -17,6 +17,7 @@ import '../../../translation/presentation/widgets/translation_page_view.dart';
 import '../../data/juz.dart';
 import '../../data/mushaf_repository.dart';
 import '../widgets/mushaf_page_view.dart';
+import '../../../../core/resume/resume_service.dart';
 
 /// Lecteur du Mushaf en plein écran : la page occupe tout l'écran (le titre de
 /// la sourate et le numéro de page sont déjà imprimés sur la page).
@@ -155,7 +156,10 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ResumeMarker(kind: 'mushaf', args: {'page': widget.initialPage}, child: Builder(builder: _resumable));
+
+  Widget _resumable(BuildContext context) {
     final surah = sl<MushafRepository>().surahForPage(_page);
     final mode = context.select<TranslationProvider, ReadingMode>((t) => t.mode);
     final bookmarked = context.select<BookmarksProvider, bool>((b) => b.isBookmarked(_page));

@@ -5,6 +5,7 @@ import '../../data/usul_repository.dart';
 import '../usul_provider.dart';
 import 'usul_home_page.dart';
 import 'usul_reader_page.dart';
+import '../../../../core/resume/resume_service.dart';
 
 /// Une épître : choix de la langue, téléchargement, puis sommaire des chapitres.
 class UsulBookPage extends StatefulWidget {
@@ -59,7 +60,10 @@ class _UsulBookPageState extends State<UsulBookPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ResumeMarker(kind: 'usul_book', args: {'id': widget.text.id}, child: Builder(builder: _resumable));
+
+  Widget _resumable(BuildContext context) {
     final p = context.watch<UsulProvider>();
     final text = widget.text;
     final sections = p.sections(text, _lang);

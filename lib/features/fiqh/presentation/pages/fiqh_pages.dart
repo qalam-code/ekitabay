@@ -7,6 +7,7 @@ import '../../../../injection_container.dart';
 import '../../../../core/widgets/lesson_validation_note.dart';
 import '../../../usul/presentation/pages/usul_book_page.dart';
 import '../../data/fiqh_content.dart';
+import '../../../../core/resume/resume_service.dart';
 
 const fiqhColor = Color(0xFF2F5D62);
 const _paper = Color(0xFFF7F6F2);
@@ -274,7 +275,10 @@ class FiqhLessonPage extends StatelessWidget {
   final int index;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ResumeMarker(kind: 'fiqh_lesson', args: {'index': index}, child: Builder(builder: _resumable));
+
+  Widget _resumable(BuildContext context) {
     final lesson = course.lessons[index];
     final hasNext = index < course.lessons.length - 1;
     return Scaffold(

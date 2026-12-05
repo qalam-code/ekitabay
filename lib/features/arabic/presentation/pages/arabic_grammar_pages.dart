@@ -8,6 +8,7 @@ import '../../../../injection_container.dart';
 import '../../../../core/widgets/lesson_validation_note.dart';
 import '../../data/arabic_content_repository.dart';
 import 'arabic_home_page.dart';
+import '../../../../core/resume/resume_service.dart';
 
 const _paper = Color(0xFFFBF8F1);
 const _ink = Color(0xFF1E2A24);
@@ -301,7 +302,10 @@ class ArabicLessonPage extends StatelessWidget {
   final int index;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ResumeMarker(kind: 'arabic_lesson', args: {'index': index}, child: Builder(builder: _resumable));
+
+  Widget _resumable(BuildContext context) {
     final lesson = course.lessons[index];
     final hasNext = index < course.lessons.length - 1;
 

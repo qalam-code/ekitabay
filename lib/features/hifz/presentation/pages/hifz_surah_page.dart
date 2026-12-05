@@ -8,6 +8,7 @@ import '../../../mushaf/data/mushaf_repository.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 import '../hifz_provider.dart';
 import 'hifz_recite_page.dart';
+import '../../../../core/resume/resume_service.dart';
 
 const _violet = Color(0xFF4B3B8F);
 const _paper = Color(0xFFFBF8F1);
@@ -39,7 +40,10 @@ class _HifzSurahPageState extends State<HifzSurahPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ResumeMarker(kind: 'hifz_surah', args: {'surah': widget.surahNumber}, child: Builder(builder: _resumable));
+
+  Widget _resumable(BuildContext context) {
     final h = context.watch<HifzProvider>();
     final audio = context.watch<MushafAudioProvider>();
     final surah = sl<MushafRepository>().surahs[widget.surahNumber - 1];
