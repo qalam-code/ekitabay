@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -44,6 +45,7 @@ class _ShareSheet extends StatefulWidget {
 }
 
 class _ShareSheetState extends State<_ShareSheet> {
+  static const _system = MethodChannel('ekitabay/system');
   final _cardKey = GlobalKey();
   _Mode _mode = _Mode.image;
   late ShareTemplate _template = ShareTemplate.forContent(widget.content).first;
@@ -69,9 +71,13 @@ class _ShareSheetState extends State<_ShareSheet> {
 
   Future<File> _capture() async {
     final boundary = _cardKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    // Image : 1080 px de large. Vidéo : dessinée directement en 720 px (format
-    // le mieux conservé par le statut WhatsApp), sans réduction floue ensuite.
-    final ratio = _mode == _Mode.video ? 2 / 3 / ShareCard.u : 1 / ShareCard.u;
+    // Vidéo : dessinée directement en 720 px de large. Image : au plus 1 600 px
+    // sur le grand côté (900 × 1600 pour le format Statut), la taille que vise
+    // WhatsApp : il n'a plus à la réduire, le texte reste net.
+    final longSide = math.max(_template.width, _template.height);
+    final ratio = _mode == _Mode.video
+        ? 2 / 3 / ShareCard.u
+        : math.min(1.0, 1600 / longSide) / ShareCard.u;
     final image = await boundary.toImage(pixelRatio: ratio);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
     image.dispose();
@@ -92,6 +98,15 @@ class _ShareSheetState extends State<_ShareSheet> {
       final image = await _capture();
       File file = image;
       var mime = 'image/png';
+      if (_mode == _Mode.image && Platform.isAndroid) {
+        // JPEG de haute qualité : recompressé bien moins fort par WhatsApp.
+        try {
+          final jpg = '${image.path.substring(0, image.path.length - 4)}.jpg';
+          await _system.invokeMethod<String>('toJpeg', {'src': image.path, 'out': jpg, 'quality': 92});
+          file = File(jpg);
+          mime = 'image/jpeg';
+        } catch (_) {/* on garde le PNG */}
+      }
       if (_mode == _Mode.video) {
         String audio;
         var start = 0, end = 0;

@@ -30,6 +30,26 @@ class MainActivity : AudioServiceActivity() {
                             Intent(Settings.ACTION_SETTINGS),
                         )
                     )
+                    // Image de partage en JPEG de haute qualité : le format que le
+                    // statut WhatsApp recompresse le moins (testé : texte plus net).
+                    "toJpeg" -> {
+                        val src = call.argument<String>("src")!!
+                        val out = call.argument<String>("out")!!
+                        val quality = (call.argument<Number>("quality") ?: 92).toInt()
+                        Thread {
+                            try {
+                                val bmp = android.graphics.BitmapFactory.decodeFile(src)
+                                    ?: throw IllegalStateException("Image illisible")
+                                java.io.FileOutputStream(out).use {
+                                    bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, quality, it)
+                                }
+                                bmp.recycle()
+                                runOnUiThread { result.success(out) }
+                            } catch (e: Exception) {
+                                runOnUiThread { result.error("jpeg", e.message ?: e.toString(), null) }
+                            }
+                        }.start()
+                    }
                     "openTtsSettings" -> result.success(
                         openFirst(
                             Intent("com.android.settings.TTS_SETTINGS"),
