@@ -13,6 +13,7 @@ import '../../../tafsir/presentation/pages/tafsir_settings_page.dart';
 import '../../../tafsir/presentation/tafsir_provider.dart';
 import '../../../translation/data/translation_repository.dart';
 import '../../../wird/presentation/pages/wird_pages.dart';
+import 'storage_page.dart';
 import '../../../translation/presentation/pages/translation_settings_page.dart';
 import '../../../translation/presentation/providers/translation_provider.dart';
 
@@ -242,6 +243,17 @@ class SettingsPage extends StatelessWidget {
           ),
           ]),
           ],
+
+          _section('Stockage'),
+          _card([
+            ListTile(
+              leading: const Icon(Icons.storage_rounded),
+              title: const Text('Données téléchargées', style: _latin),
+              subtitle: const Text('Voir la place prise par chaque élément et le supprimer', style: _latin),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StoragePage())),
+            ),
+          ]),
 
           _section('Sources'),
           _card([
