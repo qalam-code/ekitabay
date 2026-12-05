@@ -19,21 +19,25 @@ class VideoMaker {
 
   static bool get supported => Platform.isAndroid;
 
-  /// Crée la vidéo et renvoie son fichier MP4.
+  /// Crée la vidéo et renvoie son fichier MP4. La première image est
+  /// montrée pendant le son ; une seconde image (la traduction) suit
+  /// pendant [tailMs], le temps de la lire.
   static Future<File> make({
-    required String imagePath,
+    required List<String> imagePaths,
     required String audioPath,
     int startMs = 0,
     int endMs = 0,
+    int tailMs = 0,
     required String name,
   }) async {
     final dir = await getTemporaryDirectory();
     final out = File('${dir.path}/$name.mp4');
     await _channel.invokeMethod<int>('makeVideo', {
-      'image': imagePath,
+      'images': imagePaths,
       'audio': audioPath,
       'startMs': startMs,
       'endMs': endMs,
+      'tailMs': tailMs,
       'out': out.path,
     });
     return out;

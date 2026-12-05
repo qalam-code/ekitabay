@@ -51,6 +51,10 @@ class _ShareSheetState extends State<_ShareSheet> {
   bool _fits = true;
   String? _busy; // étape en cours (texte affiché sur le bouton)
 
+  // Écran de la vidéo en cours de capture (arabe seul, puis traduction seule).
+  ShareContent? _slide;
+  bool _slideTr = true;
+
   // --- vidéo ---
   late bool _reciterVoice = widget.content.serial != null; // sinon : ma voix
   final _voice = VoiceRecorder();
@@ -67,15 +71,45 @@ class _ShareSheetState extends State<_ShareSheet> {
 
   String get _slug => c.refShort.replaceAll(RegExp(r'[^A-Za-z0-9]+'), '-').toLowerCase();
 
-  Future<File> _capture() async {
+  Future<File> _capture({String suffix = ''}) async {
     final boundary = _cardKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final image = await boundary.toImage(pixelRatio: 1 / ShareCard.u);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
     image.dispose();
     final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/ekitabay-$_slug.png');
+    final file = File('${dir.path}/ekitabay-$_slug$suffix.png');
     await file.writeAsBytes(bytes!.buffer.asUint8List());
     return file;
+  }
+
+  /// La vidéo avec traduction montre deux écrans, chacun en grand : le verset
+  /// arabe pendant la récitation, puis la traduction. Réduit par le statut
+  /// WhatsApp (640 px de haut), un texte en grand reste lisible.
+  bool get _twoSlides => _withTranslation && c.translation.isNotEmpty && c.arabic.isNotEmpty;
+
+  ShareContent _part({required bool arabic}) => ShareContent(
+        kind: c.kind,
+        label: c.label,
+        arabic: arabic ? c.arabic : '',
+        translation: arabic ? '' : c.translation,
+        refShort: c.refShort,
+        refLong: c.refLong,
+        serial: c.serial,
+        surahNumber: c.surahNumber,
+        ayah: c.ayah,
+        surahName: c.surahName,
+        surahArabic: c.surahArabic,
+      );
+
+  /// Dessine [content] dans la carte, puis la capture.
+  Future<File> _captureSlide(ShareContent content, bool translation, String suffix) async {
+    setState(() {
+      _slide = content;
+      _slideTr = translation;
+    });
+    await WidgetsBinding.instance.endOfFrame;
+    await WidgetsBinding.instance.endOfFrame;
+    return _capture(suffix: suffix);
   }
 
   Future<void> _share() async {
@@ -104,7 +138,23 @@ class _ShareSheetState extends State<_ShareSheet> {
           audio = _voiceFile!.path;
         }
         setState(() => _busy = 'Création de la vidéo…');
-        file = await VideoMaker.make(imagePath: image.path, audioPath: audio, startMs: start, endMs: end, name: 'ekitabay-$_slug');
+        final images = <String>[image.path];
+        var tailMs = 0;
+        if (_twoSlides) {
+          try {
+            images
+              ..clear()
+              ..add((await _captureSlide(_part(arabic: true), false, '-ar')).path)
+              ..add((await _captureSlide(_part(arabic: false), true, '-tr')).path);
+          } finally {
+            if (mounted) setState(() => _slide = null);
+          }
+          // Temps de lecture de la traduction : environ 0,4 s par mot.
+          final words = c.translation.trim().split(RegExp(r'\s+')).length;
+          tailMs = (words * 400).clamp(4000, 15000);
+        }
+        file = await VideoMaker.make(
+            imagePaths: images, audioPath: audio, startMs: start, endMs: end, tailMs: tailMs, name: 'ekitabay-$_slug');
         mime = 'video/mp4';
       }
       await SharePlus.instance.share(ShareParams(
@@ -277,11 +327,11 @@ class _ShareSheetState extends State<_ShareSheet> {
                   child: RepaintBoundary(
                     key: _cardKey,
                     child: ShareCard(
-                      content: c,
+                      content: _slide ?? c,
                       template: _template,
-                      withTranslation: _withTranslation,
+                      withTranslation: _slide != null ? _slideTr : _withTranslation,
                       onFit: (f) {
-                        if (mounted && f != _fits) setState(() => _fits = f);
+                        if (mounted && _slide == null && f != _fits) setState(() => _fits = f);
                       },
                     ),
                   ),
@@ -318,6 +368,15 @@ class _ShareSheetState extends State<_ShareSheet> {
                 ),
               ),
             if (_mode == _Mode.video) _videoAudio(),
+            if (_mode == _Mode.video && _twoSlides)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  'La vidéo montre le verset en arabe pendant la récitation, puis la traduction, '
+                  'chacun en grand : lisible même dans un statut WhatsApp.',
+                  style: _latin.copyWith(fontSize: 12, color: _muted, height: 1.35),
+                ),
+              ),
           ] else
             Container(
               padding: const EdgeInsets.all(14),

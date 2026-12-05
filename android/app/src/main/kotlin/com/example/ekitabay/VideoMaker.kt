@@ -30,18 +30,31 @@ object VideoMaker {
 
     private class Sample(val data: ByteArray, val ptsUs: Long, val flags: Int)
 
-    /** Fabrique [outPath] ; [startMs]..[endMs] découpe le son (0 = tout). Renvoie la durée en ms. */
-    fun make(imagePath: String, audioPath: String, startMs: Long, endMs: Long, outPath: String): Long {
-        val pcm = if (audioPath.lowercase().endsWith(".wav")) readWav(audioPath, startMs, endMs)
+    /**
+     * Fabrique [outPath] ; [startMs]..[endMs] découpe le son (0 = tout).
+     * La première image est montrée pendant le son ; s'il y en a une seconde
+     * (la traduction), elle suit pendant [tailMs], en silence.
+     * Renvoie la durée en ms.
+     */
+    fun make(imagePaths: List<String>, audioPath: String, startMs: Long, endMs: Long, tailMs: Long, outPath: String): Long {
+        val raw = if (audioPath.lowercase().endsWith(".wav")) readWav(audioPath, startMs, endMs)
         else decode(audioPath, startMs, endMs)
-        if (pcm.bytes.isEmpty()) throw IllegalStateException("Son vide")
+        if (raw.bytes.isEmpty()) throw IllegalStateException("Son vide")
+        val frameBytes = 2 * raw.channels
+        val soundUs = raw.bytes.size.toLong() / frameBytes * 1_000_000L / raw.sampleRate
+        val tail = if (imagePaths.size > 1 && tailMs > 0) {
+            (tailMs * raw.sampleRate / 1000).toInt() * frameBytes
+        } else 0
+        val pcm = if (tail > 0) Pcm(raw.bytes + ByteArray(tail), raw.sampleRate, raw.channels) else raw
         val (audioFormat, audioSamples) = encodeAac(pcm)
-        val durationUs = pcm.bytes.size.toLong() / (2 * pcm.channels) * 1_000_000L / pcm.sampleRate
+        val durationUs = pcm.bytes.size.toLong() / frameBytes * 1_000_000L / pcm.sampleRate
+        val imagePath = imagePaths.first()
+        val secondPath = if (tail > 0) imagePaths[1] else null
 
         File(outPath).delete()
         val muxer = MediaMuxer(outPath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
         try {
-            encodeVideo(imagePath, durationUs, muxer, audioFormat, audioSamples)
+            encodeVideo(imagePath, secondPath, soundUs, durationUs, muxer, audioFormat, audioSamples)
         } finally {
             try { muxer.stop() } catch (_: Exception) {}
             muxer.release()
@@ -212,44 +225,21 @@ object VideoMaker {
 
     // --- image ---
 
+    private class Yuv(val w: Int, val h: Int, val y: ByteArray, val u: ByteArray, val v: ByteArray)
+
     private fun encodeVideo(
         imagePath: String,
+        secondPath: String?,
+        switchUs: Long,
         durationUs: Long,
         muxer: MediaMuxer,
         audioFormat: MediaFormat,
         audioSamples: List<Sample>,
     ) {
-        val src = BitmapFactory.decodeFile(imagePath) ?: throw IllegalStateException("Image illisible")
-        // Dimensions multiples de 16 (exigées par les encodeurs H.264) : on
-        // complète les bords avec la couleur du fond au lieu de redimensionner,
-        // pour garder le texte net au pixel près. Les images trop grandes
-        // (rare) sont réduites à 1088 px de large.
-        val scaled = if (src.width > 1088) {
-            Bitmap.createScaledBitmap(src, 1088, (src.height.toLong() * 1088 / src.width).toInt(), true)
-        } else src
-        val w = (scaled.width + 15) / 16 * 16
-        val h = (scaled.height + 15) / 16 * 16
-        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        Canvas(bmp).apply {
-            drawColor(scaled.getPixel(0, 0))
-            drawBitmap(scaled, ((w - scaled.width) / 2).toFloat(), ((h - scaled.height) / 2).toFloat(), null)
-        }
-        if (scaled != src) scaled.recycle()
-        val argb = IntArray(w * h)
-        bmp.getPixels(argb, 0, w, 0, 0, w, h)
-        val yP = ByteArray(w * h)
-        val uP = ByteArray(w * h / 4)
-        val vP = ByteArray(w * h / 4)
-        for (y in 0 until h) for (x in 0 until w) {
-            val c = argb[y * w + x]
-            val r = (c shr 16) and 0xff; val g = (c shr 8) and 0xff; val bl = c and 0xff
-            yP[y * w + x] = (((66 * r + 129 * g + 25 * bl + 128) shr 8) + 16).coerceIn(0, 255).toByte()
-            if (y % 2 == 0 && x % 2 == 0) {
-                val k = (y / 2) * (w / 2) + x / 2
-                uP[k] = (((-38 * r - 74 * g + 112 * bl + 128) shr 8) + 128).coerceIn(0, 255).toByte()
-                vP[k] = (((112 * r - 94 * g - 18 * bl + 128) shr 8) + 128).coerceIn(0, 255).toByte()
-            }
-        }
+        val first = toYuv(imagePath, null)
+        val second = secondPath?.let { toYuv(it, first) }
+        val w = first.w
+        val h = first.h
 
         val fmt = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, w, h)
         fmt.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible)
@@ -278,9 +268,10 @@ object VideoMaker {
                             enc.queueInputBuffer(i, 0, 0, pts, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
                         } else {
                             val img = enc.getInputImage(i)!!
-                            fillPlane(img.planes[0], yP, w, h)
-                            fillPlane(img.planes[1], uP, w / 2, h / 2)
-                            fillPlane(img.planes[2], vP, w / 2, h / 2)
+                            val cur = if (second != null && pts >= switchUs) second else first
+                            fillPlane(img.planes[0], cur.y, w, h)
+                            fillPlane(img.planes[1], cur.u, w / 2, h / 2)
+                            fillPlane(img.planes[2], cur.v, w / 2, h / 2)
                             enc.queueInputBuffer(i, 0, w * h * 3 / 2, pts, 0)
                         }
                         frame++
@@ -310,8 +301,46 @@ object VideoMaker {
             }
         } finally {
             enc.stop(); enc.release()
-            bmp.recycle(); src.recycle()
         }
+    }
+
+    /**
+     * Image -> plans Y, U, V. Dimensions multiples de 16 (exigées par les
+     * encodeurs H.264) : on complète les bords avec la couleur du fond au lieu
+     * de redimensionner, pour garder le texte net. Une seconde image prend les
+     * dimensions de la première ([like]).
+     */
+    private fun toYuv(path: String, like: Yuv?): Yuv {
+        val src = BitmapFactory.decodeFile(path) ?: throw IllegalStateException("Image illisible")
+        val scaled = if (src.width > 1088) {
+            Bitmap.createScaledBitmap(src, 1088, (src.height.toLong() * 1088 / src.width).toInt(), true)
+        } else src
+        val w = like?.w ?: ((scaled.width + 15) / 16 * 16)
+        val h = like?.h ?: ((scaled.height + 15) / 16 * 16)
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        Canvas(bmp).apply {
+            drawColor(scaled.getPixel(0, 0))
+            drawBitmap(scaled, ((w - scaled.width) / 2).toFloat(), ((h - scaled.height) / 2).toFloat(), null)
+        }
+        if (scaled != src) scaled.recycle()
+        src.recycle()
+        val argb = IntArray(w * h)
+        bmp.getPixels(argb, 0, w, 0, 0, w, h)
+        bmp.recycle()
+        val yP = ByteArray(w * h)
+        val uP = ByteArray(w * h / 4)
+        val vP = ByteArray(w * h / 4)
+        for (y in 0 until h) for (x in 0 until w) {
+            val c = argb[y * w + x]
+            val r = (c shr 16) and 0xff; val g = (c shr 8) and 0xff; val bl = c and 0xff
+            yP[y * w + x] = (((66 * r + 129 * g + 25 * bl + 128) shr 8) + 16).coerceIn(0, 255).toByte()
+            if (y % 2 == 0 && x % 2 == 0) {
+                val k = (y / 2) * (w / 2) + x / 2
+                uP[k] = (((-38 * r - 74 * g + 112 * bl + 128) shr 8) + 128).coerceIn(0, 255).toByte()
+                vP[k] = (((112 * r - 94 * g - 18 * bl + 128) shr 8) + 128).coerceIn(0, 255).toByte()
+            }
+        }
+        return Yuv(w, h, yP, uP, vP)
     }
 
     /** Copie un plan Y, U ou V dans l'image d'entrée de l'encodeur (pas et lignes variables). */
