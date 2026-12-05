@@ -22,7 +22,10 @@ import kotlin.math.min
  * Aucune bibliothèque ajoutée : l'APK reste léger.
  */
 object VideoMaker {
-    private const val FPS = 2
+    // 30 images/s, comme une vidéo ordinaire : avec une cadence très basse,
+    // le statut WhatsApp réencode la vidéo en tout petit (texte illisible).
+    // Les images répétées ne coûtent presque rien (seuls les changements sont codés).
+    private const val FPS = 30
     private const val TIMEOUT = 10_000L
 
     private class Sample(val data: ByteArray, val ptsUs: Long, val flags: Int)
@@ -250,8 +253,7 @@ object VideoMaker {
 
         val fmt = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, w, h)
         fmt.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible)
-        // Image fixe à 2 images/s : un débit élevé donne à chaque image
-        // assez de données pour un texte fin et net (arabe vocalisé).
+        // Débit élevé : assez de données pour un texte fin et net (arabe vocalisé).
         fmt.setInteger(MediaFormat.KEY_BIT_RATE, min(12_000_000, max(6_000_000, w * h * 4)))
         fmt.setInteger(MediaFormat.KEY_BITRATE_MODE, MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR)
         fmt.setInteger(MediaFormat.KEY_FRAME_RATE, FPS)
