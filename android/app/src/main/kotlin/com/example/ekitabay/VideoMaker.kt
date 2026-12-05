@@ -2,6 +2,7 @@ package com.example.ekitabay
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
 import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaExtractor
@@ -216,10 +217,21 @@ object VideoMaker {
         audioSamples: List<Sample>,
     ) {
         val src = BitmapFactory.decodeFile(imagePath) ?: throw IllegalStateException("Image illisible")
-        // Dimensions multiples de 16 : acceptées par tous les encodeurs H.264.
-        val w = max(16, min(src.width, 1088) / 16 * 16)
-        val h = max(16, (src.height.toLong() * w / src.width).toInt() / 16 * 16)
-        val bmp = Bitmap.createScaledBitmap(src, w, h, true)
+        // Dimensions multiples de 16 (exigées par les encodeurs H.264) : on
+        // complète les bords avec la couleur du fond au lieu de redimensionner,
+        // pour garder le texte net au pixel près. Les images trop grandes
+        // (rare) sont réduites à 1088 px de large.
+        val scaled = if (src.width > 1088) {
+            Bitmap.createScaledBitmap(src, 1088, (src.height.toLong() * 1088 / src.width).toInt(), true)
+        } else src
+        val w = (scaled.width + 15) / 16 * 16
+        val h = (scaled.height + 15) / 16 * 16
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        Canvas(bmp).apply {
+            drawColor(scaled.getPixel(0, 0))
+            drawBitmap(scaled, ((w - scaled.width) / 2).toFloat(), ((h - scaled.height) / 2).toFloat(), null)
+        }
+        if (scaled != src) scaled.recycle()
         val argb = IntArray(w * h)
         bmp.getPixels(argb, 0, w, 0, 0, w, h)
         val yP = ByteArray(w * h)
@@ -238,7 +250,10 @@ object VideoMaker {
 
         val fmt = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, w, h)
         fmt.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible)
-        fmt.setInteger(MediaFormat.KEY_BIT_RATE, 2_500_000)
+        // Image fixe à 2 images/s : un débit élevé donne à chaque image
+        // assez de données pour un texte fin et net (arabe vocalisé).
+        fmt.setInteger(MediaFormat.KEY_BIT_RATE, min(12_000_000, max(6_000_000, w * h * 4)))
+        fmt.setInteger(MediaFormat.KEY_BITRATE_MODE, MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR)
         fmt.setInteger(MediaFormat.KEY_FRAME_RATE, FPS)
         fmt.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
         val enc = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
@@ -293,7 +308,7 @@ object VideoMaker {
             }
         } finally {
             enc.stop(); enc.release()
-            bmp.recycle(); if (bmp != src) src.recycle()
+            bmp.recycle(); src.recycle()
         }
     }
 
