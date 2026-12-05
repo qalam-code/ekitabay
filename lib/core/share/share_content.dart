@@ -1,6 +1,8 @@
 /// Lien de téléchargement affiché dans chaque partage (signature eKitabay).
 /// À remplacer par le lien du Play Store quand l'application y sera publiée.
-const kAppLink = 'https://github.com/qalam-code/ekitabay/releases';
+/// Téléchargement direct de l'APK de la dernière version publiée sur GitHub.
+/// Chaque release doit joindre le fichier sous le nom exact « ekitabay.apk ».
+const kAppLink = 'https://github.com/qalam-code/ekitabay/releases/latest/download/ekitabay.apk';
 const kAppLinkLabel = 'github.com/qalam-code/ekitabay';
 const kAppTagline = 'Coran · Hadith · Mémorisation';
 
