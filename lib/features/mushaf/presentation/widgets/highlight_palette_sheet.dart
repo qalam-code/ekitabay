@@ -67,20 +67,23 @@ class _VerseSheet extends StatelessWidget {
 
   /// Texte copié ou partagé : arabe, traduction, référence.
   String _shareText(TranslationProvider tr) {
-    if (!tr.isReady) return withSignature(_label());
-    return withSignature('${tr.arabicOf(ref.serial)}\n\n${tr.translationOf(ref.serial)}\n\n— ${_label()}');
+    final parts = [
+      if (tr.hasArabic) tr.arabicOf(ref.serial),
+      if (tr.isReady) tr.translationOf(ref.serial),
+      '— ${_label()}',
+    ];
+    return withSignature(parts.join('\n\n'));
   }
 
   Widget _texts(BuildContext context) {
     final tr = context.watch<TranslationProvider>();
-    if (!tr.isReady) {
+    if (!tr.hasArabic) {
       return TextButton.icon(
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const TranslationSettingsPage()),
-        ),
-        icon: const Icon(Icons.translate_rounded),
-        label: const Text('Afficher le texte et la traduction des versets…', style: _latin),
+        onPressed: tr.downloading != null ? null : tr.ensureArabic,
+        icon: const Icon(Icons.download_rounded),
+        label: Text(
+            tr.downloading != null ? 'Téléchargement du texte…' : 'Afficher le texte du verset',
+            style: _latin),
       );
     }
     return Container(
@@ -100,11 +103,24 @@ class _VerseSheet extends StatelessWidget {
             style: const TextStyle(
                 fontFamily: 'UthmanicHafs', fontSize: 23, height: 1.8, color: Colors.black),
           ),
-          const SizedBox(height: 8),
-          Text(tr.translationOf(ref.serial),
-              style: _latin.copyWith(fontSize: 15, height: 1.5, color: const Color(0xFF33403A))),
-          const SizedBox(height: 6),
-          Text(tr.editionId, style: _latin.copyWith(fontSize: 11, color: _muted)),
+          if (tr.isReady) ...[
+            const SizedBox(height: 8),
+            Text(tr.translationOf(ref.serial),
+                style: _latin.copyWith(fontSize: 15, height: 1.5, color: const Color(0xFF33403A))),
+            const SizedBox(height: 6),
+            Text(tr.editionId, style: _latin.copyWith(fontSize: 11, color: _muted)),
+          ] else
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const TranslationSettingsPage()),
+                ),
+                icon: const Icon(Icons.translate_rounded, size: 18),
+                label: const Text('Ajouter une traduction…', style: _latin),
+              ),
+            ),
         ],
       ),
     );
@@ -223,17 +239,22 @@ class _VerseSheet extends StatelessWidget {
                   _BigAction(
                     icon: Icons.share_rounded,
                     label: 'Partager',
-                    onTap: () {
+                    onTap: () async {
                       final tr = context.read<TranslationProvider>();
-                      if (!tr.isReady) {
-                        // Texte des versets pas encore téléchargé : partage simple.
+                      // L'arabe suffit pour l'image et la vidéo ; la traduction
+                      // s'ajoute quand elle est téléchargée.
+                      await tr.ensureArabic();
+                      if (!context.mounted) return;
+                      if (!tr.hasArabic) {
+                        // Hors ligne et texte jamais téléchargé : partage simple.
                         SharePlus.instance.share(ShareParams(text: _shareText(tr), subject: _label()));
                         return;
                       }
                       showShareSheet(
                         context,
                         verseShareContent(ref,
-                            arabic: tr.arabicOf(ref.serial), translation: tr.translationOf(ref.serial)),
+                            arabic: tr.arabicOf(ref.serial),
+                            translation: tr.isReady ? tr.translationOf(ref.serial) : ''),
                       );
                     },
                   ),
