@@ -18,6 +18,7 @@ class TranslationProvider extends ChangeNotifier {
   static const _modeKey = 'reading_mode_v1';
   static const _editionKey = 'translation_edition_v1';
   static const _scriptKey = 'reading_transliteration_v1';
+  static const _showTrKey = 'reading_show_translation_v1';
 
   /// Afficher la translittération (lettres latines) à la place de l'arabe.
   bool _translit = false;
@@ -36,6 +37,14 @@ class TranslationProvider extends ChangeNotifier {
   /// Texte arabe et traduction prêts à l'affichage.
   bool get isReady => _arabic != null && _translation != null;
 
+  /// Texte arabe prêt : suffit pour la lecture « un verset par ligne ».
+  bool get hasArabic => _arabic != null;
+
+  /// Afficher la traduction sous chaque verset (si elle est téléchargée).
+  bool _showTr = true;
+  bool get translationEnabled => _showTr;
+  bool get showTranslation => _showTr && _translation != null;
+
   /// Téléchargement en cours : identifiant de l'édition et octets reçus.
   String? _downloading;
   String? get downloading => _downloading;
@@ -53,13 +62,17 @@ class TranslationProvider extends ChangeNotifier {
   Future<void> restore() async {
     final prefs = await SharedPreferences.getInstance();
     _editionId = prefs.getString(_editionKey) ?? _editionId;
+    _showTr = prefs.getBool(_showTrKey) ?? true;
     final savedMode = prefs.getString(_modeKey);
     try {
-      if (await repository.isDownloaded(TranslationRepository.arabicEdition) &&
-          await repository.isDownloaded(_editionId)) {
+      // L'arabe suffit pour la lecture verset par verset ; la traduction
+      // s'ajoute quand elle est téléchargée.
+      if (await repository.isDownloaded(TranslationRepository.arabicEdition)) {
         _arabic = await repository.load(TranslationRepository.arabicEdition);
-        _translation = await repository.load(_editionId);
         if (savedMode == ReadingMode.translation.name) _mode = ReadingMode.translation;
+      }
+      if (await repository.isDownloaded(_editionId)) {
+        _translation = await repository.load(_editionId);
       }
       if ((prefs.getBool(_scriptKey) ?? false) &&
           await repository.isDownloaded(TranslationRepository.transliterationEdition)) {
@@ -68,8 +81,49 @@ class TranslationProvider extends ChangeNotifier {
       }
     } catch (_) {
       _arabic = _translation = null;
+      _mode = ReadingMode.mushaf;
     }
     notifyListeners();
+  }
+
+  /// Affiche ou masque la traduction sous les versets.
+  Future<void> setShowTranslation(bool on) async {
+    _showTr = on;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_showTrKey, on);
+  }
+
+  /// Télécharge le texte arabe seul si besoin (lecture sans traduction).
+  /// Renvoie true s'il est prêt.
+  Future<bool> ensureArabic() async {
+    if (_arabic != null) return true;
+    if (_downloading != null) return false;
+    _error = null;
+    const id = TranslationRepository.arabicEdition;
+    try {
+      if (!await repository.isDownloaded(id)) {
+        _downloading = id;
+        _receivedBytes = 0;
+        notifyListeners();
+        await repository.download(id, onProgress: (b) {
+          _receivedBytes = b;
+          notifyListeners();
+        });
+      }
+      _arabic = await repository.load(id);
+      return true;
+    } on SocketException {
+      _error = 'Pas de connexion Internet. Vérifiez votre réseau puis réessayez.';
+    } on TimeoutException {
+      _error = 'La connexion est trop lente. Réessayez.';
+    } catch (e) {
+      _error = 'Téléchargement du texte arabe impossible. Réessayez.';
+    } finally {
+      _downloading = null;
+      notifyListeners();
+    }
+    return false;
   }
 
   /// Arabe ou translittération pour le texte des versets ; la
@@ -107,12 +161,15 @@ class TranslationProvider extends ChangeNotifier {
     return true;
   }
 
-  Future<void> setMode(ReadingMode mode) async {
-    if (mode == ReadingMode.translation && !isReady) return;
+  /// Passe en lecture verset par verset : seul le texte arabe est
+  /// nécessaire (téléchargé si besoin). Renvoie false s'il est indisponible.
+  Future<bool> setMode(ReadingMode mode) async {
+    if (mode == ReadingMode.translation && !await ensureArabic()) return false;
     _mode = mode;
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_modeKey, mode.name);
+    return true;
   }
 
   /// Choisit une traduction : la télécharge (avec le texte arabe) si besoin.

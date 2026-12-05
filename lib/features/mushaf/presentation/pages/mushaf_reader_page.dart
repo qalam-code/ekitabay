@@ -11,7 +11,6 @@ import '../../../mushaf_assets/data/mushaf_assets_repository.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 import '../../../mushaf_audio/presentation/widgets/mushaf_audio_bar.dart';
 import '../../../settings/presentation/pages/settings_page.dart';
-import '../../../translation/presentation/pages/translation_settings_page.dart';
 import '../../../translation/presentation/providers/translation_provider.dart';
 import '../../../translation/presentation/widgets/translation_page_view.dart';
 import '../../data/juz.dart';
@@ -130,13 +129,11 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
     final tr = context.read<TranslationProvider>();
     if (tr.mode == ReadingMode.translation) {
       await tr.setMode(ReadingMode.mushaf);
-    } else if (tr.isReady) {
-      await tr.setMode(ReadingMode.translation);
-    } else {
-      await Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const TranslationSettingsPage(activateOnReady: true)),
-      );
+    } else if (!await tr.setMode(ReadingMode.translation) && mounted) {
+      // Texte arabe indisponible (hors ligne au premier usage).
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(tr.errorMessage ?? 'Texte arabe indisponible pour le moment.',
+              style: const TextStyle(fontFamily: 'Roboto'))));
     }
     _scheduleHide();
   }

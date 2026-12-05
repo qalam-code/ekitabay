@@ -88,16 +88,11 @@ class SettingsPage extends StatelessWidget {
               ],
               selected: {tr.mode},
               onSelectionChanged: (s) async {
-                final mode = s.first;
-                if (mode == ReadingMode.translation && !tr.isReady) {
-                  // première fois : choisir et télécharger une traduction
-                  await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) => const TranslationSettingsPage(activateOnReady: true)),
-                  );
-                } else {
-                  await tr.setMode(mode);
+                final ok = await tr.setMode(s.first);
+                if (!ok && context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      content: Text(tr.errorMessage ?? 'Texte arabe indisponible pour le moment.',
+                          style: _latin)));
                 }
               },
             ),
@@ -105,9 +100,20 @@ class SettingsPage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Text(
-              'En mode « avec traduction », chaque verset est affiché en arabe avec sa traduction en dessous.',
+              'En mode « avec traduction », chaque verset est affiché sur sa ligne, '
+              'avec sa traduction en dessous quand elle est téléchargée et activée.',
               style: _latin.copyWith(fontSize: 12, color: Colors.black54),
             ),
+          ),
+          SwitchListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+            value: tr.translationEnabled,
+            title: const Text('Afficher la traduction sous les versets', style: _latin),
+            subtitle: Text(
+              tr.isReady ? 'Traduction : ${tr.editionId}' : 'Aucune traduction téléchargée : choisissez-en une ci-dessous.',
+              style: _latin.copyWith(fontSize: 12),
+            ),
+            onChanged: tr.setShowTranslation,
           ),
           // Texte des versets en mode « avec traduction » : arabe ou translittération.
           Padding(

@@ -67,7 +67,7 @@ class _TranslationPageViewState extends State<TranslationPageView> {
     final playing = context.select<MushafAudioProvider, int?>((a) => a.currentSerial);
     final serials = _serials(repo);
     _followPlaying(playing, serials);
-    if (!tr.isReady) return const Center(child: CircularProgressIndicator());
+    if (!tr.hasArabic) return const Center(child: CircularProgressIndicator());
 
     final children = <Widget>[
       // même en-tête discret que les pages du Mushaf
@@ -100,7 +100,7 @@ class _TranslationPageViewState extends State<TranslationPageView> {
         ayah: ref.ayah,
         arabic: tr.transliteration ? tr.transliterationOf(serial) : tr.arabicOf(serial),
         latin: tr.transliteration,
-        translation: tr.translationOf(serial),
+        translation: tr.showTranslation ? tr.translationOf(serial) : '',
         background: background,
         isPlaying: serial == playing,
         onTap: widget.onEmptyTap,
@@ -226,12 +226,14 @@ class _VerseCard extends StatelessWidget {
                             fontStyle: FontStyle.italic,
                             color: Color(0xFF1B4D2E)),
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        translation,
-                        style: const TextStyle(
-                            fontFamily: 'Roboto', fontSize: 15, height: 1.45, color: Colors.black87),
-                      ),
+                      if (translation.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          translation,
+                          style: const TextStyle(
+                              fontFamily: 'Roboto', fontSize: 15, height: 1.45, color: Colors.black87),
+                        ),
+                      ],
                     ]),
                   ),
                 ])
@@ -243,12 +245,14 @@ class _VerseCard extends StatelessWidget {
                   style: const TextStyle(
                       fontFamily: 'UthmanicHafs', fontSize: 25, height: 1.9, color: Colors.black),
                 ),
-              const SizedBox(height: 6),
-              Text(
-                '$ayah. $translation',
-                style: const TextStyle(
-                    fontFamily: 'Roboto', fontSize: 15, height: 1.45, color: Colors.black87),
-              ),
+                if (translation.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    '$ayah. $translation',
+                    style: const TextStyle(
+                        fontFamily: 'Roboto', fontSize: 15, height: 1.45, color: Colors.black87),
+                  ),
+                ],
               ],
             ],
           ),
