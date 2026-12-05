@@ -54,10 +54,11 @@ class MainActivity : AudioServiceActivity() {
                     }
                     // Rappels appli fermée : l'économie de batterie limite-t-elle l'appli ?
                     "batteryRestricted" -> {
-                        val restricted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                            val pm = getSystemService(POWER_SERVICE) as PowerManager
-                            !pm.isIgnoringBatteryOptimizations(packageName)
-                        } else false
+                        var restricted = false
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                            val pm: PowerManager = getSystemService(PowerManager::class.java)
+                            restricted = pm.isIgnoringBatteryOptimizations(packageName).not()
+                        }
                         result.success(restricted)
                     }
                     // Demande de ne plus limiter l'appli, sinon la liste des applis, sinon sa fiche.
