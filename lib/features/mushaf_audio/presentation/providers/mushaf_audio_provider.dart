@@ -379,12 +379,17 @@ class MushafAudioProvider extends ChangeNotifier {
     final surah = _surah;
     if (surah == null || _timings.isEmpty) return null;
     final ayah = serial - mushaf.surahs[surah - 1].firstSerial + 1;
-    AyahTiming? best;
+    AyahTiming? before, after;
     for (final t in _timings) {
       if (t.ayah == ayah) return t;
-      if (t.ayah < ayah && (best == null || t.ayah > best.ayah)) best = t;
+      if (t.ayah < ayah && (before == null || t.ayah > before.ayah)) before = t;
+      if (t.ayah > ayah && (after == null || t.ayah < after.ayah)) after = t;
     }
-    return best ?? _timings.first;
+    // Verset absent du minutage (souvent le dernier de la sourate, chez
+    // certains récitateurs) : il commence où finit le précédent et finit où
+    // commence le suivant, ou à la fin du fichier.
+    if (before != null) return AyahTiming(ayah, before.end, after?.start ?? before.end + 3600000);
+    return _timings.first;
   }
 
   void pause() => player.pause();
