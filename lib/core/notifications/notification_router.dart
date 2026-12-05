@@ -54,9 +54,35 @@ class _NotificationRouterState extends State<NotificationRouter> {
   /// d'afficher des notifications une seule fois, au premier accueil.
   Future<void> _askOnce() async {
     final prefs = await SharedPreferences.getInstance();
-    if (prefs.getBool('notifications_asked_v1') ?? false) return;
-    await prefs.setBool('notifications_asked_v1', true);
-    await _service.requestPermission();
+    if (!(prefs.getBool('notifications_asked_v1') ?? false)) {
+      await prefs.setBool('notifications_asked_v1', true);
+      await _service.requestPermission();
+    }
+    // Aussi pour ceux qui ont déjà l'application (demande ajoutée en 1.1.0).
+    await _askBackground(prefs);
+  }
+
+  /// Une seule fois : sans cela, beaucoup de téléphones coupent les rappels
+  /// dès que l'application est fermée.
+  Future<void> _askBackground(SharedPreferences prefs) async {
+    if (prefs.getBool('background_asked_v1') ?? false) return;
+    if (!await _service.backgroundRestricted() || !mounted) return;
+    await prefs.setBool('background_asked_v1', true);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Rappels application fermée'),
+        content: const Text(
+            'Pour recevoir le verset du jour, le hadith du jour, les adhkâr et vos wirds '
+            'même quand eKitabay est fermée, autorisez-la à ne pas être limitée par '
+            'l\'économie de batterie.\n\nVous retrouverez ce réglage dans Paramètres › Rappels quotidiens.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Plus tard')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Autoriser')),
+        ],
+      ),
+    );
+    if (ok == true) await _service.allowBackground();
   }
 
   @override

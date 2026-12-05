@@ -1,5 +1,6 @@
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -105,6 +106,57 @@ class NotificationService {
   static String? _payloadOf(NotificationResponse r) =>
       r.actionId == 'share' && r.payload != null ? 'share|${r.payload}' : r.payload;
 
+  // --- fiabilité appli fermée (Android) ---
+
+  static const _system = MethodChannel('ekitabay/system');
+
+  AndroidFlutterLocalNotificationsPlugin? get _android =>
+      _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+
+  /// L'économie de batterie du téléphone limite-t-elle l'application ?
+  Future<bool> backgroundRestricted() async {
+    if (defaultTargetPlatform != TargetPlatform.android) return false;
+    try {
+      return await _system.invokeMethod<bool>('batteryRestricted') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Ouvre la demande « ne pas limiter eKitabay » (économie de batterie).
+  Future<void> allowBackground() async {
+    try {
+      await _system.invokeMethod('allowBackground');
+    } catch (_) {}
+  }
+
+  /// Ouvre le « démarrage automatique » du fabricant, sinon la fiche de l'appli.
+  Future<void> openAutostart() async {
+    try {
+      await _system.invokeMethod('openAutostart');
+    } catch (_) {}
+  }
+
+  /// Les rappels peuvent-ils être programmés à l'heure exacte ?
+  Future<bool> exactAllowed() async {
+    if (!_ready) return false;
+    try {
+      return await _android?.canScheduleExactNotifications() ?? true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Ouvre l'autorisation « Alarmes et rappels » puis reprogramme.
+  Future<void> requestExact() async {
+    try {
+      await _android?.requestExactAlarmsPermission();
+    } catch (_) {}
+    await reschedule();
+  }
+
+  bool _exact = false;
+
   /// Demande l'autorisation d'afficher des notifications (Android 13+, iOS).
   Future<bool> requestPermission() async {
     if (!_ready) return false;
@@ -145,6 +197,7 @@ class NotificationService {
     _busy = true;
     try {
       await _plugin.cancelAll();
+      _exact = await exactAllowed();
       final now = tz.TZDateTime.now(tz.local);
       for (final r in dailyReminders) {
         if (!await isEnabled(r)) continue;
@@ -222,7 +275,10 @@ class NotificationService {
           ),
           iOS: const DarwinNotificationDetails(),
         ),
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        // Heure exacte si le téléphone l'autorise : moins de rappels retardés
+        // ou perdus en veille profonde.
+        androidScheduleMode:
+            _exact ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle,
         matchDateTimeComponents: repeat,
         payload: payload,
       );

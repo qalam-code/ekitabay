@@ -1111,15 +1111,30 @@ class RemindersSettingsPage extends StatefulWidget {
   State<RemindersSettingsPage> createState() => _RemindersSettingsPageState();
 }
 
-class _RemindersSettingsPageState extends State<RemindersSettingsPage> {
+class _RemindersSettingsPageState extends State<RemindersSettingsPage> with WidgetsBindingObserver {
   final _service = sl<NotificationService>();
   final Map<String, bool> _on = {};
   final Map<String, int> _min = {};
+  bool _restricted = false; // économie de batterie active pour l'appli
+  bool _exact = true; // rappels à l'heure exacte autorisés
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _load();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // Retour des réglages du téléphone : on relit l'état.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _loadStatus();
   }
 
   Future<void> _load() async {
@@ -1127,7 +1142,81 @@ class _RemindersSettingsPageState extends State<RemindersSettingsPage> {
       _on[r.id] = await _service.isEnabled(r);
       _min[r.id] = await _service.minutesOf(r);
     }
+    await _loadStatus();
+  }
+
+  Future<void> _loadStatus() async {
+    _restricted = await _service.backgroundRestricted();
+    final exact = await _service.exactAllowed();
+    if (exact && !_exact) unawaited(_service.reschedule());
+    _exact = exact;
     if (mounted) setState(() {});
+  }
+
+  /// Ce qui peut empêcher les rappels d'arriver quand l'appli est fermée.
+  Widget _reliability() {
+    Widget row(bool ok, String title, String text, String? action, VoidCallback? onTap) => Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(ok ? Icons.check_circle_rounded : Icons.error_outline_rounded,
+                size: 20, color: ok ? _good : const Color(0xFFB26A00)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: _latin.copyWith(fontWeight: FontWeight.w700, color: _ink)),
+                Text(text, style: _latin.copyWith(fontSize: 12.5, color: _muted, height: 1.35)),
+                if (action != null)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                          foregroundColor: wirdColor, padding: EdgeInsets.zero, visualDensity: VisualDensity.compact),
+                      onPressed: onTap,
+                      child: Text(action, style: _latin.copyWith(fontWeight: FontWeight.w700)),
+                    ),
+                  ),
+              ]),
+            ),
+          ]),
+        );
+    return Container(
+      margin: const EdgeInsets.only(top: 6, bottom: 14),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('Recevoir les rappels application fermée',
+            style: _latin.copyWith(fontSize: 15, fontWeight: FontWeight.w800, color: _ink)),
+        row(
+          !_restricted,
+          'Économie de batterie',
+          _restricted
+              ? 'Le téléphone peut bloquer les rappels quand eKitabay est fermée.'
+              : 'eKitabay n\'est pas limitée par l\'économie de batterie.',
+          _restricted ? 'Ne plus limiter eKitabay' : null,
+          _service.allowBackground,
+        ),
+        row(
+          _exact,
+          'Heure exacte',
+          _exact
+              ? 'Les rappels sont programmés à l\'heure précise.'
+              : 'Les rappels peuvent être retardés : autorisez « Alarmes et rappels ».',
+          _exact ? null : 'Autoriser',
+          () async {
+            await _service.requestExact();
+            await _loadStatus();
+          },
+        ),
+        row(
+          true,
+          'Démarrage automatique (Tecno, Infinix, itel, Xiaomi, Oppo…)',
+          'Sur ces téléphones, activez aussi le démarrage automatique de eKitabay, '
+              'sinon fermer l\'appli peut couper ses rappels.',
+          'Ouvrir le réglage',
+          _service.openAutostart,
+        ),
+      ]),
+    );
   }
 
   String _time(int m) => '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
@@ -1148,11 +1237,11 @@ class _RemindersSettingsPageState extends State<RemindersSettingsPage> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
                 Text(
-                  'Chaque rappel arrive à sa propre heure. Touchez l\'heure pour la changer. '
-                  'Les notifications fonctionnent même application fermée.',
+                  'Chaque rappel arrive à sa propre heure. Touchez l\'heure pour la changer.',
                   style: _latin.copyWith(fontSize: 13, color: _muted, height: 1.4),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 6),
+                if (defaultTargetPlatform == TargetPlatform.android) _reliability(),
                 for (final r in dailyReminders)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),

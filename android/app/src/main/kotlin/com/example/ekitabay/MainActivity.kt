@@ -1,7 +1,11 @@
 package com.example.ekitabay
 
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -48,10 +52,49 @@ class MainActivity : AudioServiceActivity() {
                             }
                         }.start()
                     }
+                    // Rappels appli fermée : l'économie de batterie limite-t-elle l'appli ?
+                    "batteryRestricted" -> {
+                        val restricted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                            val pm = getSystemService(POWER_SERVICE) as PowerManager
+                            !pm.isIgnoringBatteryOptimizations(packageName)
+                        } else false
+                        result.success(restricted)
+                    }
+                    // Demande de ne plus limiter l'appli, sinon la liste des applis, sinon sa fiche.
+                    "allowBackground" -> result.success(
+                        openFirst(
+                            Intent(
+                                Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                Uri.parse("package:$packageName"),
+                            ),
+                            Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+                            appDetails(),
+                        )
+                    )
+                    // « Démarrage automatique » des marques qui coupent les applis fermées
+                    // (Tecno, Infinix, itel, Xiaomi, Oppo, Vivo, Huawei…), sinon la fiche de l'appli.
+                    "openAutostart" -> result.success(
+                        openFirst(
+                            component("com.transsion.phonemaster", "com.cyin.himgr.autostart.AutoStartActivity"),
+                            component("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"),
+                            component("com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"),
+                            component("com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity"),
+                            component("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"),
+                            component("com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"),
+                            component("com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"),
+                            appDetails(),
+                        )
+                    )
                     else -> result.notImplemented()
                 }
             }
     }
+
+    private fun component(pkg: String, cls: String) =
+        Intent().setComponent(ComponentName(pkg, cls))
+
+    private fun appDetails() =
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
 
     private fun openFirst(vararg intents: Intent): Boolean {
         for (intent in intents) {
