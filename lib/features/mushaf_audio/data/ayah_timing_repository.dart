@@ -26,8 +26,8 @@ class AyahTimingRepository {
 
   Future<File> _file(int readId, int surah) async {
     final dir = await getApplicationSupportDirectory();
-    // « timings2 » : minutage normalisé (numérotation corrigée), voir [_normalize].
-    return File('${dir.path}/timings3/$readId/$surah.json');
+    // « timings4 » : minutage normalisé (numérotation corrigée), voir [_normalize].
+    return File('${dir.path}/timings4/$readId/$surah.json');
   }
 
   /// Minutage de la sourate [surah] (de [ayahCount] versets) pour la lecture
@@ -78,14 +78,16 @@ class AyahTimingRepository {
   /// mp3quran numérote les versets à partir de 1, l'entrée 0 étant ce qui
   /// précède le premier verset (isti'âdha, basmala). Dans Al-Fâtiḥa, la
   /// basmala EST le verset 1 : chez certains récitateurs (al-Ḥuṣarī), elle est
-  /// pourtant notée 0 et toute la sourate est décalée d'un verset. On ne
-  /// corrige que ce cas : ailleurs, une entrée 0 est la basmala d'introduction,
-  /// même quand le dernier verset manque au minutage (al-Ḥudhayfī, Al-Anfāl).
+  /// pourtant notée 0 (avec l'isti'âdha) et toute la sourate est décalée
+  /// d'un verset, parfois avec le dernier verset manquant (al-Ḥudhayfī :
+  /// 0 à 5 au lieu de 1 à 7). Dans Al-Fâtiḥa, une entrée 0 sans verset 7
+  /// signifie donc ce décalage. Ailleurs, une entrée 0 est la basmala
+  /// d'introduction, même quand le dernier verset manque (al-Ḥudhayfī, Al-Anfāl).
   static List<AyahTiming> _normalize(List<AyahTiming> raw, int surah, int ayahCount) {
     final hasZero = raw.any((t) => t.ayah == 0);
     final positive = raw.where((t) => t.ayah > 0).toList();
     final maxAyah = positive.isEmpty ? 0 : positive.map((t) => t.ayah).reduce((a, b) => a > b ? a : b);
-    if (surah == 1 && hasZero && positive.length == ayahCount - 1 && maxAyah == ayahCount - 1) {
+    if (surah == 1 && hasZero && maxAyah < ayahCount) {
       return [for (final t in raw) AyahTiming(t.ayah + 1, t.start, t.end)];
     }
     return positive;
