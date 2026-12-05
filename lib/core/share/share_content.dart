@@ -6,9 +6,9 @@ const kAppLink = 'https://github.com/qalam-code/ekitabay/releases/latest/downloa
 const kAppLinkLabel = 'github.com/qalam-code/ekitabay';
 const kAppTagline = 'Coran · Hadith · Mémorisation';
 
-enum ShareKind { verse, hadith }
+enum ShareKind { verse, hadith, dhikr }
 
-/// Ce qui est partagé : un verset ou un hadith, avec ses références.
+/// Ce qui est partagé : un verset, un hadith ou une invocation, avec ses références.
 class ShareContent {
   const ShareContent({
     required this.kind,

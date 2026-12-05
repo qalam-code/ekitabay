@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../data/adhkar_repository.dart';
 import '../adhkar_provider.dart';
+import '../../../../core/share/share_builders.dart';
 import '../../../../core/share/share_content.dart';
+import '../../../../core/share/share_sheet.dart';
 
 const _brown = Color(0xFF7A4E12);
 const _paper = Color(0xFFFBF8F1);
@@ -178,8 +179,7 @@ class _DhikrView extends StatelessWidget {
               label: const Text('Copier', style: _latin),
             ),
             TextButton.icon(
-              onPressed: () => SharePlus.instance
-                  .share(ShareParams(text: withSignature('${dhikr.text}\n\n— Hisn al-Muslim, $title'))),
+              onPressed: () => showShareSheet(context, dhikrShareContent(dhikr.text, title)),
               icon: const Icon(Icons.share_rounded, size: 18),
               label: const Text('Partager', style: _latin),
             ),

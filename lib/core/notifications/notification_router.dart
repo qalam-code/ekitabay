@@ -16,6 +16,7 @@ import '../../features/translation/data/translation_repository.dart';
 import '../share/share_builders.dart';
 import '../share/share_content.dart';
 import '../share/share_sheet.dart';
+import 'daily_content_page.dart';
 import 'notification_service.dart';
 
 /// Placé autour de l'accueil (Mushaf chargé) : reprogramme les rappels à
@@ -79,8 +80,21 @@ class _NotificationRouterState extends State<NotificationRouter> {
         case 'verse':
           final serial = int.parse(parts[1]);
           final page = sl<MushafRepository>().pageOf(serial);
-          await nav.push(MaterialPageRoute(
-              builder: (_) => MushafReaderPage(initialPage: page, focusSerial: serial)));
+          Route<void> mushaf() => MaterialPageRoute(
+              builder: (_) => MushafReaderPage(initialPage: page, focusSerial: serial));
+          final content = await _contentOf(payload);
+          if (!mounted) return;
+          if (content == null || (content.arabic.isEmpty && content.translation.isEmpty)) {
+            await nav.push(mushaf());
+          } else {
+            await nav.push(MaterialPageRoute(
+                builder: (ctx) => DailyContentPage(
+                      content: content,
+                      color: const Color(0xFF006437),
+                      openLabel: 'Lire dans le Mushaf',
+                      onOpen: () => Navigator.of(ctx).pushReplacement(mushaf()),
+                    )));
+          }
         case 'adhkar':
           final adhkar = sl<AdhkarProvider>();
           if (adhkar.categories == null) unawaited(adhkar.load());
@@ -91,7 +105,15 @@ class _NotificationRouterState extends State<NotificationRouter> {
           final list = book.hadiths.where((h) => h.translation.isNotEmpty).toList();
           if (!mounted || list.isEmpty) return;
           final i = int.parse(parts[2]).clamp(0, list.length - 1);
-          await nav.push(MaterialPageRoute(builder: (_) => HadithPage(hadiths: list, initialIndex: i)));
+          final c = HadithRepository.byId(parts[1]);
+          await nav.push(MaterialPageRoute(
+              builder: (ctx) => DailyContentPage(
+                    content: hadithShareContent(c, list[i], label: 'Hadith du jour'),
+                    color: const Color(0xFF8A4B12),
+                    openLabel: 'Lire dans le recueil',
+                    onOpen: () => Navigator.of(ctx).pushReplacement(
+                        MaterialPageRoute(builder: (_) => HadithPage(hadiths: list, initialIndex: i))),
+                  )));
         case 'wird':
           await nav.push(MaterialPageRoute(builder: (_) => WirdHomePage(highlight: parts.length > 1 ? parts[1] : null)));
       }
@@ -102,6 +124,16 @@ class _NotificationRouterState extends State<NotificationRouter> {
 
   /// « Partager » touché sur le verset ou le hadith du jour.
   Future<void> _share(String payload) async {
+    try {
+      final content = await _contentOf(payload);
+      if (content != null && mounted) await showShareSheet(context, content);
+    } catch (e) {
+      debugPrint('Partage depuis la notification : $e');
+    }
+  }
+
+  /// Le verset ou le hadith du jour d'une notification, prêt à partager.
+  Future<ShareContent?> _contentOf(String payload) async {
     final parts = payload.split(':');
     try {
       ShareContent? content;
@@ -119,12 +151,13 @@ class _NotificationRouterState extends State<NotificationRouter> {
       } else if (parts.first == 'hadith') {
         final c = HadithRepository.byId(parts[1]);
         final list = (await sl<HadithRepository>().book(c, 'fr')).hadiths.where((h) => h.translation.isNotEmpty).toList();
-        if (list.isEmpty) return;
+        if (list.isEmpty) return null;
         content = hadithShareContent(c, list[int.parse(parts[2]).clamp(0, list.length - 1)], label: 'Hadith du jour');
       }
-      if (content != null && mounted) await showShareSheet(context, content);
+      return content;
     } catch (e) {
-      debugPrint('Partage depuis la notification : $e');
+      debugPrint('Notification : $e');
+      return null;
     }
   }
 
