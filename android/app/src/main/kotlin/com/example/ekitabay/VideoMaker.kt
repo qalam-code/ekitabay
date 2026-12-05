@@ -28,7 +28,7 @@ object VideoMaker {
     // Les images répétées ne coûtent presque rien (seuls les changements sont codés).
     private const val FPS = 30
     private const val TIMEOUT = 10_000L
-    private const val MAX_WIDTH = 720
+    private const val MAX_WIDTH = 1088
 
     private class Sample(val data: ByteArray, val ptsUs: Long, val flags: Int)
 
@@ -224,8 +224,8 @@ object VideoMaker {
         val src = BitmapFactory.decodeFile(imagePath) ?: throw IllegalStateException("Image illisible")
         // Dimensions multiples de 16 (exigées par les encodeurs H.264) : on
         // complète les bords avec la couleur du fond au lieu de redimensionner,
-        // pour garder le texte net au pixel près. L'application dessine déjà
-        // l'image en 720 px de large ; une image plus grande est réduite.
+        // pour garder le texte net au pixel près. L'application dessine
+        // l'image en 1080 px de large ; une image plus grande est réduite.
         val scaled = if (src.width > MAX_WIDTH) {
             Bitmap.createScaledBitmap(src, MAX_WIDTH, (src.height.toLong() * MAX_WIDTH / src.width).toInt(), true)
         } else src
@@ -255,21 +255,21 @@ object VideoMaker {
 
         val fmt = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, w, h)
         fmt.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible)
-        // Format testé comme le mieux conservé par le statut WhatsApp :
-        // 720 px de large, H.264 Baseline 3.1, environ 1,2 Mb/s.
-        fmt.setInteger(MediaFormat.KEY_BIT_RATE, 1_200_000)
+        // Format retenu après essais en statut WhatsApp : 1080 px de large,
+        // H.264 Main 4.0, environ 4 Mb/s.
+        fmt.setInteger(MediaFormat.KEY_BIT_RATE, 4_000_000)
         fmt.setInteger(MediaFormat.KEY_BITRATE_MODE, MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR)
         fmt.setInteger(MediaFormat.KEY_FRAME_RATE, FPS)
         fmt.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 2)
         val enc = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
-        val baseline = MediaFormat(fmt).apply {
-            setInteger(MediaFormat.KEY_PROFILE, MediaCodecInfo.CodecProfileLevel.AVCProfileBaseline)
+        val main = MediaFormat(fmt).apply {
+            setInteger(MediaFormat.KEY_PROFILE, MediaCodecInfo.CodecProfileLevel.AVCProfileMain)
             if (Build.VERSION.SDK_INT >= 23) {
-                setInteger(MediaFormat.KEY_LEVEL, MediaCodecInfo.CodecProfileLevel.AVCLevel31)
+                setInteger(MediaFormat.KEY_LEVEL, MediaCodecInfo.CodecProfileLevel.AVCLevel4)
             }
         }
         try {
-            enc.configure(baseline, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+            enc.configure(main, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
         } catch (e: Exception) {
             // Encodeur qui refuse le profil imposé : réglages par défaut.
             enc.configure(fmt, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
