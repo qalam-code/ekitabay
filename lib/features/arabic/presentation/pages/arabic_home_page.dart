@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import '../../../../injection_container.dart';
 import '../../data/alphabet.dart';
 import '../../data/arabic_speaker.dart';
+import '../../data/makhraj.dart';
+import '../widgets/makhraj_diagram.dart';
 import 'arabic_grammar_pages.dart';
 
 const arabicOlive = Color(0xFF5B6B2E);
@@ -169,9 +171,11 @@ class AlphabetPage extends StatelessWidget {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       backgroundColor: Colors.white,
+      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.9),
       builder: (ctx) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text(l.letter, style: const TextStyle(fontSize: 72, color: arabicOlive, height: 1.2)),
@@ -219,6 +223,8 @@ class AlphabetPage extends StatelessWidget {
                 ]),
               ),
             ),
+            const SizedBox(height: 18),
+            _MakhrajSection(letter: l),
           ]),
         ),
       ),
@@ -464,6 +470,97 @@ class _WordsPageState extends State<WordsPage> {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Point de sortie de la lettre : schéma animé, nom du makhraj, explication.
+/// Les données (quelques Ko) sont téléchargées à la première ouverture.
+class _MakhrajSection extends StatefulWidget {
+  const _MakhrajSection({required this.letter});
+  final ArabicLetter letter;
+
+  @override
+  State<_MakhrajSection> createState() => _MakhrajSectionState();
+}
+
+class _MakhrajSectionState extends State<_MakhrajSection> {
+  late Future<MakharijData> _data = loadMakharij();
+
+  /// Lettre isolée à la manière du tajwîd : hamza avec fatḥa, puis la lettre
+  /// avec sukûn (« أَبْ »). Pour l'alif, son nom.
+  String get _isolated {
+    final l = widget.letter;
+    return l.letter == 'ا' ? l.arabicName : 'أَ${l.letter}\u0652';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<MakharijData>(
+      future: _data,
+      builder: (context, snap) {
+        if (snap.hasError) {
+          return Column(children: [
+            Text('Schéma de prononciation indisponible : vérifiez la connexion.',
+                textAlign: TextAlign.center, style: _latin.copyWith(fontSize: 12.5, color: _muted)),
+            TextButton(
+              onPressed: () => setState(() => _data = loadMakharij()),
+              child: const Text('Réessayer', style: _latin),
+            ),
+          ]);
+        }
+        final data = snap.data;
+        if (data == null) {
+          return const Padding(
+            padding: EdgeInsets.all(16),
+            child: CircularProgressIndicator(color: arabicOlive),
+          );
+        }
+        final m = data.letters[widget.letter.letter];
+        if (m == null) return const SizedBox.shrink();
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('POINT DE SORTIE (MAKHRAJ)',
+              style: _latin.copyWith(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1, color: _muted)),
+          const SizedBox(height: 6),
+          Container(
+            decoration: BoxDecoration(
+              color: const Color(0xFFFBF8F1),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            padding: const EdgeInsets.all(6),
+            child: MakhrajDiagram(
+              rest: data.rest,
+              makhraj: m,
+              onReplay: () => speakArabic(context, _isolated),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(children: [
+            Expanded(
+              child: Text(m.makhraj,
+                  style: _latin.copyWith(fontSize: 14, fontWeight: FontWeight.w700, color: _ink)),
+            ),
+            Text(m.makhrajAr,
+                textDirection: TextDirection.rtl,
+                style: const TextStyle(fontSize: 18, color: arabicOlive)),
+          ]),
+          const SizedBox(height: 4),
+          Text(m.explain, style: _latin.copyWith(fontSize: 13.5, color: _ink, height: 1.45)),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(foregroundColor: arabicOlive),
+            onPressed: () => speakArabic(context, _isolated),
+            icon: const Icon(Icons.volume_up_rounded),
+            label: Text('Écouter la lettre isolée  $_isolated', style: _latin),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Touchez le schéma pour revoir le mouvement. Pour isoler le son d\'une lettre, '
+            'on la prononce avec sukûn après une hamza : أَبْ, أَتْ, أَثْ…',
+            style: _latin.copyWith(fontSize: 11.5, color: _muted, height: 1.35),
+          ),
+        ]);
+      },
     );
   }
 }

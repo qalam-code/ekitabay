@@ -1,0 +1,932 @@
+{
+ "version": 1,
+ "rest": [
+  [
+   130,
+   196
+  ],
+  [
+   140,
+   152
+  ],
+  [
+   190,
+   132
+  ],
+  [
+   228,
+   136
+  ],
+  [
+   245,
+   140
+  ]
+ ],
+ "source": "Schémas originaux eKitabay, d'après les makhârij du tajwîd (Ibn al-Jazarî, al-Muqaddima).",
+ "letters": {
+  "ا": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     140,
+     152
+    ],
+    [
+     190,
+     132
+    ],
+    [
+     228,
+     136
+    ],
+    [
+     245,
+     140
+    ]
+   ],
+   "lips": "rest",
+   "makhraj": "Al-Jawf · la cavité de la bouche et de la gorge",
+   "makhrajAr": "الجَوْف",
+   "explain": "L'alif de prolongation (â long) sort du vide de la bouche et de la gorge : l'air passe librement, sans que la langue ni les lèvres ne s'appuient sur un point. Quand l'alif porte une hamza (ء), le son part du fond de la gorge.",
+   "zone": "jawf"
+  },
+  "ب": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     140,
+     152
+    ],
+    [
+     190,
+     132
+    ],
+    [
+     228,
+     136
+    ],
+    [
+     245,
+     140
+    ]
+   ],
+   "lips": "closed",
+   "makhraj": "Ash-Shafatān · les lèvres",
+   "makhrajAr": "الشَّفَتَان",
+   "explain": "Les deux lèvres se ferment complètement, puis s'ouvrent.",
+   "mark": [
+    289,
+    126
+   ]
+  },
+  "ت": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     140,
+     150
+    ],
+    [
+     190,
+     126
+    ],
+    [
+     228,
+     110
+    ],
+    [
+     242,
+     102
+    ]
+   ],
+   "lips": "rest",
+   "makhraj": "Al-Lisān · la langue",
+   "makhrajAr": "اللِّسَان",
+   "explain": "La pointe de la langue touche la base des incisives du haut.",
+   "mark": [
+    243,
+    101
+   ]
+  },
+  "ث": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     140,
+     150
+    ],
+    [
+     190,
+     128
+    ],
+    [
+     240,
+     124
+    ],
+    [
+     262,
+     129
+    ]
+   ],
+   "lips": "rest",
+   "makhraj": "Al-Lisān · la langue",
+   "makhrajAr": "اللِّسَان",
+   "explain": "La pointe de la langue touche le bord des incisives du haut ; on la voit légèrement entre les dents.",
+   "mark": [
+    258,
+    128
+   ]
+  },
+  "ج": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     142,
+     140
+    ],
+    [
+     198,
+     90
+    ],
+    [
+     232,
+     120
+    ],
+    [
+     245,
+     136
+    ]
+   ],
+   "lips": "rest",
+   "makhraj": "Al-Lisān · la langue",
+   "makhrajAr": "اللِّسَان",
+   "explain": "Le milieu de la langue se colle au palais dur, puis se détache.",
+   "mark": [
+    198,
+    86
+   ]
+  },
+  "ح": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     140,
+     152
+    ],
+    [
+     190,
+     132
+    ],
+    [
+     228,
+     136
+    ],
+    [
+     245,
+     140
+    ]
+   ],
+   "lips": "rest",
+   "makhraj": "Wasaṭ al-ḥalq · le milieu de la gorge",
+   "makhrajAr": "وَسَطُ الحَلْق",
+   "explain": "La gorge se resserre en son milieu et l'air passe en soufflant, sans voix.",
+   "mark": [
+    110,
+    168
+   ],
+   "zone": "throat_mid"
+  },
+  "خ": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     138,
+     124
+    ],
+    [
+     186,
+     116
+    ],
+    [
+     228,
+     134
+    ],
+    [
+     245,
+     140
+    ]
+   ],
+   "lips": "rest",
+   "makhraj": "Adnā al-ḥalq · le haut de la gorge, près de la bouche",
+   "makhrajAr": "أَدْنَى الحَلْق",
+   "explain": "Le haut de la gorge se resserre et l'air passe en frottant, sans voix ; le fond de la langue se relève (istiʿlâʾ).",
+   "mark": [
+    118,
+    122
+   ],
+   "zone": "throat_top"
+  },
+  "د": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     140,
+     150
+    ],
+    [
+     190,
+     126
+    ],
+    [
+     228,
+     110
+    ],
+    [
+     242,
+     102
+    ]
+   ],
+   "lips": "rest",
+   "makhraj": "Al-Lisān · la langue",
+   "makhrajAr": "اللِّسَان",
+   "explain": "La pointe de la langue touche la base des incisives du haut.",
+   "mark": [
+    243,
+    101
+   ]
+  },
+  "ذ": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     140,
+     150
+    ],
+    [
+     190,
+     128
+    ],
+    [
+     240,
+     124
+    ],
+    [
+     262,
+     129
+    ]
+   ],
+   "lips": "rest",
+   "makhraj": "Al-Lisān · la langue",
+   "makhrajAr": "اللِّسَان",
+   "explain": "La pointe de la langue touche le bord des incisives du haut ; on la voit légèrement entre les dents.",
+   "mark": [
+    258,
+    128
+   ]
+  },
+  "ر": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     140,
+     150
+    ],
+    [
+     188,
+     124
+    ],
+    [
+     220,
+     102
+    ],
+    [
+     233,
+     95
+    ]
+   ],
+   "lips": "rest",
+   "makhraj": "Al-Lisān · la langue",
+   "makhrajAr": "اللِّسَان",
+   "explain": "La pointe de la langue, avec un peu de son dos, touche la gencive tout près du nûn, sans rouler longuement.",
+   "mark": [
+    233,
+    93
+   ]
+  },
+  "ز": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     140,
+     150
+    ],
+    [
+     190,
+     128
+    ],
+    [
+     232,
+     122
+    ],
+    [
+     247,
+     129
+    ]
+   ],
+   "lips": "rest",
+   "makhraj": "Al-Lisān · la langue",
+   "makhrajAr": "اللِّسَان",
+   "explain": "La pointe de la langue s'approche des incisives du bas ; l'air siffle entre les dents, avec la voix (ṣafîr).",
+   "mark": [
+    249,
+    128
+   ]
+  },
+  "س": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     140,
+     150
+    ],
+    [
+     190,
+     128
+    ],
+    [
+     232,
+     122
+    ],
+    [
+     247,
+     129
+    ]
+   ],
+   "lips": "rest",
+   "makhraj": "Al-Lisān · la langue",
+   "makhrajAr": "اللِّسَان",
+   "explain": "La pointe de la langue s'approche des incisives du bas ; l'air siffle entre les dents (ṣafîr).",
+   "mark": [
+    249,
+    128
+   ]
+  },
+  "ش": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     142,
+     140
+    ],
+    [
+     198,
+     90
+    ],
+    [
+     232,
+     120
+    ],
+    [
+     245,
+     136
+    ]
+   ],
+   "lips": "rest",
+   "makhraj": "Al-Lisān · la langue",
+   "makhrajAr": "اللِّسَان",
+   "explain": "Le milieu de la langue se relève vers le palais dur ; l'air se répand dans la bouche (tafashshî).",
+   "mark": [
+    198,
+    86
+   ]
+  },
+  "ص": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     138,
+     118
+    ],
+    [
+     190,
+     100
+    ],
+    [
+     232,
+     120
+    ],
+    [
+     247,
+     129
+    ]
+   ],
+   "lips": "rest",
+   "makhraj": "Al-Lisān · la langue",
+   "makhrajAr": "اللِّسَان",
+   "explain": "La pointe de la langue s'approche des incisives du bas, l'air siffle entre les dents, et le corps de la langue se relève vers le palais (iṭbâq).",
+   "mark": [
+    249,
+    128
+   ],
+   "itbaq": true
+  },
+  "ض": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     138,
+     118
+    ],
+    [
+     196,
+     94
+    ],
+    [
+     232,
+     104
+    ],
+    [
+     244,
+     110
+    ]
+   ],
+   "lips": "rest",
+   "makhraj": "Al-Lisān · la langue",
+   "makhrajAr": "اللِّسَان",
+   "explain": "Un bord de la langue (ou les deux) s'appuie contre les molaires du haut, et le corps de la langue se relève vers le palais (iṭbâq). Lettre propre à l'arabe.",
+   "mark": [
+    212,
+    90
+   ],
+   "itbaq": true
+  },
+  "ط": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     138,
+     118
+    ],
+    [
+     190,
+     98
+    ],
+    [
+     228,
+     106
+    ],
+    [
+     242,
+     102
+    ]
+   ],
+   "lips": "rest",
+   "makhraj": "Al-Lisān · la langue",
+   "makhrajAr": "اللِّسَان",
+   "explain": "La pointe de la langue touche la base des incisives du haut, et le corps de la langue se relève vers le palais (iṭbâq).",
+   "mark": [
+    243,
+    101
+   ],
+   "itbaq": true
+  },
+  "ظ": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     138,
+     118
+    ],
+    [
+     190,
+     100
+    ],
+    [
+     240,
+     120
+    ],
+    [
+     262,
+     129
+    ]
+   ],
+   "lips": "rest",
+   "makhraj": "Al-Lisān · la langue",
+   "makhrajAr": "اللِّسَان",
+   "explain": "La pointe de la langue touche le bord des incisives du haut, et le corps de la langue se relève vers le palais (iṭbâq).",
+   "mark": [
+    258,
+    128
+   ],
+   "itbaq": true
+  },
+  "ع": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     140,
+     152
+    ],
+    [
+     190,
+     132
+    ],
+    [
+     228,
+     136
+    ],
+    [
+     245,
+     140
+    ]
+   ],
+   "lips": "rest",
+   "makhraj": "Wasaṭ al-ḥalq · le milieu de la gorge",
+   "makhrajAr": "وَسَطُ الحَلْق",
+   "explain": "La gorge se resserre en son milieu et la voix passe en vibrant.",
+   "mark": [
+    110,
+    168
+   ],
+   "zone": "throat_mid"
+  },
+  "غ": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     138,
+     124
+    ],
+    [
+     186,
+     116
+    ],
+    [
+     228,
+     134
+    ],
+    [
+     245,
+     140
+    ]
+   ],
+   "lips": "rest",
+   "makhraj": "Adnā al-ḥalq · le haut de la gorge, près de la bouche",
+   "makhrajAr": "أَدْنَى الحَلْق",
+   "explain": "Le haut de la gorge se resserre et la voix passe en vibrant ; le fond de la langue se relève (istiʿlâʾ).",
+   "mark": [
+    118,
+    122
+   ],
+   "zone": "throat_top"
+  },
+  "ف": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     140,
+     152
+    ],
+    [
+     190,
+     132
+    ],
+    [
+     228,
+     136
+    ],
+    [
+     245,
+     140
+    ]
+   ],
+   "lips": "f",
+   "makhraj": "Ash-Shafatān · les lèvres",
+   "makhrajAr": "الشَّفَتَان",
+   "explain": "L'intérieur de la lèvre du bas touche le bord des incisives du haut.",
+   "mark": [
+    257,
+    124
+   ]
+  },
+  "ق": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     134,
+     110
+    ],
+    [
+     178,
+     116
+    ],
+    [
+     228,
+     134
+    ],
+    [
+     245,
+     140
+    ]
+   ],
+   "lips": "rest",
+   "makhraj": "Al-Lisān · la langue",
+   "makhrajAr": "اللِّسَان",
+   "explain": "Le fond de la langue touche le voile du palais (la partie molle, au fond de la bouche).",
+   "mark": [
+    136,
+    104
+   ]
+  },
+  "ك": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     144,
+     124
+    ],
+    [
+     172,
+     92
+    ],
+    [
+     226,
+     128
+    ],
+    [
+     245,
+     139
+    ]
+   ],
+   "lips": "rest",
+   "makhraj": "Al-Lisān · la langue",
+   "makhrajAr": "اللِّسَان",
+   "explain": "La langue touche le palais un peu plus en avant que pour le qâf.",
+   "mark": [
+    170,
+    88
+   ]
+  },
+  "ل": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     140,
+     150
+    ],
+    [
+     188,
+     124
+    ],
+    [
+     226,
+     102
+    ],
+    [
+     238,
+     96
+    ]
+   ],
+   "lips": "rest",
+   "makhraj": "Al-Lisān · la langue",
+   "makhrajAr": "اللِّسَان",
+   "explain": "L'avant des bords de la langue touche la gencive au-dessus des dents de devant.",
+   "mark": [
+    238,
+    95
+   ]
+  },
+  "م": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     140,
+     152
+    ],
+    [
+     190,
+     132
+    ],
+    [
+     228,
+     136
+    ],
+    [
+     245,
+     140
+    ]
+   ],
+   "lips": "closed",
+   "makhraj": "Ash-Shafatān · les lèvres",
+   "makhrajAr": "الشَّفَتَان",
+   "explain": "Les deux lèvres se ferment ; le son passe par le nez (ghunna).",
+   "mark": [
+    289,
+    126
+   ],
+   "nasal": true
+  },
+  "ن": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     140,
+     150
+    ],
+    [
+     188,
+     124
+    ],
+    [
+     228,
+     104
+    ],
+    [
+     241,
+     98
+    ]
+   ],
+   "lips": "rest",
+   "makhraj": "Al-Lisān · la langue",
+   "makhrajAr": "اللِّسَان",
+   "explain": "La pointe de la langue touche la gencive au-dessus des incisives, un peu en avant du lâm ; le son passe aussi par le nez (ghunna).",
+   "mark": [
+    241,
+    97
+   ],
+   "nasal": true
+  },
+  "ه": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     140,
+     152
+    ],
+    [
+     190,
+     132
+    ],
+    [
+     228,
+     136
+    ],
+    [
+     245,
+     140
+    ]
+   ],
+   "lips": "rest",
+   "makhraj": "Aqṣā al-ḥalq · le fond de la gorge",
+   "makhrajAr": "أَقْصَى الحَلْق",
+   "explain": "Le hâʾ sort du fond de la gorge, près de la poitrine : un souffle léger, sans frottement.",
+   "mark": [
+    112,
+    210
+   ],
+   "zone": "throat_deep"
+  },
+  "و": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     138,
+     128
+    ],
+    [
+     188,
+     122
+    ],
+    [
+     228,
+     136
+    ],
+    [
+     245,
+     140
+    ]
+   ],
+   "lips": "round",
+   "makhraj": "Ash-Shafatān · les lèvres",
+   "makhrajAr": "الشَّفَتَان",
+   "explain": "Les deux lèvres s'arrondissent sans se fermer.",
+   "mark": [
+    295,
+    124
+   ]
+  },
+  "ي": {
+   "tongue": [
+    [
+     130,
+     196
+    ],
+    [
+     142,
+     140
+    ],
+    [
+     198,
+     90
+    ],
+    [
+     232,
+     120
+    ],
+    [
+     245,
+     136
+    ]
+   ],
+   "lips": "rest",
+   "makhraj": "Al-Lisān · la langue",
+   "makhrajAr": "اللِّسَان",
+   "explain": "Le milieu de la langue se relève vers le palais dur, sans le toucher complètement.",
+   "mark": [
+    198,
+    86
+   ]
+  }
+ }
+}
