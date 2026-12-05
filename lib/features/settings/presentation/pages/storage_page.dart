@@ -334,7 +334,8 @@ class _Names {
   static const _top = {
     'mushaf': 'Pages du Mushaf',
     'audio': 'Récitations audio',
-    'timings3': 'Minutage des versets',
+    'timings4': 'Minutage des versets',
+    'timings3': 'Ancien minutage (inutile, peut être supprimé)',
     'texts': 'Textes et traductions du Coran',
     'hadith_v2': 'Recueils de hadiths',
     'recitation': 'IA de récitation (Mémorisation)',
@@ -357,6 +358,7 @@ class _Names {
     switch (parts.first) {
       case 'audio':
       case 'timings3':
+      case 'timings4':
         if (parts.length == 2) return reciters[name] ?? 'Récitateur $name';
         final n = int.tryParse(base);
         if (n != null && n >= 1 && n <= 114) {
@@ -393,7 +395,7 @@ class _Names {
     final top = path.split('/').first;
     return switch (top) {
       'mushaf' => Icons.menu_book_rounded,
-      'audio' || 'timings3' || 'tajwid_audio' => Icons.headphones_rounded,
+      'audio' || 'timings3' || 'timings4' || 'tajwid_audio' => Icons.headphones_rounded,
       'texts' || 'tafsir' => Icons.translate_rounded,
       'hadith_v2' || 'usul' || 'fiqh' || 'arabic' || 'adhkar' => Icons.library_books_outlined,
       'recitation' => Icons.mic_none_rounded,
