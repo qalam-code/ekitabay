@@ -8,6 +8,8 @@ import '../../../../core/share/share_builders.dart';
 import '../../../../core/share/share_content.dart';
 import '../../../../core/share/share_sheet.dart';
 import '../../../../core/resume/resume_service.dart';
+import '../../../../injection_container.dart';
+import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 
 const _brown = Color(0xFF7A4E12);
 const _paper = Color(0xFFFBF8F1);
@@ -34,6 +36,9 @@ class _AdhkarCategoryPageState extends State<AdhkarCategoryPage> {
   @override
   void dispose() {
     _controller.dispose();
+    // L'audio d'une invocation s'arrête en quittant le chapitre.
+    final audio = sl<MushafAudioProvider>();
+    if (audio.clipId?.startsWith('dhikr-') ?? false) audio.stop();
     super.dispose();
   }
 
@@ -88,6 +93,17 @@ class _AdhkarCategoryPageState extends State<AdhkarCategoryPage> {
             tooltip: p.isFavorite(c.id) ? 'Retirer des favoris' : 'Ajouter aux favoris',
             icon: Icon(p.isFavorite(c.id) ? Icons.star_rounded : Icons.star_border_rounded),
             onPressed: () => p.toggleFavorite(c.id),
+          ),
+          PopupMenuButton<String>(
+            tooltip: 'Affichage',
+            icon: const Icon(Icons.translate_rounded),
+            onSelected: (v) => v == 'tr'
+                ? p.setDisplay(translit: !p.showTranslit)
+                : p.setDisplay(french: !p.showFrench),
+            itemBuilder: (_) => [
+              CheckedPopupMenuItem(value: 'tr', checked: p.showTranslit, child: const Text('Phonétique', style: _latin)),
+              CheckedPopupMenuItem(value: 'fr', checked: p.showFrench, child: const Text('Traduction', style: _latin)),
+            ],
           ),
           IconButton(
             tooltip: 'Recommencer',
@@ -150,11 +166,39 @@ class _DhikrView extends StatelessWidget {
   final Dhikr dhikr;
   final String title;
 
+  String get _clipId => 'dhikr-${dhikr.number ?? dhikr.text.hashCode}';
+
+  Future<void> _listen(BuildContext context, MushafAudioProvider audio) async {
+    if (audio.clipId == _clipId && audio.isPlaying) {
+      await audio.stop();
+      return;
+    }
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final file = await context.read<AdhkarProvider>().repository.audioFile(dhikr);
+      await audio.playClip(id: _clipId, path: file.path, title: title, artist: 'Ḥiṣn al-Muslim');
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(
+          content: Text('Audio indisponible. Vérifiez votre connexion Internet.', style: _latin)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final p = context.watch<AdhkarProvider>();
+    final audio = context.watch<MushafAudioProvider>();
+    final playing = audio.clipId == _clipId && audio.isPlaying;
+    final showTr = p.showTranslit && dhikr.translit.isNotEmpty;
+    final showFr = p.showFrench && dhikr.french.isNotEmpty;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       children: [
+        if (dhikr.note.isNotEmpty && p.showFrench)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+            child: Text(dhikr.note,
+                style: _latin.copyWith(fontSize: 13.5, fontStyle: FontStyle.italic, color: _brown)),
+          ),
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
@@ -162,19 +206,47 @@ class _DhikrView extends StatelessWidget {
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: const Color(0xFFECE6D8)),
           ),
-          child: SelectableText(
-            dhikr.text,
-            textDirection: TextDirection.rtl,
-            textAlign: TextAlign.right,
-            style: const TextStyle(fontSize: 23, height: 1.95, color: Colors.black),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SelectableText(
+                dhikr.text,
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.right,
+                style: const TextStyle(fontSize: 23, height: 1.95, color: Colors.black),
+              ),
+              if (showTr) ...[
+                const Divider(height: 24, color: Color(0xFFECE6D8)),
+                SelectableText(dhikr.translit,
+                    style: _latin.copyWith(
+                        fontSize: 15.5, height: 1.5, fontStyle: FontStyle.italic, color: _brown)),
+              ],
+              if (showFr) ...[
+                SizedBox(height: showTr ? 12 : 0),
+                if (!showTr) const Divider(height: 24, color: Color(0xFFECE6D8)),
+                SelectableText(dhikr.french, style: _latin.copyWith(fontSize: 15.5, height: 1.5, color: _ink)),
+              ],
+              if ((showTr || showFr) && dhikr.source.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text('Source : ${dhikr.source}', style: _latin.copyWith(fontSize: 11.5, color: _muted)),
+              ],
+            ],
           ),
         ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
+        Wrap(
+          alignment: WrapAlignment.end,
           children: [
+            if (dhikr.audio != null)
+              TextButton.icon(
+                onPressed: () => _listen(context, audio),
+                icon: Icon(playing ? Icons.stop_rounded : Icons.volume_up_rounded, size: 18),
+                label: Text(playing ? 'Arrêter' : 'Écouter', style: _latin),
+              ),
             TextButton.icon(
               onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: withSignature('${dhikr.text}\n\n— Hisn al-Muslim, $title')));
+                final fr = dhikr.french.isNotEmpty ? '\n\n${dhikr.french}' : '';
+                await Clipboard.setData(
+                    ClipboardData(text: withSignature('${dhikr.text}$fr\n\n— Ḥiṣn al-Muslim, $title')));
                 if (!context.mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Invocation copiée', style: _latin)));
@@ -183,12 +255,19 @@ class _DhikrView extends StatelessWidget {
               label: const Text('Copier', style: _latin),
             ),
             TextButton.icon(
-              onPressed: () => showShareSheet(context, dhikrShareContent(dhikr.text, title)),
+              onPressed: () => showShareSheet(
+                  context, dhikrShareContent(dhikr.text, title, translation: dhikr.french)),
               icon: const Icon(Icons.share_rounded, size: 18),
               label: const Text('Partager', style: _latin),
             ),
           ],
         ),
+        if (dhikr.french.isNotEmpty || dhikr.translit.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+            child: Text(AdhkarRepository.frenchCredit,
+                style: _latin.copyWith(fontSize: 10.5, color: _muted)),
+          ),
       ],
     );
   }

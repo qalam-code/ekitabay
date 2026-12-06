@@ -34,8 +34,25 @@ class AdhkarProvider extends ChangeNotifier {
   List<AdhkarCategory> get favorites =>
       [for (final id in _favorites) if (byId(id) != null) byId(id)!];
 
+  // Affichage sous le texte arabe (réglable depuis un chapitre).
+  bool _showTranslit = true;
+  bool _showFrench = true;
+  bool get showTranslit => _showTranslit;
+  bool get showFrench => _showFrench;
+
+  Future<void> setDisplay({bool? translit, bool? french}) async {
+    if (translit != null) _showTranslit = translit;
+    if (french != null) _showFrench = french;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('adhkar_show_translit_v1', _showTranslit);
+    await prefs.setBool('adhkar_show_french_v1', _showFrench);
+  }
+
   Future<void> restore() async {
     final prefs = await SharedPreferences.getInstance();
+    _showTranslit = prefs.getBool('adhkar_show_translit_v1') ?? true;
+    _showFrench = prefs.getBool('adhkar_show_french_v1') ?? true;
     _favorites.addAll((prefs.getStringList(_favKey) ?? const []).map(int.parse));
   }
 

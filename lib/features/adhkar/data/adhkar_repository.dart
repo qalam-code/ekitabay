@@ -6,23 +6,64 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../../core/network/http_client.dart';
 
-/// Un dhikr : texte arabe et nombre de répétitions.
+/// Un dhikr : texte arabe et nombre de répétitions, avec (quand elles
+/// existent) la phonétique, la traduction française et la source.
 class Dhikr {
-  const Dhikr({required this.id, required this.text, required this.count});
+  const Dhikr({
+    required this.id,
+    required this.text,
+    required this.count,
+    this.number,
+    this.audio,
+    this.translit = '',
+    this.french = '',
+    this.note = '',
+    this.source = '',
+  });
   final int id;
   final String text;
   final int count;
+
+  /// Numéro de l'invocation dans le livre (1 à 267).
+  final int? number;
+
+  /// Chemin du fichier audio arabe dans le dépôt Adhkar-json (« /audio/75.mp3 »).
+  final String? audio;
+
+  final String translit;
+  final String french;
+
+  /// Consigne du livre (« Réciter cent fois le matin : »…).
+  final String note;
+  final String source;
+
+  Dhikr withFrench(Map<String, dynamic>? f) => f == null
+      ? this
+      : Dhikr(
+          id: id,
+          text: text,
+          count: count,
+          number: number,
+          audio: audio,
+          translit: (f['t'] ?? '') as String,
+          french: (f['f'] ?? '') as String,
+          note: (f['n'] ?? '') as String,
+          source: (f['r'] ?? '') as String,
+        );
 }
 
 /// Un chapitre du Hisn al-Muslim (ex. « Matin et soir »).
 class AdhkarCategory {
-  const AdhkarCategory({required this.id, required this.arabicTitle, required this.items});
+  const AdhkarCategory({required this.id, required this.arabicTitle, required this.items, this.bookTitle});
   final int id;
   final String arabicTitle;
   final List<Dhikr> items;
 
-  /// Titre français pour les chapitres les plus utilisés (sinon null).
-  String? get frenchTitle => adhkarFrenchTitles[id];
+  /// Titre du chapitre dans la traduction française du livre.
+  final String? bookTitle;
+
+  /// Titre français : titre court pour les chapitres courants, sinon celui du livre.
+  String? get frenchTitle => adhkarFrenchTitles[id] ?? bookTitle;
   String get title => frenchTitle ?? arabicTitle;
 }
 
@@ -84,7 +125,14 @@ class AdhkarRepository {
   final http.Client _client;
   List<AdhkarCategory>? _memory;
 
-  static const _url = 'https://cdn.jsdelivr.net/gh/rn0x/Adhkar-json@main/adhkar.json';
+  static const _base = 'https://cdn.jsdelivr.net/gh/rn0x/Adhkar-json@main';
+  static const _url = '$_base/adhkar.json';
+
+  /// Traduction française et phonétique (édition Osoul, IslamHouse.com),
+  /// extraites telles quelles du livre : content/adhkar du dépôt de l'appli.
+  static const _frUrl = 'https://raw.githubusercontent.com/qalam-code/ekitabay/main/content/adhkar/fr-hisn.json';
+  static const frenchCredit = 'Traduction et phonétique : La citadelle du musulman, '
+      'édition française Osoul (2025), diffusée gratuitement par IslamHouse.com.';
 
   Future<File> _file() async {
     final support = await getApplicationSupportDirectory();
@@ -106,22 +154,80 @@ class AdhkarRepository {
       await file.parent.create(recursive: true);
       await file.writeAsString(body);
     }
-    final list = [
-      for (final c in json.decode(body) as List)
-        AdhkarCategory(
-          id: (c['id'] as num).toInt(),
-          arabicTitle: ((c['category'] ?? '') as String).trim(),
-          items: [
-            for (final d in (c['array'] as List? ?? const []))
-              Dhikr(
-                id: (d['id'] as num).toInt(),
-                text: ((d['text'] ?? '') as String).trim(),
-                count: ((d['count'] as num?) ?? 1).toInt().clamp(1, 1000),
-              ),
-          ],
-        ),
-    ];
+    final fr = await _french();
+    final frItems = (fr?['d'] as Map<String, dynamic>?) ?? const {};
+    final frChapters = (fr?['chapters'] as List?)?.cast<String>() ?? const <String>[];
+    final list = <AdhkarCategory>[];
+    for (final c in json.decode(body) as List) {
+      final items = <Dhikr>[
+        for (final d in (c['array'] as List? ?? const []))
+          Dhikr(
+            id: (d['id'] as num).toInt(),
+            text: ((d['text'] ?? '') as String).trim(),
+            count: ((d['count'] as num?) ?? 1).toInt().clamp(1, 1000),
+            number: int.tryParse('${d['filename'] ?? ''}'),
+            audio: d['audio'] as String?,
+          ).let((x) => x.withFrench(frItems['${x.number}'] as Map<String, dynamic>?)),
+      ];
+      String? bookTitle;
+      for (final d in items) {
+        final ch = (frItems['${d.number}'] as Map<String, dynamic>?)?['c'];
+        if (ch is num && ch < frChapters.length) {
+          bookTitle = frChapters[ch.toInt()];
+          break;
+        }
+      }
+      list.add(AdhkarCategory(
+        id: (c['id'] as num).toInt(),
+        arabicTitle: ((c['category'] ?? '') as String).trim(),
+        items: items,
+        bookTitle: bookTitle,
+      ));
+    }
     _memory = list;
     return list;
   }
+
+  Future<File> _frFile() async {
+    final support = await getApplicationSupportDirectory();
+    return File('${support.path}/adhkar/fr-hisn.json');
+  }
+
+  /// Traduction française : téléchargée avec les invocations, sans bloquer
+  /// l'arabe si elle n'est pas disponible (hors ligne…).
+  Future<Map<String, dynamic>?> _french() async {
+    try {
+      final file = await _frFile();
+      if (await file.exists()) return json.decode(await file.readAsString()) as Map<String, dynamic>;
+      final res = await _client.get(Uri.parse(_frUrl)).timeout(const Duration(seconds: 30));
+      if (res.statusCode != 200) return null;
+      final body = utf8.decode(res.bodyBytes);
+      final data = json.decode(body) as Map<String, dynamic>;
+      await file.parent.create(recursive: true);
+      await file.writeAsString(body);
+      return data;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// Audio arabe d'une invocation : téléchargé à la première écoute, puis gardé
+  /// (<support>/adhkar/audio/75.mp3).
+  Future<File> audioFile(Dhikr d) async {
+    final path = d.audio;
+    if (path == null || path.isEmpty) throw const AdhkarException('Pas d\'audio pour cette invocation.');
+    final support = await getApplicationSupportDirectory();
+    final file = File('${support.path}/adhkar/audio/${path.split('/').last}');
+    if (await file.exists() && await file.length() > 0) return file;
+    final res = await _client.get(Uri.parse('$_base${path.startsWith('/') ? '' : '/'}$path'))
+        .timeout(const Duration(seconds: 60));
+    if (res.statusCode != 200) throw AdhkarException('Le serveur a répondu ${res.statusCode}.');
+    await file.parent.create(recursive: true);
+    await file.writeAsBytes(res.bodyBytes);
+    return file;
+  }
+}
+
+extension _Let<T> on T {
+  R let<R>(R Function(T) f) => f(this);
 }

@@ -34,11 +34,13 @@ ShareContent hadithShareContent(HadithCollection c, Hadith h, {String label = 'H
     );
 
 /// Contenu de partage d'une invocation de Ḥiṣn al-Muslim.
-ShareContent dhikrShareContent(String text, String chapter, {String label = 'Invocation'}) => ShareContent(
+ShareContent dhikrShareContent(String text, String chapter,
+        {String label = 'Invocation', String translation = ''}) =>
+    ShareContent(
       kind: ShareKind.dhikr,
       label: label,
       arabic: text.trim(),
-      translation: '',
+      translation: translation.trim(),
       refShort: 'Ḥiṣn al-Muslim',
       refLong: 'Ḥiṣn al-Muslim, $chapter',
     );
