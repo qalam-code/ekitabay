@@ -1,5 +1,6 @@
 package com.example.ekitabay
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
@@ -80,6 +81,8 @@ class MainActivity : AudioServiceActivity() {
                         val id = call.argument<Int>("id") ?: 0
                         val intent = Intent(this, com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver::class.java)
                         // Avec ou sans FLAG_IMMUTABLE : la recherche doit reprendre les drapeaux du plugin.
+                        // Simple recherche (FLAG_NO_CREATE) : rien n'est créé.
+                        @SuppressLint("UnspecifiedImmutableFlag")
                         val plain = PendingIntent.getBroadcast(this, id, intent, PendingIntent.FLAG_NO_CREATE)
                         val immutable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
                             PendingIntent.getBroadcast(this, id, intent, PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
