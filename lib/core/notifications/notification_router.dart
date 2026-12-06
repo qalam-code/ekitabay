@@ -151,6 +151,16 @@ class _NotificationRouterState extends State<NotificationRouter> {
       }
     } catch (e) {
       debugPrint('Notification : $e');
+      // Contenu jamais téléchargé et pas de connexion : on le dit.
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          duration: Duration(seconds: 6),
+          content: Text(
+              'Ce contenu n\'est pas encore sur le téléphone : connectez-vous à Internet '
+              'puis touchez de nouveau la notification ou ouvrez le module.',
+              style: TextStyle(fontFamily: 'Roboto')),
+        ));
+      }
     }
   }
 
