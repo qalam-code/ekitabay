@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 import '../../../core/network/http_client.dart';
+import '../../../core/text/honorifics.dart';
 
 /// Langue d'un texte du module Usul.
 enum UsulLang { ar, fr }
@@ -534,7 +535,7 @@ String _encode(List<UsulSection> sections) => json.encode([
 List<UsulSection> _decode(String body) => [
       for (final s in json.decode(body) as List)
         UsulSection(
-          title: (s as Map)['t'] as String,
-          paragraphs: (s['p'] as List).cast<String>(),
+          title: fixHonorifics((s as Map)['t'] as String),
+          paragraphs: [for (final p in s['p'] as List) fixHonorifics(p as String)],
         ),
     ];

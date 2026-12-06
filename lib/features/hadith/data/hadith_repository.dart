@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 import '../../../core/network/http_client.dart';
+import '../../../core/text/honorifics.dart';
 
 /// Un hadith : numéro, texte arabe, traduction et jugements (grades).
 class Hadith {
@@ -295,13 +296,13 @@ class _Edition {
 /// Certains recueils contiennent des balises HTML (« <br/> »…) : retours à la
 /// ligne pour <br>, le reste est retiré (texte, notifications, images partagées).
 String _clean(String t) {
-  if (!t.contains('<')) return t;
-  return t
+  if (!t.contains('<')) return fixHonorifics(t);
+  return fixHonorifics(t
       .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
       .replaceAll(RegExp(r'<[^>]+>'), '')
       .replaceAll(RegExp(r'[ \t]+\n'), '\n')
       .replaceAll(RegExp(r'\n{3,}'), '\n\n')
-      .trim();
+      .trim());
 }
 
 String _compact(String body) {

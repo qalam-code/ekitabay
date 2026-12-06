@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 import '../../../core/network/http_client.dart';
+import '../../../core/text/honorifics.dart';
 
 /// Un dhikr : texte arabe et nombre de répétitions, avec (quand elles
 /// existent) la phonétique, la traduction française et la source.
@@ -46,9 +47,9 @@ class Dhikr {
           number: number,
           audio: audio,
           translit: (f['t'] ?? '') as String,
-          french: (f['f'] ?? '') as String,
-          note: (f['n'] ?? '') as String,
-          source: (f['r'] ?? '') as String,
+          french: fixHonorifics((f['f'] ?? '') as String),
+          note: fixHonorifics((f['n'] ?? '') as String),
+          source: fixHonorifics((f['r'] ?? '') as String),
         );
 }
 
