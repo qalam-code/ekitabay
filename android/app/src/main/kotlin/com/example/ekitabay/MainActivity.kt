@@ -1,5 +1,6 @@
 package com.example.ekitabay
 
+import android.app.PendingIntent
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
@@ -73,6 +74,18 @@ class MainActivity : AudioServiceActivity() {
                         }.start()
                     }
                     // Rappels appli fermée : l'économie de batterie limite-t-elle l'appli ?
+                    // Le rappel n° id est-il encore confié au système ? Un « arrêt forcé »
+                    // (balayage dans les applis récentes sur certains téléphones) les efface tous.
+                    "alarmAlive" -> {
+                        val id = call.argument<Int>("id") ?: 0
+                        val intent = Intent(this, com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver::class.java)
+                        // Avec ou sans FLAG_IMMUTABLE : la recherche doit reprendre les drapeaux du plugin.
+                        val plain = PendingIntent.getBroadcast(this, id, intent, PendingIntent.FLAG_NO_CREATE)
+                        val immutable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
+                            PendingIntent.getBroadcast(this, id, intent, PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
+                        else null
+                        result.success(plain != null || immutable != null)
+                    }
                     "batteryRestricted" -> {
                         var restricted = false
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {

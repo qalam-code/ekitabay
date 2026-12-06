@@ -248,8 +248,8 @@ class HadithRepository {
         Hadith(
           number: h.number,
           section: h.section,
-          arabic: h.text,
-          translation: tr.byNumber[h.number]?.text ?? '',
+          arabic: _clean(h.text),
+          translation: _clean(tr.byNumber[h.number]?.text ?? ''),
           grades: h.grades.isNotEmpty ? h.grades : (tr.byNumber[h.number]?.grades ?? const []),
         ),
     ];
@@ -292,6 +292,18 @@ class _Edition {
 }
 
 /// Réduit le JSON de la source : {s: {n: titre}, h: [[num, livre, texte, [jugements]]]}.
+/// Certains recueils contiennent des balises HTML (« <br/> »…) : retours à la
+/// ligne pour <br>, le reste est retiré (texte, notifications, images partagées).
+String _clean(String t) {
+  if (!t.contains('<')) return t;
+  return t
+      .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
+      .replaceAll(RegExp(r'<[^>]+>'), '')
+      .replaceAll(RegExp(r'[ \t]+\n'), '\n')
+      .replaceAll(RegExp(r'\n{3,}'), '\n\n')
+      .trim();
+}
+
 String _compact(String body) {
   final data = json.decode(body) as Map<String, dynamic>;
   final meta = (data['metadata'] ?? const {}) as Map<String, dynamic>;

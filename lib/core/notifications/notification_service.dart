@@ -157,6 +157,26 @@ class NotificationService {
 
   bool _exact = false;
 
+  /// Vrai quand le téléphone a effacé les rappels programmés pendant que
+  /// l'application était fermée (arrêt forcé par le système ou le fabricant).
+  final ValueNotifier<bool> remindersWiped = ValueNotifier(false);
+
+  /// Les rappels encore attendus ont-ils disparu du système ? On en vérifie
+  /// quelques-uns : après un arrêt forcé, Android les efface tous d'un coup.
+  Future<bool> _alarmsWiped() async {
+    if (defaultTargetPlatform != TargetPlatform.android) return false;
+    try {
+      final pending = await _plugin.pendingNotificationRequests();
+      if (pending.isEmpty) return false;
+      for (final p in pending.take(3)) {
+        if (await _system.invokeMethod<bool>('alarmAlive', {'id': p.id}) != false) return false;
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Demande l'autorisation d'afficher des notifications (Android 13+, iOS).
   Future<bool> requestPermission() async {
     if (!_ready) return false;
@@ -196,6 +216,7 @@ class NotificationService {
     }
     _busy = true;
     try {
+      if (await _alarmsWiped()) remindersWiped.value = true;
       await _plugin.cancelAll();
       _exact = await exactAllowed();
       final now = tz.TZDateTime.now(tz.local);

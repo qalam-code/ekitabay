@@ -37,6 +37,7 @@ class _NotificationRouterState extends State<NotificationRouter> {
   void initState() {
     super.initState();
     _service.pendingPayload.addListener(_open);
+    _service.remindersWiped.addListener(_warnWiped);
     // Libellé des versets dans les wirds (« Al-Baqara 2:255 »).
     Wird.describeSerial = (serial) {
       final r = sl<MushafRepository>().refOf(serial);
@@ -91,9 +92,36 @@ class _NotificationRouterState extends State<NotificationRouter> {
     if (ok == true) await _service.allowBackground();
   }
 
+  /// Le téléphone a effacé les rappels pendant que l'appli était fermée :
+  /// ils viennent d'être reprogrammés, mais cela recommencera sans réglage.
+  Future<void> _warnWiped() async {
+    if (!_service.remindersWiped.value || !mounted) return;
+    _service.remindersWiped.value = false;
+    final open = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Rappels effacés par le téléphone'),
+        content: const Text(
+            'Quand eKitabay a été fermée, votre téléphone a supprimé les rappels programmés : '
+            'c\'est pour cela qu\'ils ne sont pas arrivés. Ils viennent d\'être reprogrammés.\n\n'
+            'Pour que cela ne se reproduise pas, autorisez le démarrage automatique, retirez la '
+            'limite de batterie, et ne fermez pas eKitabay en la balayant des applications récentes '
+            '(sur Tecno, Infinix, itel : verrouillez-la avec le cadenas).'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Plus tard')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Régler')),
+        ],
+      ),
+    );
+    if (open == true && mounted) {
+      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RemindersSettingsPage()));
+    }
+  }
+
   @override
   void dispose() {
     _service.pendingPayload.removeListener(_open);
+    _service.remindersWiped.removeListener(_warnWiped);
     super.dispose();
   }
 
