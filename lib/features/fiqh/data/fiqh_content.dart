@@ -252,6 +252,19 @@ final fiqhBooks = <(String, UsulText)>[
     ),
   ),
   (
+    'shahada',
+    UsulText(
+      id: 'fiqh-conditions-islam',
+      title: 'Les conditions de l\'Islam et les actes qui l\'annulent',
+      arabicTitle: 'نَوَاقِضُ الإِسْلَامِ',
+      author: 'ʿAbd al-ʿAzīz ibn Bāz (m. 1420 H)',
+      note: 'Les conditions de l\'attestation de foi, puis les dix annulatifs de l\'Islam '
+          'de l\'imam Muḥammad ibn ʿAbd al-Wahhāb (Nawāqiḍ al-Islām).',
+      arabic: null,
+      french: _ih('https://islamhouse.com/read/fr/1437'),
+    ),
+  ),
+  (
     'tahara',
     UsulText(
       id: 'fiqh-ablutions',
@@ -287,6 +300,7 @@ final fiqhBooks = <(String, UsulText)>[
       french: _ih('https://islamhouse.com/read/fr/452564'),
     ),
   ),
+  ('salat', shurutSalat),
   (
     'zakat',
     UsulText(

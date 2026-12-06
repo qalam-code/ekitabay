@@ -86,6 +86,26 @@ const _openitiCredit = 'Texte arabe : projet OpenITI (licence CC BY-NC-SA 4.0).'
 const _islamhouseCredit = 'Traduction française : IslamHouse.com, bureau de prêche de Rabwah '
     '(Riyad). Diffusion gratuite autorisée sans modification du texte.';
 
+/// Les conditions de la prière : aussi dans la bibliothèque du module Fiqh.
+const shurutSalat = UsulText(
+  id: 'shurut',
+  title: 'Les conditions de la prière, ses piliers et ses obligations',
+  arabicTitle: 'شروط الصلاة وأركانها وواجباتها',
+  author: 'Muḥammad ibn ʿAbd al-Wahhāb (m. 1206 H)',
+  note: 'Les neuf conditions, les quatorze piliers et les huit obligations de la prière.',
+  arabic: UsulSource(
+    url: '${_openiti}1225AH/master/data/1206IbnCabdWahhab/1206IbnCabdWahhab.ShurutSalat/'
+        '1206IbnCabdWahhab.ShurutSalat.Shamela0011266-ara1',
+    credit: _openitiCredit,
+    format: UsulFormat.openiti,
+  ),
+  french: UsulSource(
+    url: 'https://d1.islamhouse.com/data/fr/ih_books/single/fr-les-conditions-de-la-priere.docx',
+    credit: '$_islamhouseCredit Édition revue par Saʿīd ibn ʿAlī ibn Wahf al-Qaḥṭānī.',
+    format: UsulFormat.docx,
+  ),
+);
+
 /// Les textes, dans l'ordre d'étude.
 const usulTexts = <UsulText>[
   UsulText(
@@ -141,6 +161,7 @@ const usulTexts = <UsulText>[
       format: UsulFormat.islamhouse,
     ),
   ),
+  shurutSalat,
   UsulText(
     id: 'tawhid',
     title: 'Le livre du monothéisme',
