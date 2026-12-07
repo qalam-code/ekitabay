@@ -31,8 +31,21 @@ class ArabicSpeaker {
   Future<bool> speak(String text) async {
     if (!await _init()) return false;
     await _tts.stop();
-    await _tts.speak(text);
+    await _tts.speak(pausal(text));
     return true;
+  }
+
+  /// Arrêt (waqf) : on s'arrête sur une consonne muette. Sans voyelle écrite
+  /// sur la dernière lettre, la synthèse vocale ajoute une voyelle finale au
+  /// hasard (« bâʾi », « jîma »…) : on y met un sukûn.
+  static String pausal(String text) {
+    final t = text.trimRight();
+    if (t.isEmpty) return text;
+    final last = t.codeUnitAt(t.length - 1);
+    // Lettre arabe nue (ء à ي), ou lettre avec shadda seule.
+    final bareLetter = last >= 0x0621 && last <= 0x064A;
+    if (bareLetter || last == 0x0651) return '$t\u0652';
+    return t;
   }
 
   Future<void> stop() => _tts.stop();
