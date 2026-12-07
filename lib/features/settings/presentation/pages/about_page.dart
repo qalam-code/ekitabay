@@ -25,16 +25,6 @@ const _advantages = [
   'Versets en image ou vidéo pour vos statuts',
 ];
 
-/// Version courte des avantages pour l'image : peu de mots, gros caractères.
-const _advantagesShort = [
-  'Gratuit, sans publicité',
-  'Fonctionne hors ligne',
-  'Coran, récitateurs, mémorisation',
-  'Hadiths, fiqh, Uṣūl, arabe',
-  'Rappels quotidiens et wird',
-  'Versets en image et vidéo',
-];
-
 /// Nouveautés en version courte pour l'image.
 const _newsShort = [
   'Page « À propos » à partager',
@@ -180,18 +170,20 @@ class _PresentationCard extends StatelessWidget {
     TextStyle t(double size, {Color color = Colors.white, FontWeight w = FontWeight.w400, double h = 1.3}) =>
         _latin.copyWith(fontSize: size, color: color, fontWeight: w, height: h);
 
-    Widget line(String text, {required bool check, Color color = Colors.white}) => Padding(
-          padding: const EdgeInsets.only(bottom: 9),
+    Widget line(String text, {required bool check, Color color = Colors.white, double size = 15}) => Padding(
+          padding: EdgeInsets.only(bottom: size < 15 ? 7 : 9),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: 1),
                 child: Icon(check ? Icons.check_circle_rounded : Icons.auto_awesome_rounded,
-                    size: 18, color: _gold),
+                    size: size + 3, color: _gold),
               ),
               const SizedBox(width: 9),
-              Expanded(child: Text(text, style: t(15, color: color, w: FontWeight.w600, h: 1.25))),
+              Expanded(
+                  child: Text(text,
+                      style: t(size, color: color, w: size < 15 ? FontWeight.w500 : FontWeight.w600, h: size < 15 ? 1.2 : 1.25))),
             ],
           ),
         );
@@ -201,7 +193,7 @@ class _PresentationCard extends StatelessWidget {
       child: Container(
         width: width,
         height: height,
-        padding: const EdgeInsets.fromLTRB(22, 26, 22, 18),
+        padding: const EdgeInsets.fromLTRB(22, 22, 22, 16),
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -238,11 +230,11 @@ class _PresentationCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 18),
             Text('Pourquoi eKitabay ?', style: t(20, w: FontWeight.w800)),
-            const SizedBox(height: 12),
-            for (final a in _advantagesShort) line(a, check: true),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
+            for (final a in _advantages) line(a, check: true, size: 13),
+            const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
               decoration: BoxDecoration(
