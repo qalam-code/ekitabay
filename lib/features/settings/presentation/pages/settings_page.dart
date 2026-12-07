@@ -13,6 +13,7 @@ import '../../../tafsir/presentation/pages/tafsir_settings_page.dart';
 import '../../../tafsir/presentation/tafsir_provider.dart';
 import '../../../translation/data/translation_repository.dart';
 import '../../../wird/presentation/pages/wird_pages.dart';
+import 'about_page.dart';
 import 'storage_page.dart';
 import '../../../translation/presentation/pages/translation_settings_page.dart';
 import '../../../translation/presentation/providers/translation_provider.dart';
@@ -250,6 +251,17 @@ class SettingsPage extends StatelessWidget {
           ]),
           ],
 
+          _section('Application'),
+          _card([
+            ListTile(
+              leading: const Icon(Icons.info_outline_rounded),
+              title: const Text('À propos d\'eKitabay', style: _latin),
+              subtitle: const Text('Présentation, nouveautés, partager l\'application', style: _latin),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AboutPage())),
+            ),
+          ]),
+
           _section('Stockage'),
           _card([
             ListTile(
@@ -270,7 +282,7 @@ class SettingsPage extends StatelessWidget {
                   ? 'Coran : Mushaf de Médine 1441 H (complexe du roi Fahd), récitations mp3quran.net, '
                       'texte et traductions alquran.cloud, tafsirs tafsir_api.\n'
                       'Hadith : hadith-api (fawazahmed0).\n'
-                      'Invocations : Hisn al-Muslim de Sa\'îd al-Qahtânî (Adhkar-json).\n'
+                      'Invocations : Hisn al-Muslim de Sa\'îd al-Qahtânî (Adhkar-json) ; traduction et phonétique : édition française Osoul, IslamHouse.com.\n'
                       'Usul : textes arabes du projet OpenITI (CC BY-NC-SA 4.0), traductions françaises d\'IslamHouse.com.\n'
                       'Fiqh : leçons eKitabay résumées d\'Ibn Bāz, al-ʿUthaymīn et al-Fawzān ; livres d\'IslamHouse.com.\n'
                       'Arabe : leçons eKitabay ; Ājurrūmiyya d\'après OpenITI, traduction eKitabay.'
