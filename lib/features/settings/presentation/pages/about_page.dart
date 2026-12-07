@@ -25,6 +25,23 @@ const _advantages = [
   'Versets en image ou vidéo pour vos statuts',
 ];
 
+/// Version courte des avantages pour l'image : peu de mots, gros caractères.
+const _advantagesShort = [
+  'Gratuit, sans publicité',
+  'Fonctionne hors ligne',
+  'Coran, récitateurs, mémorisation',
+  'Hadiths, fiqh, Uṣūl, arabe',
+  'Rappels quotidiens et wird',
+  'Versets en image et vidéo',
+];
+
+/// Nouveautés en version courte pour l'image.
+const _newsShort = [
+  'Invocations : traduction et audio',
+  'Nouveaux livres sur la prière',
+  'Partage plus net, rappels fiables',
+];
+
 /// Nouveautés de la version [kAppVersion].
 const _news = [
   'Invocations : traduction française, phonétique et audio',
@@ -163,18 +180,18 @@ class _PresentationCard extends StatelessWidget {
     TextStyle t(double size, {Color color = Colors.white, FontWeight w = FontWeight.w400, double h = 1.3}) =>
         _latin.copyWith(fontSize: size, color: color, fontWeight: w, height: h);
 
-    Widget line(String text, {required bool check}) => Padding(
-          padding: const EdgeInsets.only(bottom: 6),
+    Widget line(String text, {required bool check, Color color = Colors.white}) => Padding(
+          padding: const EdgeInsets.only(bottom: 9),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: 1),
                 child: Icon(check ? Icons.check_circle_rounded : Icons.auto_awesome_rounded,
-                    size: 13, color: _gold),
+                    size: 18, color: _gold),
               ),
-              const SizedBox(width: 7),
-              Expanded(child: Text(text, style: t(11.2))),
+              const SizedBox(width: 9),
+              Expanded(child: Text(text, style: t(15, color: color, w: FontWeight.w600, h: 1.25))),
             ],
           ),
         );
@@ -184,7 +201,7 @@ class _PresentationCard extends StatelessWidget {
       child: Container(
         width: width,
         height: height,
-        padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
+        padding: const EdgeInsets.fromLTRB(22, 26, 22, 18),
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -199,15 +216,15 @@ class _PresentationCard extends StatelessWidget {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12),
-                  child: Image.asset('assets/branding/ekitabay_logo_1024.png', width: 52, height: 52),
+                  child: Image.asset('assets/branding/ekitabay_logo_1024.png', width: 58, height: 58),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('eKitabay', style: t(26, w: FontWeight.w800, h: 1.1)),
-                      Text(kAppTagline, style: t(11.5, color: _gold, w: FontWeight.w600)),
+                      Text('eKitabay', style: t(30, w: FontWeight.w800, h: 1.1)),
+                      Text(kAppTagline, style: t(13, color: _gold, w: FontWeight.w700)),
                     ],
                   ),
                 ),
@@ -217,47 +234,47 @@ class _PresentationCard extends StatelessWidget {
                     border: Border.all(color: _gold),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: Text('v$kAppVersion', style: t(10, color: _gold, w: FontWeight.w700)),
+                  child: Text('v$kAppVersion', style: t(12, color: _gold, w: FontWeight.w800)),
                 ),
               ],
             ),
-            const SizedBox(height: 22),
-            Text('Pourquoi eKitabay ?', style: t(15, w: FontWeight.w700)),
-            const SizedBox(height: 10),
-            for (final a in _advantages) line(a, check: true),
-            const SizedBox(height: 14),
+            const SizedBox(height: 24),
+            Text('Pourquoi eKitabay ?', style: t(20, w: FontWeight.w800)),
+            const SizedBox(height: 12),
+            for (final a in _advantagesShort) line(a, check: true),
+            const SizedBox(height: 12),
             Container(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
+                color: Colors.black.withValues(alpha: 0.22),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+                border: Border.all(color: _gold.withValues(alpha: 0.6)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('Nouveautés de la version $kAppVersion', style: t(12.5, w: FontWeight.w700, color: _gold)),
-                  const SizedBox(height: 8),
-                  for (final n in _news) line(n, check: false),
+                  Text('Nouveau dans la $kAppVersion', style: t(16, w: FontWeight.w800, color: _gold)),
+                  const SizedBox(height: 10),
+                  for (final n in _newsShort) line(n, check: false),
                 ],
               ),
             ),
             const Spacer(),
             Container(
-              padding: const EdgeInsets.symmetric(vertical: 11),
+              padding: const EdgeInsets.symmetric(vertical: 13),
               decoration: BoxDecoration(color: _gold, borderRadius: BorderRadius.circular(14)),
               child: Column(
                 children: [
-                  Text('Téléchargez gratuitement (Android)',
-                      style: t(13, color: _greenDark, w: FontWeight.w800)),
-                  const SizedBox(height: 2),
-                  Text(kAppLinkLabel, style: t(11, color: _greenDark, w: FontWeight.w600)),
+                  Text('Téléchargez gratuitement',
+                      style: t(18, color: _greenDark, w: FontWeight.w900)),
+                  const SizedBox(height: 3),
+                  Text('Android · lien ci-dessous', style: t(13, color: _greenDark, w: FontWeight.w700)),
                 ],
               ),
             ),
             const SizedBox(height: 10),
-            Text('Celui qui guide vers un bien a la même récompense que celui qui le fait.',
-                textAlign: TextAlign.center, style: t(9.5, color: Colors.white70, h: 1.35)),
+            Text('Partagez : guider vers un bien,\nc\'est en avoir la récompense.',
+                textAlign: TextAlign.center, style: t(12.5, color: Colors.white, w: FontWeight.w500, h: 1.35)),
           ],
         ),
       ),
