@@ -37,17 +37,17 @@ const _advantagesShort = [
 
 /// Nouveautés en version courte pour l'image.
 const _newsShort = [
+  'Page « À propos » à partager',
+  'Lettres arabes mieux prononcées',
   'Invocations : traduction et audio',
-  'Nouveaux livres sur la prière',
-  'Partage plus net, rappels fiables',
 ];
 
 /// Nouveautés de la version [kAppVersion].
 const _news = [
-  'Invocations : traduction française, phonétique et audio',
-  'Nouveaux livres : Les conditions de la prière, Les conditions de l\'Islam',
-  'Images et vidéos de partage plus nettes',
-  'Rappels plus fiables',
+  'Page « À propos » : présentez eKitabay en image ou en message',
+  'Module arabe : prononciation des lettres corrigée (plus de voyelle ajoutée à la fin)',
+  'Invocations : traduction française, phonétique, source et audio arabe',
+  'Livres : formules d\'honneur (ﷺ) mieux affichées',
 ];
 
 String get _message => [
