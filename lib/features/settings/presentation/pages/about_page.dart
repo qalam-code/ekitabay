@@ -27,17 +27,17 @@ const _advantages = [
 
 /// Nouveautés en version courte pour l'image.
 const _newsShort = [
-  'Page « À propos » à partager',
+  'Traduction prête dès l\'installation',
   'Lettres arabes mieux prononcées',
   'Invocations : traduction et audio',
 ];
 
 /// Nouveautés de la version [kAppVersion].
 const _news = [
+  'Traduction française téléchargée avec le Mushaf : lecture avec traduction prête hors ligne',
   'Page « À propos » : présentez eKitabay en image ou en message',
-  'Module arabe : prononciation des lettres corrigée (plus de voyelle ajoutée à la fin)',
+  'Module arabe : prononciation des lettres corrigée',
   'Invocations : traduction française, phonétique, source et audio arabe',
-  'Livres : formules d\'honneur (ﷺ) mieux affichées',
 ];
 
 String get _message => [
