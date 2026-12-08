@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/share/share_content.dart';
+import '../../../../core/theme/fonts.dart';
 
 const _green = Color(0xFF006437);
 const _greenDark = Color(0xFF00452A);
@@ -112,7 +113,7 @@ class _AboutPageState extends State<AboutPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('À propos', style: _latin)),
+      appBar: AppBar(title: const Text('À propos', style: kTitleStyle)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [

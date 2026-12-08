@@ -17,6 +17,7 @@ import 'about_page.dart';
 import 'storage_page.dart';
 import '../../../translation/presentation/pages/translation_settings_page.dart';
 import '../../../translation/presentation/providers/translation_provider.dart';
+import '../../../../core/theme/fonts.dart';
 
 /// Paramètres. Ouverts depuis l'accueil ([global] = true) : seulement les
 /// réglages communs à tous les modules (récitation, espace, sources).
@@ -69,7 +70,7 @@ class SettingsPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFFBF8F1),
       appBar: AppBar(
-          title: Text(global ? 'Paramètres' : 'Paramètres du Coran', style: _latin)),
+          title: Text(global ? 'Paramètres' : 'Paramètres du Coran', style: kTitleStyle)),
       body: ListView(
         children: [
           if (!global) ...[

@@ -6,6 +6,7 @@ import '../../data/usul_repository.dart';
 import '../usul_provider.dart';
 import '../widgets/usul_rich_text.dart';
 import 'usul_home_page.dart';
+import '../../../../core/theme/fonts.dart';
 
 /// Lecture d'une épître, chapitre par chapitre (glisser pour passer au suivant).
 class UsulReaderPage extends StatefulWidget {
@@ -66,7 +67,7 @@ class _UsulReaderPageState extends State<UsulReaderPage> {
         foregroundColor: usulInk,
         centerTitle: false,
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(widget.text.title, style: usulLatin.copyWith(fontSize: 17)),
+          Text(widget.text.title, style: kTitleStyle.copyWith(fontSize: 17)),
           if (sections != null && sections.length > 1)
             Text('Chapitre ${_index + 1} / ${sections.length}',
                 style: usulLatin.copyWith(fontSize: 12, color: usulMuted)),
@@ -181,11 +182,10 @@ class _SectionView extends StatelessWidget {
     final dir = arabic ? TextDirection.rtl : TextDirection.ltr;
     final body = arabic
         ? TextStyle(fontSize: 21 * scale, height: 2.0, color: usulInk)
-        : usulLatin.copyWith(fontSize: 16 * scale, height: 1.6, color: usulInk);
+        : kReadingStyle.copyWith(fontSize: 18 * scale, height: 1.5, color: usulInk);
     final heading = arabic
-        ? TextStyle(fontSize: 22 * scale, height: 1.7, color: usulColor)
-        : usulLatin.copyWith(
-            fontSize: 17 * scale, height: 1.4, fontWeight: FontWeight.w700, color: usulColor);
+        ? TextStyle(fontFamily: kFontArabicTitle, fontSize: 20 * scale, height: 1.7, color: usulColor)
+        : kTitleStyle.copyWith(fontSize: 18 * scale, height: 1.35, color: usulColor);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(22, 8, 22, 32),

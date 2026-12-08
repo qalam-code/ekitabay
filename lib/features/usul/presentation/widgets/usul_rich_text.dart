@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/fonts.dart';
 
 /// Couleurs de mise en évidence des textes du module Usul.
 const usulVerseColor = Color(0xFF1B6B3A); // vert du Mushaf
@@ -147,7 +148,8 @@ class UsulRichParagraph extends StatelessWidget {
 
     TextStyle spanStyle(_SpanKind k) => switch (k) {
           _SpanKind.plain => style,
-          _SpanKind.verse => style.copyWith(color: usulVerseColor),
+          // Versets : police du Mushaf, en arabe.
+          _SpanKind.verse => style.copyWith(color: usulVerseColor, fontFamily: arabic ? kFontQuran : null),
           _SpanKind.hadith => style.copyWith(color: usulHadithColor),
         };
 
@@ -180,7 +182,7 @@ class UsulRichParagraph extends StatelessWidget {
                 textDirection: dir,
                 textAlign: arabic ? TextAlign.center : TextAlign.start,
                 style: arabic
-                    ? style.copyWith(color: usulVerseColor, fontSize: size * 1.05)
+                    ? style.copyWith(color: usulVerseColor, fontSize: size * 1.05, fontFamily: kFontQuran)
                     : style.copyWith(color: usulVerseColor, fontStyle: FontStyle.italic),
               ),
               if (reference.isNotEmpty) ...[

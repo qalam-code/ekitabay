@@ -6,6 +6,7 @@ import '../usul_provider.dart';
 import 'usul_home_page.dart';
 import 'usul_reader_page.dart';
 import '../../../../core/resume/resume_service.dart';
+import '../../../../core/theme/fonts.dart';
 
 /// Une épître : choix de la langue, téléchargement, puis sommaire des chapitres.
 class UsulBookPage extends StatefulWidget {
@@ -74,7 +75,7 @@ class _UsulBookPageState extends State<UsulBookPage> {
         backgroundColor: usulPaper,
         foregroundColor: usulInk,
         centerTitle: false,
-        title: Text(text.title, style: usulLatin),
+        title: Text(text.title, style: kTitleStyle),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),

@@ -9,6 +9,7 @@ import '../../../mushaf/presentation/providers/highlights_provider.dart';
 import '../../../mushaf/presentation/widgets/highlight_palette_sheet.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 import '../providers/translation_provider.dart';
+import '../../../../core/theme/fonts.dart';
 
 /// Mode « lecture avec traduction » : les versets qui commencent sur cette page
 /// du Mushaf, chacun avec le texte arabe puis la traduction en dessous.
@@ -231,7 +232,7 @@ class _VerseCard extends StatelessWidget {
                         Text(
                           translation,
                           style: const TextStyle(
-                              fontFamily: 'Roboto', fontSize: 15, height: 1.45, color: Colors.black87),
+                              fontFamily: kFontReading, fontSize: 17, height: 1.4, color: Colors.black87),
                         ),
                       ],
                     ]),
@@ -250,7 +251,7 @@ class _VerseCard extends StatelessWidget {
                   Text(
                     '$ayah. $translation',
                     style: const TextStyle(
-                        fontFamily: 'Roboto', fontSize: 15, height: 1.45, color: Colors.black87),
+                        fontFamily: kFontReading, fontSize: 17, height: 1.4, color: Colors.black87),
                   ),
                 ],
               ],

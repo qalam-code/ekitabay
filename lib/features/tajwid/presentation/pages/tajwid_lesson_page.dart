@@ -12,6 +12,7 @@ import '../tajwid_provider.dart';
 import '../widgets/tajwid_text.dart';
 import 'tajwid_home_page.dart' show tajwidRed;
 import '../../../../core/resume/resume_service.dart';
+import '../../../../core/theme/fonts.dart';
 
 const _paper = Color(0xFFFBF8F1);
 const _ink = Color(0xFF1E2A24);
@@ -55,7 +56,7 @@ class _TajwidLessonPageState extends State<TajwidLessonPage> {
         backgroundColor: _paper,
         foregroundColor: _ink,
         surfaceTintColor: Colors.transparent,
-        title: Text('Leçon ${widget.index + 1} / ${last + 1}', style: _latin),
+        title: Text('Leçon ${widget.index + 1} / ${last + 1}', style: kTitleStyle),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),

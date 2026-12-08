@@ -89,3 +89,27 @@ flutter:
     - family: UthmanicHafs
       fonts:
         - asset: assets/fonts/hafs.18.ttf
+    # Polices libres (SIL Open Font License), voir assets/fonts/OFL.txt
+    - family: Marcellus
+      fonts:
+        - asset: assets/fonts/Marcellus-Regular.ttf
+    - family: ReemKufi
+      fonts:
+        - asset: assets/fonts/ReemKufi-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/ReemKufi-SemiBold.ttf
+          weight: 600
+    - family: Scheherazade
+      fonts:
+        - asset: assets/fonts/ScheherazadeNew-Regular.ttf
+        - asset: assets/fonts/ScheherazadeNew-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/ScheherazadeNew-Bold.ttf
+          weight: 700
+    - family: CrimsonPro
+      fonts:
+        - asset: assets/fonts/CrimsonPro-Regular.ttf
+        - asset: assets/fonts/CrimsonPro-Italic.ttf
+          style: italic
+        - asset: assets/fonts/CrimsonPro-SemiBold.ttf
+          weight: 600

@@ -6,6 +6,7 @@ import '../mushaf/data/juz.dart';
 import '../mushaf/data/mushaf_repository.dart';
 import '../mushaf/presentation/pages/mushaf_reader_page.dart';
 import 'bookmarks_provider.dart';
+import '../../core/theme/fonts.dart';
 
 /// Page des marque-pages (depuis les paramètres).
 class BookmarksPage extends StatelessWidget {
@@ -13,7 +14,7 @@ class BookmarksPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Marque-pages', style: TextStyle(fontFamily: 'Roboto'))),
+        appBar: AppBar(title: const Text('Marque-pages', style: kTitleStyle)),
         body: const BookmarksList(),
       );
 }

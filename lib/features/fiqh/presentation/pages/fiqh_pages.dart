@@ -8,6 +8,7 @@ import '../../../../core/widgets/lesson_validation_note.dart';
 import '../../../usul/presentation/pages/usul_book_page.dart';
 import '../../data/fiqh_content.dart';
 import '../../../../core/resume/resume_service.dart';
+import '../../../../core/theme/fonts.dart';
 
 const fiqhColor = Color(0xFF2F5D62);
 const _paper = Color(0xFFF7F6F2);
@@ -68,7 +69,7 @@ class _FiqhHomePageState extends State<FiqhHomePage> {
             child: Image.asset('assets/branding/modules/fiqh.png', width: 32, height: 32),
           ),
           const SizedBox(width: 10),
-          const Text('Fiqh des piliers', style: _latin),
+          const Text('Fiqh des piliers', style: kTitleStyle),
         ]),
       ),
       body: FutureBuilder<FiqhCourse>(
@@ -287,7 +288,7 @@ class FiqhLessonPage extends StatelessWidget {
         backgroundColor: _paper,
         foregroundColor: _ink,
         surfaceTintColor: Colors.transparent,
-        title: Text('Leçon ${index + 1}', style: _latin),
+        title: Text('Leçon ${index + 1}', style: kTitleStyle),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
@@ -354,7 +355,7 @@ class _BlockView extends StatelessWidget {
   const _BlockView({required this.block});
   final FiqhBlock block;
 
-  static const _body = TextStyle(fontFamily: 'Roboto', fontSize: 15, height: 1.55, color: _ink);
+  static const _body = TextStyle(fontFamily: kFontReading, fontSize: 17, height: 1.45, color: _ink);
 
   @override
   Widget build(BuildContext context) {
@@ -393,7 +394,7 @@ class _BlockView extends StatelessWidget {
             Text(ar,
                 textDirection: TextDirection.rtl,
                 textAlign: TextAlign.right,
-                style: const TextStyle(fontSize: 21, height: 1.9, color: _verse)),
+                style: const TextStyle(fontFamily: kFontQuran, fontSize: 21, height: 1.9, color: _verse)),
             const SizedBox(height: 6),
             Text(fr, style: _body.copyWith(fontSize: 14, fontStyle: FontStyle.italic)),
             const SizedBox(height: 4),
@@ -547,7 +548,7 @@ class _FiqhQuizPageState extends State<FiqhQuizPage> {
         backgroundColor: _paper,
         foregroundColor: _ink,
         surfaceTintColor: Colors.transparent,
-        title: Text(widget.lesson.title, style: _latin.copyWith(fontSize: 16)),
+        title: Text(widget.lesson.title, style: kTitleStyle.copyWith(fontSize: 16)),
       ),
       body: finished ? _result() : _question(),
     );

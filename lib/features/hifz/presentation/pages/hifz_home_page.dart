@@ -6,6 +6,7 @@ import '../../../mushaf/data/models/mushaf_models.dart';
 import '../../../mushaf/data/mushaf_repository.dart';
 import '../hifz_provider.dart';
 import 'hifz_surah_page.dart';
+import '../../../../core/theme/fonts.dart';
 
 const _violet = Color(0xFF4B3B8F);
 const _paper = Color(0xFFFBF8F1);
@@ -58,7 +59,7 @@ class _HifzHomePageState extends State<HifzHomePage> {
             child: Image.asset('assets/branding/modules/hifz.png', width: 32, height: 32),
           ),
           const SizedBox(width: 10),
-          const Text('Mémorisation', style: _latin),
+          const Text('Mémorisation', style: kTitleStyle),
         ]),
       ),
       body: ListView(

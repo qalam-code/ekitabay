@@ -10,6 +10,7 @@ import '../../../../core/share/share_sheet.dart';
 import '../../../../core/resume/resume_service.dart';
 import '../../../../injection_container.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
+import '../../../../core/theme/fonts.dart';
 
 const _brown = Color(0xFF7A4E12);
 const _paper = Color(0xFFFBF8F1);
@@ -72,7 +73,7 @@ class _AdhkarCategoryPageState extends State<AdhkarCategoryPage> {
     if (c == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
     if (c.items.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: Text(c.title, style: _latin)),
+        appBar: AppBar(title: Text(c.title, style: kTitleStyle)),
         body: const Center(child: Text('Ce chapitre est vide.', style: _latin)),
       );
     }
@@ -87,7 +88,7 @@ class _AdhkarCategoryPageState extends State<AdhkarCategoryPage> {
         backgroundColor: _paper,
         foregroundColor: _ink,
         surfaceTintColor: Colors.transparent,
-        title: Text(c.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: _latin),
+        title: Text(c.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: kTitleStyle),
         actions: [
           IconButton(
             tooltip: p.isFavorite(c.id) ? 'Retirer des favoris' : 'Ajouter aux favoris',
@@ -218,13 +219,13 @@ class _DhikrView extends StatelessWidget {
               if (showTr) ...[
                 const Divider(height: 24, color: Color(0xFFECE6D8)),
                 SelectableText(dhikr.translit,
-                    style: _latin.copyWith(
-                        fontSize: 15.5, height: 1.5, fontStyle: FontStyle.italic, color: _brown)),
+                    style: kReadingStyle.copyWith(
+                        fontSize: 17, height: 1.4, fontStyle: FontStyle.italic, color: _brown)),
               ],
               if (showFr) ...[
                 SizedBox(height: showTr ? 12 : 0),
                 if (!showTr) const Divider(height: 24, color: Color(0xFFECE6D8)),
-                SelectableText(dhikr.french, style: _latin.copyWith(fontSize: 15.5, height: 1.5, color: _ink)),
+                SelectableText(dhikr.french, style: kReadingStyle.copyWith(fontSize: 17.5, height: 1.4, color: _ink)),
               ],
               if ((showTr || showFr) && dhikr.source.isNotEmpty) ...[
                 const SizedBox(height: 10),

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../data/hadith_repository.dart';
 import '../hadith_provider.dart';
 import 'hadith_book_page.dart';
+import '../../../../core/theme/fonts.dart';
 
 const _blue = Color(0xFF1F4E79);
 const _paper = Color(0xFFFBF8F1);
@@ -64,7 +65,7 @@ class HadithLibraryPage extends StatelessWidget {
             child: Image.asset('assets/branding/modules/hadith.png', width: 32, height: 32),
           ),
           const SizedBox(width: 10),
-          const Text('Hadith', style: _latin),
+          const Text('Hadith', style: kTitleStyle),
         ]),
         actions: [
           PopupMenuButton<String>(

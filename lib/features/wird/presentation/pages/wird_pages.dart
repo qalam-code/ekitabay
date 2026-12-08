@@ -20,6 +20,7 @@ import '../../../mushaf/data/mushaf_repository.dart';
 import '../../../mushaf/presentation/pages/mushaf_reader_page.dart';
 import '../../data/wird.dart';
 import '../../data/wird_lessons.dart';
+import '../../../../core/theme/fonts.dart';
 
 const wirdColor = Color(0xFF6B3E75);
 const _paper = Color(0xFFF7F6F2);
@@ -74,7 +75,7 @@ class WirdHomePage extends StatelessWidget {
             child: Image.asset('assets/branding/modules/wird.png', width: 32, height: 32),
           ),
           const SizedBox(width: 10),
-          const Text('Mon wird', style: _latin),
+          const Text('Mon wird', style: kTitleStyle),
         ]),
         actions: [
           IconButton(
@@ -1012,7 +1013,7 @@ class _WirdEditPageState extends State<WirdEditPage> {
         backgroundColor: _paper,
         foregroundColor: _ink,
         surfaceTintColor: Colors.transparent,
-        title: Text(widget.wird == null ? 'Nouveau wird' : 'Modifier le wird', style: _latin),
+        title: Text(widget.wird == null ? 'Nouveau wird' : 'Modifier le wird', style: kTitleStyle),
         actions: [
           if (widget.wird != null)
             IconButton(tooltip: 'Supprimer', icon: const Icon(Icons.delete_outline), onPressed: _delete),
@@ -1230,7 +1231,7 @@ class _RemindersSettingsPageState extends State<RemindersSettingsPage> with Widg
         backgroundColor: _paper,
         foregroundColor: _ink,
         surfaceTintColor: Colors.transparent,
-        title: const Text('Rappels quotidiens', style: _latin),
+        title: const Text('Rappels quotidiens', style: kTitleStyle),
       ),
       body: _on.length < dailyReminders.length
           ? const Center(child: CircularProgressIndicator(color: wirdColor))

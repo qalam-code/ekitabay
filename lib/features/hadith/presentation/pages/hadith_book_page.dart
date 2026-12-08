@@ -5,6 +5,7 @@ import '../../data/hadith_repository.dart';
 import '../hadith_provider.dart';
 import 'hadith_page.dart';
 import '../../../../core/resume/resume_service.dart';
+import '../../../../core/theme/fonts.dart';
 
 const _blue = Color(0xFF1F4E79);
 const _paper = Color(0xFFFBF8F1);
@@ -54,7 +55,7 @@ class _HadithBookPageState extends State<HadithBookPage> {
       backgroundColor: _paper,
       appBar: AppBar(backgroundColor: _paper,
       foregroundColor: _ink,
-      surfaceTintColor: Colors.transparent, title: Text(c.title, style: _latin)),
+      surfaceTintColor: Colors.transparent, title: Text(c.title, style: kTitleStyle)),
       body: book == null
           ? Center(
               child: Padding(
@@ -225,7 +226,7 @@ class _SectionPage extends StatelessWidget {
           backgroundColor: _paper,
           foregroundColor: _ink,
           surfaceTintColor: Colors.transparent,
-          title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: _latin)),
+          title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: kTitleStyle)),
       body: ListView.builder(
         padding: const EdgeInsets.only(bottom: 24),
         itemCount: hadiths.length,

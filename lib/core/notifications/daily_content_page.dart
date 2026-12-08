@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../share/share_content.dart';
 import '../share/share_sheet.dart';
+import '../../core/theme/fonts.dart';
 
 const _paper = Color(0xFFFBF8F1);
 const _ink = Color(0xFF1E2A24);
@@ -35,7 +36,7 @@ class DailyContentPage extends StatelessWidget {
         backgroundColor: _paper,
         foregroundColor: _ink,
         surfaceTintColor: Colors.transparent,
-        title: Text(c.label, style: _latin),
+        title: Text(c.label, style: kTitleStyle),
       ),
       body: SafeArea(
         child: Column(children: [
@@ -56,14 +57,19 @@ class DailyContentPage extends StatelessWidget {
                         c.arabic,
                         textDirection: TextDirection.rtl,
                         textAlign: TextAlign.right,
-                        style: const TextStyle(fontSize: 24, height: 1.9, color: Colors.black),
+                        // Verset : police du Mushaf ; hadith et invocation : naskh.
+                        style: TextStyle(
+                            fontFamily: c.isVerse ? kFontQuran : kFontArabic,
+                            fontSize: 24,
+                            height: 1.9,
+                            color: Colors.black),
                       ),
                     if (c.arabic.isNotEmpty && c.translation.isNotEmpty)
                       const Divider(height: 28, color: _line),
                     if (c.translation.isNotEmpty)
                       SelectableText(
                         c.translation,
-                        style: _latin.copyWith(fontSize: 16, height: 1.55, color: _ink),
+                        style: kReadingStyle.copyWith(fontSize: 18, height: 1.45, color: _ink),
                       ),
                     const SizedBox(height: 12),
                     Text('— ${c.refLong}',
