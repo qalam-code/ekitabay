@@ -172,6 +172,23 @@ class TranslationProvider extends ChangeNotifier {
     return true;
   }
 
+  bool _prefetched = false;
+
+  /// Après l'installation du Mushaf : télécharge discrètement le texte arabe
+  /// et la traduction choisie (par défaut la première de la liste, en
+  /// français), pour que la lecture avec traduction marche hors ligne.
+  /// Une fois par lancement ; sans message en cas d'échec (pas de réseau…).
+  Future<void> prefetchDefault() async {
+    if (_prefetched || _downloading != null) return;
+    _prefetched = true;
+    if (_arabic != null && _translation != null) return;
+    final ok = await selectEdition(_editionId);
+    if (!ok) {
+      _error = null;
+      notifyListeners();
+    }
+  }
+
   /// Choisit une traduction : la télécharge (avec le texte arabe) si besoin.
   /// Renvoie true si elle est prête.
   Future<bool> selectEdition(String id) async {

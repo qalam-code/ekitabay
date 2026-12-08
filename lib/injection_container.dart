@@ -123,5 +123,12 @@ Future<void> init() async {
   await sl<UsulProvider>().restore();
   await sl<WirdProvider>().restore();
   sl<WirdProvider>().onChanged = () => sl<NotificationService>().reschedule();
+  // Mushaf installé (au démarrage ou après son téléchargement) : la traduction
+  // par défaut et le texte arabe suivent, en arrière-plan.
+  final assets = sl<MushafAssetsProvider>();
+  void prefetch() {
+    if (assets.status == MushafAssetsStatus.ready) sl<TranslationProvider>().prefetchDefault();
+  }
+  assets.addListener(prefetch);
   await sl<NotificationService>().init();
 }
