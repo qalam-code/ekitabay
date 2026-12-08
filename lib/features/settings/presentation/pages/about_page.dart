@@ -245,7 +245,7 @@ class _PresentationCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('Nouveau dans la $kAppVersion', style: t(16, w: FontWeight.w800, color: _gold)),
+                  Text('Dernières nouveautés', style: t(16, w: FontWeight.w800, color: _gold)),
                   const SizedBox(height: 10),
                   for (final n in _newsShort) line(n, check: false),
                 ],
