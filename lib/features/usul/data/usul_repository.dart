@@ -182,6 +182,37 @@ const usulTexts = <UsulText>[
     ),
   ),
   UsulText(
+    id: 'kashf',
+    title: 'Le dévoilement des ambiguïtés',
+    arabicTitle: 'كشف الشبهات',
+    author: 'Muḥammad ibn ʿAbd al-Wahhāb (m. 1206 H)',
+    note: 'Les ambiguïtés avancées pour justifier l\'association, et leur réfutation '
+        'par le Coran : le monothéisme d\'adoration et celui de seigneurie.',
+    arabic: UsulSource(
+      url: '${_openiti}1225AH/master/data/1206IbnCabdWahhab/1206IbnCabdWahhab.KashfShubuhat/'
+          '1206IbnCabdWahhab.KashfShubuhat.Shamela0030850-ara1',
+      credit: _openitiCredit,
+      format: UsulFormat.openiti,
+    ),
+    frenchNote: 'Aucune traduction française libre de diffusion n\'a encore été trouvée. '
+        'En français, lisez « La réalité de l\'unicité et la clarification des ambiguïtés » '
+        'd\'al-Fawzān, juste après dans la liste : il traite du même sujet.',
+  ),
+  UsulText(
+    id: 'fawzan-unicite',
+    title: 'La réalité de l\'unicité et la clarification des ambiguïtés',
+    arabicTitle: 'حقيقة التوحيد وكشف الشبهات',
+    author: 'Ṣāliḥ ibn Fawzān al-Fawzān',
+    note: 'L\'unicité et ses catégories, les formes d\'association, puis la réponse '
+        'aux ambiguïtés des polythéistes. Traduit par Sofian Abu ʿAbdillah.',
+    arabic: null,
+    french: UsulSource(
+      url: 'https://islamhouse.com/read/fr/478766',
+      credit: _islamhouseCredit,
+      format: UsulFormat.islamhouse,
+    ),
+  ),
+  UsulText(
     id: 'wasitiyya',
     title: 'La croyance médiane',
     arabicTitle: 'العقيدة الواسطية',
