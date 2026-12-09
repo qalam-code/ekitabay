@@ -50,9 +50,10 @@ class ShareContent {
   bool get isVerse => kind == ShareKind.verse;
 
   /// Partage en texte, toujours signé.
-  String asText({bool withTranslation = true}) {
+  String asText({bool withTranslation = true, bool withArabic = true}) {
     final b = StringBuffer()..writeln(label);
-    if (arabic.isNotEmpty) b..writeln()..writeln(arabic);
+    final showArabic = withArabic || !withTranslation || translation.isEmpty;
+    if (showArabic && arabic.isNotEmpty) b..writeln()..writeln(arabic);
     if (withTranslation && translation.isNotEmpty) b..writeln()..writeln('« $translation »');
     b
       ..writeln()

@@ -50,7 +50,10 @@ class _ShareSheetState extends State<_ShareSheet> {
   final _cardKey = GlobalKey();
   _Mode _mode = _Mode.image;
   late ShareTemplate _template = ShareTemplate.forContent(widget.content).first;
+  /// Une seule langue par partage, la traduction par défaut : plus lisible
+  /// en statut WhatsApp. false : le texte arabe seul.
   late bool _withTranslation = widget.content.translation.isNotEmpty;
+  bool get _withArabic => !_withTranslation;
   bool _fits = true;
   String? _busy; // étape en cours (texte affiché sur le bouton)
 
@@ -90,7 +93,7 @@ class _ShareSheetState extends State<_ShareSheet> {
 
   Future<void> _share() async {
     if (_mode == _Mode.text) {
-      await SharePlus.instance.share(ShareParams(text: c.asText(withTranslation: _withTranslation), subject: c.refShort));
+      await SharePlus.instance.share(ShareParams(text: c.asText(withTranslation: _withTranslation, withArabic: _withArabic), subject: c.refShort));
       if (mounted) Navigator.pop(context);
       return;
     }
@@ -299,6 +302,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                       content: c,
                       template: _template,
                       withTranslation: _withTranslation,
+                      withArabic: _withArabic,
                       onFit: (f) {
                         if (mounted && f != _fits) setState(() => _fits = f);
                       },
@@ -341,20 +345,28 @@ class _ShareSheetState extends State<_ShareSheet> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(color: P.card, borderRadius: BorderRadius.circular(14)),
-              child: Text(c.asText(withTranslation: _withTranslation),
+              child: Text(c.asText(withTranslation: _withTranslation, withArabic: _withArabic),
                   maxLines: 14, overflow: TextOverflow.ellipsis, style: _latin.copyWith(fontSize: 13.5, color: _ink, height: 1.4)),
             ),
-          if (c.translation.isNotEmpty)
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              value: _withTranslation,
-              activeColor: _green,
-              title: const Text('Avec la traduction', style: _latin),
-              onChanged: (v) => setState(() {
-                _withTranslation = v;
+          if (c.translation.isNotEmpty && c.arabic.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text('Texte partagé', style: _latin.copyWith(fontSize: 13, fontWeight: FontWeight.w700, color: _ink)),
+            const SizedBox(height: 6),
+            SegmentedButton<bool>(
+              showSelectedIcon: false,
+              style: SegmentedButton.styleFrom(selectedBackgroundColor: _green, selectedForegroundColor: Colors.white),
+              segments: const [
+                ButtonSegment(value: true, icon: Icon(Icons.translate_rounded), label: Text('Traduction', style: _latin)),
+                ButtonSegment(value: false, label: Text('Arabe', style: _latin)),
+              ],
+              selected: {_withTranslation},
+              onSelectionChanged: (s) => setState(() {
+                _withTranslation = s.first;
                 _fits = true;
               }),
             ),
+            const SizedBox(height: 10),
+          ],
           Row(children: [
             Icon(Icons.verified_outlined, size: 18, color: _muted),
             const SizedBox(width: 6),

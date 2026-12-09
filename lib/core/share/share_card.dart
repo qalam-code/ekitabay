@@ -39,12 +39,16 @@ class ShareCard extends StatelessWidget {
     required this.content,
     required this.template,
     this.withTranslation = true,
+    this.withArabic = true,
     this.onFit,
   });
 
   final ShareContent content;
   final ShareTemplate template;
   final bool withTranslation;
+
+  /// false : seulement la traduction (plus lisible en statut WhatsApp).
+  final bool withArabic;
 
   /// Appelé avec false quand le texte ne tient pas, même à la taille minimale.
   final ValueChanged<bool>? onFit;
@@ -66,6 +70,7 @@ class ShareCard extends StatelessWidget {
   }
 
   String get _tr => withTranslation ? content.translation : '';
+  String get _arText => withArabic || _tr.isEmpty ? content.arabic : '';
 
   /// Couleur du module d'origine : Coran (vert), Hadith (bleu), Adhkar (ambre).
   Color get _accent => switch (content.kind) {
@@ -148,12 +153,15 @@ class ShareCard extends StatelessWidget {
     Widget? divider,
     Widget? after,
     double gap = 40,
-  }) =>
-      _FitTexts(
-        arabic: content.arabic,
-        translation: _tr,
-        arMax: ar * u,
-        trMax: tr * u,
+  }) {
+    // Une seule langue : le texte prend la place, en plus grand.
+    final arabic = _arText, translation = _tr;
+    final solo = arabic.isEmpty || translation.isEmpty;
+    return _FitTexts(
+        arabic: arabic,
+        translation: translation,
+        arMax: (arabic.isNotEmpty && solo ? ar * 1.2 : ar) * u,
+        trMax: (translation.isNotEmpty && solo ? tr * 1.35 : tr) * u,
         arMin: math.min(30, ar) * u,
         trMin: math.min(20, tr) * u,
         arColor: arColor,
@@ -162,11 +170,12 @@ class ShareCard extends StatelessWidget {
         trWeight: trWeight,
         arAlign: arAlign,
         trAlign: trAlign,
-        divider: divider,
+        divider: solo ? null : divider,
         after: after,
         gap: gap * u,
         onFit: onFit,
       );
+  }
 
   // --- modèles ---
 
