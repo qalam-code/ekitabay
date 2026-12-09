@@ -30,14 +30,14 @@ const _advantages = [
 const _newsShort = [
   'Nouveau design premium, jour et nuit',
   'Hadith du jour dans le module Hadith',
-  'Sons précis du module arabe, hors ligne',
+  'Lecture des livres et cours repensée',
 ];
 
 /// Nouveautés de la version [kAppVersion].
 const _news = [
   'Nouveau design premium : mode jour et mode nuit, chaque module avec sa couleur et son motif',
   'Hadith du jour dans le module Hadith, date hégirienne sur l\'accueil',
-  'Module arabe : sons précis de tout le module (lettres, mots, leçons), téléchargés une fois et disponibles hors ligne',
+  'Lecture repensée : hadiths, livres Uṣūl (arabe, français ou bilingue) et leçons',
   'Images et vidéos de partage aux couleurs de chaque module',
 ];
 

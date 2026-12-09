@@ -1,13 +1,13 @@
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../injection_container.dart';
-import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 import '../../data/alphabet.dart';
-import '../../data/arabic_audio_pack.dart';
 import '../../data/arabic_speaker.dart';
 import '../../data/makhraj.dart';
 import '../widgets/makhraj_diagram.dart';
@@ -21,23 +21,29 @@ Color get _ink => P.ink;
 Color get _muted => P.muted;
 const _latin = TextStyle(fontFamily: 'Roboto');
 
+/// Les sons téléchargés d'une version précédente (abandonnés au profit de
+/// la voix du téléphone) : on libère la place, une fois.
+bool _oldPackChecked = false;
+void _removeOldSoundPack() {
+  if (_oldPackChecked) return;
+  _oldPackChecked = true;
+  () async {
+    try {
+      final dir = Directory('${(await getApplicationSupportDirectory()).path}/arabic_audio');
+      if (await dir.exists()) await dir.delete(recursive: true);
+    } catch (_) {}
+  }();
+}
+
 /// Prononce un texte arabe et prévient si la voix arabe n'est pas installée.
 Future<void> speakArabic(BuildContext context, String text) async {
-  // 1. Son enregistré du pack (précis, instantané, hors ligne).
-  final pack = sl<ArabicAudioPack>();
-  final file = await pack.fileFor(text);
-  if (file != null) {
-    await sl<ArabicSpeaker>().stop();
-    await sl<MushafAudioProvider>().playClip(
-        id: 'arabe', path: file.path, title: text, artist: 'eKitabay · Arabe');
+  _removeOldSoundPack();
+  final speaker = sl<ArabicSpeaker>();
+  final ok = await speaker.speak(text);
+  if (ok && !speaker.offline && speaker.canOpenVoiceSettings && context.mounted) {
+    await _offerOfflineVoice(context, speaker);
     return;
   }
-  // 2. Pas encore téléchargé : on le propose (une fois par semaine au plus).
-  if (!pack.installed && context.mounted && await _offerPack(context)) return;
-  // 3. En attendant : voix du téléphone.
-  final speaker = sl<ArabicSpeaker>();
-  if (!context.mounted) return;
-  final ok = await speaker.speak(text);
   if (!ok && context.mounted) {
     final messenger = ScaffoldMessenger.of(context);
     messenger
@@ -72,27 +78,29 @@ Future<void> speakArabic(BuildContext context, String text) async {
   }
 }
 
-/// Propose de télécharger les sons du module ; renvoie true si
-/// l'utilisateur a choisi de le faire (le téléchargement est alors lancé).
-Future<bool> _offerPack(BuildContext context) async {
-  const key = 'arabic_audio_pack_asked_at';
+/// La voix arabe passe par internet : on propose de la
+/// télécharger sur le téléphone pour que tous les sons soient instantanés.
+Future<void> _offerOfflineVoice(BuildContext context, ArabicSpeaker speaker) async {
+  // Proposé au plus une fois par semaine tant que la voix n'est pas installée.
+  const key = 'arabic_offline_voice_asked_at';
   final prefs = await SharedPreferences.getInstance();
   final now = DateTime.now().millisecondsSinceEpoch;
-  if (now - (prefs.getInt(key) ?? 0) < const Duration(days: 7).inMilliseconds) return false;
+  if (now - (prefs.getInt(key) ?? 0) < const Duration(days: 7).inMilliseconds) return;
   await prefs.setInt(key, now);
-  if (!context.mounted) return false;
+  if (!context.mounted) return;
   final go = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       backgroundColor: P.card,
       shape: premiumCardShape(20),
       icon: Icon(Icons.download_for_offline_rounded, size: 40, color: P.gold),
-      title: Text('Sons précis du module', style: _latin.copyWith(fontWeight: FontWeight.w700, color: _ink)),
+      title: Text('Sons de l\'arabe hors ligne', style: _latin.copyWith(fontWeight: FontWeight.w700, color: _ink)),
       content: Text(
-        'Téléchargez une seule fois tous les sons du module Arabe (environ 10 Mo) : '
-        'lettres, voyelles, mots, exemples des leçons et Ājurrūmiyya.\n\n'
-        'Ils sont prononcés à partir du texte entièrement vocalisé et marchent ensuite '
-        'instantanément, même sans connexion.',
+        'Pour l\'instant, les sons passent par internet : avec une connexion faible, '
+        'ils mettent du temps à venir.\n\n'
+        'Téléchargez une seule fois la voix arabe sur votre téléphone : tous les sons '
+        'du module seront alors instantanés, même sans connexion.\n\n'
+        'Dans l\'écran qui s\'ouvre, choisissez « Arabe » (العربية) puis touchez l\'icône de téléchargement.',
         style: _latin.copyWith(color: _ink, height: 1.4),
       ),
       actions: [
@@ -109,91 +117,7 @@ Future<bool> _offerPack(BuildContext context) async {
       ],
     ),
   );
-  if (go != true || !context.mounted) return false;
-  _downloadPack(context);
-  return true;
-}
-
-/// Lance le téléchargement et prévient à la fin.
-Future<void> _downloadPack(BuildContext context) async {
-  final messenger = ScaffoldMessenger.of(context);
-  messenger.showSnackBar(const SnackBar(
-      content: Text('Téléchargement des sons du module…', style: _latin), duration: Duration(seconds: 3)));
-  final ok = await sl<ArabicAudioPack>().download();
-  messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-        content: Text(
-            ok ? 'Sons du module installés : touchez une lettre ou un mot pour l\'écouter.'
-               : (sl<ArabicAudioPack>().error ?? 'Téléchargement impossible.'),
-            style: _latin)));
-}
-
-/// Carte de l'accueil du module : état des sons et bouton de téléchargement.
-class _AudioPackCard extends StatelessWidget {
-  const _AudioPackCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final pack = sl<ArabicAudioPack>();
-    return ListenableBuilder(
-      listenable: pack,
-      builder: (context, _) {
-        pack.check();
-        final String subtitle;
-        if (pack.downloading) {
-          String mb(double v) => v.toStringAsFixed(1).replaceAll('.', ',');
-          subtitle = pack.totalMb > 0
-              ? 'Téléchargement… ${mb(pack.receivedMb)} / ${mb(pack.totalMb)} Mo'
-              : 'Téléchargement… ${mb(pack.receivedMb)} Mo';
-        } else if (pack.installed && pack.updateAvailable) {
-          subtitle = 'Nouvelle version des sons, plus précise : mettez-les à jour.';
-        } else if (pack.installed) {
-          subtitle = 'Installés : précis et disponibles hors ligne.';
-        } else {
-          subtitle = 'Lettres, mots, exemples et Ājurrūmiyya : environ 10 Mo, une seule fois.';
-        }
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-          child: Material(
-            color: P.card,
-            shape: premiumCardShape(16),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Row(children: [
-                  Icon(pack.installed ? Icons.check_circle_rounded : Icons.graphic_eq_rounded,
-                      color: pack.installed ? P.tone(const Color(0xFF2E8A5C)) : arabicOlive),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Sons du module',
-                          style: _latin.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: _ink)),
-                      Text(subtitle, style: _latin.copyWith(fontSize: 12.5, color: _muted)),
-                    ]),
-                  ),
-                  if ((!pack.installed || pack.updateAvailable) && !pack.downloading)
-                    FilledButton(
-                      style: FilledButton.styleFrom(backgroundColor: arabicOlive),
-                      onPressed: () => _downloadPack(context),
-                      child: Text(pack.installed ? 'Mettre à jour' : 'Télécharger', style: _latin),
-                    ),
-                ]),
-                if (pack.downloading) ...[
-                  const SizedBox(height: 10),
-                  LinearProgressIndicator(
-                    value: pack.progress > 0 ? pack.progress : null,
-                    color: P.gold,
-                    backgroundColor: P.goldLine,
-                  ),
-                ],
-              ]),
-            ),
-          ),
-        );
-      },
-    );
-  }
+  if (go == true) await speaker.openVoiceSettings();
 }
 
 /// Module Arabe : alphabet, voyelles, exercices, lecture de mots.
@@ -284,7 +208,6 @@ class ArabicHomePage extends StatelessWidget {
                   style: _latin.copyWith(fontSize: 13, color: Colors.white70, height: 1.4)),
             ]),
           ),
-          const _AudioPackCard(),
           level(1, 'L\'alphabet', 'Les 28 lettres, leurs formes et leur prononciation',
               Icons.abc_rounded, const AlphabetPage()),
           level(2, 'Les voyelles et les signes', 'Fatḥa, kasra, ḍamma, sukûn, shadda, tanwîn, madd',
