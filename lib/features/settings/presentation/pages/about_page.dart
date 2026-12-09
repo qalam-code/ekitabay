@@ -28,17 +28,17 @@ const _advantages = [
 
 /// Nouveautés en version courte pour l'image.
 const _newsShort = [
-  'Traduction prête dès l\'installation',
-  'Lettres arabes mieux prononcées',
-  'Invocations : traduction et audio',
+  'Nouveau design premium, jour et nuit',
+  'Hadith du jour dans le module Hadith',
+  'Sons précis du module arabe, hors ligne',
 ];
 
 /// Nouveautés de la version [kAppVersion].
 const _news = [
-  'Traduction française téléchargée avec le Mushaf : lecture avec traduction prête hors ligne',
-  'Page « À propos » : présentez eKitabay en image ou en message',
-  'Module arabe : prononciation des lettres corrigée',
-  'Invocations : traduction française, phonétique, source et audio arabe',
+  'Nouveau design premium : mode jour et mode nuit, chaque module avec sa couleur et son motif',
+  'Hadith du jour dans le module Hadith, date hégirienne sur l\'accueil',
+  'Module arabe : sons précis de tout le module (lettres, mots, leçons), téléchargés une fois et disponibles hors ligne',
+  'Images et vidéos de partage aux couleurs de chaque module',
 ];
 
 String get _message => [
