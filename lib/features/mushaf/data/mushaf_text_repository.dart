@@ -230,7 +230,11 @@ class MushafTextRepository extends ChangeNotifier {
   Future<QcfPage> page(int p) {
     final ready = _pages[p];
     if (ready != null && _fontsLoaded.contains(p)) return Future.value(ready);
-    return _inflight[p] ??= _prepare(p).whenComplete(() => _inflight.remove(p));
+    // Attention : le rappel ne doit rien renvoyer. « () => _inflight.remove(p) »
+    // renverrait la page elle-même, que whenComplete attendrait sans fin.
+    return _inflight[p] ??= _prepare(p).whenComplete(() {
+      _inflight.remove(p);
+    });
   }
 
   /// Prépare en avance les pages voisines (sans attendre ni signaler d'erreur).
