@@ -16,7 +16,6 @@ import 'package:ekitabay/features/wird/data/wird.dart';
 import 'package:ekitabay/features/bookmarks/bookmarks_provider.dart';
 import 'package:ekitabay/features/translation/presentation/providers/translation_provider.dart';
 import 'package:ekitabay/features/mushaf_assets/presentation/providers/mushaf_assets_provider.dart';
-import '/core/theme/palette.dart';
 import 'package:ekitabay/core/theme/palette.dart';
 
 void main() async {

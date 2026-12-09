@@ -23,7 +23,6 @@ class TafsirPage extends StatefulWidget {
 
 class _TafsirPageState extends State<TafsirPage> {
   static const _latin = TextStyle(fontFamily: 'Roboto');
-  static Color get _green => P.tone(const Color(0xFF006437));
   static const _lastSerial = 6236;
 
   late int _serial = widget.serial;
