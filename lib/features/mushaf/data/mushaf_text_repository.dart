@@ -85,6 +85,10 @@ class MushafTextRepository extends ChangeNotifier {
   /// Pages en cours de préparation : une seule fois chacune.
   final Map<int, Future<QcfPage>> _inflight = {};
 
+  /// Étape en cours pour chaque page (affichée si la page n'aboutit pas).
+  final Map<int, String> _steps = {};
+  String? stepOf(int p) => _steps[p];
+
   // --- Téléchargement de toutes les pages en une fois -----------------------
 
   bool? _installed;
@@ -103,7 +107,15 @@ class MushafTextRepository extends ChangeNotifier {
   /// Le pack complet est-il sur le téléphone ?
   Future<bool> check() async {
     final dir = await _dir();
-    _installed = await File('${dir.path}/.complete').exists();
+    // Installé seulement si les fichiers sont vraiment là et non vides.
+    Future<bool> ok(String name) async {
+      final f = File('${dir.path}/$name');
+      return await f.exists() && await f.length() > 1000;
+    }
+    _installed = await File('${dir.path}/.complete').exists() &&
+        await ok('pages.json') &&
+        await ok('p1.ttf') &&
+        await ok('p604.ttf');
     notifyListeners();
     return _installed!;
   }
@@ -154,7 +166,24 @@ class MushafTextRepository extends ChangeNotifier {
     }
   }
 
-  static Future<void> _extract(List<String> args) => extractFileToDisk(args[0], args[1]);
+  /// Décompresse le pack fichier par fichier, et vérifie chaque police.
+  static void _extract(List<String> args) {
+    final input = InputFileStream(args[0]);
+    try {
+      final archive = ZipDecoder().decodeStream(input);
+      var fonts = 0;
+      for (final f in archive.files) {
+        if (!f.isFile || f.name.contains('/') || f.name.contains('..')) continue;
+        final data = f.readBytes();
+        if (data == null || data.length < 1000) throw Exception('Fichier vide dans le pack : ${f.name}');
+        File('${args[1]}/${f.name}').writeAsBytesSync(data, flush: true);
+        if (f.name.endsWith('.ttf')) fonts++;
+      }
+      if (fonts < 604) throw Exception('Pack incomplet : $fonts polices sur 604.');
+    } finally {
+      input.closeSync();
+    }
+  }
 
   /// Mots de la page [p] depuis le pack installé, ou null.
   Future<QcfPage?> _fromPack(int p, Directory dir) async {
@@ -200,10 +229,13 @@ class MushafTextRepository extends ChangeNotifier {
   Future<QcfPage> _prepare(int p) async {
     final cached = _pages[p];
     if (cached != null && _fontsLoaded.contains(p)) return cached;
+    _steps[p] = 'dossier';
     final dir = await _dir();
     if (_installed == null) await check();
+    _steps[p] = installed ? 'mots (pack)' : 'mots (internet)';
     final page = cached ?? await _fromPack(p, dir) ?? await _words(p, dir);
     await _font(p, dir);
+    _steps.remove(p);
     _pages[p] = page;
     return page;
   }
@@ -247,7 +279,9 @@ class MushafTextRepository extends ChangeNotifier {
   Future<void> _font(int p, Directory dir) async {
     if (_fontsLoaded.contains(p)) return;
     final file = File('${dir.path}/p$p.ttf');
+    _steps[p] = 'police : fichier';
     if (!await file.exists() || await file.length() < 1000) {
+      _steps[p] = 'police : téléchargement';
       Object? last;
       for (final template in _fontUrls) {
         final url = template
@@ -270,7 +304,9 @@ class MushafTextRepository extends ChangeNotifier {
       }
       if (last != null) throw last;
     }
+    _steps[p] = 'police : lecture';
     final bytes = await file.readAsBytes();
+    _steps[p] = 'police : chargement (${bytes.length ~/ 1024} Ko)';
     final loader = FontLoader('QCF2P$p')..addFont(Future.value(ByteData.sublistView(bytes)));
     await loader.load();
     _fontsLoaded.add(p);

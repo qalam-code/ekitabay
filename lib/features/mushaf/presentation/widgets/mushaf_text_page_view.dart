@@ -94,9 +94,9 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
                   const SizedBox(height: 8),
                   // cause exacte, pour la corriger
                   Text(
-                    sl<MushafTextRepository>().installed
-                        ? 'Mushaf installé · ${error.toString().split('\n').first}'
-                        : 'Mushaf non installé · ${error.toString().split('\n').first}',
+                    '${sl<MushafTextRepository>().installed ? 'Mushaf installé' : 'Mushaf non installé'}'
+                    ' · étape : ${sl<MushafTextRepository>().stepOf(widget.page) ?? '?'}'
+                    ' · ${error.toString().split('\n').first}',
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontFamily: 'Roboto', fontSize: 11, color: Color(0xFF9A8A6A)),
                   ),
