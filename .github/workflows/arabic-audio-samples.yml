@@ -1,6 +1,7 @@
 # Échantillons pour choisir la voix et le réglage des voyelles longues (madd)
 # du pack de sons du module Arabe. Résultat : arabic-audio-samples.zip joint à
 # la release « arabic-audio-samples » (à écouter sur le téléphone).
+# Les échantillons que le service refuse sont sautés (voir le journal).
 name: Échantillons des sons arabes
 
 on:

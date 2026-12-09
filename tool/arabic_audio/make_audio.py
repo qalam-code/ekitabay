@@ -125,13 +125,25 @@ async def samples(out: Path) -> None:
             text = ' ، '.join(stretch(pausal(w), madd) for w in SAMPLE_WORDS)
             short = voice.split('-')[2].replace('Neural', '')
             path = out / f'{vi}{si}_{short}_{style}.mp3'
-            await edge_tts.Communicate(text, voice, rate=rate).save(str(path))
+            # le service coupe parfois : on réessaie, puis on passe à la suite
+            for attempt in range(4):
+                try:
+                    await edge_tts.Communicate(text, voice, rate=rate).save(str(path))
+                    print('ok', path.name)
+                    break
+                except Exception as e:
+                    print('échec', path.name, attempt + 1, type(e).__name__)
+                    if path.exists():
+                        path.unlink()
+                    await asyncio.sleep(5 * (attempt + 1))
     try:  # voix de Google Traduction, pour comparer
         from gtts import gTTS
         for slow in (False, True):
             gTTS(' ، '.join(SAMPLE_WORDS), lang='ar', slow=slow).save(str(out / f'5{int(slow) + 1}_Google_{"lent" if slow else "normal"}.mp3'))
     except Exception as e:
         print('gTTS :', e)
+    if not any(out.iterdir()):
+        raise SystemExit('Aucun échantillon produit.')
     with zipfile.ZipFile(out.parent / 'arabic-audio-samples.zip', 'w') as z:
         for f in sorted(out.iterdir()):
             z.write(f, f.name)
