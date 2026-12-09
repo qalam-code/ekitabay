@@ -7,6 +7,7 @@ import '../../../mushaf/data/mushaf_repository.dart';
 import '../hifz_provider.dart';
 import 'hifz_surah_page.dart';
 import '../../../../core/theme/palette.dart';
+import '../../../../core/widgets/premium_widgets.dart';
 
 Color get _violet => P.tone(const Color(0xFF4B3B8F));
 Color get _paper => P.bg;
@@ -68,7 +69,7 @@ class _HifzHomePageState extends State<HifzHomePage> {
           Container(
             margin: const EdgeInsets.fromLTRB(20, 4, 20, 8),
             padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(color: _violet, borderRadius: BorderRadius.circular(20)),
+            decoration: PremiumBannerDecoration(color: const Color(0xFF4B3B8F), radius: 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -139,9 +140,7 @@ class _HifzHomePageState extends State<HifzHomePage> {
 
   Widget _header(String t) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
-        child: Text(t.toUpperCase(),
-            style: _latin.copyWith(
-                fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.1, color: _muted)),
+        child: SectionTitle(t.toUpperCase()),
       );
 }
 
@@ -165,17 +164,7 @@ class _SurahRow extends StatelessWidget {
           border: Border(bottom: BorderSide(color: P.line)),
         ),
         child: Row(children: [
-          Container(
-            width: 38,
-            height: 38,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: const Color(0xFFEDEAF7),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text('${surah.number}',
-                style: _latin.copyWith(fontSize: 13, fontWeight: FontWeight.w700, color: _violet)),
-          ),
+          StarMedal(label: '${surah.number}', color: const Color(0xFF4B3B8F), size: 40),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

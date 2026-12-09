@@ -9,6 +9,7 @@ import '../../../usul/presentation/pages/usul_book_page.dart';
 import '../../data/fiqh_content.dart';
 import '../../../../core/resume/resume_service.dart';
 import '../../../../core/theme/palette.dart';
+import '../../../../core/widgets/premium_widgets.dart';
 
 Color get fiqhColor => P.tone(const Color(0xFF2F5D62));
 Color get _paper => P.bg;
@@ -118,7 +119,7 @@ class _FiqhHomePageState extends State<FiqhHomePage> {
               Container(
                 margin: const EdgeInsets.fromLTRB(20, 4, 20, 6),
                 padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(color: fiqhColor, borderRadius: BorderRadius.circular(20)),
+                decoration: PremiumBannerDecoration(color: const Color(0xFF2F5D62), radius: 20),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Text('Les piliers de l\'islam et de l\'adoration',
                       style: _latin.copyWith(fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
@@ -211,18 +212,8 @@ class _Badge extends StatelessWidget {
   final bool passed;
 
   @override
-  Widget build(BuildContext context) => Container(
-        width: 36,
-        height: 36,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: passed ? fiqhColor : const Color(0xFFE4ECEC),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: passed
-            ? const Icon(Icons.check_rounded, color: Colors.white, size: 20)
-            : Text('$number', style: _latin.copyWith(fontWeight: FontWeight.w800, color: fiqhColor)),
-      );
+  Widget build(BuildContext context) =>
+      StarMedal(label: '$number', color: const Color(0xFF2F5D62), done: passed);
 }
 
 class _Tile extends StatelessWidget {
@@ -237,7 +228,7 @@ class _Tile extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
         child: Material(
           color: P.card,
-          borderRadius: BorderRadius.circular(14),
+          shape: premiumCardShape(14),
           child: InkWell(
             borderRadius: BorderRadius.circular(14),
             onTap: onTap,

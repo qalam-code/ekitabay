@@ -7,6 +7,7 @@ import 'hadith_book_page.dart';
 import 'hadith_page.dart';
 import '../../../../core/notifications/notification_service.dart';
 import '../../../../core/theme/palette.dart';
+import '../../../../core/widgets/premium_widgets.dart';
 
 Color get _blue => P.tone(const Color(0xFF1F4E79));
 Color get _paper => P.bg;
@@ -167,9 +168,7 @@ class HadithLibraryPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(t.toUpperCase(),
-                style: _latin.copyWith(
-                    fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.1, color: _muted)),
+            SectionTitle(t.toUpperCase()),
             if (sub != null)
               Text(sub, style: _latin.copyWith(fontSize: 12, color: _muted)),
           ],
@@ -201,17 +200,7 @@ class _BookTile extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: const Color(0xFFE6EEF6),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(rank,
-                  style: _latin.copyWith(fontWeight: FontWeight.w800, color: _blue)),
-            ),
+            StarMedal(label: rank, color: const Color(0xFF1F4E79), active: !c.maintenance),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

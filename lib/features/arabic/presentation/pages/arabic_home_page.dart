@@ -10,6 +10,7 @@ import '../../data/makhraj.dart';
 import '../widgets/makhraj_diagram.dart';
 import 'arabic_grammar_pages.dart';
 import '../../../../core/theme/palette.dart';
+import '../../../../core/widgets/premium_widgets.dart';
 
 Color get arabicOlive => P.tone(const Color(0xFF5B6B2E));
 Color get _paper => P.bg;
@@ -65,7 +66,7 @@ class ArabicHomePage extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
           child: Material(
             color: P.card,
-            borderRadius: BorderRadius.circular(16),
+            shape: premiumCardShape(16),
             child: InkWell(
               borderRadius: BorderRadius.circular(16),
               onTap: page == null
@@ -127,7 +128,7 @@ class ArabicHomePage extends StatelessWidget {
           Container(
             margin: const EdgeInsets.fromLTRB(20, 4, 20, 14),
             padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(color: arabicOlive, borderRadius: BorderRadius.circular(20)),
+            decoration: PremiumBannerDecoration(color: const Color(0xFF5B6B2E), radius: 20),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
                 Expanded(
@@ -250,7 +251,7 @@ class AlphabetPage extends StatelessWidget {
             for (final l in arabicAlphabet)
               Material(
                 color: P.card,
-                borderRadius: BorderRadius.circular(14),
+                shape: premiumCardShape(14),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(14),
                   onTap: () => _open(context, l),
@@ -458,7 +459,7 @@ class _WordsPageState extends State<WordsPage> {
           for (final l in arabicAlphabet)
             Material(
               color: P.card,
-              borderRadius: BorderRadius.circular(14),
+              shape: premiumCardShape(14),
               child: InkWell(
                 borderRadius: BorderRadius.circular(14),
                 onTap: () => speakArabic(context, l.word),
@@ -520,8 +521,7 @@ class _MakhrajSectionState extends State<_MakhrajSection> {
         final m = data.letters[widget.letter.letter];
         if (m == null) return const SizedBox.shrink();
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('POINT DE SORTIE (MAKHRAJ)',
-              style: _latin.copyWith(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1, color: _muted)),
+          SectionTitle('POINT DE SORTIE (MAKHRAJ)'),
           const SizedBox(height: 6),
           Container(
             decoration: BoxDecoration(

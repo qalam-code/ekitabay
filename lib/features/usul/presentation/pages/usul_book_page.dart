@@ -7,6 +7,7 @@ import 'usul_home_page.dart';
 import 'usul_reader_page.dart';
 import '../../../../core/resume/resume_service.dart';
 import '../../../../core/theme/palette.dart';
+import '../../../../core/widgets/premium_widgets.dart';
 
 /// Une épître : choix de la langue, téléchargement, puis sommaire des chapitres.
 class UsulBookPage extends StatefulWidget {
@@ -173,9 +174,7 @@ class _UsulBookPageState extends State<UsulBookPage> {
       ),
       if (sections.length > 1) ...[
         const SizedBox(height: 18),
-        Text('${sections.length} CHAPITRES',
-            style: usulLatin.copyWith(
-                fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1, color: usulMuted)),
+        SectionTitle('${sections.length} CHAPITRES'),
         const SizedBox(height: 6),
         for (final (i, s) in sections.indexed)
           InkWell(

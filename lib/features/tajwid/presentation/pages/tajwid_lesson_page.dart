@@ -13,6 +13,7 @@ import '../widgets/tajwid_text.dart';
 import 'tajwid_home_page.dart' show tajwidRed;
 import '../../../../core/resume/resume_service.dart';
 import '../../../../core/theme/palette.dart';
+import '../../../../core/widgets/premium_widgets.dart';
 
 Color get _paper => P.bg;
 Color get _ink => P.ink;
@@ -96,9 +97,7 @@ class _TajwidLessonPageState extends State<TajwidLessonPage> {
           ],
           if (lesson.examples.isNotEmpty) ...[
             const SizedBox(height: 18),
-            Text('EXEMPLES',
-                style: _latin.copyWith(
-                    fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.1, color: _muted)),
+            SectionTitle('EXEMPLES'),
             const SizedBox(height: 8),
             for (final e in lesson.examples) _ExampleCard(example: e, rules: lesson.rules),
           ],

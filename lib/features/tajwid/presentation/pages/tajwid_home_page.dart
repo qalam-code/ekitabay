@@ -8,6 +8,7 @@ import '../tajwid_provider.dart';
 import 'tajwid_lesson_page.dart';
 import 'tajwid_surah_page.dart';
 import '../../../../core/theme/palette.dart';
+import '../../../../core/widgets/premium_widgets.dart';
 
 Color get tajwidRed => P.tone(const Color(0xFF8E2F3C));
 Color get _paper => P.bg;
@@ -45,7 +46,7 @@ class TajwidHomePage extends StatelessWidget {
           Container(
             margin: const EdgeInsets.fromLTRB(20, 4, 20, 10),
             padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(color: tajwidRed, borderRadius: BorderRadius.circular(20)),
+            decoration: PremiumBannerDecoration(color: const Color(0xFF8E2F3C), radius: 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -79,7 +80,7 @@ class TajwidHomePage extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Material(
               color: P.card,
-              borderRadius: BorderRadius.circular(16),
+              shape: premiumCardShape(16),
               child: InkWell(
                 borderRadius: BorderRadius.circular(16),
                 onTap: () => Navigator.push(
@@ -113,9 +114,7 @@ class TajwidHomePage extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 6),
-            child: Text('LEÇONS',
-                style: _latin.copyWith(
-                    fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.1, color: _muted)),
+            child: SectionTitle('LEÇONS'),
           ),
           for (var i = 0; i < total; i++)
             InkWell(
@@ -128,17 +127,10 @@ class TajwidHomePage extends StatelessWidget {
                   border: Border(bottom: BorderSide(color: P.line)),
                 ),
                 child: Row(children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF6E7EA),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text('${i + 1}',
-                        style: _latin.copyWith(fontWeight: FontWeight.w700, color: tajwidRed)),
-                  ),
+                  StarMedal(
+                      label: '${i + 1}',
+                      color: const Color(0xFF8E2F3C),
+                      done: p.isDone(tajwidLessons[i].id)),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -153,14 +145,10 @@ class TajwidHomePage extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Icon(
-                    p.isDone(tajwidLessons[i].id)
-                        ? Icons.check_circle_rounded
-                        : Icons.circle_outlined,
-                    color: p.isDone(tajwidLessons[i].id)
-                        ? const Color(0xFF2E8A5C)
-                        : Colors.black26,
-                  ),
+                  if (p.isDone(tajwidLessons[i].id))
+                    const StatusTag('Validée')
+                  else
+                    Icon(Icons.chevron_right_rounded, color: P.muted),
                 ]),
               ),
             ),

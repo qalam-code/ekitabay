@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../widgets/premium_widgets.dart';
 import 'share_content.dart';
 
 /// Modèles d'image. Dimensions en pixels de l'image finale ; la carte est
@@ -66,6 +67,31 @@ class ShareCard extends StatelessWidget {
 
   String get _tr => withTranslation ? content.translation : '';
 
+  /// Couleur du module d'origine : Coran (vert), Hadith (bleu), Adhkar (ambre).
+  Color get _accent => switch (content.kind) {
+        ShareKind.verse => _green,
+        ShareKind.hadith => const Color(0xFF1F4E79),
+        ShareKind.dhikr => const Color(0xFF7A4E12),
+      };
+
+  /// Motif d'étoiles à huit branches, comme sur les bandeaux de l'application.
+  static Widget _stars(Color color, {double scale = 1}) => Positioned.fill(
+        child: IgnorePointer(child: CustomPaint(painter: _StarsPainter(color, scale))),
+      );
+
+  /// Filet doré orné : ── ◆ ──
+  static Widget _ornament(Color gold, {double width = 70}) => Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(width: width * u, height: 2 * u, color: gold),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 14 * u),
+          child: Transform.rotate(
+            angle: math.pi / 4,
+            child: Container(width: 14 * u, height: 14 * u, color: gold),
+          ),
+        ),
+        Container(width: width * u, height: 2 * u, color: gold),
+      ]);
+
   Widget _build() => switch (template) {
         ShareTemplate.classique => _classique(),
         ShareTemplate.nuit => _nuit(),
@@ -80,9 +106,16 @@ class ShareCard extends StatelessWidget {
   static TextStyle _s(double px, Color c, {FontWeight w = FontWeight.w400, double ls = 0, String f = _sans}) =>
       TextStyle(fontFamily: f, fontSize: px * u, color: c, fontWeight: w, letterSpacing: ls * u, height: 1.25);
 
-  Widget _logoBox(double px) => ClipRRect(
-        borderRadius: BorderRadius.circular(px * 0.235 * u),
-        child: Image(image: _logo, width: px * u, height: px * u),
+  Widget _logoBox(double px) => Container(
+        padding: EdgeInsets.all(3 * u),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular((px * 0.235 + 3) * u),
+          border: Border.all(color: _gold, width: 2.5 * u),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(px * 0.235 * u),
+          child: Image(image: _logo, width: px * u, height: px * u),
+        ),
       );
 
   /// Signature : logo, nom, slogan et lien (toujours présente).
@@ -141,16 +174,22 @@ class ShareCard extends StatelessWidget {
         color: const Color(0xFFFBF8F1),
         padding: EdgeInsets.all(56 * u),
         child: Container(
-          padding: EdgeInsets.fromLTRB(72 * u, 64 * u, 72 * u, 48 * u),
+          padding: EdgeInsets.all(10 * u),
           decoration: BoxDecoration(
-            border: Border.all(color: _green, width: 3 * u),
+            border: Border.all(color: _accent, width: 3 * u),
             borderRadius: BorderRadius.circular(28 * u),
           ),
           child: Container(
             // filet doré intérieur
+            padding: EdgeInsets.fromLTRB(62 * u, 54 * u, 62 * u, 38 * u),
+            decoration: BoxDecoration(
+              border: Border.all(color: _gold.withValues(alpha: 0.75), width: 1.5 * u),
+              borderRadius: BorderRadius.circular(20 * u),
+            ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
-                Text(content.label.toUpperCase(), style: _s(25, _green, w: FontWeight.w700, ls: 4)),
+                Text('◆  ', style: _s(20, _gold)),
+                Text(content.label.toUpperCase(), style: _s(25, _accent, w: FontWeight.w700, ls: 4)),
                 const Spacer(),
                 Text(content.refShort, style: _s(25, const Color(0xFF8A7A55))),
               ]),
@@ -161,7 +200,7 @@ class ShareCard extends StatelessWidget {
                   tr: 38,
                   arColor: const Color(0xFF1E2A24),
                   trColor: const Color(0xFF3A4A40),
-                  divider: Container(width: 140 * u, height: 2 * u, color: _gold),
+                  divider: _ornament(_gold),
                   after: Text(content.refLong,
                       textAlign: TextAlign.center, style: _s(25, const Color(0xFF8A7A55))),
                 ),
@@ -175,8 +214,20 @@ class ShareCard extends StatelessWidget {
 
   Widget _nuit() {
     const gold = Color(0xFFD4AF5A);
-    return Container(
-      color: const Color(0xFF0B3B26),
+    final bg = content.isVerse ? const Color(0xFF0B3B26) : Color.lerp(_accent, Colors.black, 0.45)!;
+    return Stack(children: [
+      Positioned.fill(child: ColoredBox(color: bg)),
+      _stars(const Color(0xFFE8D3A6).withValues(alpha: 0.10), scale: 3),
+      Positioned.fill(
+        child: Container(
+          margin: EdgeInsets.all(34 * u),
+          decoration: BoxDecoration(
+            border: Border.all(color: gold.withValues(alpha: 0.75), width: 2 * u),
+            borderRadius: BorderRadius.circular(24 * u),
+          ),
+        ),
+      ),
+      Padding(
       padding: EdgeInsets.fromLTRB(88 * u, 88 * u, 88 * u, 60 * u),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Center(
@@ -200,6 +251,7 @@ class ShareCard extends StatelessWidget {
             italic: false,
             arColor: const Color(0xFFF4E9CF),
             trColor: const Color(0xFFD9E5DC),
+            divider: _ornament(gold, width: 60),
             after: Text(content.refShort, textAlign: TextAlign.center, style: _s(28, gold, w: FontWeight.w600)),
             gap: 44,
           ),
@@ -208,7 +260,7 @@ class ShareCard extends StatelessWidget {
         Container(
           padding: EdgeInsets.only(top: 26 * u),
           decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: const Color(0x40F4E9CF), width: 1.5 * u))),
+              border: Border(top: BorderSide(color: gold.withValues(alpha: 0.45), width: 1.5 * u))),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             _logoBox(60),
             SizedBox(width: 16 * u),
@@ -217,17 +269,22 @@ class ShareCard extends StatelessWidget {
           ]),
         ),
       ]),
-    );
+      ),
+    ]);
   }
 
   Widget _carte() {
-    final accent = content.isVerse ? _green : const Color(0xFF8A4B12);
+    final accent = _accent;
     return Container(
       color: const Color(0xFFF6EFE3),
       padding: EdgeInsets.all(60 * u),
       child: Container(
         padding: EdgeInsets.fromLTRB(68 * u, 64 * u, 68 * u, 48 * u),
-        decoration: BoxDecoration(color: const Color(0xFFFFFDF8), borderRadius: BorderRadius.circular(32 * u)),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFFDF8),
+          borderRadius: BorderRadius.circular(32 * u),
+          border: Border.all(color: const Color(0xFFD9C08A), width: 2 * u),
+        ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
             Container(
@@ -267,7 +324,9 @@ class ShareCard extends StatelessWidget {
           Center(child: _logoBox(120)),
           SizedBox(height: 22 * u),
           Text(content.label.toUpperCase(),
-              textAlign: TextAlign.center, style: _s(30, _green, w: FontWeight.w700, ls: 6)),
+              textAlign: TextAlign.center, style: _s(30, _accent, w: FontWeight.w700, ls: 6)),
+          SizedBox(height: 14 * u),
+          Center(child: _ornament(_gold, width: 90)),
           SizedBox(height: 50 * u),
           Expanded(
             child: Container(
@@ -282,6 +341,7 @@ class ShareCard extends StatelessWidget {
                 trColor: const Color(0xFF3A4A40),
                 after: Text(content.refShort,
                     textAlign: TextAlign.center, style: _s(32, const Color(0xFF8A7A55), w: FontWeight.w600)),
+                divider: _ornament(_gold, width: 50),
                 gap: 50,
               ),
             ),
@@ -302,9 +362,9 @@ class ShareCard extends StatelessWidget {
             Container(
                 width: 12 * u,
                 height: 12 * u,
-                decoration: BoxDecoration(color: _green, borderRadius: BorderRadius.circular(6 * u))),
+                decoration: BoxDecoration(color: _accent, borderRadius: BorderRadius.circular(6 * u))),
             SizedBox(width: 14 * u),
-            Expanded(child: Text(content.refShort, style: _s(24, _green, w: FontWeight.w600))),
+            Expanded(child: Text(content.refShort, style: _s(24, _accent, w: FontWeight.w600))),
           ]),
           SizedBox(height: 30 * u),
           Expanded(
@@ -321,6 +381,8 @@ class ShareCard extends StatelessWidget {
             ),
           ),
           SizedBox(height: 26 * u),
+          Container(height: 2 * u, color: _gold.withValues(alpha: 0.5)),
+          SizedBox(height: 22 * u),
           Row(children: [
             _logoBox(54),
             SizedBox(width: 14 * u),
@@ -334,8 +396,10 @@ class ShareCard extends StatelessWidget {
   Widget _bandeau() => Container(
         color: Colors.white,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Container(
-            color: _green,
+          Stack(children: [
+            Positioned.fill(child: ColoredBox(color: _accent)),
+            _stars(const Color(0xFFE8D3A6).withValues(alpha: 0.18), scale: 3),
+            Container(
             padding: EdgeInsets.fromLTRB(80 * u, 60 * u, 80 * u, 52 * u),
             child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Expanded(
@@ -357,6 +421,7 @@ class ShareCard extends StatelessWidget {
                     style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 64 * u, color: const Color(0xFFE9CF8E))),
             ]),
           ),
+          ]),
           Container(height: 10 * u, color: const Color(0xFFC9A65A)),
           Expanded(
             child: Padding(
@@ -442,7 +507,7 @@ class _FitTexts extends StatelessWidget {
       final width = c.maxWidth;
       // Hauteur fixe : filet, référence et espacements.
       final parts = [if (arabic.isNotEmpty) 0, if (divider != null) 1, if (_trText.isNotEmpty) 2, if (after != null) 3];
-      final fixed = (parts.length - 1).clamp(0, 9) * gap + (divider != null ? 4 : 0) + (after != null ? 14 : 0);
+      final fixed = (parts.length - 1).clamp(0, 9) * gap + (divider != null ? 8 : 0) + (after != null ? 14 : 0);
       var ar = arMax, tr = trMax;
       var fits = false;
       for (var f = 1.0; f >= 0.3; f -= 0.04) {
@@ -485,4 +550,22 @@ class _FitTexts extends StatelessWidget {
       );
     });
   }
+}
+
+/// Motif d'étoiles des images partagées ([scale] : taille relative à l'écran).
+class _StarsPainter extends CustomPainter {
+  _StarsPainter(this.color, this.scale);
+  final Color color;
+  final double scale;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(scale * ShareCard.u);
+    paintStars(canvas, Offset.zero & (size / (scale * ShareCard.u)), color);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_StarsPainter old) => old.color != color || old.scale != scale;
 }

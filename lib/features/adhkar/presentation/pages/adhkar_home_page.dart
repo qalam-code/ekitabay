@@ -5,6 +5,7 @@ import '../../data/adhkar_repository.dart';
 import '../adhkar_provider.dart';
 import 'adhkar_category_page.dart';
 import '../../../../core/theme/palette.dart';
+import '../../../../core/widgets/premium_widgets.dart';
 
 Color get _brown => P.tone(const Color(0xFF7A4E12));
 Color get _paper => P.bg;
@@ -131,9 +132,7 @@ class _AdhkarHomePageState extends State<AdhkarHomePage> {
 
   Widget _header(String t) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-        child: Text(t.toUpperCase(),
-            style: _latin.copyWith(
-                fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.1, color: _muted)),
+        child: SectionTitle(t.toUpperCase()),
       );
 }
 

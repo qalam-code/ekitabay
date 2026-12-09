@@ -10,6 +10,7 @@ import '../../data/arabic_content_repository.dart';
 import 'arabic_home_page.dart';
 import '../../../../core/resume/resume_service.dart';
 import '../../../../core/theme/palette.dart';
+import '../../../../core/widgets/premium_widgets.dart';
 
 Color get _paper => P.bg;
 Color get _ink => P.ink;
@@ -163,9 +164,7 @@ class _ArabicLessonsPageState extends State<ArabicLessonsPage> {
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-                child: Text(label,
-                    style: _latin.copyWith(
-                        fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1, color: _muted)),
+                child: SectionTitle(label),
               ),
               for (final (i, l) in items)
                 _LessonTile(
@@ -185,7 +184,7 @@ class _ArabicLessonsPageState extends State<ArabicLessonsPage> {
                 margin: const EdgeInsets.fromLTRB(20, 4, 20, 0),
                 padding: const EdgeInsets.all(18),
                 decoration:
-                    BoxDecoration(color: arabicOlive, borderRadius: BorderRadius.circular(20)),
+                    PremiumBannerDecoration(color: const Color(0xFF5B6B2E), radius: 20),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Text('Naḥw et ṣarf, pas à pas',
                       style: _latin.copyWith(
@@ -246,7 +245,7 @@ class _LessonTile extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
       child: Material(
         color: P.card,
-        borderRadius: BorderRadius.circular(14),
+        shape: premiumCardShape(14),
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
           onTap: onTap,
@@ -257,19 +256,7 @@ class _LessonTile extends StatelessWidget {
               border: Border.all(color: _line),
             ),
             child: Row(children: [
-              Container(
-                width: 36,
-                height: 36,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: passed ? arabicOlive : const Color(0xFFEEF0E3),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: passed
-                    ? const Icon(Icons.check_rounded, color: Colors.white, size: 20)
-                    : Text('$number',
-                        style: _latin.copyWith(fontWeight: FontWeight.w800, color: arabicOlive)),
-              ),
+              StarMedal(label: '$number', color: const Color(0xFF5B6B2E), done: passed),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -391,9 +378,7 @@ class _Heading extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
-        child: Text(text.toUpperCase(),
-            style: _latin.copyWith(
-                fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1, color: _muted)),
+        child: SectionTitle(text.toUpperCase()),
       );
 }
 
@@ -489,7 +474,7 @@ class _ExampleCard extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
         color: P.card,
-        borderRadius: BorderRadius.circular(12),
+        shape: premiumCardShape(12),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
           onTap: () => speakArabic(context, pair.ar.replaceAll('←', '،')),

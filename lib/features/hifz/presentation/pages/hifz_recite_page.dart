@@ -16,6 +16,7 @@ import '../../data/recitation_matcher.dart';
 import '../../data/recitation_model_repository.dart';
 import '../hifz_provider.dart';
 import '../../../../core/theme/palette.dart';
+import '../../../../core/widgets/premium_widgets.dart';
 
 Color get _violet => P.tone(const Color(0xFF4B3B8F));
 Color get _paper => P.bg;
@@ -1119,7 +1120,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
             padding: const EdgeInsets.only(bottom: 10),
             child: Material(
               color: P.card,
-              borderRadius: BorderRadius.circular(16),
+              shape: premiumCardShape(16),
               child: InkWell(
                 borderRadius: BorderRadius.circular(16),
                 onTap: () => _download(m),

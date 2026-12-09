@@ -21,6 +21,7 @@ import '../../../mushaf/presentation/pages/mushaf_reader_page.dart';
 import '../../data/wird.dart';
 import '../../data/wird_lessons.dart';
 import '../../../../core/theme/palette.dart';
+import '../../../../core/widgets/premium_widgets.dart';
 
 Color get wirdColor => P.tone(const Color(0xFF6B3E75));
 Color get _paper => P.bg;
@@ -100,7 +101,7 @@ class WirdHomePage extends StatelessWidget {
               children: [
                 Container(
                   padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(color: wirdColor, borderRadius: BorderRadius.circular(18)),
+                  decoration: PremiumBannerDecoration(color: const Color(0xFF6B3E75), radius: 18),
                   child: Row(children: [
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -135,9 +136,7 @@ class WirdHomePage extends StatelessWidget {
                 if (others.isNotEmpty) ...[
                   Padding(
                     padding: const EdgeInsets.fromLTRB(4, 10, 4, 8),
-                    child: Text('LES AUTRES JOURS',
-                        style: _latin.copyWith(
-                            fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1, color: _muted)),
+                    child: SectionTitle('LES AUTRES JOURS'),
                   ),
                   for (final w in others) _WirdCard(wird: w, today: today, highlighted: w.id == highlight),
                 ],
@@ -831,7 +830,7 @@ class _WirdEditPageState extends State<WirdEditPage> {
     final ref = sl<MushafRepository>().refOf(serial.clamp(1, 6236));
     return Material(
       color: P.card,
-      borderRadius: BorderRadius.circular(12),
+      shape: premiumCardShape(12),
       child: ListTile(
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12), side: const BorderSide(color: Color(0xFFBDB5C2))),
@@ -851,7 +850,7 @@ class _WirdEditPageState extends State<WirdEditPage> {
   /// Nombre réglable (versets ou hadiths par séance).
   Widget _stepper(String label, int value, int min, int max, ValueChanged<int> onChanged) => Material(
         color: P.card,
-        borderRadius: BorderRadius.circular(12),
+        shape: premiumCardShape(12),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 6, 4),
           child: Row(children: [
@@ -1063,7 +1062,7 @@ class _WirdEditPageState extends State<WirdEditPage> {
           const SizedBox(height: 16),
           Material(
             color: P.card,
-            borderRadius: BorderRadius.circular(14),
+            shape: premiumCardShape(14),
             child: Column(children: [
               SwitchListTile(
                 value: _reminder,
@@ -1249,7 +1248,7 @@ class _RemindersSettingsPageState extends State<RemindersSettingsPage> with Widg
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Material(
                       color: P.card,
-                      borderRadius: BorderRadius.circular(14),
+                      shape: premiumCardShape(14),
                       child: Row(children: [
                         Expanded(
                           child: SwitchListTile(

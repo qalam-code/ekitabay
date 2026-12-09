@@ -6,6 +6,7 @@ import '../hadith_provider.dart';
 import 'hadith_page.dart';
 import '../../../../core/resume/resume_service.dart';
 import '../../../../core/theme/palette.dart';
+import '../../../../core/widgets/premium_widgets.dart';
 
 Color get _blue => P.tone(const Color(0xFF1F4E79));
 Color get _paper => P.bg;
@@ -181,7 +182,7 @@ class _ProgressCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.fromLTRB(20, 4, 20, 10),
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: _blue, borderRadius: BorderRadius.circular(20)),
+      decoration: PremiumBannerDecoration(color: const Color(0xFF1F4E79), radius: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

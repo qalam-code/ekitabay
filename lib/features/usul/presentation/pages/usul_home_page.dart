@@ -6,6 +6,7 @@ import '../usul_provider.dart';
 import 'usul_book_page.dart';
 import 'usul_reader_page.dart';
 import '../../../../core/theme/palette.dart';
+import '../../../../core/widgets/premium_widgets.dart';
 
 Color get usulColor => P.tone(const Color(0xFF3A4A6B));
 Color get usulPaper => P.bg;
@@ -45,7 +46,7 @@ class UsulHomePage extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(color: usulColor, borderRadius: BorderRadius.circular(20)),
+            decoration: PremiumBannerDecoration(color: const Color(0xFF3A4A6B), radius: 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -69,7 +70,7 @@ class UsulHomePage extends StatelessWidget {
             const SizedBox(height: 14),
             Material(
               color: P.card,
-              borderRadius: BorderRadius.circular(16),
+              shape: premiumCardShape(16),
               child: InkWell(
                 borderRadius: BorderRadius.circular(16),
                 onTap: () => Navigator.push(
@@ -104,9 +105,7 @@ class UsulHomePage extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 18),
-          Text('DANS L\'ORDRE D\'ÉTUDE',
-              style: usulLatin.copyWith(
-                  fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1, color: usulMuted)),
+          SectionTitle('DANS L\'ORDRE D\'ÉTUDE'),
           const SizedBox(height: 8),
           for (final (i, text) in usulTexts.indexed)
             Padding(
@@ -137,7 +136,7 @@ class _TextCard extends StatelessWidget {
       opacity: text.maintenance ? 0.6 : 1,
       child: Material(
       color: P.card,
-      borderRadius: BorderRadius.circular(16),
+      shape: premiumCardShape(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: text.maintenance
@@ -149,15 +148,7 @@ class _TextCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(
-              width: 32,
-              height: 32,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                  color: usulColor.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
-              child: Text('$number',
-                  style: usulLatin.copyWith(fontWeight: FontWeight.w800, color: usulColor)),
-            ),
+            StarMedal(label: '$number', color: const Color(0xFF3A4A6B), active: !text.maintenance, size: 36),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

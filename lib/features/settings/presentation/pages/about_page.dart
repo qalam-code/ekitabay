@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/share/share_content.dart';
+import '../../../../core/widgets/premium_widgets.dart';
 
 const _green = Color(0xFF006437);
 const _greenDark = Color(0xFF00452A);
@@ -194,21 +195,22 @@ class _PresentationCard extends StatelessWidget {
         width: width,
         height: height,
         padding: const EdgeInsets.fromLTRB(22, 22, 22, 16),
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [_green, _greenDark],
-          ),
-        ),
+        decoration: const _StarredGradient(),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.asset('assets/branding/ekitabay_logo_1024.png', width: 58, height: 58),
+                Container(
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: _gold, width: 1.5),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.asset('assets/branding/ekitabay_logo_1024.png', width: 56, height: 56),
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -271,5 +273,31 @@ class _PresentationCard extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Fond vert dégradé avec le motif d'étoiles de l'application.
+class _StarredGradient extends Decoration {
+  const _StarredGradient();
+  @override
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) => _StarredPainter();
+}
+
+class _StarredPainter extends BoxPainter {
+  @override
+  void paint(Canvas canvas, Offset offset, ImageConfiguration cfg) {
+    final rect = offset & (cfg.size ?? Size.zero);
+    canvas.drawRect(
+        rect,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [_green, _greenDark],
+          ).createShader(rect));
+    canvas.save();
+    canvas.clipRect(rect);
+    paintStars(canvas, rect, const Color(0xFFE8D3A6).withValues(alpha: 0.12));
+    canvas.restore();
   }
 }
