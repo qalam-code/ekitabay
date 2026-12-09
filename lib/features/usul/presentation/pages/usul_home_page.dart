@@ -152,16 +152,16 @@ class _TextCard extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Row(children: [
-                  Expanded(
-                    child: Text(text.title,
-                        style: usulLatin.copyWith(
-                            fontSize: 16, fontWeight: FontWeight.w700, color: usulInk)),
-                  ),
+                // Titre français sur toute la largeur, puis le titre arabe
+                // aligné à droite : un long titre ne se coupe plus mot à mot.
+                Text(text.title,
+                    style: usulLatin.copyWith(
+                        fontSize: 16, fontWeight: FontWeight.w700, color: usulInk, height: 1.25)),
+                if (text.arabicTitle.isNotEmpty)
                   Text(text.arabicTitle,
                       textDirection: TextDirection.rtl,
-                      style: TextStyle(fontSize: 18, color: usulColor)),
-                ]),
+                      textAlign: TextAlign.right,
+                      style: TextStyle(fontSize: 18, color: usulColor, height: 1.6)),
                 const SizedBox(height: 2),
                 Text(text.author, style: usulLatin.copyWith(fontSize: 12.5, color: usulMuted)),
                 const SizedBox(height: 6),
@@ -188,7 +188,7 @@ class _TextCard extends StatelessWidget {
   Widget _chip(String label, bool on, {bool plain = false}) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
-          color: on ? usulColor.withValues(alpha: 0.1) : const Color(0xFFEDEBE6),
+          color: on ? usulColor.withValues(alpha: 0.1) : P.soft,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(on || plain ? label : '$label · bientôt',
