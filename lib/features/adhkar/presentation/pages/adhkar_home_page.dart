@@ -7,7 +7,6 @@ import 'adhkar_category_page.dart';
 import '../../../../core/theme/palette.dart';
 import '../../../../core/widgets/premium_widgets.dart';
 
-Color get _brown => P.tone(const Color(0xFF7A4E12));
 Color get _paper => P.bg;
 Color get _ink => P.ink;
 Color get _muted => P.muted;
@@ -146,9 +145,10 @@ class _DailyCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(right: 10),
       child: Material(
-        color: _brown,
-        borderRadius: BorderRadius.circular(18),
-        child: InkWell(
+        type: MaterialType.transparency,
+        child: Ink(
+          decoration: const PremiumBannerDecoration(color: Color(0xFF7A4E12), radius: 18),
+          child: InkWell(
           borderRadius: BorderRadius.circular(18),
           onTap: () => onTap(category),
           child: SizedBox(
@@ -170,6 +170,7 @@ class _DailyCard extends StatelessWidget {
               ),
             ),
           ),
+        ),
         ),
       ),
     );
@@ -195,18 +196,7 @@ class _CategoryTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Container(
-              width: 38,
-              height: 38,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: const Color(0xFFF4EBDD),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text('${c.id}',
-                  style: _latin.copyWith(
-                      fontSize: 12, fontWeight: FontWeight.w700, color: _brown)),
-            ),
+            StarMedal(label: '${c.id}', color: const Color(0xFF7A4E12)),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

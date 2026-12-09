@@ -149,11 +149,8 @@ class _HadithBookPageState extends State<HadithBookPage> {
                   border: Border(bottom: BorderSide(color: P.line)),
                 ),
                 child: Row(children: [
-                  SizedBox(
-                    width: 40,
-                    child: Text('${s.number}',
-                        style: _latin.copyWith(fontWeight: FontWeight.w700, color: _blue)),
-                  ),
+                  StarMedal(label: '${s.number}', color: const Color(0xFF1F4E79), size: 34),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Text(s.title,
                         style: _latin.copyWith(fontSize: 15, color: _ink, height: 1.3)),

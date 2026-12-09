@@ -11,6 +11,7 @@ import '../../data/mushaf_repository.dart';
 import 'highlights_page.dart';
 import 'mushaf_reader_page.dart';
 import '../../../../core/theme/palette.dart';
+import '../../../../core/widgets/premium_widgets.dart';
 
 Color get _green => P.tone(const Color(0xFF006437));
 Color get _paper => P.bg;
@@ -348,20 +349,21 @@ class _Row extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: const Color(0xFFEAF2EC),
-                borderRadius: BorderRadius.circular(10),
+            if (badge.length <= 3)
+              StarMedal(label: badge, color: const Color(0xFF006437), size: 40)
+            else
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: P.soft,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: P.goldLine, width: 0.8),
+                ),
+                alignment: Alignment.center,
+                child: Text(badge,
+                    style: _latin.copyWith(fontSize: 11, fontWeight: FontWeight.w700, color: _green)),
               ),
-              alignment: Alignment.center,
-              child: Text(badge,
-                  style: _latin.copyWith(
-                      fontSize: badge.length > 3 ? 11 : 13,
-                      fontWeight: FontWeight.w700,
-                      color: _green)),
-            ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -429,9 +431,10 @@ class ResumeCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
       child: Material(
-        color: _green,
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
+        type: MaterialType.transparency,
+        child: Ink(
+          decoration: const PremiumBannerDecoration(color: Color(0xFF006437), radius: 20),
+          child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: open,
           child: Padding(
@@ -439,12 +442,15 @@ class ResumeCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('REPRENDRE LA LECTURE',
-                    style: _latin.copyWith(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.8,
-                        color: Colors.white70)),
+                Row(children: [
+                  const Text('◆ ', style: TextStyle(fontSize: 11, color: Color(0xFFE8C46A))),
+                  Text('REPRENDRE LA LECTURE',
+                      style: _latin.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.2,
+                          color: const Color(0xFFE8D3A6))),
+                ]),
                 const SizedBox(height: 10),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -480,22 +486,52 @@ class ResumeCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 14),
-                SizedBox(
-                  height: 44,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: P.card,
-                      foregroundColor: _green,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                    onPressed: open,
-                    child: Text('Ouvrir la page',
-                        style: _latin.copyWith(fontSize: 15, fontWeight: FontWeight.w600)),
-                  ),
-                ),
+                _GoldButton(label: 'Ouvrir la page $lastPage', onTap: open),
               ],
             ),
           ),
+        ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bouton doré des cartes premium : dégradé or, icône de livre ouvert, flèche.
+class _GoldButton extends StatelessWidget {
+  const _GoldButton({required this.label, required this.onTap});
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    const ink = Color(0xFF0B3B26);
+    return Material(
+      type: MaterialType.transparency,
+      child: Ink(
+        height: 46,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFF1D98F), Color(0xFFD9B36C), Color(0xFFB8965B)],
+          ),
+          border: Border.all(color: const Color(0xFFFFF1C9).withValues(alpha: 0.7), width: 0.8),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 6, offset: const Offset(0, 2)),
+          ],
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            const Icon(Icons.auto_stories_rounded, size: 20, color: ink),
+            const SizedBox(width: 10),
+            Text(label, style: _latin.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: ink)),
+            const SizedBox(width: 8),
+            const Icon(Icons.arrow_forward_rounded, size: 18, color: ink),
+          ]),
         ),
       ),
     );

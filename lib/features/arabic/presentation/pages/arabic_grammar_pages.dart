@@ -811,11 +811,8 @@ class ClassicTextPage extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   decoration: BoxDecoration(border: Border(bottom: BorderSide(color: _line))),
                   child: Row(children: [
-                    SizedBox(
-                      width: 32,
-                      child: Text('${i + 1}',
-                          style: _latin.copyWith(fontWeight: FontWeight.w700, color: arabicOlive)),
-                    ),
+                    StarMedal(label: '${i + 1}', color: const Color(0xFF5B6B2E), size: 32),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Text(c.fr, style: _latin.copyWith(fontSize: 14.5, color: _ink)),
                     ),

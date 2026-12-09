@@ -181,14 +181,11 @@ class _UsulBookPageState extends State<UsulBookPage> {
             onTap: () => _open(i),
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 11),
-              decoration: const BoxDecoration(
-                  border: Border(bottom: BorderSide(color: Color(0xFFE6E3DC)))),
+              decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: P.line))),
               child: Row(children: [
-                SizedBox(
-                  width: 34,
-                  child: Text('${i + 1}',
-                      style: usulLatin.copyWith(fontWeight: FontWeight.w700, color: usulColor)),
-                ),
+                StarMedal(label: '${i + 1}', color: const Color(0xFF3A4A6B), size: 32),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     s.title.isEmpty ? widget.text.title : s.title,
