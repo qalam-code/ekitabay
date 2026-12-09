@@ -16,8 +16,6 @@ import 'storage_page.dart';
 import '../../../translation/presentation/pages/translation_settings_page.dart';
 import '../../../translation/presentation/providers/translation_provider.dart';
 import '../../../../core/share/share_content.dart';
-import '../../../../injection_container.dart';
-import '../../../mushaf/data/mushaf_text_repository.dart';
 import '../../../../core/theme/palette.dart';
 import '../../../../core/widgets/premium_widgets.dart';
 
@@ -380,35 +378,6 @@ class QuranReadingSettingsPage extends StatelessWidget {
             const SizedBox(width: 10),
             modeCard(ReadingMode.translation, 'Avec traduction', 'Verset par verset', false),
           ]),
-          const SizedBox(height: 16),
-          const SectionTitle('AFFICHAGE DES PAGES', padding: EdgeInsets.only(bottom: 8)),
-          ListenableBuilder(
-            listenable: MushafDisplay.instance,
-            builder: (context, _) => card([
-              const SizedBox(height: 6),
-              SegmentedButton<bool>(
-                showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(value: false, icon: Icon(Icons.image_outlined), label: Text('Images', style: _latin)),
-                  ButtonSegment(value: true, icon: Icon(Icons.text_fields_rounded), label: Text('Texte net (essai)', style: _latin)),
-                ],
-                selected: {MushafDisplay.instance.text},
-                onSelectionChanged: (s) async {
-                  await MushafDisplay.instance.setText(s.first);
-                  if (!s.first) await sl<MushafTextRepository>().clear();
-                },
-              ),
-              const SizedBox(height: 8),
-              Text(
-                MushafDisplay.instance.text
-                    ? 'Les pages sont dessinées avec les polices officielles du complexe du roi Fahd : '
-                        'nettes à toute taille. Chaque page se télécharge à la première ouverture ; '
-                        'sans connexion, l\'image de la page s\'affiche. Revenez à « Images » à tout moment.'
-                    : 'Les pages du Mushaf de Médine en images, comme jusqu\'ici.',
-                style: _latin.copyWith(fontSize: 12.5, color: P.muted, height: 1.4),
-              ),
-            ]),
-          ),
           const SizedBox(height: 16),
           const SectionTitle('TRADUCTION', padding: EdgeInsets.only(bottom: 8)),
           card([

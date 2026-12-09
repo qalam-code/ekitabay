@@ -16,8 +16,6 @@ import '../../../translation/presentation/widgets/translation_page_view.dart';
 import '../../data/juz.dart';
 import '../../data/mushaf_repository.dart';
 import '../widgets/mushaf_page_view.dart';
-import '../widgets/mushaf_text_page_view.dart';
-import '../../data/mushaf_text_repository.dart';
 import '../../../../core/resume/resume_service.dart';
 import '../../../../core/theme/palette.dart';
 
@@ -179,9 +177,7 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
             child: SafeArea(
               child: _pagesDir == null
                   ? const Center(child: CircularProgressIndicator())
-                  : ListenableBuilder(
-                      listenable: MushafDisplay.instance,
-                      builder: (context, _) => PageView.builder(
+                  : PageView.builder(
                       controller: _controller,
                       // Page agrandie : pas de changement de page pendant le zoom.
                       physics: _zoomed ? const NeverScrollableScrollPhysics() : null,
@@ -194,22 +190,14 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
                       },
                       itemBuilder: (context, i) => mode == ReadingMode.translation
                           ? TranslationPageView(page: i + 1, onEmptyTap: _toggleControls)
-                          : MushafDisplay.instance.text
-                              ? MushafTextPageView(
-                                  page: i + 1,
-                                  pagesDir: _pagesDir!,
-                                  focusSerial: i + 1 == widget.initialPage ? widget.focusSerial : null,
-                                  onEmptyTap: _toggleControls,
-                                  onZoomChanged: _setZoomed,
-                                )
-                              : MushafPageView(
-                                  page: i + 1,
-                                  pagesDir: _pagesDir!,
-                                  focusSerial: i + 1 == widget.initialPage ? widget.focusSerial : null,
-                                  onEmptyTap: _toggleControls,
-                                  onZoomChanged: _setZoomed,
-                                ),
-                    )),
+                          : MushafPageView(
+                              page: i + 1,
+                              pagesDir: _pagesDir!,
+                              focusSerial: i + 1 == widget.initialPage ? widget.focusSerial : null,
+                              onEmptyTap: _toggleControls,
+                              onZoomChanged: _setZoomed,
+                            ),
+                    ),
             ),
           ),
 
