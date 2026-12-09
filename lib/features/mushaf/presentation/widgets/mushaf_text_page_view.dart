@@ -73,7 +73,7 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
   bool get _imagesInstalled =>
       context.read<MushafAssetsProvider>().status == MushafAssetsStatus.ready;
 
-  Widget _offline() => GestureDetector(
+  Widget _offline([Object? error]) => GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.onEmptyTap,
         child: ColoredBox(
@@ -90,6 +90,17 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
                   textAlign: TextAlign.center,
                   style: TextStyle(fontFamily: 'Roboto', fontSize: 14, height: 1.4, color: Color(0xFF5B6660)),
                 ),
+                if (error != null) ...[
+                  const SizedBox(height: 8),
+                  // cause exacte, pour la corriger
+                  Text(
+                    sl<MushafTextRepository>().installed
+                        ? 'Mushaf installé · ${error.toString().split('\n').first}'
+                        : 'Mushaf non installé · ${error.toString().split('\n').first}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontFamily: 'Roboto', fontSize: 11, color: Color(0xFF9A8A6A)),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 OutlinedButton(
                   onPressed: () => setState(() => _future = _load()),
@@ -117,7 +128,7 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
         if (snap.hasError) {
           // Hors ligne et page pas encore en texte : l'image si elle est sur
           // le téléphone, sinon un message.
-          if (!_imagesInstalled) return _offline();
+          if (!_imagesInstalled) return _offline(snap.error);
           return MushafPageView(
             page: widget.page,
             pagesDir: widget.pagesDir,
