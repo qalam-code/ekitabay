@@ -1,0 +1,37 @@
+# Mushaf en texte : un seul fichier avec les mots de chaque page et les 604
+# polices du complexe du roi Fahd, joint à la release « mushaf-text ».
+# L'application le télécharge en une fois à la première ouverture.
+name: Mushaf en texte
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tool/mushaf_text/**'
+      - '.github/workflows/mushaf-text.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tool/mushaf_text/build_pack.py out
+      - name: Publier le pack
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view mushaf-text >/dev/null 2>&1; then
+            gh release upload mushaf-text out/mushaf-text.zip --clobber
+          else
+            gh release create mushaf-text out/mushaf-text.zip \
+              --title "Mushaf en texte" \
+              --notes "Mots et polices des 604 pages, téléchargés par l'application. Ne pas supprimer." \
+              --prerelease --latest=false
+          fi

@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:archive/archive_io.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -66,8 +69,11 @@ class QcfPage {
 /// et la police propre à chaque page (polices QPC V2 du complexe du roi
 /// Fahd, libres d'utilisation et de diffusion sans modification).
 /// Téléchargées page par page, puis gardées sur le téléphone.
-class MushafTextRepository {
+class MushafTextRepository extends ChangeNotifier {
   static const _api = 'https://api.quran.com/api/v4/verses/by_page/';
+
+  /// Toutes les pages en un seul fichier (workflow « Mushaf en texte »).
+  static const packUrl = 'https://github.com/qalam-code/ekitabay/releases/download/mushaf-text/mushaf-text.zip';
   static const _fontUrls = [
     'https://static-cdn.tarteel.ai/qul/fonts/quran_fonts/v2/ttf/p{p}.ttf',
     'https://raw.githubusercontent.com/nuqayah/qpc-fonts/master/mushaf-v2/QCF2{ppp}.ttf',
@@ -78,6 +84,95 @@ class MushafTextRepository {
 
   /// Pages en cours de préparation : une seule fois chacune.
   final Map<int, Future<QcfPage>> _inflight = {};
+
+  // --- Téléchargement de toutes les pages en une fois -----------------------
+
+  bool? _installed;
+  bool _downloading = false;
+  int _received = 0, _total = 0;
+  String? _error;
+  Map<String, dynamic>? _packPages;
+
+  bool get installed => _installed ?? false;
+  bool get checked => _installed != null;
+  bool get downloading => _downloading;
+  int get received => _received;
+  int get total => _total;
+  String? get error => _error;
+
+  /// Le pack complet est-il sur le téléphone ?
+  Future<bool> check() async {
+    final dir = await _dir();
+    _installed = await File('${dir.path}/.complete').exists();
+    notifyListeners();
+    return _installed!;
+  }
+
+  /// Télécharge et installe les 604 pages (mots et polices) en une fois.
+  Future<bool> downloadAll() async {
+    if (_downloading) return false;
+    _downloading = true;
+    _error = null;
+    _received = 0;
+    _total = 0;
+    notifyListeners();
+    final dir = await _dir();
+    final zip = File('${dir.path}/pack.zip');
+    final client = createHttpClient();
+    try {
+      final res = await client.send(http.Request('GET', Uri.parse(packUrl)));
+      if (res.statusCode != 200) throw Exception('Le serveur a répondu ${res.statusCode}.');
+      _total = res.contentLength ?? int.tryParse(res.headers['content-length'] ?? '') ?? 0;
+      final sink = zip.openWrite();
+      try {
+        await for (final chunk in res.stream.timeout(const Duration(seconds: 45))) {
+          sink.add(chunk);
+          _received += chunk.length;
+          notifyListeners();
+        }
+      } finally {
+        await sink.close();
+      }
+      if (_total > 0 && _received < _total) throw Exception('Téléchargement interrompu.');
+      // Décompression hors de l'interface.
+      await compute(_extract, [zip.path, dir.path]);
+      await File('${dir.path}/.complete').writeAsString('1');
+      _installed = true;
+      _packPages = null;
+      return true;
+    } catch (e) {
+      debugPrint('Mushaf en texte : $e');
+      _error = e is TimeoutException
+          ? 'Plus de réponse du serveur. Vérifiez la connexion puis réessayez.'
+          : 'Téléchargement impossible. Vérifiez la connexion puis réessayez.';
+      return false;
+    } finally {
+      if (await zip.exists()) await zip.delete();
+      client.close();
+      _downloading = false;
+      notifyListeners();
+    }
+  }
+
+  static Future<void> _extract(List<String> args) => extractFileToDisk(args[0], args[1]);
+
+  /// Mots de la page [p] depuis le pack installé, ou null.
+  Future<QcfPage?> _fromPack(int p, Directory dir) async {
+    if (!installed) return null;
+    _packPages ??= (json.decode(await File('${dir.path}/pages.json').readAsString())
+        as Map<String, dynamic>)['pages'] as Map<String, dynamic>;
+    final page = _packPages!['$p'] as Map<String, dynamic>?;
+    if (page == null) return null;
+    final repo = sl<MushafRepository>();
+    final lines = <int, List<QcfWord>>{};
+    for (final w in page['w'] as List) {
+      final key = (w[2] as String).split(':');
+      final serial = repo.surahs[int.parse(key[0]) - 1].firstSerial + int.parse(key[1]) - 1;
+      lines.putIfAbsent((w[0] as num).toInt(), () => []).add(QcfWord(w[1] as String, serial, end: w[3] == 1));
+    }
+    final sorted = lines.keys.toList()..sort();
+    return QcfPage(p, [for (final n in sorted) QcfLine(n, lines[n]!)], hizb: (page['h'] as num?)?.toInt());
+  }
 
   Future<Directory> _dir() async {
     final d = Directory('${(await getApplicationSupportDirectory()).path}/mushaf_text');
@@ -106,7 +201,8 @@ class MushafTextRepository {
     final cached = _pages[p];
     if (cached != null && _fontsLoaded.contains(p)) return cached;
     final dir = await _dir();
-    final page = cached ?? await _words(p, dir);
+    if (_installed == null) await check();
+    final page = cached ?? await _fromPack(p, dir) ?? await _words(p, dir);
     await _font(p, dir);
     _pages[p] = page;
     return page;
@@ -185,5 +281,8 @@ class MushafTextRepository {
     final d = Directory('${(await getApplicationSupportDirectory()).path}/mushaf_text');
     if (await d.exists()) await d.delete(recursive: true);
     _pages.clear();
+    _installed = false;
+    _packPages = null;
+    notifyListeners();
   }
 }

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../notifications/notification_router.dart';
 import '../../features/home/home_page.dart';
 import '../../features/mushaf/data/mushaf_text_repository.dart';
+import '../../features/mushaf/presentation/pages/mushaf_text_download_page.dart';
 import '../../features/mushaf_assets/presentation/widgets/mushaf_assets_gate.dart';
 import 'riwaya_config.dart';
 import 'riwaya_provider.dart';
@@ -25,7 +26,7 @@ class RiwayaGate extends StatelessWidget {
     return ListenableBuilder(
       listenable: MushafDisplay.instance,
       builder: (context, _) => MushafDisplay.instance.text
-          ? home
+          ? MushafTextGate(child: home)
           : MushafAssetsGate(key: ValueKey(riwaya.id), child: home),
     );
   }

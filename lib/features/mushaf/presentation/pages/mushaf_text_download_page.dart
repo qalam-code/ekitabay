@@ -1,0 +1,116 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/theme/palette.dart';
+import '../../../../core/widgets/premium_widgets.dart';
+import '../../../../injection_container.dart';
+import '../../data/mushaf_text_repository.dart';
+
+/// Affiche [child] quand les 604 pages du Mushaf en texte sont sur le
+/// téléphone ; sinon, à la première ouverture, l'écran de téléchargement
+/// (une seule fois, comme pour les images).
+class MushafTextGate extends StatefulWidget {
+  const MushafTextGate({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<MushafTextGate> createState() => _MushafTextGateState();
+}
+
+class _MushafTextGateState extends State<MushafTextGate> {
+  final _repo = sl<MushafTextRepository>();
+
+  /// « Continuer sans télécharger » : pages téléchargées une à une.
+  static bool _skipped = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _repo.check();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _repo,
+      builder: (context, _) {
+        if (!_repo.checked) return Scaffold(backgroundColor: P.bg);
+        if (_repo.installed || _skipped) return widget.child;
+        return _DownloadPage(onSkip: () => setState(() => _skipped = true));
+      },
+    );
+  }
+}
+
+class _DownloadPage extends StatelessWidget {
+  const _DownloadPage({required this.onSkip});
+  final VoidCallback onSkip;
+
+  @override
+  Widget build(BuildContext context) {
+    final repo = sl<MushafTextRepository>();
+    const latin = TextStyle(fontFamily: 'Roboto');
+    String mo(int b) => (b / (1024 * 1024)).toStringAsFixed(1).replaceAll('.', ',');
+    final progress = repo.total > 0 ? repo.received / repo.total : null;
+
+    return Scaffold(
+      backgroundColor: P.bg,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: Image.asset('assets/branding/ekitabay_logo_1024.png', width: 84, height: 84),
+              ),
+              const SizedBox(height: 18),
+              Text('Le Mushaf sur votre téléphone',
+                  textAlign: TextAlign.center,
+                  style: latin.copyWith(fontSize: 21, fontWeight: FontWeight.w800, color: P.ink)),
+              const SizedBox(height: 10),
+              Text(
+                'Les 604 pages, dessinées avec les polices du complexe du roi Fahd, se téléchargent '
+                'une seule fois. Elles s\'ouvrent ensuite instantanément, même sans connexion.',
+                textAlign: TextAlign.center,
+                style: latin.copyWith(fontSize: 14, height: 1.45, color: P.muted),
+              ),
+              const SizedBox(height: 24),
+              if (repo.downloading) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(3),
+                  child: LinearProgressIndicator(value: progress, minHeight: 6, color: P.gold, backgroundColor: P.line),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  repo.total > 0
+                      ? '${mo(repo.received)} / ${mo(repo.total)} Mo'
+                      : '${mo(repo.received)} Mo',
+                  style: latin.copyWith(fontSize: 13, color: P.muted),
+                ),
+              ] else ...[
+                GoldButton(
+                  icon: Icons.download_rounded,
+                  label: 'Télécharger le Mushaf',
+                  arrow: false,
+                  onTap: repo.downloadAll,
+                ),
+                if (repo.error != null) ...[
+                  const SizedBox(height: 10),
+                  Text(repo.error!,
+                      textAlign: TextAlign.center,
+                      style: latin.copyWith(fontSize: 13, color: Colors.red.shade700)),
+                ],
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: onSkip,
+                  child: Text('Continuer sans télécharger (pages une à une)',
+                      style: latin.copyWith(fontSize: 13, color: P.muted)),
+                ),
+              ],
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
