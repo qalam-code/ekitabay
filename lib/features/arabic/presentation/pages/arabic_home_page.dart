@@ -15,7 +15,7 @@ Color get arabicOlive => P.tone(const Color(0xFF5B6B2E));
 Color get _paper => P.bg;
 Color get _ink => P.ink;
 Color get _muted => P.muted;
-const _latin = TextStyle(fontFamily: 'Montserrat');
+const _latin = TextStyle(fontFamily: 'Roboto');
 
 /// Prononce un texte arabe et prévient si la voix arabe n'est pas installée.
 Future<void> speakArabic(BuildContext context, String text) async {
@@ -109,7 +109,7 @@ class ArabicHomePage extends StatelessWidget {
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(flexibleSpace: const StarPattern(), 
-        backgroundColor: P.bar,
+        backgroundColor: P.moduleBar(const Color(0xFF5B6B2E)),
         foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: Row(children: [
@@ -127,7 +127,7 @@ class ArabicHomePage extends StatelessWidget {
           Container(
             margin: const EdgeInsets.fromLTRB(20, 4, 20, 14),
             padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(color: P.bar, borderRadius: BorderRadius.circular(20), border: Border.all(color: P.gold, width: 0.8)),
+            decoration: BoxDecoration(color: arabicOlive, borderRadius: BorderRadius.circular(20)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
                 Expanded(
@@ -236,7 +236,7 @@ class AlphabetPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(flexibleSpace: const StarPattern(), backgroundColor: P.bar,
+      appBar: AppBar(flexibleSpace: const StarPattern(), backgroundColor: P.moduleBar(const Color(0xFF5B6B2E)),
       foregroundColor: P.onBar,
       surfaceTintColor: Colors.transparent, title: const Text('L\'alphabet', style: _latin)),
       body: Directionality(
@@ -276,7 +276,7 @@ class SignsPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(flexibleSpace: const StarPattern(), 
-          backgroundColor: P.bar,
+          backgroundColor: P.moduleBar(const Color(0xFF5B6B2E)),
           foregroundColor: P.onBar,
           surfaceTintColor: Colors.transparent, title: const Text('Voyelles et signes', style: _latin)),
       body: ListView(
@@ -360,7 +360,7 @@ class _LetterQuizPageState extends State<LetterQuizPage> {
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(flexibleSpace: const StarPattern(), 
-        backgroundColor: P.bar,
+        backgroundColor: P.moduleBar(const Color(0xFF5B6B2E)),
         foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: const Text('Reconnaître les lettres', style: _latin),
@@ -436,7 +436,7 @@ class _WordsPageState extends State<WordsPage> {
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(flexibleSpace: const StarPattern(), 
-        backgroundColor: P.bar,
+        backgroundColor: P.moduleBar(const Color(0xFF5B6B2E)),
         foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: const Text('Lire ses premiers mots', style: _latin),

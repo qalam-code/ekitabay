@@ -15,7 +15,7 @@ Color get _paper => P.bg;
 Color get _ink => P.ink;
 Color get _muted => P.muted;
 Color get _line => P.line;
-const _latin = TextStyle(fontFamily: 'Montserrat');
+const _latin = TextStyle(fontFamily: 'Roboto');
 Color get _good => P.tone(const Color(0xFF2E7D32));
 Color get _bad => P.tone(const Color(0xFFC62828));
 
@@ -86,7 +86,7 @@ class _LoaderState<T> extends State<_Loader<T>> {
                 Text(msg, textAlign: TextAlign.center, style: _latin.copyWith(color: _bad)),
                 const SizedBox(height: 12),
                 FilledButton.icon(
-                  style: FilledButton.styleFrom(backgroundColor: P.bar, side: BorderSide(color: P.gold, width: 0.8)),
+                  style: FilledButton.styleFrom(backgroundColor: arabicOlive),
                   onPressed: () => setState(() => _future = _load()),
                   icon: const Icon(Icons.refresh_rounded),
                   label: const Text('Réessayer', style: _latin),
@@ -146,7 +146,7 @@ class _ArabicLessonsPageState extends State<ArabicLessonsPage> {
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(flexibleSpace: const StarPattern(), 
-        backgroundColor: P.bar,
+        backgroundColor: P.moduleBar(const Color(0xFF5B6B2E)),
         foregroundColor: P.onBar,
         title: const Text('Comprendre l\'arabe', style: _latin),
       ),
@@ -185,7 +185,7 @@ class _ArabicLessonsPageState extends State<ArabicLessonsPage> {
                 margin: const EdgeInsets.fromLTRB(20, 4, 20, 0),
                 padding: const EdgeInsets.all(18),
                 decoration:
-                    BoxDecoration(color: P.bar, borderRadius: BorderRadius.circular(20), border: Border.all(color: P.gold, width: 0.8)),
+                    BoxDecoration(color: arabicOlive, borderRadius: BorderRadius.circular(20)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Text('Naḥw et ṣarf, pas à pas',
                       style: _latin.copyWith(
@@ -313,7 +313,7 @@ class ArabicLessonPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(flexibleSpace: const StarPattern(), 
-        backgroundColor: P.bar,
+        backgroundColor: P.moduleBar(const Color(0xFF5B6B2E)),
         foregroundColor: P.onBar,
         title: Text('Leçon ${index + 1}', style: _latin),
       ),
@@ -356,7 +356,7 @@ class ArabicLessonPage extends StatelessWidget {
           if (lesson.quiz.isNotEmpty)
             FilledButton.icon(
               style: FilledButton.styleFrom(
-                  backgroundColor: P.bar, side: BorderSide(color: P.gold, width: 0.8), minimumSize: const Size.fromHeight(50)),
+                  backgroundColor: arabicOlive, minimumSize: const Size.fromHeight(50)),
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => ArabicQuizPage(lesson: lesson)),
@@ -604,7 +604,7 @@ class _ArabicQuizPageState extends State<ArabicQuizPage> {
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(flexibleSpace: const StarPattern(), 
-        backgroundColor: P.bar,
+        backgroundColor: P.moduleBar(const Color(0xFF5B6B2E)),
         foregroundColor: P.onBar,
         title: Text(widget.lesson.title, style: _latin.copyWith(fontSize: 16)),
       ),
@@ -635,7 +635,7 @@ class _ArabicQuizPageState extends State<ArabicQuizPage> {
           const SizedBox(height: 20),
           FilledButton(
             style: FilledButton.styleFrom(
-                backgroundColor: P.bar, side: BorderSide(color: P.gold, width: 0.8), minimumSize: const Size.fromHeight(48)),
+                backgroundColor: arabicOlive, minimumSize: const Size.fromHeight(48)),
             onPressed: () => Navigator.pop(context),
             child: const Text('Revenir à la leçon', style: _latin),
           ),
@@ -706,7 +706,7 @@ class _ArabicQuizPageState extends State<ArabicQuizPage> {
           const SizedBox(height: 14),
           FilledButton(
             style: FilledButton.styleFrom(
-                backgroundColor: P.bar, side: BorderSide(color: P.gold, width: 0.8), minimumSize: const Size.fromHeight(48)),
+                backgroundColor: arabicOlive, minimumSize: const Size.fromHeight(48)),
             onPressed: _next,
             child: Text(_index < _questions.length - 1 ? 'Question suivante' : 'Voir le résultat',
                 style: _latin),
@@ -789,7 +789,7 @@ class ClassicTextPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(flexibleSpace: const StarPattern(), 
-        backgroundColor: P.bar,
+        backgroundColor: P.moduleBar(const Color(0xFF5B6B2E)),
         foregroundColor: P.onBar,
         title: const Text('Grammaire classique', style: _latin),
       ),
@@ -875,7 +875,7 @@ class _ClassicChapterPageState extends State<ClassicChapterPage> {
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(flexibleSpace: const StarPattern(), 
-        backgroundColor: P.bar,
+        backgroundColor: P.moduleBar(const Color(0xFF5B6B2E)),
         foregroundColor: P.onBar,
         title: Text('Chapitre ${widget.index + 1} / ${widget.text.chapters.length}',
             style: _latin.copyWith(fontSize: 16)),
@@ -930,7 +930,7 @@ class _ClassicChapterPageState extends State<ClassicChapterPage> {
           if (hasNext)
             FilledButton.icon(
               style: FilledButton.styleFrom(
-                  backgroundColor: P.bar, side: BorderSide(color: P.gold, width: 0.8), minimumSize: const Size.fromHeight(48)),
+                  backgroundColor: arabicOlive, minimumSize: const Size.fromHeight(48)),
               onPressed: () => Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(

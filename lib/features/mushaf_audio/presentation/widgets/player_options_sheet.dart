@@ -27,7 +27,7 @@ class _PlayerOptionsSheet extends StatefulWidget {
 }
 
 class _PlayerOptionsSheetState extends State<_PlayerOptionsSheet> {
-  static const _latin = TextStyle(fontFamily: 'Montserrat');
+  static const _latin = TextStyle(fontFamily: 'Roboto');
   static Color get _green => P.tone(const Color(0xFF006437));
 
   late int _from;

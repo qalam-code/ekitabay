@@ -32,7 +32,7 @@ class MushafDownloadPage extends StatelessWidget {
                   'Pages du Mushaf',
                   textAlign: TextAlign.center,
                   style: theme.textTheme.headlineSmall?.copyWith(
-                      fontFamily: 'Montserrat', fontWeight: FontWeight.bold),
+                      fontFamily: 'Roboto', fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 12),
                 Text(
@@ -40,14 +40,14 @@ class MushafDownloadPage extends StatelessWidget {
                   '${_mb(p.totalBytes)} Mo à télécharger une seule fois. '
                   'Ensuite, la lecture fonctionne hors ligne.',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontFamily: 'Montserrat', fontSize: 15),
+                  style: const TextStyle(fontFamily: 'Roboto', fontSize: 15),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   'Une connexion Wi-Fi est conseillée.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                      fontFamily: 'Montserrat', fontSize: 13, color: P.muted),
+                      fontFamily: 'Roboto', fontSize: 13, color: P.muted),
                 ),
                 const SizedBox(height: 32),
                 _Body(provider: p, mb: _mb),
@@ -67,7 +67,7 @@ class _Body extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const label = TextStyle(fontFamily: 'Montserrat', fontSize: 14);
+    const label = TextStyle(fontFamily: 'Roboto', fontSize: 14);
     switch (provider.status) {
       case MushafAssetsStatus.checking:
         return const CircularProgressIndicator();
@@ -122,7 +122,7 @@ class _Body extends StatelessWidget {
         resume
             ? 'Reprendre (${mb(p.receivedBytes)} / ${mb(p.totalBytes)} Mo)'
             : 'Télécharger',
-        style: const TextStyle(fontFamily: 'Montserrat'),
+        style: const TextStyle(fontFamily: 'Roboto'),
       ),
       style: FilledButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14)),

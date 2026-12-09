@@ -11,7 +11,7 @@ Color get _blue => P.tone(const Color(0xFF1F4E79));
 Color get _paper => P.bg;
 Color get _ink => P.ink;
 Color get _muted => P.muted;
-const _latin = TextStyle(fontFamily: 'Montserrat');
+const _latin = TextStyle(fontFamily: 'Roboto');
 
 /// Un recueil : progression, livres (chapitres), puis les hadiths d'un livre.
 class HadithBookPage extends StatefulWidget {
@@ -53,7 +53,7 @@ class _HadithBookPageState extends State<HadithBookPage> {
 
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(flexibleSpace: const StarPattern(), backgroundColor: P.bar,
+      appBar: AppBar(flexibleSpace: const StarPattern(), backgroundColor: P.moduleBar(const Color(0xFF1F4E79)),
       foregroundColor: P.onBar,
       surfaceTintColor: Colors.transparent, title: Text(c.title, style: _latin)),
       body: book == null
@@ -181,7 +181,7 @@ class _ProgressCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.fromLTRB(20, 4, 20, 10),
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: P.bar, borderRadius: BorderRadius.circular(20), border: Border.all(color: P.gold, width: 0.8)),
+      decoration: BoxDecoration(color: _blue, borderRadius: BorderRadius.circular(20)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -223,7 +223,7 @@ class _SectionPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(flexibleSpace: const StarPattern(), 
-          backgroundColor: P.bar,
+          backgroundColor: P.moduleBar(const Color(0xFF1F4E79)),
           foregroundColor: P.onBar,
           surfaceTintColor: Colors.transparent,
           title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: _latin)),

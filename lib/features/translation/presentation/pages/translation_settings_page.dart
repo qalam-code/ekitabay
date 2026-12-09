@@ -59,7 +59,7 @@ class _TranslationSettingsPageState extends State<TranslationSettingsPage> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<TranslationProvider>();
-    const latin = TextStyle(fontFamily: 'Montserrat');
+    const latin = TextStyle(fontFamily: 'Roboto');
 
     return Scaffold(
       appBar: AppBar(flexibleSpace: const StarPattern(), title: const Text('Traduction', style: latin)),

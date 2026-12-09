@@ -22,7 +22,7 @@ Color get _paper => P.bg;
 Color get _ink => P.ink;
 Color get _muted => P.muted;
 Color get _line => P.line;
-const _latin = TextStyle(fontFamily: 'Montserrat');
+const _latin = TextStyle(fontFamily: 'Roboto');
 Color get _good => P.tone(const Color(0xFF2E8A5C));
 Color get _close => P.tone(const Color(0xFFC08A1E));
 Color get _bad => P.tone(const Color(0xFFC62828));
@@ -631,7 +631,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(flexibleSpace: const StarPattern(), 
-        backgroundColor: P.bar,
+        backgroundColor: P.moduleBar(const Color(0xFF4B3B8F)),
         foregroundColor: P.onBar,
         title: Text(
             'Réciter · ${widget.surah.englishName} ${widget.surah.number}:$_ayah${_group ? '–$_last' : ''}',
@@ -892,7 +892,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
       if (listening && _group) ...[
         const SizedBox(height: 10),
         FilledButton.icon(
-          style: FilledButton.styleFrom(backgroundColor: P.bar, side: BorderSide(color: P.gold, width: 0.8)),
+          style: FilledButton.styleFrom(backgroundColor: _violet),
           onPressed: _stop,
           icon: const Icon(Icons.fact_check_outlined),
           label: const Text('Lancer l\'analyse', style: _latin),
@@ -978,7 +978,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
             Expanded(
               child: FilledButton.icon(
                 style: FilledButton.styleFrom(
-                    backgroundColor: P.bar, side: BorderSide(color: P.gold, width: 0.8), minimumSize: const Size.fromHeight(46)),
+                    backgroundColor: _violet, minimumSize: const Size.fromHeight(46)),
                 onPressed: () =>
                     _goTo(_last + 1, math.min(_last + count, widget.surah.ayahCount)),
                 icon: const Icon(Icons.arrow_back_rounded),
@@ -1058,7 +1058,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
             Expanded(
               child: FilledButton.icon(
                 style: FilledButton.styleFrom(
-                    backgroundColor: P.bar, side: BorderSide(color: P.gold, width: 0.8), minimumSize: const Size.fromHeight(46)),
+                    backgroundColor: _violet, minimumSize: const Size.fromHeight(46)),
                 onPressed: () => _goTo(_ayah + 1),
                 icon: const Icon(Icons.arrow_back_rounded),
                 label: const Text('Verset suivant', style: _latin),
@@ -1223,7 +1223,7 @@ Future<(int, int)?> pickAyahRange(BuildContext context, MushafSurah surah,
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler', style: _latin)),
             FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: P.bar, side: BorderSide(color: P.gold, width: 0.8)),
+              style: FilledButton.styleFrom(backgroundColor: _violet),
               onPressed: () => Navigator.pop(ctx, (a, b)),
               child: const Text('Valider', style: _latin),
             ),
@@ -1293,7 +1293,7 @@ Future<void> askValidation(BuildContext context, MushafSurah surah, int ayah) as
               style: _latin.copyWith(fontSize: 17, fontWeight: FontWeight.w800, color: _ink)),
           const SizedBox(height: 12),
           FilledButton.icon(
-            style: FilledButton.styleFrom(backgroundColor: P.bar, side: BorderSide(color: P.gold, width: 0.8), minimumSize: const Size.fromHeight(48)),
+            style: FilledButton.styleFrom(backgroundColor: _violet, minimumSize: const Size.fromHeight(48)),
             onPressed: () => Navigator.pop(ctx, 'recite'),
             icon: const Icon(Icons.mic_rounded),
             label: Text(from < ayah ? 'Réciter les versets $from à $ayah' : 'Réciter le verset', style: _latin),

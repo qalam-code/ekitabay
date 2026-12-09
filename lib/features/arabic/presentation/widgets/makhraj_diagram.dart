@@ -122,7 +122,7 @@ class _MakhrajPainter extends CustomPainter {
 
   void _label(Canvas canvas, String text, Offset at) {
     final tp = TextPainter(
-      text: TextSpan(text: text, style: const TextStyle(fontFamily: 'Montserrat', fontSize: 10, color: _labelColor)),
+      text: TextSpan(text: text, style: const TextStyle(fontFamily: 'Roboto', fontSize: 10, color: _labelColor)),
       textDirection: TextDirection.ltr,
     )..layout();
     tp.paint(canvas, at - Offset(0, tp.height * 0.8));

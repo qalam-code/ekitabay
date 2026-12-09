@@ -14,7 +14,7 @@ Color get _blue => P.tone(const Color(0xFF1F4E79));
 Color get _paper => P.bg;
 Color get _ink => P.ink;
 Color get _muted => P.muted;
-const _latin = TextStyle(fontFamily: 'Montserrat');
+const _latin = TextStyle(fontFamily: 'Roboto');
 TextStyle get _arabicStyle => TextStyle(fontSize: 23, height: 1.9, color: P.arabic);
 
 /// Un hadith : lecture, ou mémorisation avec masquage progressif.
@@ -57,7 +57,7 @@ class _HadithPageState extends State<HadithPage> {
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(flexibleSpace: const StarPattern(), 
-        backgroundColor: P.bar,
+        backgroundColor: P.moduleBar(const Color(0xFF1F4E79)),
         foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: Text(current == null ? p.collection.title : '${p.collection.title} · n° ${current.label}',
@@ -212,13 +212,13 @@ class _HadithView extends StatelessWidget {
                   style: _latin.copyWith(fontSize: 14, color: _blue)),
               children: [
                 Text(hadith.translation,
-                    style: const TextStyle(fontFamily: 'Lora').copyWith(fontSize: 15.5, height: 1.55, color: _ink)),
+                    style: _latin.copyWith(fontSize: 15, height: 1.55, color: _ink)),
               ],
             ),
           )
         else
           SelectableText(hadith.translation,
-              style: const TextStyle(fontFamily: 'Lora').copyWith(fontSize: 16.5, height: 1.6, color: _ink)),
+              style: _latin.copyWith(fontSize: 16, height: 1.6, color: _ink)),
         if (hadith.grades.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 12),

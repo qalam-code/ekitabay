@@ -15,7 +15,7 @@ Color get _violet => P.tone(const Color(0xFF4B3B8F));
 Color get _paper => P.bg;
 Color get _ink => P.ink;
 Color get _muted => P.muted;
-const _latin = TextStyle(fontFamily: 'Montserrat');
+const _latin = TextStyle(fontFamily: 'Roboto');
 TextStyle get _quran => TextStyle(fontFamily: 'UthmanicHafs', fontSize: 25, height: 1.9, color: P.arabic);
 
 /// Apprendre une sourate : masquage progressif des mots, écoute répétée
@@ -53,7 +53,7 @@ class _HifzSurahPageState extends State<HifzSurahPage> {
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(flexibleSpace: const StarPattern(), 
-        backgroundColor: P.bar,
+        backgroundColor: P.moduleBar(const Color(0xFF4B3B8F)),
         foregroundColor: P.onBar, // titre, retour et menu ⋮ lisibles sur fond clair
         surfaceTintColor: Colors.transparent,
         title: Text('${surah.number}. ${surah.englishName}', style: _latin.copyWith(color: P.onBar)),

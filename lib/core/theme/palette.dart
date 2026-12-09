@@ -76,6 +76,10 @@ abstract final class P {
   /// Couleur d'un module (bleu des Uṣūl, rouge du tajwid…) : éclaircie la nuit
   /// pour rester lisible sur fond sombre.
   static Color tone(Color c) => dark ? Color.lerp(c, Colors.white, 0.45)! : c;
+
+  /// Barre du haut d'un module : la couleur de fond de son logo (un peu
+  /// assombrie la nuit).
+  static Color moduleBar(Color c) => dark ? Color.lerp(c, Colors.black, 0.3)! : c;
 }
 
 /// Motif d'étoiles à huit branches, discret, pour les en-têtes.

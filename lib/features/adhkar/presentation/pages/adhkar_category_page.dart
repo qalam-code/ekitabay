@@ -16,7 +16,7 @@ Color get _brown => P.tone(const Color(0xFF7A4E12));
 Color get _paper => P.bg;
 Color get _ink => P.ink;
 Color get _muted => P.muted;
-const _latin = TextStyle(fontFamily: 'Montserrat');
+const _latin = TextStyle(fontFamily: 'Roboto');
 
 /// Un chapitre : une invocation par écran, avec un grand compteur.
 /// Toucher le compteur compte une récitation ; une fois le nombre atteint,
@@ -73,7 +73,7 @@ class _AdhkarCategoryPageState extends State<AdhkarCategoryPage> {
     if (c == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
     if (c.items.isEmpty) {
       return Scaffold(
-        appBar: AppBar(flexibleSpace: const StarPattern(), title: Text(c.title, style: _latin)),
+        appBar: AppBar(flexibleSpace: const StarPattern(), backgroundColor: P.moduleBar(const Color(0xFF7A4E12)), foregroundColor: P.onBar, title: Text(c.title, style: _latin)),
         body: const Center(child: Text('Ce chapitre est vide.', style: _latin)),
       );
     }
@@ -85,7 +85,7 @@ class _AdhkarCategoryPageState extends State<AdhkarCategoryPage> {
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(flexibleSpace: const StarPattern(), 
-        backgroundColor: P.bar,
+        backgroundColor: P.moduleBar(const Color(0xFF7A4E12)),
         foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: Text(c.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: _latin),
@@ -220,13 +220,13 @@ class _DhikrView extends StatelessWidget {
               if (showTr) ...[
                 Divider(height: 24, color: P.gold.withValues(alpha: 0.6)),
                 SelectableText(dhikr.translit,
-                    style: const TextStyle(fontFamily: 'Lora').copyWith(
+                    style: _latin.copyWith(
                         fontSize: 15.5, height: 1.5, fontStyle: FontStyle.italic, color: _brown)),
               ],
               if (showFr) ...[
                 SizedBox(height: showTr ? 12 : 0),
                 if (!showTr) Divider(height: 24, color: P.gold.withValues(alpha: 0.6)),
-                SelectableText(dhikr.french, style: const TextStyle(fontFamily: 'Lora').copyWith(fontSize: 16, height: 1.5, color: _ink)),
+                SelectableText(dhikr.french, style: _latin.copyWith(fontSize: 15.5, height: 1.5, color: _ink)),
               ],
               if ((showTr || showFr) && dhikr.source.isNotEmpty) ...[
                 const SizedBox(height: 10),
@@ -290,7 +290,7 @@ class _Counter extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
         child: Material(
-          color: complete ? const Color(0xFF2E8A5C) : P.bar,
+          color: complete ? const Color(0xFF2E8A5C) : P.moduleBar(const Color(0xFF7A4E12)),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22),
             side: BorderSide(color: P.gold, width: 1),

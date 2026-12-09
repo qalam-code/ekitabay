@@ -14,7 +14,7 @@ class BookmarksPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(flexibleSpace: const StarPattern(), title: const Text('Marque-pages', style: TextStyle(fontFamily: 'Montserrat'))),
+        appBar: AppBar(flexibleSpace: const StarPattern(), title: const Text('Marque-pages', style: TextStyle(fontFamily: 'Roboto'))),
         body: const BookmarksList(),
       );
 }
@@ -26,7 +26,7 @@ class BookmarksList extends StatelessWidget {
 
   final bool shrinkWrap;
 
-  static const _latin = TextStyle(fontFamily: 'Montserrat');
+  static const _latin = TextStyle(fontFamily: 'Roboto');
 
   String _date(DateTime d) =>
       '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';

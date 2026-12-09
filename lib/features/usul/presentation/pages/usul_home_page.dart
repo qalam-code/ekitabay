@@ -11,7 +11,7 @@ Color get usulColor => P.tone(const Color(0xFF3A4A6B));
 Color get usulPaper => P.bg;
 Color get usulInk => P.ink;
 Color get usulMuted => P.muted;
-const usulLatin = TextStyle(fontFamily: 'Montserrat');
+const usulLatin = TextStyle(fontFamily: 'Roboto');
 
 /// Module Usul : les textes fondamentaux de la croyance, à lire en arabe ou en français.
 class UsulHomePage extends StatelessWidget {
@@ -28,7 +28,7 @@ class UsulHomePage extends StatelessWidget {
     return Scaffold(
       backgroundColor: usulPaper,
       appBar: AppBar(flexibleSpace: const StarPattern(), 
-        backgroundColor: P.bar,
+        backgroundColor: P.moduleBar(const Color(0xFF3A4A6B)),
         foregroundColor: P.onBar,
         centerTitle: false,
         title: Row(children: [
@@ -45,7 +45,7 @@ class UsulHomePage extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(color: P.bar, borderRadius: BorderRadius.circular(20), border: Border.all(color: P.gold, width: 0.8)),
+            decoration: BoxDecoration(color: usulColor, borderRadius: BorderRadius.circular(20)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

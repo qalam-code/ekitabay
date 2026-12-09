@@ -16,7 +16,7 @@ class HighlightsPage extends StatelessWidget {
     final provider = context.watch<HighlightsProvider>();
     final repo = sl<MushafRepository>();
     final serials = provider.highlights.keys.toList()..sort();
-    const latin = TextStyle(fontFamily: 'Montserrat');
+    const latin = TextStyle(fontFamily: 'Roboto');
 
     return Scaffold(
       appBar: AppBar(flexibleSpace: const StarPattern(), title: const Text('Mes surlignages', style: latin)),

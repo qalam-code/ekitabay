@@ -17,7 +17,7 @@ import '../../../../core/theme/palette.dart';
 Color get _paper => P.bg;
 Color get _ink => P.ink;
 Color get _muted => P.muted;
-const _latin = TextStyle(fontFamily: 'Montserrat');
+const _latin = TextStyle(fontFamily: 'Roboto');
 
 /// Une leçon : explication, points clés, exemples coraniques colorés et écoutables.
 class TajwidLessonPage extends StatefulWidget {
@@ -53,7 +53,7 @@ class _TajwidLessonPageState extends State<TajwidLessonPage> {
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(flexibleSpace: const StarPattern(), 
-        backgroundColor: P.bar,
+        backgroundColor: P.moduleBar(const Color(0xFF8E2F3C)),
         foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: Text('Leçon ${widget.index + 1} / ${last + 1}', style: _latin),

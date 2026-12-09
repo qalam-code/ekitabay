@@ -12,7 +12,7 @@ Color get _blue => P.tone(const Color(0xFF1F4E79));
 Color get _paper => P.bg;
 Color get _ink => P.ink;
 Color get _muted => P.muted;
-const _latin = TextStyle(fontFamily: 'Montserrat');
+const _latin = TextStyle(fontFamily: 'Roboto');
 
 /// Module Hadith : choix du recueil. Les six livres sont classés selon
 /// l'ordre d'authenticité retenu par la majorité des savants du hadith.
@@ -38,7 +38,7 @@ class HadithLibraryPage extends StatelessWidget {
                 onPressed: () => Navigator.pop(ctx, false),
                 child: const Text('Annuler', style: _latin)),
             FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: P.bar, side: BorderSide(color: P.gold, width: 0.8)),
+                style: FilledButton.styleFrom(backgroundColor: _blue),
                 onPressed: () => Navigator.pop(ctx, true),
                 child: const Text('Télécharger', style: _latin)),
           ],
@@ -58,7 +58,7 @@ class HadithLibraryPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(flexibleSpace: const StarPattern(), 
-        backgroundColor: P.bar,
+        backgroundColor: P.moduleBar(const Color(0xFF1F4E79)),
         foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: Row(children: [
@@ -90,11 +90,8 @@ class HadithLibraryPage extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
               child: Material(
-                color: P.bar,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  side: BorderSide(color: P.gold, width: 0.8),
-                ),
+                color: _blue,
+                borderRadius: BorderRadius.circular(18),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(18),
                   onTap: () => _open(context, last),
@@ -266,7 +263,6 @@ class _BookTile extends StatelessWidget {
     );
   }
 }
-
 
 /// Hadith du jour (le même que la notification) : un des 40 hadiths
 /// d'an-Nawawī, différent chaque jour. Touché : il s'ouvre en lecture.

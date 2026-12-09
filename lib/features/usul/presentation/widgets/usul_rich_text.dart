@@ -191,7 +191,7 @@ class UsulRichParagraph extends StatelessWidget {
                   textDirection: dir,
                   textAlign: TextAlign.end,
                   style: TextStyle(
-                      fontFamily: 'Montserrat', fontSize: 12, color: usulRefColor, height: 1.3),
+                      fontFamily: 'Roboto', fontSize: 12, color: usulRefColor, height: 1.3),
                 ),
               ],
             ]),
@@ -218,7 +218,7 @@ class UsulLegend extends StatelessWidget {
               decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(3))),
           const SizedBox(width: 5),
           Text(label,
-              style: TextStyle(fontFamily: 'Montserrat', fontSize: 11.5, color: usulRefColor)),
+              style: TextStyle(fontFamily: 'Roboto', fontSize: 11.5, color: usulRefColor)),
         ]);
     return Wrap(
       alignment: WrapAlignment.center,

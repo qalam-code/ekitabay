@@ -13,7 +13,7 @@ Color get tajwidRed => P.tone(const Color(0xFF8E2F3C));
 Color get _paper => P.bg;
 Color get _ink => P.ink;
 Color get _muted => P.muted;
-const _latin = TextStyle(fontFamily: 'Montserrat');
+const _latin = TextStyle(fontFamily: 'Roboto');
 
 /// Module Tajwid : les leçons dans l'ordre, et la lecture d'une sourate en couleurs.
 class TajwidHomePage extends StatelessWidget {
@@ -27,7 +27,7 @@ class TajwidHomePage extends StatelessWidget {
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(flexibleSpace: const StarPattern(), 
-        backgroundColor: P.bar,
+        backgroundColor: P.moduleBar(const Color(0xFF8E2F3C)),
         foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: Row(children: [
@@ -45,7 +45,7 @@ class TajwidHomePage extends StatelessWidget {
           Container(
             margin: const EdgeInsets.fromLTRB(20, 4, 20, 10),
             padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(color: P.bar, borderRadius: BorderRadius.circular(20), border: Border.all(color: P.gold, width: 0.8)),
+            decoration: BoxDecoration(color: tajwidRed, borderRadius: BorderRadius.circular(20)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -186,7 +186,7 @@ class _SurahPicker extends StatelessWidget {
     final surahs = sl<MushafRepository>().surahs;
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(flexibleSpace: const StarPattern(), backgroundColor: P.bar,
+      appBar: AppBar(flexibleSpace: const StarPattern(), backgroundColor: P.moduleBar(const Color(0xFF8E2F3C)),
       foregroundColor: P.onBar,
       surfaceTintColor: Colors.transparent, title: const Text('Choisir une sourate', style: _latin)),
       body: ListView.builder(

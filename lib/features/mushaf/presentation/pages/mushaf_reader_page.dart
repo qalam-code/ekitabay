@@ -98,7 +98,7 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
     final page = await showDialog<int>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Aller à la page', style: TextStyle(fontFamily: 'Montserrat')),
+        title: const Text('Aller à la page', style: TextStyle(fontFamily: 'Roboto')),
         content: TextField(
           controller: input,
           autofocus: true,
@@ -110,10 +110,10 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Annuler', style: TextStyle(fontFamily: 'Montserrat'))),
+              child: const Text('Annuler', style: TextStyle(fontFamily: 'Roboto'))),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, int.tryParse(input.text)),
-              child: const Text('OK', style: TextStyle(fontFamily: 'Montserrat'))),
+              child: const Text('OK', style: TextStyle(fontFamily: 'Roboto'))),
         ],
       ),
     );
@@ -134,7 +134,7 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
       // Texte arabe indisponible (hors ligne au premier usage).
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(tr.errorMessage ?? 'Texte arabe indisponible pour le moment.',
-              style: const TextStyle(fontFamily: 'Montserrat'))));
+              style: const TextStyle(fontFamily: 'Roboto'))));
     }
     _scheduleHide();
   }
@@ -165,7 +165,7 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
     // … et aussi pendant le téléchargement ou le chargement de la sourate.
     final audioActive = context.select<MushafAudioProvider, bool>(
         (a) => a.hasSession || a.isDownloading || a.isLoading);
-    const latin = TextStyle(fontFamily: 'Montserrat', color: Colors.white);
+    const latin = TextStyle(fontFamily: 'Roboto', color: Colors.white);
     const green = Color(0xFF006437);
 
     return Scaffold(
@@ -266,7 +266,7 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
                                       added
                                           ? 'Marque-page posé sur la page $_page'
                                           : 'Marque-page retiré',
-                                      style: const TextStyle(fontFamily: 'Montserrat')),
+                                      style: const TextStyle(fontFamily: 'Roboto')),
                                 ));
                             },
                           ),
@@ -367,7 +367,7 @@ class _PageSliderState extends State<_PageSlider> {
             Text(
               'Page $shown · ${surah.englishName} · Juz ${juzOfPage(shown)}',
               style: TextStyle(
-                fontFamily: 'Montserrat',
+                fontFamily: 'Roboto',
                 fontSize: 12,
                 fontWeight: _dragging == null ? FontWeight.w400 : FontWeight.w700,
                 color: _dragging == null ? Colors.black54 : green,

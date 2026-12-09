@@ -17,7 +17,7 @@ import '../../core/theme/palette.dart';
 Color get _paper => P.bg;
 Color get _ink => P.ink;
 Color get _muted => P.muted;
-const _latin = TextStyle(fontFamily: 'Montserrat');
+const _latin = TextStyle(fontFamily: 'Roboto');
 
 /// Accueil d'eKitabay : reprendre la lecture, puis les modules.
 class HomePage extends StatelessWidget {

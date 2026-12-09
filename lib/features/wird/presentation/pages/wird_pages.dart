@@ -27,7 +27,7 @@ Color get _paper => P.bg;
 Color get _ink => P.ink;
 Color get _muted => P.muted;
 Color get _line => P.line;
-const _latin = TextStyle(fontFamily: 'Montserrat');
+const _latin = TextStyle(fontFamily: 'Roboto');
 Color get _good => P.tone(const Color(0xFF2E7D32));
 
 const _dayLetters = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
@@ -66,7 +66,7 @@ class WirdHomePage extends StatelessWidget {
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(flexibleSpace: const StarPattern(), 
-        backgroundColor: P.bar,
+        backgroundColor: P.moduleBar(const Color(0xFF6B3E75)),
         foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: Row(children: [
@@ -87,8 +87,7 @@ class WirdHomePage extends StatelessWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: P.bar,
-        shape: StadiumBorder(side: BorderSide(color: P.gold, width: 0.8)),
+        backgroundColor: wirdColor,
         foregroundColor: Colors.white,
         onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WirdEditPage())),
         icon: const Icon(Icons.add_rounded),
@@ -101,7 +100,7 @@ class WirdHomePage extends StatelessWidget {
               children: [
                 Container(
                   padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(color: P.bar, borderRadius: BorderRadius.circular(18), border: Border.all(color: P.gold, width: 0.8)),
+                  decoration: BoxDecoration(color: wirdColor, borderRadius: BorderRadius.circular(18)),
                   child: Row(children: [
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -621,7 +620,7 @@ Future<int?> pickVerse(BuildContext context, {required String title, int initial
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler', style: _latin)),
             FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: P.bar, side: BorderSide(color: P.gold, width: 0.8)),
+              style: FilledButton.styleFrom(backgroundColor: wirdColor),
               onPressed: () {
                 final a = (int.tryParse(ayah.text.trim()) ?? 1).clamp(1, s.ayahCount);
                 Navigator.pop(ctx, s.firstSerial + a - 1);
@@ -1011,7 +1010,7 @@ class _WirdEditPageState extends State<WirdEditPage> {
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(flexibleSpace: const StarPattern(), 
-        backgroundColor: P.bar,
+        backgroundColor: P.moduleBar(const Color(0xFF6B3E75)),
         foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: Text(widget.wird == null ? 'Nouveau wird' : 'Modifier le wird', style: _latin),
@@ -1093,7 +1092,7 @@ class _WirdEditPageState extends State<WirdEditPage> {
           ),
           const SizedBox(height: 24),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: P.bar, side: BorderSide(color: P.gold, width: 0.8), minimumSize: const Size.fromHeight(50)),
+            style: FilledButton.styleFrom(backgroundColor: wirdColor, minimumSize: const Size.fromHeight(50)),
             onPressed: _save,
             child: const Text('Enregistrer', style: _latin),
           ),
@@ -1229,7 +1228,7 @@ class _RemindersSettingsPageState extends State<RemindersSettingsPage> with Widg
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(flexibleSpace: const StarPattern(), 
-        backgroundColor: P.bar,
+        backgroundColor: P.moduleBar(const Color(0xFF6B3E75)),
         foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: const Text('Rappels quotidiens', style: _latin),

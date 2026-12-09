@@ -16,7 +16,7 @@ Color get _green => P.tone(const Color(0xFF006437));
 Color get _paper => P.bg;
 Color get _ink => P.ink;
 Color get _muted => P.muted;
-const _latin = TextStyle(fontFamily: 'Montserrat');
+const _latin = TextStyle(fontFamily: 'Roboto');
 
 enum _Tab { surahs, juz, bookmarks }
 
@@ -429,11 +429,8 @@ class ResumeCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
       child: Material(
-        color: P.bar,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: P.gold, width: 0.8),
-        ),
+        color: _green,
+        borderRadius: BorderRadius.circular(20),
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: open,

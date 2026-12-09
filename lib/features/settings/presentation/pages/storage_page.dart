@@ -18,7 +18,7 @@ Color get _paper => P.bg;
 Color get _ink => P.ink;
 Color get _muted => P.muted;
 Color get _danger => P.tone(const Color(0xFFC62828));
-const _latin = TextStyle(fontFamily: 'Montserrat');
+const _latin = TextStyle(fontFamily: 'Roboto');
 
 /// Tout ce que l'application a téléchargé : taille de chaque élément et
 /// suppression pour libérer de la place. Ce qui est supprimé sera

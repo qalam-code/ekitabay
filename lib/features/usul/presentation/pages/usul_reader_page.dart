@@ -63,7 +63,7 @@ class _UsulReaderPageState extends State<UsulReaderPage> {
     return Scaffold(
       backgroundColor: usulPaper,
       appBar: AppBar(flexibleSpace: const StarPattern(), 
-        backgroundColor: P.bar,
+        backgroundColor: P.moduleBar(const Color(0xFF3A4A6B)),
         foregroundColor: P.onBar,
         centerTitle: false,
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -182,7 +182,7 @@ class _SectionView extends StatelessWidget {
     final dir = arabic ? TextDirection.rtl : TextDirection.ltr;
     final body = arabic
         ? TextStyle(fontSize: 21 * scale, height: 2.0, color: usulInk)
-        : const TextStyle(fontFamily: 'Lora').copyWith(fontSize: 16.5 * scale, height: 1.6, color: usulInk);
+        : usulLatin.copyWith(fontSize: 16 * scale, height: 1.6, color: usulInk);
     final heading = arabic
         ? TextStyle(fontSize: 22 * scale, height: 1.7, color: usulColor)
         : usulLatin.copyWith(

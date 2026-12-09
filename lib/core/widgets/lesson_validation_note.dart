@@ -21,7 +21,7 @@ class LessonValidationNote extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: Text(text,
-              style: TextStyle(fontFamily: 'Montserrat', fontSize: 12.5, height: 1.35, color: color)),
+              style: TextStyle(fontFamily: 'Roboto', fontSize: 12.5, height: 1.35, color: color)),
         ),
       ]),
     );

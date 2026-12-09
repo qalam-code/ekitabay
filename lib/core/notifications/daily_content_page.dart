@@ -8,7 +8,7 @@ Color get _paper => P.bg;
 Color get _ink => P.ink;
 Color get _muted => P.muted;
 Color get _line => P.line;
-const _latin = TextStyle(fontFamily: 'Montserrat');
+const _latin = TextStyle(fontFamily: 'Roboto');
 
 /// Ouverte en touchant le verset ou le hadith du jour : le texte, un grand
 /// bouton « Partager » (texte, image ou vidéo) et l'accès au Mushaf ou au
@@ -64,7 +64,7 @@ class DailyContentPage extends StatelessWidget {
                     if (c.translation.isNotEmpty)
                       SelectableText(
                         c.translation,
-                        style: const TextStyle(fontFamily: 'Lora').copyWith(fontSize: 16.5, height: 1.55, color: _ink),
+                        style: _latin.copyWith(fontSize: 16, height: 1.55, color: _ink),
                       ),
                     const SizedBox(height: 12),
                     Text('— ${c.refLong}',
