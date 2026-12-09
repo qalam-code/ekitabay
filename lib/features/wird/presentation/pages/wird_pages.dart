@@ -662,7 +662,7 @@ class _WirdEditPageState extends State<WirdEditPage> {
   late String _module = lessonModules.containsKey(widget.wird?.module) ? widget.wird!.module! : 'fiqh';
   late int _chapter = widget.wird?.chapter ?? 1;
 
-  late Set<int> _days = {...?widget.wird?.weekdays ?? {1, 2, 3, 4, 5, 6, 7}};
+  late final Set<int> _days = {...(widget.wird?.weekdays ?? {1, 2, 3, 4, 5, 6, 7})};
   late int _minutes = widget.wird?.minutes ?? 20 * 60;
   late bool _reminder = widget.wird?.reminder ?? true;
 
