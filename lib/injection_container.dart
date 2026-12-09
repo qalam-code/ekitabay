@@ -1,13 +1,10 @@
-import 'dart:async';
-import 'dart:io';
-
-import 'package:path_provider/path_provider.dart';
 import 'package:get_it/get_it.dart';
 import 'package:just_audio/just_audio.dart';
 
 import 'core/riwaya/riwaya_provider.dart';
 import 'features/bookmarks/bookmarks_provider.dart';
 import 'features/mushaf/data/highlights_repository.dart';
+import 'features/mushaf/data/mushaf_text_repository.dart';
 import 'features/mushaf/data/mushaf_repository.dart';
 import 'features/mushaf/presentation/providers/highlights_provider.dart';
 import 'features/mushaf_assets/data/mushaf_assets_repository.dart';
@@ -118,13 +115,8 @@ Future<void> init() async {
   // Charge le Mushaf Hafs (seule riwaya proposée).
   // Apparence (jour / nuit) avant le premier écran.
   await Palette.instance.restore();
-  // Essai du Mushaf en texte abandonné : on libère la place qu'il a prise.
-  unawaited(() async {
-    try {
-      final d = Directory('${(await getApplicationSupportDirectory()).path}/mushaf_text');
-      if (await d.exists()) await d.delete(recursive: true);
-    } catch (_) {}
-  }());
+  await MushafDisplay.instance.restore();
+  sl.registerLazySingleton(() => MushafTextRepository());
   await sl<RiwayaProvider>().restore();
   await sl<TranslationProvider>().restore();
   await sl<MushafAudioProvider>().restoreReciter();
