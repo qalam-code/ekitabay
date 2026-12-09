@@ -217,11 +217,16 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
                   child: Material(
                     color: green.withValues(alpha: 0.94),
                     elevation: 4,
-                    borderRadius: BorderRadius.circular(16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: BorderSide(color: const Color(0xFFE8D3A6).withValues(alpha: 0.55), width: 0.8),
+                    ),
                     clipBehavior: Clip.antiAlias,
                     child: SizedBox(
                       height: 54,
-                      child: Row(
+                      child: Stack(children: [
+                        const Positioned.fill(child: StarPattern()),
+                        Row(
                         children: [
                           const BackButton(color: Colors.white),
                           Expanded(
@@ -290,6 +295,7 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
                           ),
                         ],
                       ),
+                      ]),
                     ),
                   ),
                 ),
