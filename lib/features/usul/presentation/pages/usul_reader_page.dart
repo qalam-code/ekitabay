@@ -7,6 +7,7 @@ import '../usul_provider.dart';
 import '../widgets/usul_rich_text.dart';
 import 'usul_home_page.dart';
 import '../../../../core/theme/palette.dart';
+import '../../../../core/widgets/premium_widgets.dart';
 
 /// Lecture d'une épître, chapitre par chapitre (glisser pour passer au suivant).
 class UsulReaderPage extends StatefulWidget {
@@ -28,16 +29,39 @@ class UsulReaderPage extends StatefulWidget {
 class _UsulReaderPageState extends State<UsulReaderPage> {
   PageController? _controller;
   int _index = 0;
+  late UsulLang _lang = widget.lang;
+  bool _bilingual = false;
 
-  bool get _arabic => widget.lang == UsulLang.ar;
+  /// Langue des chapitres affichés (l'arabe en mode bilingue).
+  UsulLang get _base => _bilingual ? UsulLang.ar : _lang;
+  bool get _arabic => _base == UsulLang.ar;
+  bool get _canBilingual => widget.text.has(UsulLang.ar) && widget.text.has(UsulLang.fr);
 
   @override
   void initState() {
     super.initState();
+    _index = widget.initialSection;
     // Ouvert depuis « Continuer » : le texte est sur l'appareil, on le charge.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.read<UsulProvider>().load(widget.text, widget.lang);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadNeeded());
+  }
+
+  void _loadNeeded() {
+    if (!mounted) return;
+    final p = context.read<UsulProvider>();
+    p.load(widget.text, _base);
+    if (_bilingual) p.load(widget.text, UsulLang.fr);
+  }
+
+  /// Arabe, Français ou Bilingue : même chapitre, autre présentation.
+  void _setMode(UsulLang lang, bool bilingual) {
+    if (lang == _lang && bilingual == _bilingual) return;
+    setState(() {
+      _lang = lang;
+      _bilingual = bilingual;
+      _controller?.dispose();
+      _controller = null;
     });
+    _loadNeeded();
   }
 
   @override
@@ -52,25 +76,29 @@ class _UsulReaderPageState extends State<UsulReaderPage> {
   @override
   Widget build(BuildContext context) {
     final p = context.watch<UsulProvider>();
-    final sections = p.sections(widget.text, widget.lang);
-    final error = p.error(widget.text, widget.lang);
+    final sections = p.sections(widget.text, _base);
+    final french = _bilingual ? p.sections(widget.text, UsulLang.fr) : null;
+    final error = p.error(widget.text, _base);
 
     if (sections != null && _controller == null) {
-      _index = widget.initialSection.clamp(0, sections.length - 1);
+      _index = _index.clamp(0, sections.length - 1);
       _controller = PageController(initialPage: _index);
     }
 
     return Scaffold(
       backgroundColor: usulPaper,
-      appBar: AppBar(flexibleSpace: const StarPattern(), 
+      appBar: AppBar(flexibleSpace: const StarPattern(),
         backgroundColor: P.moduleBar(const Color(0xFF3A4A6B)),
         foregroundColor: P.onBar,
+        surfaceTintColor: Colors.transparent,
         centerTitle: false,
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(widget.text.title, style: usulLatin.copyWith(fontSize: 17)),
-          if (sections != null && sections.length > 1)
-            Text('Chapitre ${_index + 1} / ${sections.length}',
-                style: usulLatin.copyWith(fontSize: 12, color: P.onBar)),
+          Text(widget.text.title,
+              maxLines: 1, overflow: TextOverflow.ellipsis, style: usulLatin.copyWith(fontSize: 16)),
+          Text(widget.text.author,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: usulLatin.copyWith(fontSize: 11.5, color: const Color(0xFFE8D3A6))),
         ]),
         actions: [
           IconButton(
@@ -91,37 +119,122 @@ class _UsulReaderPageState extends State<UsulReaderPage> {
             ),
         ],
       ),
-      body: sections == null
-          ? Center(
-              child: error != null
-                  ? Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(error,
-                          textAlign: TextAlign.center,
-                          style: usulLatin.copyWith(color: Colors.red.shade700)),
-                    )
-                  : CircularProgressIndicator(color: usulColor),
-            )
-          : PageView.builder(
-              controller: _controller,
-              // Arabe : le chapitre suivant est à gauche, comme dans un livre arabe.
-              reverse: _arabic,
-              itemCount: sections.length,
-              onPageChanged: (i) {
-                setState(() => _index = i);
-                p.markRead(widget.text, widget.lang, i);
-              },
-              itemBuilder: (_, i) => _SectionView(
-                text: widget.text,
-                lang: widget.lang,
-                section: sections[i],
-                scale: p.scale,
-                isLast: i == sections.length - 1,
-                onNext: i < sections.length - 1 ? () => _go(i + 1) : null,
+      body: Column(children: [
+        // Arabe · Français · Bilingue
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
+          child: Row(children: [
+            _tab('Arabe', !_bilingual && _lang == UsulLang.ar,
+                widget.text.has(UsulLang.ar) ? () => _setMode(UsulLang.ar, false) : null),
+            const SizedBox(width: 6),
+            _tab('Français', !_bilingual && _lang == UsulLang.fr,
+                widget.text.has(UsulLang.fr) ? () => _setMode(UsulLang.fr, false) : null),
+            const SizedBox(width: 6),
+            _tab('Bilingue', _bilingual, _canBilingual ? () => _setMode(_lang, true) : null),
+          ]),
+        ),
+        Expanded(
+          child: sections == null
+              ? Center(
+                  child: error != null
+                      ? Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(error,
+                              textAlign: TextAlign.center,
+                              style: usulLatin.copyWith(color: Colors.red.shade700)),
+                        )
+                      : CircularProgressIndicator(color: usulColor),
+                )
+              : PageView.builder(
+                  controller: _controller,
+                  // Arabe : le chapitre suivant est à gauche, comme dans un livre arabe.
+                  reverse: _arabic,
+                  itemCount: sections.length,
+                  onPageChanged: (i) {
+                    setState(() => _index = i);
+                    p.markRead(widget.text, _base, i);
+                  },
+                  itemBuilder: (_, i) => _SectionView(
+                    text: widget.text,
+                    lang: _base,
+                    section: sections[i],
+                    translation: french != null && i < french.length ? french[i] : null,
+                    translationLoading: _bilingual && french == null,
+                    number: i + 1,
+                    total: sections.length,
+                    scale: p.scale,
+                    isLast: i == sections.length - 1,
+                  ),
+                ),
+        ),
+        if (sections != null && sections.length > 1)
+          Container(
+            decoration: BoxDecoration(border: Border(top: BorderSide(color: P.line))),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  ReadingProgress(index: _index, total: sections.length, prefix: 'Chapitre'),
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: IconButton(
+                        tooltip: 'Chapitre précédent',
+                        onPressed: _index > 0 ? () => _go(_index - 1) : null,
+                        style: IconButton.styleFrom(
+                          backgroundColor: P.card,
+                          side: BorderSide(color: P.goldLine, width: 0.8),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                        icon: Icon(Icons.arrow_back_rounded, color: usulColor),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: GoldButton(
+                        label: _index < sections.length - 1 ? 'Chapitre suivant' : 'Fin du livre',
+                        arrow: _index < sections.length - 1,
+                        onTap: _index < sections.length - 1 ? () => _go(_index + 1) : null,
+                      ),
+                    ),
+                  ]),
+                ]),
               ),
             ),
+          ),
+      ]),
     );
   }
+
+  Widget _tab(String label, bool on, VoidCallback? onTap) => Expanded(
+        child: Opacity(
+          opacity: onTap == null ? 0.4 : 1,
+          child: Material(
+            color: on ? P.moduleBar(const Color(0xFF3A4A6B)) : Colors.transparent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+              side: on ? BorderSide.none : BorderSide(color: P.goldLine, width: 0.8),
+            ),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: onTap,
+              child: SizedBox(
+                height: 38,
+                child: Center(
+                  child: Text(label,
+                      style: usulLatin.copyWith(
+                          fontSize: 13,
+                          fontWeight: on ? FontWeight.w700 : FontWeight.w500,
+                          color: on ? Colors.white : usulColor)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
 
   void _contents(List<UsulSection> sections) {
     showModalBottomSheet(
@@ -164,86 +277,141 @@ class _SectionView extends StatelessWidget {
     required this.text,
     required this.lang,
     required this.section,
+    required this.number,
+    required this.total,
     required this.scale,
     required this.isLast,
-    this.onNext,
+    this.translation,
+    this.translationLoading = false,
   });
 
   final UsulText text;
   final UsulLang lang;
   final UsulSection section;
+  final UsulSection? translation;
+  final bool translationLoading;
+  final int number;
+  final int total;
   final double scale;
   final bool isLast;
-  final VoidCallback? onNext;
 
   @override
   Widget build(BuildContext context) {
     final arabic = lang == UsulLang.ar;
     final dir = arabic ? TextDirection.rtl : TextDirection.ltr;
     final body = arabic
-        ? TextStyle(fontSize: 21 * scale, height: 2.0, color: usulInk)
+        ? TextStyle(fontSize: 21 * scale, height: 2.0, color: P.arabic)
         : usulLatin.copyWith(fontSize: 16 * scale, height: 1.6, color: usulInk);
     final heading = arabic
         ? TextStyle(fontSize: 22 * scale, height: 1.7, color: usulColor)
         : usulLatin.copyWith(
             fontSize: 17 * scale, height: 1.4, fontWeight: FontWeight.w700, color: usulColor);
+    final frBody = usulLatin.copyWith(fontSize: 15 * scale, height: 1.55, color: usulInk);
+    final frHeading = usulLatin.copyWith(
+        fontSize: 15.5 * scale, height: 1.4, fontWeight: FontWeight.w700, color: usulColor);
 
+    Widget paragraph(String p, {required bool ar}) => GestureDetector(
+          onLongPress: () {
+            HapticFeedback.lightImpact();
+            Clipboard.setData(ClipboardData(text: UsulSection.text(p)));
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Paragraphe copié', style: usulLatin), duration: Duration(seconds: 1)),
+            );
+          },
+          child: UsulSection.isSubheading(p)
+              ? Text(
+                  UsulSection.text(p),
+                  textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
+                  textAlign: TextAlign.center,
+                  style: ar ? heading : frHeading,
+                )
+              : UsulRichParagraph(
+                  text: p,
+                  arabic: ar,
+                  style: ar ? body : (translation != null ? frBody : body),
+                  textAlign: ar ? TextAlign.justify : TextAlign.left,
+                ),
+        );
+
+    // Bilingue : paragraphe par paragraphe quand les deux versions se
+    // correspondent, sinon l'arabe puis la traduction du chapitre.
+    final tr = translation;
+    final interleave = tr != null && tr.paragraphs.length == section.paragraphs.length;
+    final children = <Widget>[];
+    if (interleave) {
+      for (var k = 0; k < section.paragraphs.length; k++) {
+        children.add(Container(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: P.line))),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            paragraph(section.paragraphs[k], ar: true),
+            const SizedBox(height: 6),
+            paragraph(tr.paragraphs[k], ar: false),
+          ]),
+        ));
+      }
+    } else {
+      for (final p in section.paragraphs) {
+        children.add(Padding(padding: const EdgeInsets.only(bottom: 12), child: paragraph(p, ar: arabic)));
+      }
+      if (tr != null) {
+        children.add(const Padding(
+          padding: EdgeInsets.only(top: 8, bottom: 10),
+          child: SectionTitle('TRADUCTION'),
+        ));
+        for (final p in tr.paragraphs) {
+          children.add(Padding(padding: const EdgeInsets.only(bottom: 12), child: paragraph(p, ar: false)));
+        }
+      } else if (translationLoading) {
+        children.add(Padding(
+          padding: const EdgeInsets.all(16),
+          child: Center(child: CircularProgressIndicator(color: usulColor)),
+        ));
+      }
+    }
+
+    final title = section.title.isEmpty ? (arabic ? text.arabicTitle : text.title) : section.title;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(22, 8, 22, 32),
+      padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
       children: [
-        Text(
-          section.title.isEmpty ? (arabic ? text.arabicTitle : text.title) : section.title,
-          textDirection: dir,
-          textAlign: TextAlign.center,
-          style: heading.copyWith(fontSize: heading.fontSize! + 3),
+        Container(
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 10),
+          decoration: BoxDecoration(
+            color: P.card,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: P.goldLine, width: 0.8),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            // Ouverture du chapitre : médaillon, numéro, titre, ornement
+            Center(child: StarMedal(label: '$number', color: const Color(0xFF3A4A6B), size: 44)),
+            const SizedBox(height: 6),
+            Text('CHAPITRE $number SUR $total',
+                textAlign: TextAlign.center,
+                style: usulLatin.copyWith(
+                    fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5,
+                    color: P.dark ? P.gold : const Color(0xFF9A7B3C))),
+            const SizedBox(height: 4),
+            Text(title,
+                textDirection: dir,
+                textAlign: TextAlign.center,
+                style: heading.copyWith(fontSize: heading.fontSize! + 3)),
+            const SizedBox(height: 6),
+            const Center(child: Ornament()),
+            const SizedBox(height: 10),
+            const UsulLegend(),
+            const SizedBox(height: 12),
+            ...children,
+          ]),
         ),
-        const SizedBox(height: 8),
-        const UsulLegend(),
-        const SizedBox(height: 14),
-        for (final p in section.paragraphs)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: GestureDetector(
-              onLongPress: () {
-                HapticFeedback.lightImpact();
-                Clipboard.setData(ClipboardData(text: UsulSection.text(p)));
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                      content: Text('Paragraphe copié', style: usulLatin),
-                      duration: Duration(seconds: 1)),
-                );
-              },
-              child: UsulSection.isSubheading(p)
-                  ? Text(
-                      UsulSection.text(p),
-                      textDirection: dir,
-                      textAlign: TextAlign.center,
-                      style: heading,
-                    )
-                  : UsulRichParagraph(
-                      text: p,
-                      arabic: arabic,
-                      style: body,
-                      textAlign: arabic ? TextAlign.justify : TextAlign.left,
-                    ),
-            ),
-          ),
-        const SizedBox(height: 8),
-        if (onNext != null)
-          Align(
-            alignment: arabic ? Alignment.centerLeft : Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: onNext,
-              icon: Icon(arabic ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded,
-                  color: usulColor),
-              label: Text('Chapitre suivant',
-                  style: usulLatin.copyWith(color: usulColor, fontWeight: FontWeight.w600)),
-            ),
-          ),
         if (isLast && text.source(lang) != null) ...[
-          const Divider(height: 32),
+          const SizedBox(height: 16),
           Text(text.source(lang)!.credit,
               style: usulLatin.copyWith(fontSize: 12, height: 1.4, color: usulMuted)),
+          if (tr != null && text.source(UsulLang.fr) != null) ...[
+            const SizedBox(height: 8),
+            Text(text.source(UsulLang.fr)!.credit,
+                style: usulLatin.copyWith(fontSize: 12, height: 1.4, color: usulMuted)),
+          ],
         ],
       ],
     );

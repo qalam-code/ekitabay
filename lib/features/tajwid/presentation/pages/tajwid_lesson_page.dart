@@ -57,24 +57,33 @@ class _TajwidLessonPageState extends State<TajwidLessonPage> {
         backgroundColor: P.moduleBar(const Color(0xFF8E2F3C)),
         foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
         title: Text('Leçon ${widget.index + 1} / ${last + 1}', style: _latin),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+        padding: const EdgeInsets.only(bottom: 24),
         children: [
-          Text(lesson.title,
-              style: _latin.copyWith(fontSize: 22, fontWeight: FontWeight.w800, color: _ink)),
-          Text(lesson.arabic,
-              textDirection: TextDirection.rtl,
-              style: TextStyle(fontSize: 20, color: tajwidRed)),
-          const SizedBox(height: 12),
+          PremiumHero(
+            color: const Color(0xFF8E2F3C),
+            medal: '${widget.index + 1}',
+            kicker: done ? 'Leçon ${widget.index + 1} · validée' : 'Leçon ${widget.index + 1} sur ${last + 1}',
+            title: lesson.title,
+            arabic: lesson.arabic,
+          ),
+          OverlapCard(
+            child: Text(lesson.intro, style: _latin.copyWith(fontSize: 15, height: 1.6, color: _ink)),
+          ),
+          Transform.translate(
+            offset: const Offset(0, -26),
+            child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           LessonValidationNote(
             color: tajwidRed,
             text: 'Quand vous avez bien compris, validez la leçon avec le bouton '
                 '« J\'ai compris cette leçon » en bas de page.',
           ),
-          const SizedBox(height: 12),
-          Text(lesson.intro, style: _latin.copyWith(fontSize: 15, height: 1.6, color: _ink)),
           if (lesson.points.isNotEmpty) ...[
             const SizedBox(height: 14),
             for (final pt in lesson.points)
@@ -134,6 +143,9 @@ class _TajwidLessonPageState extends State<TajwidLessonPage> {
                 ),
               ),
           ]),
+            ]),
+            ),
+          ),
         ],
       ),
     );

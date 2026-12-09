@@ -486,52 +486,11 @@ class ResumeCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 14),
-                _GoldButton(label: 'Ouvrir la page $lastPage', onTap: open),
+                GoldButton(label: 'Ouvrir la page $lastPage', icon: Icons.auto_stories_rounded, onTap: open, height: 46),
               ],
             ),
           ),
         ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Bouton doré des cartes premium : dégradé or, icône de livre ouvert, flèche.
-class _GoldButton extends StatelessWidget {
-  const _GoldButton({required this.label, required this.onTap});
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    const ink = Color(0xFF0B3B26);
-    return Material(
-      type: MaterialType.transparency,
-      child: Ink(
-        height: 46,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFFF1D98F), Color(0xFFD9B36C), Color(0xFFB8965B)],
-          ),
-          border: Border.all(color: const Color(0xFFFFF1C9).withValues(alpha: 0.7), width: 0.8),
-          boxShadow: [
-            BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 6, offset: const Offset(0, 2)),
-          ],
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: onTap,
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            const Icon(Icons.auto_stories_rounded, size: 20, color: ink),
-            const SizedBox(width: 10),
-            Text(label, style: _latin.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: ink)),
-            const SizedBox(width: 8),
-            const Icon(Icons.arrow_forward_rounded, size: 18, color: ink),
-          ]),
         ),
       ),
     );

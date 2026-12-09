@@ -279,23 +279,42 @@ class FiqhLessonPage extends StatelessWidget {
         backgroundColor: P.moduleBar(const Color(0xFF2F5D62)),
         foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
         title: Text('Leçon ${index + 1}', style: _latin),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+        padding: const EdgeInsets.only(bottom: 28),
         children: [
-          Text(lesson.arabic,
-              textAlign: TextAlign.center,
-              textDirection: TextDirection.rtl,
-              style: TextStyle(fontSize: 30, color: fiqhColor, height: 1.6)),
-          Text(lesson.title,
-              textAlign: TextAlign.center,
-              style: _latin.copyWith(fontSize: 19, fontWeight: FontWeight.w800, color: _ink)),
-          const SizedBox(height: 6),
-          Text(lesson.goal,
-              textAlign: TextAlign.center, style: _latin.copyWith(fontSize: 13.5, color: _muted, height: 1.4)),
+          PremiumHero(
+            color: const Color(0xFF2F5D62),
+            medal: '${index + 1}',
+            kicker: 'Leçon ${index + 1} sur ${course.lessons.length}',
+            title: lesson.title,
+            arabic: lesson.arabic,
+          ),
+          OverlapCard(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            child: Row(children: [
+              Icon(Icons.track_changes_rounded, color: P.gold, size: 22),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(children: [
+                    const TextSpan(text: 'Objectif : ', style: TextStyle(fontWeight: FontWeight.w700)),
+                    TextSpan(text: lesson.goal),
+                  ]),
+                  style: _latin.copyWith(fontSize: 13.5, height: 1.4, color: _ink),
+                ),
+              ),
+            ]),
+          ),
+          Transform.translate(
+            offset: const Offset(0, -26),
+            child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (lesson.quiz.isNotEmpty) ...[
-            const SizedBox(height: 12),
             LessonValidationNote(
               color: fiqhColor,
               text: 'Cette leçon est validée quand vous réussissez l\'exercice en bas de page '
@@ -314,19 +333,22 @@ class FiqhLessonPage extends StatelessWidget {
                   style: _latin.copyWith(fontSize: 12, color: _muted, height: 1.4, fontStyle: FontStyle.italic)),
             ),
           if (lesson.quiz.isNotEmpty)
-            FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: fiqhColor, minimumSize: const Size.fromHeight(50)),
-              onPressed: () => Navigator.push(
+            GoldButton(
+              icon: Icons.quiz_outlined,
+              label: 'Faire l\'exercice (${lesson.quiz.length} questions)',
+              onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => FiqhQuizPage(lesson: lesson)),
               ),
-              icon: const Icon(Icons.quiz_outlined),
-              label: Text('Faire l\'exercice (${lesson.quiz.length} questions)', style: _latin),
             ),
           if (hasNext) ...[
             const SizedBox(height: 10),
             OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(foregroundColor: fiqhColor, minimumSize: const Size.fromHeight(46)),
+              style: OutlinedButton.styleFrom(
+                  foregroundColor: fiqhColor,
+                  side: BorderSide(color: P.goldLine),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  minimumSize: const Size.fromHeight(46)),
               onPressed: () => Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(builder: (_) => FiqhLessonPage(course: course, index: index + 1)),
@@ -336,6 +358,9 @@ class FiqhLessonPage extends StatelessWidget {
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: _latin),
             ),
           ],
+            ]),
+            ),
+          ),
         ],
       ),
     );

@@ -79,6 +79,7 @@ class StarMedal extends StatelessWidget {
     this.done = false,
     this.active = true,
     this.size = 38,
+    this.gold = false,
   });
 
   final String label;
@@ -87,9 +88,17 @@ class StarMedal extends StatelessWidget {
   final bool active;
   final double size;
 
+  /// Médaillon doré (sur un bandeau de couleur) : numéro dans la couleur du module.
+  final bool gold;
+
   @override
   Widget build(BuildContext context) {
-    final fill = active || done ? P.moduleBar(color) : P.muted.withValues(alpha: 0.35);
+    final fill = gold
+        ? const Color(0xFFE8C46A)
+        : active || done
+            ? P.moduleBar(color)
+            : P.muted.withValues(alpha: 0.35);
+    final fg = gold ? P.moduleBar(color) : Colors.white;
     return SizedBox(
       width: size,
       height: size,
@@ -97,16 +106,16 @@ class StarMedal extends StatelessWidget {
         painter: _MedalPainter(fill, P.gold),
         child: Center(
           child: done
-              ? Icon(Icons.check_rounded, color: Colors.white, size: size * 0.45)
+              ? Icon(Icons.check_rounded, color: fg, size: size * 0.45)
               : label.isEmpty
                   // sans numéro : un livre ouvert
-                  ? Icon(Icons.auto_stories_rounded, color: Colors.white, size: size * 0.4)
+                  ? Icon(Icons.auto_stories_rounded, color: fg, size: size * 0.4)
                   : Text(label,
                   style: TextStyle(
                       fontFamily: 'Roboto',
                       fontSize: label.length > 2 ? size * 0.26 : size * 0.32,
                       fontWeight: FontWeight.w800,
-                      color: Colors.white)),
+                      color: fg)),
         ),
       ),
     );
@@ -196,3 +205,204 @@ ShapeBorder premiumCardShape([double radius = 16]) => RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radius),
       side: BorderSide(color: P.goldLine, width: 0.8),
     );
+
+
+/// Bandeau d'ouverture d'une page de lecture, dans la continuité de la barre
+/// du module : médaillon doré, surtitre « ◆ … » et titre (et titre arabe).
+/// Laisser [overlap] de place en bas pour une carte qui chevauche.
+class PremiumHero extends StatelessWidget {
+  const PremiumHero({
+    super.key,
+    required this.color,
+    required this.medal,
+    required this.kicker,
+    required this.title,
+    this.arabic,
+    this.overlap = 40,
+  });
+
+  final Color color;
+  final String medal;
+  final String kicker;
+  final String title;
+  final String? arabic;
+  final double overlap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: P.moduleBar(color),
+      child: Stack(children: [
+        const Positioned.fill(child: StarPattern()),
+        Padding(
+          padding: EdgeInsets.fromLTRB(18, 8, 18, 14 + overlap),
+          child: Row(children: [
+            StarMedal(label: medal, color: color, gold: true, size: 46),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('◆ ${kicker.toUpperCase()}',
+                    style: const TextStyle(
+                        fontFamily: 'Roboto',
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.5,
+                        color: Color(0xFFE8D3A6))),
+                const SizedBox(height: 2),
+                Text(title,
+                    style: TextStyle(
+                        fontFamily: 'Roboto',
+                        fontSize: 17,
+                        height: 1.25,
+                        fontWeight: FontWeight.w700,
+                        color: P.onBar)),
+              ]),
+            ),
+            if (arabic != null && arabic!.isNotEmpty) ...[
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text(arabic!,
+                    textDirection: TextDirection.rtl,
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(fontSize: 20, height: 1.5, color: Color(0xFFF3E3B5))),
+              ),
+            ],
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Carte qui chevauche le bas d'un [PremiumHero].
+class OverlapCard extends StatelessWidget {
+  const OverlapCard({super.key, required this.child, this.overlap = 40, this.padding = const EdgeInsets.all(16)});
+  final Widget child;
+  final double overlap;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) => Transform.translate(
+        offset: Offset(0, -overlap),
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 14),
+          padding: padding,
+          decoration: BoxDecoration(
+            color: P.card,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: P.goldLine, width: 0.8),
+            boxShadow: [
+              BoxShadow(
+                  color: Colors.black.withValues(alpha: P.dark ? 0.3 : 0.08),
+                  blurRadius: 18,
+                  offset: const Offset(0, 6)),
+            ],
+          ),
+          child: child,
+        ),
+      );
+}
+
+/// Ornement ── ❖ ── centré.
+class Ornament extends StatelessWidget {
+  const Ornament({super.key});
+
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(width: 28, height: 1, color: P.gold),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Text('❖', style: TextStyle(fontSize: 12, color: P.gold)),
+        ),
+        Container(width: 28, height: 1, color: P.gold),
+      ]);
+}
+
+/// Bouton doré des pages premium : dégradé or, icône, flèche.
+class GoldButton extends StatelessWidget {
+  const GoldButton({super.key, required this.label, required this.onTap, this.icon, this.arrow = true, this.height = 48});
+  final String label;
+  final VoidCallback? onTap;
+  final IconData? icon;
+  final bool arrow;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    const ink = Color(0xFF0B3B26);
+    return Opacity(
+      opacity: onTap == null ? 0.5 : 1,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Ink(
+          height: height,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFF1D98F), Color(0xFFD9B36C), Color(0xFFB8965B)],
+            ),
+            border: Border.all(color: const Color(0xFFFFF1C9).withValues(alpha: 0.7), width: 0.8),
+            boxShadow: [
+              BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 6, offset: const Offset(0, 2)),
+            ],
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                if (icon != null) ...[
+                  Icon(icon, size: 20, color: ink),
+                  const SizedBox(width: 10),
+                ],
+                Flexible(
+                  child: Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontFamily: 'Roboto', fontSize: 15, fontWeight: FontWeight.w700, color: ink)),
+                ),
+                if (arrow) ...[
+                  const SizedBox(width: 8),
+                  const Icon(Icons.arrow_forward_rounded, size: 18, color: ink),
+                ],
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Progression de lecture : filet doré et « 24 / 42 ».
+class ReadingProgress extends StatelessWidget {
+  const ReadingProgress({super.key, required this.index, required this.total, this.prefix = ''});
+  final int index;
+  final int total;
+  final String prefix;
+
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        if (prefix.isNotEmpty) ...[
+          Text(prefix, style: TextStyle(fontFamily: 'Roboto', fontSize: 11.5, color: P.muted)),
+          const SizedBox(width: 10),
+        ],
+        Expanded(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(2),
+            child: LinearProgressIndicator(
+              value: total == 0 ? 0 : (index + 1) / total,
+              minHeight: 3,
+              color: P.gold,
+              backgroundColor: P.line,
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Text('${index + 1} / $total', style: TextStyle(fontFamily: 'Roboto', fontSize: 11.5, color: P.muted)),
+      ]);
+}

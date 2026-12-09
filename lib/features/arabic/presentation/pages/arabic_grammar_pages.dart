@@ -299,76 +299,120 @@ class ArabicLessonPage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(flexibleSpace: const StarPattern(), 
+      appBar: AppBar(flexibleSpace: const StarPattern(),
         backgroundColor: P.moduleBar(const Color(0xFF5B6B2E)),
         foregroundColor: P.onBar,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
         title: Text('Leçon ${index + 1}', style: _latin),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+        padding: const EdgeInsets.only(bottom: 28),
         children: [
-          Text(lesson.arabic,
-              textAlign: TextAlign.center,
-              textDirection: TextDirection.rtl,
-              style: TextStyle(fontSize: 30, color: arabicOlive, height: 1.6)),
-          Text(lesson.title,
-              textAlign: TextAlign.center,
-              style: _latin.copyWith(fontSize: 19, fontWeight: FontWeight.w800, color: _ink)),
-          const SizedBox(height: 6),
-          Text(lesson.goal,
-              textAlign: TextAlign.center,
-              style: _latin.copyWith(fontSize: 13.5, color: _muted, height: 1.4)),
-          if (lesson.quiz.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            LessonValidationNote(
-              color: arabicOlive,
-              text: 'Cette leçon est validée quand vous réussissez l\'exercice en bas de page '
-                  '(au moins 75 % de bonnes réponses). Vous pouvez le refaire autant de fois que nécessaire.',
-            ),
-          ],
-          const SizedBox(height: 16),
-          for (final b in lesson.blocks) ...[
-            _BlockView(block: b),
-            const SizedBox(height: 14),
-          ],
-          if (lesson.vocab.isNotEmpty) ...[
-            _Heading('Vocabulaire'),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [for (final v in lesson.vocab) _VocabChip(pair: v)],
-            ),
-            const SizedBox(height: 20),
-          ],
-          if (lesson.quiz.isNotEmpty)
-            FilledButton.icon(
-              style: FilledButton.styleFrom(
-                  backgroundColor: arabicOlive, minimumSize: const Size.fromHeight(50)),
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => ArabicQuizPage(lesson: lesson)),
+          PremiumHero(
+            color: const Color(0xFF5B6B2E),
+            medal: '${index + 1}',
+            kicker: 'Leçon ${index + 1} · ${lesson.part == 'sarf' ? 'Ṣarf' : 'Naḥw'}',
+            title: lesson.title,
+            arabic: lesson.arabic,
+          ),
+          OverlapCard(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            child: Row(children: [
+              Icon(Icons.track_changes_rounded, color: P.gold, size: 22),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(children: [
+                    const TextSpan(text: 'Objectif : ', style: TextStyle(fontWeight: FontWeight.w700)),
+                    TextSpan(text: lesson.goal),
+                  ]),
+                  style: _latin.copyWith(fontSize: 13.5, height: 1.4, color: _ink),
+                ),
               ),
-              icon: const Icon(Icons.quiz_outlined),
-              label: Text('Faire l\'exercice (${lesson.quiz.length} questions)', style: _latin),
+            ]),
+          ),
+          Transform.translate(
+            offset: const Offset(0, -26),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                if (lesson.quiz.isNotEmpty) ...[
+                  LessonValidationNote(
+                    color: arabicOlive,
+                    text: 'Cette leçon est validée quand vous réussissez l\'exercice en bas de page '
+                        '(au moins 75 % de bonnes réponses). Vous pouvez le refaire autant de fois que nécessaire.',
+                  ),
+                  const SizedBox(height: 14),
+                ],
+                for (final b in lesson.blocks) ...[
+                  _BlockView(block: b),
+                  const SizedBox(height: 14),
+                ],
+                if (lesson.vocab.isNotEmpty) ...[
+                  const _Heading('Vocabulaire · touchez pour écouter'),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [for (final v in lesson.vocab) _VocabChip(pair: v)],
+                  ),
+                  const SizedBox(height: 22),
+                ],
+                if (lesson.quiz.isNotEmpty)
+                  GoldButton(
+                    icon: Icons.quiz_outlined,
+                    label: 'Faire l\'exercice (${lesson.quiz.length} questions)',
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => ArabicQuizPage(lesson: lesson)),
+                    ),
+                  ),
+                if (hasNext) ...[
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                        foregroundColor: arabicOlive,
+                        side: BorderSide(color: P.goldLine),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        minimumSize: const Size.fromHeight(46)),
+                    onPressed: () => Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(builder: (_) => ArabicLessonPage(course: course, index: index + 1)),
+                    ),
+                    icon: const Icon(Icons.arrow_forward_rounded),
+                    label: Text('Leçon suivante : ${course.lessons[index + 1].title}',
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: _latin),
+                  ),
+                ],
+              ]),
             ),
-          if (hasNext) ...[
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                  foregroundColor: arabicOlive, minimumSize: const Size.fromHeight(46)),
-              onPressed: () => Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (_) => ArabicLessonPage(course: course, index: index + 1)),
-              ),
-              icon: const Icon(Icons.arrow_forward_rounded),
-              label: Text('Leçon suivante : ${course.lessons[index + 1].title}',
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: _latin),
-            ),
-          ],
+          ),
         ],
       ),
     );
   }
+}
+
+/// Texte français où les mots arabes ressortent (couleur du module, plus grands).
+TextSpan _richFr(String text, TextStyle base) {
+  final spans = <TextSpan>[];
+  final arabicRun = RegExp(r'[\u0600-\u06FF][\u0600-\u06FF\u064B-\u065F\u0670\s]*[\u0600-\u06FF\u064B-\u065F\u0670]|[\u0600-\u06FF]');
+  var last = 0;
+  for (final m in arabicRun.allMatches(text)) {
+    if (m.start > last) spans.add(TextSpan(text: text.substring(last, m.start)));
+    spans.add(TextSpan(
+      text: m.group(0),
+      style: TextStyle(
+          fontFamily: 'UthmanicHafs',
+          fontSize: (base.fontSize ?? 15) + 4,
+          fontWeight: FontWeight.w700,
+          color: arabicOlive),
+    ));
+    last = m.end;
+  }
+  if (last < text.length) spans.add(TextSpan(text: text.substring(last)));
+  return TextSpan(style: base, children: spans);
 }
 
 class _Heading extends StatelessWidget {
@@ -390,21 +434,22 @@ class _BlockView extends StatelessWidget {
   Widget build(BuildContext context) {
     switch (block) {
       case LessonText(:final fr):
-        return Text(fr, style: _latin.copyWith(fontSize: 15, height: 1.55, color: _ink));
+        return Text.rich(_richFr(fr, _latin.copyWith(fontSize: 15, height: 1.6, color: _ink)));
       case LessonRule(:final fr):
         return Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           decoration: BoxDecoration(
-            color: const Color(0xFFEEF0E3),
+            color: P.soft,
             borderRadius: BorderRadius.circular(14),
-            border: BorderDirectional(start: BorderSide(color: arabicOlive, width: 3)),
+            border: Border.all(color: P.goldLine, width: 0.8),
           ),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(Icons.lightbulb_outline_rounded, color: arabicOlive, size: 20),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(fr, style: _latin.copyWith(fontSize: 14.5, height: 1.5, color: _ink)),
-            ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('◆ RÈGLE',
+                style: _latin.copyWith(
+                    fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.3,
+                    color: P.dark ? P.gold : const Color(0xFF9A7B3C))),
+            const SizedBox(height: 6),
+            Text.rich(_richFr(fr, _latin.copyWith(fontSize: 14.5, height: 1.55, color: _ink))),
           ]),
         );
       case LessonExamples(:final items):
@@ -480,13 +525,9 @@ class _ExampleCard extends StatelessWidget {
           onTap: () => speakArabic(context, pair.ar.replaceAll('←', '،')),
           child: Container(
             padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: _line),
-            ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
-                const Icon(Icons.volume_up_rounded, size: 18, color: Colors.black26),
+                Icon(Icons.volume_up_rounded, size: 20, color: arabicOlive),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(pair.ar,
@@ -511,19 +552,19 @@ class _VocabChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(20),
       onTap: () => speakArabic(context, pair.ar),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         decoration: BoxDecoration(
-          color: P.card,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: _line),
+          color: arabicOlive.withValues(alpha: P.dark ? 0.22 : 0.10),
+          borderRadius: BorderRadius.circular(20),
         ),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
           Text(pair.ar,
               textDirection: TextDirection.rtl,
-              style: TextStyle(fontSize: 20, color: arabicOlive, height: 1.6)),
+              style: TextStyle(fontSize: 19, color: _ink, height: 1.6)),
+          const SizedBox(width: 8),
           Text(pair.fr, style: _latin.copyWith(fontSize: 12, color: _muted)),
         ]),
       ),
@@ -859,6 +900,9 @@ class _ClassicChapterPageState extends State<ClassicChapterPage> {
       appBar: AppBar(flexibleSpace: const StarPattern(), 
         backgroundColor: P.moduleBar(const Color(0xFF5B6B2E)),
         foregroundColor: P.onBar,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
         title: Text('Chapitre ${widget.index + 1} / ${widget.text.chapters.length}',
             style: _latin.copyWith(fontSize: 16)),
         actions: [
@@ -870,16 +914,20 @@ class _ClassicChapterPageState extends State<ClassicChapterPage> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+        padding: const EdgeInsets.only(bottom: 28),
         children: [
-          Text(chapter.ar,
-              textAlign: TextAlign.center,
-              textDirection: TextDirection.rtl,
-              style: TextStyle(fontSize: 26, color: arabicOlive, height: 1.6)),
-          Text(chapter.fr,
-              textAlign: TextAlign.center,
-              style: _latin.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: _ink)),
-          const SizedBox(height: 16),
+          PremiumHero(
+            color: const Color(0xFF5B6B2E),
+            medal: '${widget.index + 1}',
+            kicker: '${widget.text.title} · chapitre ${widget.index + 1}',
+            title: chapter.fr,
+            arabic: chapter.ar,
+            overlap: 0,
+          ),
+          const SizedBox(height: 14),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           for (final p in chapter.paragraphs)
             Container(
               margin: const EdgeInsets.only(bottom: 12),
@@ -887,7 +935,7 @@ class _ClassicChapterPageState extends State<ClassicChapterPage> {
               decoration: BoxDecoration(
                 color: P.card,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: _line),
+                border: Border.all(color: P.goldLine, width: 0.8),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 InkWell(
@@ -909,19 +957,19 @@ class _ClassicChapterPageState extends State<ClassicChapterPage> {
                 ],
               ]),
             ),
-          if (hasNext)
-            FilledButton.icon(
-              style: FilledButton.styleFrom(
-                  backgroundColor: arabicOlive, minimumSize: const Size.fromHeight(48)),
-              onPressed: () => Navigator.pushReplacement(
+          if (hasNext) ...[
+            const SizedBox(height: 4),
+            GoldButton(
+              label: 'Chapitre suivant : ${widget.text.chapters[widget.index + 1].fr}',
+              onTap: () => Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
                     builder: (_) => ClassicChapterPage(text: widget.text, index: widget.index + 1)),
               ),
-              icon: const Icon(Icons.arrow_forward_rounded),
-              label: Text('Chapitre suivant : ${widget.text.chapters[widget.index + 1].fr}',
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: _latin),
             ),
+          ],
+            ]),
+          ),
         ],
       ),
     );
