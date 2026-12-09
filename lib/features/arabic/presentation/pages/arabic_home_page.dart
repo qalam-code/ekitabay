@@ -146,6 +146,8 @@ class _AudioPackCard extends StatelessWidget {
           subtitle = pack.totalMb > 0
               ? 'Téléchargement… ${mb(pack.receivedMb)} / ${mb(pack.totalMb)} Mo'
               : 'Téléchargement… ${mb(pack.receivedMb)} Mo';
+        } else if (pack.installed && pack.updateAvailable) {
+          subtitle = 'Nouvelle version des sons, plus précise : mettez-les à jour.';
         } else if (pack.installed) {
           subtitle = 'Installés : précis et disponibles hors ligne.';
         } else {
@@ -170,11 +172,11 @@ class _AudioPackCard extends StatelessWidget {
                       Text(subtitle, style: _latin.copyWith(fontSize: 12.5, color: _muted)),
                     ]),
                   ),
-                  if (!pack.installed && !pack.downloading)
+                  if ((!pack.installed || pack.updateAvailable) && !pack.downloading)
                     FilledButton(
                       style: FilledButton.styleFrom(backgroundColor: arabicOlive),
                       onPressed: () => _downloadPack(context),
-                      child: const Text('Télécharger', style: _latin),
+                      child: Text(pack.installed ? 'Mettre à jour' : 'Télécharger', style: _latin),
                     ),
                 ]),
                 if (pack.downloading) ...[

@@ -19,6 +19,9 @@ import 'arabic_speaker.dart';
 class ArabicAudioPack extends ChangeNotifier {
   static const url = 'https://github.com/qalam-code/ekitabay/releases/download/arabic-audio/arabic-audio.zip';
 
+  /// Version du pack publié (augmentée quand les sons sont refaits).
+  static const versionUrl = 'https://raw.githubusercontent.com/qalam-code/ekitabay/main/content/arabic/audio.json';
+
   bool _installed = false;
   bool _checked = false;
   bool _downloading = false;
@@ -29,6 +32,10 @@ class ArabicAudioPack extends ChangeNotifier {
   Directory? _dir;
 
   bool get installed => _installed;
+
+  /// Une version plus récente des sons est publiée.
+  bool get updateAvailable => _updateAvailable;
+  bool _updateAvailable = false;
   bool get downloading => _downloading;
 
   /// De 0 à 1 pendant le téléchargement (0 si la taille est inconnue).
@@ -48,10 +55,31 @@ class ArabicAudioPack extends ChangeNotifier {
 
   Future<bool> check() async {
     if (_checked) return _installed;
-    _installed = await File('${(await _folder()).path}/manifest.json').exists();
+    final manifest = File('${(await _folder()).path}/manifest.json');
+    _installed = await manifest.exists();
     _checked = true;
     notifyListeners();
+    if (_installed) _checkUpdate(manifest); // sans attendre
     return _installed;
+  }
+
+  Future<void> _checkUpdate(File manifest) async {
+    final client = createHttpClient();
+    try {
+      final local = json.decode(await manifest.readAsString()) as Map<String, dynamic>;
+      final res = await client.get(Uri.parse(versionUrl)).timeout(const Duration(seconds: 15));
+      if (res.statusCode != 200) return;
+      final remote = json.decode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+      final newer = ((remote['version'] as num?)?.toInt() ?? 0) > ((local['version'] as num?)?.toInt() ?? 0);
+      if (newer != _updateAvailable) {
+        _updateAvailable = newer;
+        notifyListeners();
+      }
+    } catch (_) {
+      // hors ligne : on garde les sons installés
+    } finally {
+      client.close();
+    }
   }
 
   /// Fichier du son de [text], ou null s'il n'est pas dans le pack.
@@ -110,6 +138,7 @@ class ArabicAudioPack extends ChangeNotifier {
       await tmp.rename(dir.path);
       _installed = true;
       _checked = true;
+      _updateAvailable = false;
       return true;
     } catch (e) {
       debugPrint('Sons arabes : $e');

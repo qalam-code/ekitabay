@@ -153,6 +153,9 @@ def main() -> None:
     sounds.mkdir(parents=True, exist_ok=True)
     asyncio.run(synth(items, sounds))
     manifest = {
+        # à augmenter dans content/arabic/audio.json pour que les téléphones
+        # proposent de mettre à jour leurs sons
+        'version': json.loads((ROOT / 'content/arabic/audio.json').read_text(encoding='utf-8'))['version'],
         'voice': VOICE,
         'count': len(items),
         'files': {key_of(t): t for t in items},
