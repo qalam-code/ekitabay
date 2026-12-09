@@ -91,9 +91,10 @@ class HadithLibraryPage extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
               child: Material(
-                color: _blue,
-                borderRadius: BorderRadius.circular(18),
-                child: InkWell(
+                type: MaterialType.transparency,
+                child: Ink(
+                  decoration: const PremiumBannerDecoration(color: Color(0xFF1F4E79), radius: 18),
+                  child: InkWell(
                   borderRadius: BorderRadius.circular(18),
                   onTap: () => _open(context, last),
                   child: Padding(
@@ -123,12 +124,13 @@ class HadithLibraryPage extends StatelessWidget {
                     ]),
                   ),
                 ),
+                ),
               ),
             ),
           _header('Pour commencer', 'Recueils courts, idéals pour mémoriser'),
           for (final c in HadithRepository.starters)
             _BookTile(
-              rank: '•',
+              rank: '',
               collection: c,
               onTap: c.maintenance
                   ? () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -146,7 +148,7 @@ class HadithLibraryPage extends StatelessWidget {
             ),
           _header('Autres recueils', null),
           for (final c in HadithRepository.others)
-            _BookTile(rank: '•', collection: c, onTap: () => _open(context, c)),
+            _BookTile(rank: '', collection: c, onTap: () => _open(context, c)),
           Padding(
             padding: const EdgeInsets.all(20),
             child: Text(

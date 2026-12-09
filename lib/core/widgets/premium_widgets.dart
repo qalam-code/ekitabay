@@ -98,7 +98,10 @@ class StarMedal extends StatelessWidget {
         child: Center(
           child: done
               ? Icon(Icons.check_rounded, color: Colors.white, size: size * 0.45)
-              : Text(label,
+              : label.isEmpty
+                  // sans numéro : un livre ouvert
+                  ? Icon(Icons.auto_stories_rounded, color: Colors.white, size: size * 0.4)
+                  : Text(label,
                   style: TextStyle(
                       fontFamily: 'Roboto',
                       fontSize: label.length > 2 ? size * 0.26 : size * 0.32,
