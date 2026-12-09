@@ -160,18 +160,23 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
         next++;
       }
       int? surahNumber;
+      var basmala = false;
       if (next <= 15) {
+        // avant un début de sourate : titre, puis basmala juste avant le verset 1
         final first = byNumber[next]!.words.first.serial;
         final ref = repo.refOf(first);
         if (ref.ayah == 1) surahNumber = ref.surah.number;
-      } else if (page.lines.isNotEmpty) {
-        // fin de page : titre de la sourate suivante
+        basmala = next == n + 1;
+      } else if (page.lines.isNotEmpty && page.page > 2) {
+        // fin de page : titre de la sourate suivante, puis sa basmala ;
+        // les lignes vides qui restent le sont vraiment
+        final lastWritten = page.lines.last.number;
         final last = repo.refOf(page.lines.last.words.last.serial).surah.number;
-        if (last < 114) surahNumber = last + 1;
+        if (last < 114 && n - lastWritten <= 2) surahNumber = last + 1;
+        basmala = n - lastWritten == 2;
       }
-      final isLastGap = next == n + 1 && next <= 15;
       final wantsBasmala = surahNumber != null && surahNumber != 1 && surahNumber != 9;
-      if (isLastGap && wantsBasmala) {
+      if (basmala && wantsBasmala) {
         rows.add(_center(Text(_basmala,
             textDirection: TextDirection.rtl,
             style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: lineH * 0.5, color: _ink))));
@@ -180,6 +185,13 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
       } else {
         rows.add(const SizedBox.shrink());
       }
+    }
+    if (page.page <= 2) {
+      // Al-Fātiḥa et le début d'Al-Baqara : quelques lignes au milieu de la page
+      final last = page.lines.isEmpty ? 0 : page.lines.last.number;
+      return Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        for (final r in rows.take(last)) SizedBox(height: lineH, child: r),
+      ]);
     }
     return Column(children: [for (final r in rows) SizedBox(height: lineH, child: r)]);
   }
