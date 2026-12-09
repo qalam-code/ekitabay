@@ -128,7 +128,7 @@ class _SurahHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const green = _TranslationPageViewState._green;
+    final green = _TranslationPageViewState._green;
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 10),
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
