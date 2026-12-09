@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../injection_container.dart';
 import '../../data/alphabet.dart';
@@ -22,6 +23,10 @@ const _latin = TextStyle(fontFamily: 'Roboto');
 Future<void> speakArabic(BuildContext context, String text) async {
   final speaker = sl<ArabicSpeaker>();
   final ok = await speaker.speak(text);
+  if (ok && !speaker.offline && speaker.canOpenVoiceSettings && context.mounted) {
+    await _offerOfflineVoice(context, speaker);
+    return;
+  }
   if (!ok && context.mounted) {
     final messenger = ScaffoldMessenger.of(context);
     messenger
@@ -54,6 +59,48 @@ Future<void> speakArabic(BuildContext context, String text) async {
             : null,
       ));
   }
+}
+
+/// La voix arabe passe par internet : on propose de la
+/// télécharger sur le téléphone pour que tous les sons soient instantanés.
+Future<void> _offerOfflineVoice(BuildContext context, ArabicSpeaker speaker) async {
+  // Proposé au plus une fois par semaine tant que la voix n'est pas installée.
+  const key = 'arabic_offline_voice_asked_at';
+  final prefs = await SharedPreferences.getInstance();
+  final now = DateTime.now().millisecondsSinceEpoch;
+  if (now - (prefs.getInt(key) ?? 0) < const Duration(days: 7).inMilliseconds) return;
+  await prefs.setInt(key, now);
+  if (!context.mounted) return;
+  final go = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      backgroundColor: P.card,
+      shape: premiumCardShape(20),
+      icon: Icon(Icons.download_for_offline_rounded, size: 40, color: P.gold),
+      title: Text('Sons de l\'arabe hors ligne', style: _latin.copyWith(fontWeight: FontWeight.w700, color: _ink)),
+      content: Text(
+        'Pour l\'instant, les sons passent par internet : avec une connexion faible, '
+        'ils mettent du temps à venir.\n\n'
+        'Téléchargez une seule fois la voix arabe sur votre téléphone : tous les sons '
+        'du module seront alors instantanés, même sans connexion.\n\n'
+        'Dans l\'écran qui s\'ouvre, choisissez « Arabe » (العربية) puis touchez l\'icône de téléchargement.',
+        style: _latin.copyWith(color: _ink, height: 1.4),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: Text('Plus tard', style: _latin.copyWith(color: _muted)),
+        ),
+        FilledButton.icon(
+          style: FilledButton.styleFrom(backgroundColor: arabicOlive),
+          onPressed: () => Navigator.pop(ctx, true),
+          icon: const Icon(Icons.download_rounded),
+          label: const Text('Télécharger', style: _latin),
+        ),
+      ],
+    ),
+  );
+  if (go == true) await speaker.openVoiceSettings();
 }
 
 /// Module Arabe : alphabet, voyelles, exercices, lecture de mots.
