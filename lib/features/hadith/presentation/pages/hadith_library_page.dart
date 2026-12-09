@@ -4,13 +4,15 @@ import 'package:provider/provider.dart';
 import '../../data/hadith_repository.dart';
 import '../hadith_provider.dart';
 import 'hadith_book_page.dart';
+import 'hadith_page.dart';
+import '../../../../core/notifications/notification_service.dart';
 import '../../../../core/theme/palette.dart';
 
 Color get _blue => P.tone(const Color(0xFF1F4E79));
 Color get _paper => P.bg;
 Color get _ink => P.ink;
 Color get _muted => P.muted;
-const _latin = TextStyle(fontFamily: 'Roboto');
+const _latin = TextStyle(fontFamily: 'Montserrat');
 
 /// Module Hadith : choix du recueil. Les six livres sont classés selon
 /// l'ordre d'authenticité retenu par la majorité des savants du hadith.
@@ -36,7 +38,7 @@ class HadithLibraryPage extends StatelessWidget {
                 onPressed: () => Navigator.pop(ctx, false),
                 child: const Text('Annuler', style: _latin)),
             FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: _blue),
+                style: FilledButton.styleFrom(backgroundColor: P.bar, side: BorderSide(color: P.gold, width: 0.8)),
                 onPressed: () => Navigator.pop(ctx, true),
                 child: const Text('Télécharger', style: _latin)),
           ],
@@ -83,12 +85,16 @@ class HadithLibraryPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
+          const HadithOfTheDay(),
           if (last != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
               child: Material(
-                color: _blue,
-                borderRadius: BorderRadius.circular(18),
+                color: P.bar,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  side: BorderSide(color: P.gold, width: 0.8),
+                ),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(18),
                   onTap: () => _open(context, last),
@@ -257,6 +263,87 @@ class _BookTile extends StatelessWidget {
         ),
       ),
       ),
+    );
+  }
+}
+
+
+/// Hadith du jour (le même que la notification) : un des 40 hadiths
+/// d'an-Nawawī, différent chaque jour. Touché : il s'ouvre en lecture.
+class HadithOfTheDay extends StatefulWidget {
+  const HadithOfTheDay({super.key});
+
+  @override
+  State<HadithOfTheDay> createState() => _HadithOfTheDayState();
+}
+
+class _HadithOfTheDayState extends State<HadithOfTheDay> {
+  late final Future<List<Hadith>> _hadiths = _load();
+
+  Future<List<Hadith>> _load() async {
+    final repo = context.read<HadithProvider>().repository;
+    // Recueil court : téléchargé discrètement s'il manque (comme pour la notification).
+    final book = await repo.book(HadithRepository.byId('nawawi'), 'fr');
+    return book.hadiths.where((h) => h.translation.isNotEmpty).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<Hadith>>(
+      future: _hadiths,
+      builder: (context, snap) {
+        final list = snap.data;
+        if (list == null || list.isEmpty) return const SizedBox.shrink();
+        final i = NotificationService.dayIndex(DateTime.now()) % list.length;
+        final h = list[i];
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
+          child: Material(
+            color: P.card,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(color: P.goldLine, width: 0.8),
+            ),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: () => Navigator.push(
+                  context, MaterialPageRoute(builder: (_) => HadithPage(hadiths: list, initialIndex: i))),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Row(children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(color: P.soft, borderRadius: BorderRadius.circular(10)),
+                      child: Text('Hadith du jour',
+                          style: _latin.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: P.gold)),
+                    ),
+                    const Spacer(),
+                    Text('an-Nawawī n° ${h.label}', style: _latin.copyWith(fontSize: 11, color: P.gold)),
+                  ]),
+                  const SizedBox(height: 8),
+                  Text(h.arabic,
+                      textDirection: TextDirection.rtl,
+                      textAlign: TextAlign.center,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 19, height: 1.8, color: P.arabic)),
+                  const SizedBox(height: 4),
+                  Text(h.translation,
+                      textAlign: TextAlign.center,
+                      maxLines: 4,
+                      overflow: TextOverflow.ellipsis,
+                      style: _latin.copyWith(fontSize: 13, height: 1.45, color: P.muted)),
+                  const SizedBox(height: 6),
+                  Text('Lire la suite ›',
+                      textAlign: TextAlign.end,
+                      style: _latin.copyWith(fontSize: 12, fontWeight: FontWeight.w600, color: P.gold)),
+                ]),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

@@ -15,7 +15,7 @@ Color get arabicOlive => P.tone(const Color(0xFF5B6B2E));
 Color get _paper => P.bg;
 Color get _ink => P.ink;
 Color get _muted => P.muted;
-const _latin = TextStyle(fontFamily: 'Roboto');
+const _latin = TextStyle(fontFamily: 'Montserrat');
 
 /// Prononce un texte arabe et prévient si la voix arabe n'est pas installée.
 Future<void> speakArabic(BuildContext context, String text) async {
@@ -127,7 +127,7 @@ class ArabicHomePage extends StatelessWidget {
           Container(
             margin: const EdgeInsets.fromLTRB(20, 4, 20, 14),
             padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(color: arabicOlive, borderRadius: BorderRadius.circular(20)),
+            decoration: BoxDecoration(color: P.bar, borderRadius: BorderRadius.circular(20), border: Border.all(color: P.gold, width: 0.8)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
                 Expanded(

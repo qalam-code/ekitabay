@@ -15,7 +15,7 @@ Color get _violet => P.tone(const Color(0xFF4B3B8F));
 Color get _paper => P.bg;
 Color get _ink => P.ink;
 Color get _muted => P.muted;
-const _latin = TextStyle(fontFamily: 'Roboto');
+const _latin = TextStyle(fontFamily: 'Montserrat');
 TextStyle get _quran => TextStyle(fontFamily: 'UthmanicHafs', fontSize: 25, height: 1.9, color: P.arabic);
 
 /// Apprendre une sourate : masquage progressif des mots, écoute répétée

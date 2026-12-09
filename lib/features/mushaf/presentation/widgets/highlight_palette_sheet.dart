@@ -20,7 +20,7 @@ import '../providers/highlights_provider.dart';
 import '../../../../core/share/share_content.dart';
 import '../../../../core/theme/palette.dart';
 
-const _latin = TextStyle(fontFamily: 'Roboto');
+const _latin = TextStyle(fontFamily: 'Montserrat');
 Color get _green => P.tone(const Color(0xFF006437));
 Color get _ink => P.ink;
 Color get _muted => P.muted;

@@ -141,7 +141,7 @@ class _SurahHeader extends StatelessWidget {
             textDirection: TextDirection.rtl,
             style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 24, color: green)),
         Text('${surah.englishName} · ${surah.translation}',
-            style: TextStyle(fontFamily: 'Roboto', fontSize: 12, color: P.muted)),
+            style: TextStyle(fontFamily: 'Montserrat', fontSize: 12, color: P.muted)),
         // Al-Fatiha : la basmala est le verset 1 ; At-Tawba : pas de basmala.
         if (surah.number != 1 && surah.number != 9)
           Padding(
@@ -203,7 +203,7 @@ class _VerseCard extends StatelessWidget {
                     padding: EdgeInsets.only(bottom: 4),
                     child: Text('EN COURS',
                         style: TextStyle(
-                            fontFamily: 'Roboto',
+                            fontFamily: 'Montserrat',
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.6,
@@ -221,7 +221,7 @@ class _VerseCard extends StatelessWidget {
                       Text(
                         arabic,
                         style: const TextStyle(
-                            fontFamily: 'Roboto',
+                            fontFamily: 'Montserrat',
                             fontSize: 17.5,
                             height: 1.6,
                             fontStyle: FontStyle.italic,
@@ -232,7 +232,7 @@ class _VerseCard extends StatelessWidget {
                         Text(
                           translation,
                           style: TextStyle(
-                              fontFamily: 'Roboto', fontSize: 15, height: 1.45, color: P.ink),
+                              fontFamily: 'Lora', fontSize: 15.5, height: 1.45, color: P.ink),
                         ),
                       ],
                     ]),
@@ -251,7 +251,7 @@ class _VerseCard extends StatelessWidget {
                   Text(
                     '$ayah. $translation',
                     style: TextStyle(
-                        fontFamily: 'Roboto', fontSize: 15, height: 1.45, color: P.ink),
+                        fontFamily: 'Lora', fontSize: 15.5, height: 1.45, color: P.ink),
                   ),
                 ],
               ],
@@ -282,6 +282,6 @@ class _AyahBadge extends StatelessWidget {
         ),
         child: Text('$ayah',
             style: const TextStyle(
-                fontFamily: 'Roboto', fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF006437))),
+                fontFamily: 'Montserrat', fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF006437))),
       );
 }

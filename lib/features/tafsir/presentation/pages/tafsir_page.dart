@@ -22,7 +22,7 @@ class TafsirPage extends StatefulWidget {
 }
 
 class _TafsirPageState extends State<TafsirPage> {
-  static const _latin = TextStyle(fontFamily: 'Roboto');
+  static const _latin = TextStyle(fontFamily: 'Montserrat');
   static const _lastSerial = 6236;
 
   late int _serial = widget.serial;

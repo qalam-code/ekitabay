@@ -10,7 +10,7 @@ Color get _brown => P.tone(const Color(0xFF7A4E12));
 Color get _paper => P.bg;
 Color get _ink => P.ink;
 Color get _muted => P.muted;
-const _latin = TextStyle(fontFamily: 'Roboto');
+const _latin = TextStyle(fontFamily: 'Montserrat');
 
 /// Module Invocations : la journée (matin et soir, après la prière…),
 /// les favoris, puis tous les chapitres du Hisn al-Muslim.
@@ -147,8 +147,11 @@ class _DailyCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(right: 10),
       child: Material(
-        color: _brown,
-        borderRadius: BorderRadius.circular(18),
+        color: P.bar,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: P.gold, width: 0.8),
+        ),
         child: InkWell(
           borderRadius: BorderRadius.circular(18),
           onTap: () => onTap(category),

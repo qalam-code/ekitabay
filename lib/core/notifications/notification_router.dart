@@ -186,7 +186,7 @@ class _NotificationRouterState extends State<NotificationRouter> {
           content: Text(
               'Ce contenu n\'est pas encore sur le téléphone : connectez-vous à Internet '
               'puis touchez de nouveau la notification ou ouvrez le module.',
-              style: TextStyle(fontFamily: 'Roboto')),
+              style: TextStyle(fontFamily: 'Montserrat')),
         ));
       }
     }

@@ -45,7 +45,7 @@ class _TajwidTextState extends State<TajwidText> {
         duration: const Duration(seconds: 4),
         backgroundColor: rule.color.computeLuminance() > 0.5 ? Colors.black87 : rule.color,
         content: Text('${rule.name} · ${rule.arabic}\n${rule.description}',
-            style: const TextStyle(fontFamily: 'Roboto', color: Colors.white)),
+            style: const TextStyle(fontFamily: 'Montserrat', color: Colors.white)),
       ));
   }
 
@@ -97,7 +97,7 @@ class TajwidLegend extends StatelessWidget {
                 height: 12,
                 decoration: BoxDecoration(color: r.color, shape: BoxShape.circle)),
             const SizedBox(width: 5),
-            Text(r.name, style: const TextStyle(fontFamily: 'Roboto', fontSize: 12)),
+            Text(r.name, style: const TextStyle(fontFamily: 'Montserrat', fontSize: 12)),
           ]),
       ],
     );

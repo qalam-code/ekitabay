@@ -11,7 +11,7 @@ Color get _blue => P.tone(const Color(0xFF1F4E79));
 Color get _paper => P.bg;
 Color get _ink => P.ink;
 Color get _muted => P.muted;
-const _latin = TextStyle(fontFamily: 'Roboto');
+const _latin = TextStyle(fontFamily: 'Montserrat');
 
 /// Un recueil : progression, livres (chapitres), puis les hadiths d'un livre.
 class HadithBookPage extends StatefulWidget {
@@ -181,7 +181,7 @@ class _ProgressCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.fromLTRB(20, 4, 20, 10),
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: _blue, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: P.bar, borderRadius: BorderRadius.circular(20), border: Border.all(color: P.gold, width: 0.8)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

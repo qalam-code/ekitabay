@@ -137,7 +137,7 @@ class _UsulBookPageState extends State<UsulBookPage> {
               ),
             FilledButton.icon(
               style: FilledButton.styleFrom(
-                  backgroundColor: usulColor, minimumSize: const Size.fromHeight(48)),
+                  backgroundColor: P.bar, side: BorderSide(color: P.gold, width: 0.8), minimumSize: const Size.fromHeight(48)),
               onPressed: () => p.load(text, _lang),
               icon: const Icon(Icons.download_rounded),
               label: Text(
@@ -166,7 +166,7 @@ class _UsulBookPageState extends State<UsulBookPage> {
     return [
       FilledButton.icon(
         style: FilledButton.styleFrom(
-            backgroundColor: usulColor, minimumSize: const Size.fromHeight(48)),
+            backgroundColor: P.bar, side: BorderSide(color: P.gold, width: 0.8), minimumSize: const Size.fromHeight(48)),
         onPressed: () => _open(0),
         icon: const Icon(Icons.menu_book_rounded),
         label: Text(arabic ? 'Lire le texte' : 'Lire la traduction', style: usulLatin),

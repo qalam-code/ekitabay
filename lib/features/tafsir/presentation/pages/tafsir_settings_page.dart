@@ -14,7 +14,7 @@ class TafsirSettingsPage extends StatefulWidget {
 }
 
 class _TafsirSettingsPageState extends State<TafsirSettingsPage> {
-  static const _latin = TextStyle(fontFamily: 'Roboto');
+  static const _latin = TextStyle(fontFamily: 'Montserrat');
   static Color get _green => P.tone(const Color(0xFF006437));
 
   late final Future<List<TafsirEdition>> _editions =

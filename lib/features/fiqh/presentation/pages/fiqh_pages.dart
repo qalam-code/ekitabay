@@ -15,7 +15,7 @@ Color get _paper => P.bg;
 Color get _ink => P.ink;
 Color get _muted => P.muted;
 Color get _line => P.line;
-const _latin = TextStyle(fontFamily: 'Roboto');
+const _latin = TextStyle(fontFamily: 'Montserrat');
 Color get _gold => P.tone(const Color(0xFFB8913A));
 Color get _good => P.tone(const Color(0xFF2E7D32));
 Color get _bad => P.tone(const Color(0xFFC62828));
@@ -92,7 +92,7 @@ class _FiqhHomePageState extends State<FiqhHomePage> {
                   ),
                   const SizedBox(height: 12),
                   FilledButton.icon(
-                    style: FilledButton.styleFrom(backgroundColor: fiqhColor),
+                    style: FilledButton.styleFrom(backgroundColor: P.bar, side: BorderSide(color: P.gold, width: 0.8)),
                     onPressed: () => setState(() => _future = _repo.course()),
                     icon: const Icon(Icons.refresh_rounded),
                     label: const Text('Réessayer', style: _latin),
@@ -118,7 +118,7 @@ class _FiqhHomePageState extends State<FiqhHomePage> {
               Container(
                 margin: const EdgeInsets.fromLTRB(20, 4, 20, 6),
                 padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(color: fiqhColor, borderRadius: BorderRadius.circular(20)),
+                decoration: BoxDecoration(color: P.bar, borderRadius: BorderRadius.circular(20), border: Border.all(color: P.gold, width: 0.8)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Text('Les piliers de l\'islam et de l\'adoration',
                       style: _latin.copyWith(fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
@@ -324,7 +324,7 @@ class FiqhLessonPage extends StatelessWidget {
             ),
           if (lesson.quiz.isNotEmpty)
             FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: fiqhColor, minimumSize: const Size.fromHeight(50)),
+              style: FilledButton.styleFrom(backgroundColor: P.bar, side: BorderSide(color: P.gold, width: 0.8), minimumSize: const Size.fromHeight(50)),
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => FiqhQuizPage(lesson: lesson)),
@@ -355,7 +355,7 @@ class _BlockView extends StatelessWidget {
   const _BlockView({required this.block});
   final FiqhBlock block;
 
-  static TextStyle get _body => TextStyle(fontFamily: 'Roboto', fontSize: 15, height: 1.55, color: _ink);
+  static TextStyle get _body => TextStyle(fontFamily: 'Lora', fontSize: 15.5, height: 1.55, color: _ink);
 
   @override
   Widget build(BuildContext context) {
@@ -575,7 +575,7 @@ class _FiqhQuizPageState extends State<FiqhQuizPage> {
           ),
           const SizedBox(height: 18),
           FilledButton.icon(
-            style: FilledButton.styleFrom(backgroundColor: fiqhColor, minimumSize: const Size(220, 46)),
+            style: FilledButton.styleFrom(backgroundColor: P.bar, side: BorderSide(color: P.gold, width: 0.8), minimumSize: const Size(220, 46)),
             onPressed: () => setState(_reset),
             icon: const Icon(Icons.replay_rounded),
             label: const Text('Recommencer', style: _latin),
@@ -650,7 +650,7 @@ class _FiqhQuizPageState extends State<FiqhQuizPage> {
           Text(q.why, style: _latin.copyWith(fontSize: 13.5, color: _muted, height: 1.45)),
           const SizedBox(height: 16),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: fiqhColor, minimumSize: const Size.fromHeight(48)),
+            style: FilledButton.styleFrom(backgroundColor: P.bar, side: BorderSide(color: P.gold, width: 0.8), minimumSize: const Size.fromHeight(48)),
             onPressed: _next,
             child: Text(_index == _questions.length - 1 ? 'Voir le résultat' : 'Question suivante', style: _latin),
           ),

@@ -12,7 +12,7 @@ Color get _violet => P.tone(const Color(0xFF4B3B8F));
 Color get _paper => P.bg;
 Color get _ink => P.ink;
 Color get _muted => P.muted;
-const _latin = TextStyle(fontFamily: 'Roboto');
+const _latin = TextStyle(fontFamily: 'Montserrat');
 
 /// Module Mémorisation : progression globale, sourates en cours, toutes les sourates.
 class HifzHomePage extends StatefulWidget {
@@ -68,7 +68,7 @@ class _HifzHomePageState extends State<HifzHomePage> {
           Container(
             margin: const EdgeInsets.fromLTRB(20, 4, 20, 8),
             padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(color: _violet, borderRadius: BorderRadius.circular(20)),
+            decoration: BoxDecoration(color: P.bar, borderRadius: BorderRadius.circular(20), border: Border.all(color: P.gold, width: 0.8)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

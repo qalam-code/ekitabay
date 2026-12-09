@@ -21,7 +21,7 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
   @override
   Widget build(BuildContext context) {
     final audio = context.watch<MushafAudioProvider>();
-    const latin = TextStyle(fontFamily: 'Roboto');
+    const latin = TextStyle(fontFamily: 'Montserrat');
 
     return Scaffold(
       appBar: AppBar(flexibleSpace: const StarPattern(), title: const Text('Récitateur', style: latin)),

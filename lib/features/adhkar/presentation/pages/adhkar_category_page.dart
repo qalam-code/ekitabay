@@ -16,7 +16,7 @@ Color get _brown => P.tone(const Color(0xFF7A4E12));
 Color get _paper => P.bg;
 Color get _ink => P.ink;
 Color get _muted => P.muted;
-const _latin = TextStyle(fontFamily: 'Roboto');
+const _latin = TextStyle(fontFamily: 'Montserrat');
 
 /// Un chapitre : une invocation par écran, avec un grand compteur.
 /// Toucher le compteur compte une récitation ; une fois le nombre atteint,
@@ -220,13 +220,13 @@ class _DhikrView extends StatelessWidget {
               if (showTr) ...[
                 Divider(height: 24, color: P.gold.withValues(alpha: 0.6)),
                 SelectableText(dhikr.translit,
-                    style: _latin.copyWith(
+                    style: const TextStyle(fontFamily: 'Lora').copyWith(
                         fontSize: 15.5, height: 1.5, fontStyle: FontStyle.italic, color: _brown)),
               ],
               if (showFr) ...[
                 SizedBox(height: showTr ? 12 : 0),
                 if (!showTr) Divider(height: 24, color: P.gold.withValues(alpha: 0.6)),
-                SelectableText(dhikr.french, style: _latin.copyWith(fontSize: 15.5, height: 1.5, color: _ink)),
+                SelectableText(dhikr.french, style: const TextStyle(fontFamily: 'Lora').copyWith(fontSize: 16, height: 1.5, color: _ink)),
               ],
               if ((showTr || showFr) && dhikr.source.isNotEmpty) ...[
                 const SizedBox(height: 10),

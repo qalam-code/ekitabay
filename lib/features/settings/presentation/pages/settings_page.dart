@@ -29,7 +29,7 @@ class SettingsPage extends StatelessWidget {
   final bool global;
 
   static Color get _green => P.tone(const Color(0xFF006437));
-  static const _latin = TextStyle(fontFamily: 'Roboto');
+  static const _latin = TextStyle(fontFamily: 'Montserrat');
 
   /// Groupe de réglages sur une carte blanche arrondie.
   Widget _card(List<Widget> children) => Padding(
@@ -333,7 +333,7 @@ class _AudioStorageTile extends StatefulWidget {
 }
 
 class _AudioStorageTileState extends State<_AudioStorageTile> {
-  static const _latin = TextStyle(fontFamily: 'Roboto');
+  static const _latin = TextStyle(fontFamily: 'Montserrat');
   final _cache = sl<AudioCacheRepository>();
   int? _bytes;
 

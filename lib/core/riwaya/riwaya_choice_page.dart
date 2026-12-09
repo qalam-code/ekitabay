@@ -31,7 +31,7 @@ class RiwayaChoicePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const latin = TextStyle(fontFamily: 'Roboto');
+    const latin = TextStyle(fontFamily: 'Montserrat');
     return Scaffold(
       backgroundColor: const Color(0xFFFDFBF8),
       body: SafeArea(
@@ -68,7 +68,7 @@ class RiwayaOptions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<RiwayaProvider>();
-    const latin = TextStyle(fontFamily: 'Roboto');
+    const latin = TextStyle(fontFamily: 'Montserrat');
     const green = Color(0xFF006437);
     return Column(
       mainAxisSize: MainAxisSize.min,

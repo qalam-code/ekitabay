@@ -13,7 +13,7 @@ import 'tajwid_home_page.dart' show tajwidRed;
 import '../../../../core/theme/palette.dart';
 
 Color get _paper => P.bg;
-const _latin = TextStyle(fontFamily: 'Roboto');
+const _latin = TextStyle(fontFamily: 'Montserrat');
 
 /// Une sourate entière colorée selon le tajwid, chaque verset écoutable.
 class TajwidSurahPage extends StatefulWidget {

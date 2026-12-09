@@ -8,7 +8,7 @@ import '../../../../core/theme/palette.dart';
 class PlayerSettingsSection extends StatelessWidget {
   const PlayerSettingsSection({super.key});
 
-  static const _latin = TextStyle(fontFamily: 'Roboto');
+  static const _latin = TextStyle(fontFamily: 'Montserrat');
 
   Widget _choices<T>({
     required String title,

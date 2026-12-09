@@ -27,7 +27,7 @@ class MushafAudioBar extends StatelessWidget {
     final audio = context.watch<MushafAudioProvider>();
     final repo = sl<MushafRepository>();
     const green = Color(0xFF006437);
-    const latin = TextStyle(fontFamily: 'Roboto');
+    const latin = TextStyle(fontFamily: 'Montserrat');
 
     final serial = audio.currentSerial;
     final ref = serial == null ? null : repo.refOf(serial);
