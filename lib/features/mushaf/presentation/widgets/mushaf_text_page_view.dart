@@ -204,34 +204,40 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
         ),
       );
 
-  Widget _wordLine(QcfLine line, String family, double fs, bool justify, double width,
+  /// Une ligne écrite : les mots avec l'espace de la police, comme à
+  /// l'impression. Les polices QPC sont dessinées pour que chaque ligne
+  /// pleine ait la même largeur : on la met simplement à la largeur de la
+  /// page, sans étirer les espaces.
+  Widget _wordLine(QcfLine line, String family, double fs, bool full, double width,
       Map<int, int> highlights, int? playing) {
-    final words = [
-      for (final w in line.words)
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: widget.onEmptyTap,
-          onLongPress: () => _longPress(w.serial),
-          onDoubleTap: () => playFromVerse(context, sl<MushafRepository>().refOf(w.serial)),
-          child: Container(
-            color: _colorOf(w.serial, highlights, playing),
-            child: Text(w.code,
-                textDirection: TextDirection.rtl,
-                style: TextStyle(fontFamily: family, fontSize: fs, color: _ink, height: 1.6)),
-          ),
-        ),
-    ];
+    final style = TextStyle(fontFamily: family, fontSize: fs, color: _ink, height: 1.45);
     final row = Row(
-      mainAxisSize: justify ? MainAxisSize.max : MainAxisSize.min,
-      mainAxisAlignment: justify ? MainAxisAlignment.spaceBetween : MainAxisAlignment.center,
-      children: words,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < line.words.length; i++)
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: widget.onEmptyTap,
+            onLongPress: () => _longPress(line.words[i].serial),
+            onDoubleTap: () => playFromVerse(context, sl<MushafRepository>().refOf(line.words[i].serial)),
+            child: Container(
+              color: _colorOf(line.words[i].serial, highlights, playing),
+              child: Text(
+                i < line.words.length - 1 ? '${line.words[i].code} ' : line.words[i].code,
+                textDirection: TextDirection.rtl,
+                style: style,
+              ),
+            ),
+          ),
+      ],
     );
-    return Center(
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: SizedBox(width: justify ? width : null, child: row),
-      ),
-    );
+    if (full) {
+      return SizedBox(
+        width: width,
+        child: FittedBox(fit: BoxFit.contain, child: row),
+      );
+    }
+    return Center(child: FittedBox(fit: BoxFit.scaleDown, child: row));
   }
 
   Color? _colorOf(int serial, Map<int, int> highlights, int? playing) {
