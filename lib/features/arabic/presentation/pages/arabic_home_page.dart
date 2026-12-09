@@ -109,7 +109,7 @@ Future<bool> _offerPack(BuildContext context) async {
       ],
     ),
   );
-  if (go != true) return false;
+  if (go != true || !context.mounted) return false;
   _downloadPack(context);
   return true;
 }
