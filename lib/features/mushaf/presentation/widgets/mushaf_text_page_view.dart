@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/theme/palette.dart';
+
 import '../../../../injection_container.dart';
 import '../../../mushaf_assets/presentation/providers/mushaf_assets_provider.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
@@ -44,8 +46,14 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
   int? _selected;
 
   static const _basmala = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
-  static const _ink = Color(0xFF1B1B1B);
-  static const _gold = Color(0xFFB8965B);
+
+  // Feuille ivoire (jour) ou vert très sombre (nuit), ornements dorés.
+  static Color get _bg => P.dark ? const Color(0xFF0B120F) : const Color(0xFFEFE7D4);
+  static Color get _paper => P.dark ? const Color(0xFF15201B) : const Color(0xFFFFFDF6);
+  static Color get _ink => P.dark ? const Color(0xFFEDE4CC) : const Color(0xFF14110C);
+  static Color get _gold => P.dark ? const Color(0xFFC9A55C) : const Color(0xFFB8965B);
+  static Color get _cartouche => P.dark ? const Color(0xFF22302A) : const Color(0xFFFBF3E1);
+  static Color get _muted => P.dark ? const Color(0xFFA9B3AC) : const Color(0xFF7A6A48);
 
   @override
   void initState() {
@@ -65,7 +73,7 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
         behavior: HitTestBehavior.opaque,
         onTap: widget.onEmptyTap,
         child: ColoredBox(
-          color: Colors.white,
+          color: _bg,
           child: Center(
             child: Padding(
               padding: const EdgeInsets.all(28),
@@ -119,7 +127,7 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
           behavior: HitTestBehavior.opaque,
           onTap: widget.onEmptyTap,
           child: ColoredBox(
-            color: Colors.white,
+            color: _bg,
             child: page == null
                 ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
                 : _content(page),
@@ -132,32 +140,79 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
   Widget _content(QcfPage page) {
     final repo = sl<MushafRepository>();
     final surah = repo.surahForPage(widget.page);
-    const header = TextStyle(fontFamily: 'UthmanicHafs', fontSize: 15, color: Color(0xFF6B5B3A));
+    final header = TextStyle(fontFamily: 'UthmanicHafs', fontSize: 14, color: _muted);
     final highlights = context.watch<HighlightsProvider>().highlights;
     final playing = context.select<MushafAudioProvider, int?>((a) => a.currentSerial);
+    final hizb = page.hizb == null ? '' : ' · الحزب ${arabicDigits(page.hizb!)}';
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Column(children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
-            child: Row(children: [
-              Text(surah.name, style: header),
-              const Spacer(),
-              Text('الجزء ${arabicDigits(juzOfPage(widget.page))}', style: header),
+        // sourate · ❖ · juzʾ et hizb
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 6, 18, 4),
+          child: Row(children: [
+            Text(surah.name, style: header),
+            Expanded(child: Center(child: Text('❖', style: TextStyle(fontSize: 11, color: _gold)))),
+            Text('الجزء ${arabicDigits(juzOfPage(widget.page))}$hizb', style: header),
+          ]),
+        ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 20),
+            child: Stack(clipBehavior: Clip.none, children: [
+              // double cadre doré autour de la feuille
+              Positioned.fill(
+                child: Container(
+                  padding: const EdgeInsets.all(3.5),
+                  decoration: BoxDecoration(
+                    color: _paper,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: _gold, width: 2),
+                    boxShadow: [
+                      BoxShadow(
+                          color: Colors.black.withValues(alpha: P.dark ? 0.35 : 0.10),
+                          blurRadius: 18,
+                          offset: const Offset(0, 4)),
+                    ],
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(6, 6, 6, 18),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: _gold, width: 0.8),
+                    ),
+                    child: LayoutBuilder(
+                        builder: (context, c) => _lines(page, c.maxWidth, c.maxHeight, highlights, playing)),
+                  ),
+                ),
+              ),
+              // numéro de page dans un losange doré, à cheval sur le cadre
+              Positioned(
+                bottom: -17,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Transform.rotate(
+                    angle: math.pi / 4,
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(color: _paper, border: Border.all(color: _gold, width: 1.2)),
+                      child: Transform.rotate(
+                        angle: -math.pi / 4,
+                        child: Center(
+                          child: Text(arabicDigits(widget.page),
+                              style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 13, color: _ink)),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ]),
           ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-              child: LayoutBuilder(
-                  builder: (context, c) => _lines(page, c.maxWidth, c.maxHeight, highlights, playing)),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 2),
-            child: Text(arabicDigits(widget.page), style: header),
-          ),
-        ]),
+        ),
+      ]),
     );
   }
 
@@ -223,7 +278,7 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
             textDirection: TextDirection.rtl,
             style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: lineH * 0.5, color: _ink))));
       } else if (surahNumber != null) {
-        rows.add(_surahTitle(repo.surahs[surahNumber - 1].name, lineH));
+        rows.add(_surahTitle(repo.surahs[surahNumber - 1].name, lineH, surahNumber: surahNumber));
       } else {
         rows.add(const SizedBox.shrink());
       }
@@ -240,7 +295,7 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
     final surah = page.page == 1 ? repo.surahs[0] : repo.surahs[1];
     final frameW = width * 0.94;
     final textW = frameW * 0.80;
-    final rowsCount = page.lines.length + (page.page == 2 ? 2 : 1);
+    final rowsCount = page.lines.length + (page.page == 2 ? 2 : 1) + 2;
 
     // Taille : la ligne la plus longue occupe la largeur du texte.
     const probe = 30.0;
@@ -248,23 +303,35 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
     final lineH = math.min(height * 0.82 / rowsCount, frameW * 0.16);
     final fs = math.min(probe * textW / (widest == 0 ? textW : widest), lineH * 0.62);
 
-    return Center(
-      child: Container(
-        width: frameW,
-        padding: const EdgeInsets.all(5),
-        decoration: BoxDecoration(
-          border: Border.all(color: _gold, width: 2.5),
-          borderRadius: BorderRadius.circular(28),
-        ),
-        child: Container(
-          padding: EdgeInsets.symmetric(vertical: lineH * 0.5, horizontal: 10),
+    Widget frieze() => Container(
+          height: 14,
+          margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           decoration: BoxDecoration(
-            color: const Color(0xFFFBF6EA),
-            border: Border.all(color: _gold, width: 1),
-            borderRadius: BorderRadius.circular(22),
+            border: Border.symmetric(horizontal: BorderSide(color: _gold, width: 1)),
+          ),
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+            for (var i = 0; i < 14; i++)
+              Transform.rotate(
+                angle: math.pi / 4,
+                child: Container(width: 5, height: 5, color: _gold.withValues(alpha: 0.6)),
+              ),
+          ]),
+        );
+
+    return Center(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        frieze(),
+        Container(
+          width: frameW,
+          margin: const EdgeInsets.symmetric(vertical: 8),
+          padding: EdgeInsets.symmetric(vertical: lineH * 0.7, horizontal: 14),
+          decoration: BoxDecoration(
+            color: _cartouche,
+            border: Border.all(color: _gold, width: 2),
+            borderRadius: BorderRadius.all(Radius.elliptical(frameW / 2, lineH * 1.6)),
           ),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            SizedBox(height: lineH, child: _surahTitle(surah.name, lineH)),
+            SizedBox(height: lineH, child: _surahTitle(surah.name, lineH, surahNumber: surah.number)),
             if (page.page == 2)
               SizedBox(
                 height: lineH,
@@ -279,29 +346,54 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
               ),
           ]),
         ),
-      ),
+        frieze(),
+      ]),
     );
   }
 
   Widget _center(Widget child) => Center(child: FittedBox(fit: BoxFit.scaleDown, child: child));
 
-  Widget _surahTitle(String name, double lineH) => Padding(
-        padding: EdgeInsets.symmetric(vertical: lineH * 0.08, horizontal: 6),
+  /// Cartouche du début de sourate : double liseré, nom au centre,
+  /// type de révélation et nombre de versets de part et d'autre.
+  Widget _surahTitle(String name, double lineH, {int? surahNumber}) {
+    final repo = sl<MushafRepository>();
+    final surah = surahNumber == null ? null : repo.surahs[surahNumber - 1];
+    final side = TextStyle(fontFamily: 'Roboto', fontSize: math.min(10.5, lineH * 0.2), color: _muted);
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: lineH * 0.08, horizontal: 4),
+      child: Container(
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          color: _cartouche,
+          borderRadius: BorderRadius.circular(lineH),
+          border: Border.all(color: _gold, width: 1.4),
+        ),
         child: Container(
           decoration: BoxDecoration(
-            border: Border.all(color: _gold, width: 1.2),
-            borderRadius: BorderRadius.circular(6),
-            color: const Color(0xFFFBF6EA),
+            borderRadius: BorderRadius.circular(lineH),
+            border: Border.all(color: _gold.withValues(alpha: 0.7), width: 0.7),
           ),
-          alignment: Alignment.center,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(name,
-                textDirection: TextDirection.rtl,
-                style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: lineH * 0.5, color: _ink)),
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(children: [
+            if (surah != null)
+              Text(surah.revelationType, style: side, textDirection: TextDirection.ltr),
+            Expanded(
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(name,
+                      textDirection: TextDirection.rtl,
+                      style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: lineH * 0.48, color: _ink)),
+                ),
+              ),
+            ),
+            if (surah != null)
+              Text('${surah.ayahCount} versets', style: side, textDirection: TextDirection.ltr),
+          ]),
         ),
-      );
+      ),
+    );
+  }
 
   /// Une ligne écrite : les mots avec l'espace de la police, comme à
   /// l'impression. Les polices QPC sont dessinées pour que chaque ligne

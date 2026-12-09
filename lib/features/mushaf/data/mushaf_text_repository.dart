@@ -51,9 +51,12 @@ class QcfLine {
 }
 
 class QcfPage {
-  const QcfPage(this.page, this.lines);
+  const QcfPage(this.page, this.lines, {this.hizb});
   final int page;
   final List<QcfLine> lines;
+
+  /// Hizb du début de la page (1 à 60).
+  final int? hizb;
 
   /// Nom de la police chargée pour cette page.
   String get fontFamily => 'QCF2P$page';
@@ -129,7 +132,9 @@ class MushafTextRepository {
     }
     final repo = sl<MushafRepository>();
     final lines = <int, List<QcfWord>>{};
-    for (final v in data['verses'] as List) {
+    final verses = data['verses'] as List;
+    final hizb = verses.isEmpty ? null : ((verses.first as Map)['hizb_number'] as num?)?.toInt();
+    for (final v in verses) {
       final key = (v['verse_key'] as String).split(':');
       final serial = repo.surahs[int.parse(key[0]) - 1].firstSerial + int.parse(key[1]) - 1;
       for (final w in v['words'] as List) {
@@ -140,7 +145,7 @@ class MushafTextRepository {
       }
     }
     final sorted = lines.keys.toList()..sort();
-    return QcfPage(p, [for (final n in sorted) QcfLine(n, lines[n]!)]);
+    return QcfPage(p, [for (final n in sorted) QcfLine(n, lines[n]!)], hizb: hizb);
   }
 
   Future<void> _font(int p, Directory dir) async {

@@ -193,7 +193,10 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
     }
 
     return Scaffold(
-      backgroundColor: P.card,
+      // même fond que la page en texte, pour que la feuille se détache
+      backgroundColor: MushafDisplay.instance.text
+          ? (P.dark ? const Color(0xFF0B120F) : const Color(0xFFEFE7D4))
+          : P.card,
       body: Stack(
         children: [
           // La page occupe tout l'écran, sous les commandes flottantes.

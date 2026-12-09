@@ -26,7 +26,6 @@ class MushafAudioBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final audio = context.watch<MushafAudioProvider>();
     final repo = sl<MushafRepository>();
-    const green = Color(0xFF006437);
     const latin = TextStyle(fontFamily: 'Roboto');
 
     final serial = audio.currentSerial;
@@ -59,12 +58,19 @@ class MushafAudioBar extends StatelessWidget {
                 ? 'Verset ×${verseRepeat == 0 ? '∞' : verseRepeat} · ${audio.reciterName}'
                 : '${audio.reciterName} · ${audio.riwayaName}');
 
-    return Material(
-      elevation: 8,
-      color: P.card,
-      child: SafeArea(
-        top: false,
-        child: Padding(
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+        child: Material(
+          elevation: 6,
+          color: P.card,
+          shadowColor: Colors.black38,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: BorderSide(color: P.goldLine, width: 0.8),
+          ),
+          child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
           child: Row(
             children: [
@@ -108,7 +114,7 @@ class MushafAudioBar extends StatelessWidget {
               ),
               _PlayButton(
                 audio: audio,
-                color: green,
+                color: const Color(0xFFC9A55C),
                 onPressed: () {
                   if (audio.isDownloading) {
                     audio.stop(); // annule le téléchargement
@@ -139,6 +145,7 @@ class MushafAudioBar extends StatelessWidget {
               ),
             ],
           ),
+        ),
         ),
       ),
     );
@@ -209,7 +216,7 @@ class _PlayButton extends StatelessWidget {
               ),
               tooltip: tooltip,
               onPressed: audio.isLoading && !downloading ? null : onPressed,
-              icon: Icon(icon, size: downloading ? 20 : 24),
+              icon: Icon(icon, size: downloading ? 20 : 24, color: const Color(0xFF0B3B26)),
             ),
           ),
         ],
