@@ -41,7 +41,11 @@ class MushafTextPageView extends StatefulWidget {
 }
 
 class _MushafTextPageViewState extends State<MushafTextPageView> {
-  late Future<QcfPage> _future = sl<MushafTextRepository>().page(widget.page);
+  late Future<QcfPage> _future = _load();
+
+  /// Jamais d'attente sans fin : au-delà de 40 s, message et « Réessayer ».
+  Future<QcfPage> _load() =>
+      sl<MushafTextRepository>().page(widget.page).timeout(const Duration(seconds: 40));
   late final QcfPage? _ready = sl<MushafTextRepository>().readyPage(widget.page);
   int? _selected;
 
@@ -88,7 +92,7 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton(
-                  onPressed: () => setState(() => _future = sl<MushafTextRepository>().page(widget.page)),
+                  onPressed: () => setState(() => _future = _load()),
                   child: const Text('Réessayer', style: TextStyle(fontFamily: 'Roboto')),
                 ),
               ]),
@@ -129,7 +133,18 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
           child: ColoredBox(
             color: _bg,
             child: page == null
-                ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
+                ? Center(
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      CircularProgressIndicator(strokeWidth: 2, color: _gold),
+                      const SizedBox(height: 12),
+                      Text(
+                        sl<MushafTextRepository>().installed
+                            ? 'Préparation de la page…'
+                            : 'Téléchargement de la page…',
+                        style: TextStyle(fontFamily: 'Roboto', fontSize: 13, color: _muted),
+                      ),
+                    ]),
+                  )
                 : _content(page),
           ),
         );
