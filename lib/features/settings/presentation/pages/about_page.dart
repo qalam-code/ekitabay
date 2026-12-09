@@ -232,9 +232,9 @@ class _PresentationCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 14),
             Text('Pourquoi eKitabay ?', style: t(20, w: FontWeight.w800)),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             for (final a in _advantages) line(a, check: true, size: 13),
             const SizedBox(height: 10),
             Container(
@@ -253,6 +253,8 @@ class _PresentationCard extends StatelessWidget {
                 ],
               ),
             ),
+            // Écart minimum avec le bouton, même quand la carte est pleine.
+            const SizedBox(height: 14),
             const Spacer(),
             Container(
               padding: const EdgeInsets.symmetric(vertical: 13),
