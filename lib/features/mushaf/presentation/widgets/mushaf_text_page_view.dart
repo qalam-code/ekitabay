@@ -107,7 +107,7 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
               child: LayoutBuilder(
                   builder: (context, c) => _lines(page, c.maxWidth, c.maxHeight, highlights, playing)),
             ),
@@ -132,6 +132,7 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
   }
 
   Widget _lines(QcfPage page, double width, double height, Map<int, int> highlights, int? playing) {
+    if (page.page <= 2) return _opening(page, width, height, highlights, playing);
     final lineH = height / 15;
     final family = page.fontFamily;
 
@@ -186,14 +187,59 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
         rows.add(const SizedBox.shrink());
       }
     }
-    if (page.page <= 2) {
-      // Al-Fātiḥa et le début d'Al-Baqara : quelques lignes au milieu de la page
-      final last = page.lines.isEmpty ? 0 : page.lines.last.number;
-      return Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        for (final r in rows.take(last)) SizedBox(height: lineH, child: r),
-      ]);
-    }
     return Column(children: [for (final r in rows) SizedBox(height: lineH, child: r)]);
+  }
+
+  /// Pages 1 et 2, comme dans le Mushaf imprimé : un cadre orné au milieu
+  /// de la page, le titre de la sourate en cartouche, la basmala (page 2),
+  /// et les lignes courtes centrées, en grand.
+  Widget _opening(QcfPage page, double width, double height, Map<int, int> highlights, int? playing) {
+    final repo = sl<MushafRepository>();
+    final family = page.fontFamily;
+    final surah = page.page == 1 ? repo.surahs[0] : repo.surahs[1];
+    final frameW = width * 0.94;
+    final textW = frameW * 0.80;
+    final rowsCount = page.lines.length + (page.page == 2 ? 2 : 1);
+
+    // Taille : la ligne la plus longue occupe la largeur du texte.
+    const probe = 30.0;
+    final widest = page.lines.fold<double>(0, (m, l) => math.max(m, _width(l, family, probe)));
+    final lineH = math.min(height * 0.82 / rowsCount, frameW * 0.16);
+    final fs = math.min(probe * textW / (widest == 0 ? textW : widest), lineH * 0.62);
+
+    return Center(
+      child: Container(
+        width: frameW,
+        padding: const EdgeInsets.all(5),
+        decoration: BoxDecoration(
+          border: Border.all(color: _gold, width: 2.5),
+          borderRadius: BorderRadius.circular(28),
+        ),
+        child: Container(
+          padding: EdgeInsets.symmetric(vertical: lineH * 0.5, horizontal: 10),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFBF6EA),
+            border: Border.all(color: _gold, width: 1),
+            borderRadius: BorderRadius.circular(22),
+          ),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            SizedBox(height: lineH, child: _surahTitle(surah.name, lineH)),
+            if (page.page == 2)
+              SizedBox(
+                height: lineH,
+                child: _center(Text(_basmala,
+                    textDirection: TextDirection.rtl,
+                    style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: lineH * 0.5, color: _ink))),
+              ),
+            for (final l in page.lines)
+              SizedBox(
+                height: lineH,
+                child: Center(child: _wordLine(l, family, fs, false, textW, highlights, playing)),
+              ),
+          ]),
+        ),
+      ),
+    );
   }
 
   Widget _center(Widget child) => Center(child: FittedBox(fit: BoxFit.scaleDown, child: child));
