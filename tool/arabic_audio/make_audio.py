@@ -17,8 +17,25 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+# Réglages choisis après écoute des échantillons (workflow « Échantillons… »).
 VOICE = 'ar-SA-HamedNeural'
 RATE = '-15%'
+MADD = 1  # nombre de lettres de prolongation écrites (1 = texte tel quel)
+
+# Lettres de prolongation (madd) : voyelle brève suivie de la lettre longue.
+_MADD = re.compile('(\u064E)(\u0627)|(\u064F)(\u0648)(?![\u064B-\u0652])|(\u0650)(\u064A)(?![\u064B-\u0652])')
+
+
+def stretch(text: str, n: int) -> str:
+    """Écrit n fois la lettre de prolongation (bَاب → بَااب) pour que la voix
+    tienne vraiment la voyelle longue."""
+    if n <= 1:
+        return text
+    def rep(m: re.Match) -> str:
+        short = m.group(1) or m.group(3) or m.group(5)
+        long = m.group(2) or m.group(4) or m.group(6)
+        return short + long * n
+    return _MADD.sub(rep, text)
 ARABIC = re.compile('[؀-ۿ]')
 
 
@@ -80,7 +97,7 @@ async def synth(items: list[str], out: Path) -> None:
         async with sem:
             for attempt in range(5):
                 try:
-                    await edge_tts.Communicate(pausal(text), VOICE, rate=RATE).save(str(path))
+                    await edge_tts.Communicate(stretch(pausal(text), MADD), VOICE, rate=RATE).save(str(path))
                     if path.stat().st_size > 0:
                         return
                 except Exception as e:  # réseau capricieux : on réessaie
@@ -91,7 +108,40 @@ async def synth(items: list[str], out: Path) -> None:
     await asyncio.gather(*(one(t) for t in items))
 
 
+SAMPLE_WORDS = ['بَاب', 'بَاء', 'مَاء', 'نُور', 'فِيل', 'كِتَاب']
+SAMPLE_VOICES = ['ar-SA-HamedNeural', 'ar-SA-ZariyahNeural', 'ar-EG-ShakirNeural', 'ar-EG-SalmaNeural']
+SAMPLE_STYLES = [('normal', '-15%', 1), ('lent', '-35%', 1), ('madd2', '-15%', 2), ('madd3', '-20%', 3)]
+
+
+async def samples(out: Path) -> None:
+    """Petits fichiers à écouter pour choisir la voix et le réglage du madd."""
+    import edge_tts
+
+    out.mkdir(parents=True, exist_ok=True)
+    names = {'بَاب': 'bab', 'بَاء': 'baa', 'مَاء': 'maa', 'نُور': 'nour', 'فِيل': 'fil', 'كِتَاب': 'kitab'}
+    for vi, voice in enumerate(SAMPLE_VOICES, 1):
+        for si, (style, rate, madd) in enumerate(SAMPLE_STYLES, 1):
+            # un fichier par voix et réglage, les six mots à la suite
+            text = ' ، '.join(stretch(pausal(w), madd) for w in SAMPLE_WORDS)
+            short = voice.split('-')[2].replace('Neural', '')
+            path = out / f'{vi}{si}_{short}_{style}.mp3'
+            await edge_tts.Communicate(text, voice, rate=rate).save(str(path))
+    try:  # voix de Google Traduction, pour comparer
+        from gtts import gTTS
+        for slow in (False, True):
+            gTTS(' ، '.join(SAMPLE_WORDS), lang='ar', slow=slow).save(str(out / f'5{int(slow) + 1}_Google_{"lent" if slow else "normal"}.mp3'))
+    except Exception as e:
+        print('gTTS :', e)
+    with zipfile.ZipFile(out.parent / 'arabic-audio-samples.zip', 'w') as z:
+        for f in sorted(out.iterdir()):
+            z.write(f, f.name)
+    print('Mots :', ' · '.join(names[w] for w in SAMPLE_WORDS))
+
+
 def main() -> None:
+    if '--samples' in sys.argv:
+        asyncio.run(samples(Path(sys.argv[1]) / 'samples'))
+        return
     items = texts()
     print(len(items), 'textes')
     if '--synth' not in sys.argv:
