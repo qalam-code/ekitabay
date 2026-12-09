@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../../data/tafsir_repository.dart';
 import '../tafsir_provider.dart';
-import '../../../../core/theme/fonts.dart';
 
 /// Choix du tafsir : les recommandés d'abord, puis tous les autres par langue.
 class TafsirSettingsPage extends StatefulWidget {
@@ -35,7 +34,7 @@ class _TafsirSettingsPageState extends State<TafsirSettingsPage> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFFBF8F1),
-      appBar: AppBar(title: const Text('Tafsir', style: kTitleStyle)),
+      appBar: AppBar(title: const Text('Tafsir', style: _latin)),
       body: FutureBuilder<List<TafsirEdition>>(
         future: _editions,
         builder: (context, snap) {

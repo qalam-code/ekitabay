@@ -9,7 +9,6 @@ import '../../../translation/presentation/providers/translation_provider.dart';
 import '../../data/tafsir_repository.dart';
 import '../tafsir_provider.dart';
 import 'tafsir_settings_page.dart';
-import '../../../../core/theme/fonts.dart';
 
 /// Explication (tafsir) d'un verset, avec passage au verset précédent/suivant.
 class TafsirPage extends StatefulWidget {
@@ -77,8 +76,8 @@ class _TafsirPageState extends State<TafsirPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Tafsir · ${ref.surah.englishName} ${ref.surah.number}:${ref.ayah}',
-                style: kTitleStyle.copyWith(fontSize: 17)),
-            Text(edition.name, style: const TextStyle(fontFamily: 'Roboto', fontSize: 12, color: Colors.black54)),
+                style: _latin.copyWith(fontSize: 17)),
+            Text(edition.name, style: _latin.copyWith(fontSize: 12, color: Colors.black54)),
           ],
         ),
         actions: [

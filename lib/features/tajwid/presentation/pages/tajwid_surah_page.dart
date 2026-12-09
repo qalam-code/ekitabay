@@ -10,7 +10,6 @@ import '../../data/tajwid_rules.dart';
 import '../tajwid_provider.dart';
 import '../widgets/tajwid_text.dart';
 import 'tajwid_home_page.dart' show tajwidRed;
-import '../../../../core/theme/fonts.dart';
 
 const _paper = Color(0xFFFBF8F1);
 const _latin = TextStyle(fontFamily: 'Roboto');
@@ -87,7 +86,7 @@ class _TajwidSurahPageState extends State<TajwidSurahPage> {
         backgroundColor: _paper,
         foregroundColor: Color(0xFF1E2A24),
         surfaceTintColor: Colors.transparent,
-        title: Text('${surah.number}. ${surah.englishName}', style: kTitleStyle),
+        title: Text('${surah.number}. ${surah.englishName}', style: _latin),
         actions: [
           IconButton(
             tooltip: 'Légende des couleurs',

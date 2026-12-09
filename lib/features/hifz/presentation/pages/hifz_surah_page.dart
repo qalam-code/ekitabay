@@ -9,7 +9,6 @@ import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart'
 import '../hifz_provider.dart';
 import 'hifz_recite_page.dart';
 import '../../../../core/resume/resume_service.dart';
-import '../../../../core/theme/fonts.dart';
 
 const _violet = Color(0xFF4B3B8F);
 const _paper = Color(0xFFFBF8F1);
@@ -56,7 +55,7 @@ class _HifzSurahPageState extends State<HifzSurahPage> {
         backgroundColor: _paper,
         foregroundColor: _ink, // titre, retour et menu ⋮ lisibles sur fond clair
         surfaceTintColor: Colors.transparent,
-        title: Text('${surah.number}. ${surah.englishName}', style: kTitleStyle.copyWith(color: _ink)),
+        title: Text('${surah.number}. ${surah.englishName}', style: _latin.copyWith(color: _ink)),
         actions: [
           if (audio.hasSession || audio.isDownloading)
             IconButton(

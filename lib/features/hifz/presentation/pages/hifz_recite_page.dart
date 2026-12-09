@@ -15,7 +15,6 @@ import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart'
 import '../../data/recitation_matcher.dart';
 import '../../data/recitation_model_repository.dart';
 import '../hifz_provider.dart';
-import '../../../../core/theme/fonts.dart';
 
 const _violet = Color(0xFF4B3B8F);
 const _paper = Color(0xFFFBF8F1);
@@ -635,7 +634,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
         foregroundColor: _ink,
         title: Text(
             'Réciter · ${widget.surah.englishName} ${widget.surah.number}:$_ayah${_group ? '–$_last' : ''}',
-            style: kTitleStyle.copyWith(fontSize: 16)),
+            style: _latin.copyWith(fontSize: 16)),
         actions: [
           if (_phase == _Phase.ready || _phase == _Phase.result)
             IconButton(

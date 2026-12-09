@@ -9,7 +9,6 @@ import '../../../../core/widgets/lesson_validation_note.dart';
 import '../../data/arabic_content_repository.dart';
 import 'arabic_home_page.dart';
 import '../../../../core/resume/resume_service.dart';
-import '../../../../core/theme/fonts.dart';
 
 const _paper = Color(0xFFFBF8F1);
 const _ink = Color(0xFF1E2A24);
@@ -148,7 +147,7 @@ class _ArabicLessonsPageState extends State<ArabicLessonsPage> {
       appBar: AppBar(
         backgroundColor: _paper,
         foregroundColor: _ink,
-        title: const Text('Comprendre l\'arabe', style: kTitleStyle),
+        title: const Text('Comprendre l\'arabe', style: _latin),
       ),
       body: _Loader<ArabicCourse>(
         file: 'lessons.json',
@@ -315,7 +314,7 @@ class ArabicLessonPage extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: _paper,
         foregroundColor: _ink,
-        title: Text('Leçon ${index + 1}', style: kTitleStyle),
+        title: Text('Leçon ${index + 1}', style: _latin),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
@@ -606,7 +605,7 @@ class _ArabicQuizPageState extends State<ArabicQuizPage> {
       appBar: AppBar(
         backgroundColor: _paper,
         foregroundColor: _ink,
-        title: Text(widget.lesson.title, style: kTitleStyle.copyWith(fontSize: 16)),
+        title: Text(widget.lesson.title, style: _latin.copyWith(fontSize: 16)),
       ),
       body: finished ? _result() : _question(),
     );
@@ -791,7 +790,7 @@ class ClassicTextPage extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: _paper,
         foregroundColor: _ink,
-        title: const Text('Grammaire classique', style: kTitleStyle),
+        title: const Text('Grammaire classique', style: _latin),
       ),
       body: _Loader<ClassicText>(
         file: file,
@@ -878,7 +877,7 @@ class _ClassicChapterPageState extends State<ClassicChapterPage> {
         backgroundColor: _paper,
         foregroundColor: _ink,
         title: Text('Chapitre ${widget.index + 1} / ${widget.text.chapters.length}',
-            style: kTitleStyle.copyWith(fontSize: 16)),
+            style: _latin.copyWith(fontSize: 16)),
         actions: [
           IconButton(
             tooltip: _translation ? 'Masquer la traduction' : 'Afficher la traduction',

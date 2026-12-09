@@ -5,7 +5,6 @@ import '../../data/usul_repository.dart';
 import '../usul_provider.dart';
 import 'usul_book_page.dart';
 import 'usul_reader_page.dart';
-import '../../../../core/theme/fonts.dart';
 
 const usulColor = Color(0xFF3A4A6B);
 const usulPaper = Color(0xFFF7F6F2);
@@ -37,7 +36,7 @@ class UsulHomePage extends StatelessWidget {
             child: Image.asset('assets/branding/modules/usul.png', width: 32, height: 32),
           ),
           const SizedBox(width: 10),
-          const Text('Usul', style: kTitleStyle),
+          const Text('Usul', style: usulLatin),
         ]),
       ),
       body: ListView(
@@ -169,7 +168,7 @@ class _TextCard extends StatelessWidget {
                   ),
                   Text(text.arabicTitle,
                       textDirection: TextDirection.rtl,
-                      style: const TextStyle(fontFamily: kFontArabicTitle, fontSize: 16, color: usulColor)),
+                      style: const TextStyle(fontSize: 18, color: usulColor)),
                 ]),
                 const SizedBox(height: 2),
                 Text(text.author, style: usulLatin.copyWith(fontSize: 12.5, color: usulMuted)),

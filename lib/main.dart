@@ -16,7 +16,6 @@ import 'package:ekitabay/features/wird/data/wird.dart';
 import 'package:ekitabay/features/bookmarks/bookmarks_provider.dart';
 import 'package:ekitabay/features/translation/presentation/providers/translation_provider.dart';
 import 'package:ekitabay/features/mushaf_assets/presentation/providers/mushaf_assets_provider.dart';
-import 'core/theme/fonts.dart';
 
 void main() async {
   // Indispensable pour l'accès aux assets et aux plugins (Audio/PathProvider)
@@ -67,9 +66,7 @@ class MyApp extends StatelessWidget {
             primary: const Color(0xFF006437),
             secondary: const Color(0xFFB8965B), // Or pour les ornements
           ),
-          // Textes arabes (hadiths, adhkâr, livres) ; le Coran garde
-          // explicitement la police du Mushaf.
-          fontFamily: kFontArabic,
+          fontFamily: 'UthmanicHafs',
           // Amélioration du rendu des textes par défaut
           textTheme: const TextTheme(
             bodyLarge: TextStyle(fontSize: 18),

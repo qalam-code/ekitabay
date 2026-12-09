@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../../../injection_container.dart';
 import '../../data/reciter_repository.dart';
 import '../providers/mushaf_audio_provider.dart';
-import '../../../../core/theme/fonts.dart';
 
 /// Choix du récitateur (Hafs, avec surlignage verset par verset).
 class ReciterPickerPage extends StatefulWidget {
@@ -24,7 +23,7 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
     const latin = TextStyle(fontFamily: 'Roboto');
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Récitateur', style: kTitleStyle)),
+      appBar: AppBar(title: const Text('Récitateur', style: latin)),
       body: FutureBuilder<List<Reciter>>(
         future: _reciters,
         builder: (context, snap) {

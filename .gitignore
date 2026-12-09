@@ -46,3 +46,4 @@ app.*.map.json
 
 # APK copié pour les releases GitHub
 /ekitabay.apk
+/_to_delete/

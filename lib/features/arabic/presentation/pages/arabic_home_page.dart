@@ -9,7 +9,6 @@ import '../../data/arabic_speaker.dart';
 import '../../data/makhraj.dart';
 import '../widgets/makhraj_diagram.dart';
 import 'arabic_grammar_pages.dart';
-import '../../../../core/theme/fonts.dart';
 
 const arabicOlive = Color(0xFF5B6B2E);
 const _paper = Color(0xFFFBF8F1);
@@ -118,7 +117,7 @@ class ArabicHomePage extends StatelessWidget {
             child: Image.asset('assets/branding/modules/arabic.png', width: 32, height: 32),
           ),
           const SizedBox(width: 10),
-          const Text('Arabe', style: kTitleStyle),
+          const Text('Arabe', style: _latin),
         ]),
       ),
       body: ListView(
@@ -238,7 +237,7 @@ class AlphabetPage extends StatelessWidget {
       backgroundColor: _paper,
       appBar: AppBar(backgroundColor: _paper,
       foregroundColor: _ink,
-      surfaceTintColor: Colors.transparent, title: const Text('L\'alphabet', style: kTitleStyle)),
+      surfaceTintColor: Colors.transparent, title: const Text('L\'alphabet', style: _latin)),
       body: Directionality(
         textDirection: TextDirection.rtl,
         child: GridView.count(
@@ -278,7 +277,7 @@ class SignsPage extends StatelessWidget {
       appBar: AppBar(
           backgroundColor: _paper,
           foregroundColor: _ink,
-          surfaceTintColor: Colors.transparent, title: const Text('Voyelles et signes', style: kTitleStyle)),
+          surfaceTintColor: Colors.transparent, title: const Text('Voyelles et signes', style: _latin)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
@@ -363,7 +362,7 @@ class _LetterQuizPageState extends State<LetterQuizPage> {
         backgroundColor: _paper,
         foregroundColor: _ink,
         surfaceTintColor: Colors.transparent,
-        title: const Text('Reconnaître les lettres', style: kTitleStyle),
+        title: const Text('Reconnaître les lettres', style: _latin),
         actions: [
           Center(
             child: Padding(
@@ -439,7 +438,7 @@ class _WordsPageState extends State<WordsPage> {
         backgroundColor: _paper,
         foregroundColor: _ink,
         surfaceTintColor: Colors.transparent,
-        title: const Text('Lire ses premiers mots', style: kTitleStyle),
+        title: const Text('Lire ses premiers mots', style: _latin),
         actions: [
           IconButton(
             tooltip: _hide ? 'Afficher le sens' : 'Masquer le sens',

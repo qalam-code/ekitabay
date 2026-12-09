@@ -8,7 +8,6 @@ import '../../data/hadith_repository.dart';
 import '../hadith_provider.dart';
 import '../widgets/masked_text.dart';
 import '../../../../core/share/share_content.dart';
-import '../../../../core/theme/fonts.dart';
 
 const _blue = Color(0xFF1F4E79);
 const _paper = Color(0xFFFBF8F1);
@@ -61,7 +60,7 @@ class _HadithPageState extends State<HadithPage> {
         foregroundColor: _ink,
         surfaceTintColor: Colors.transparent,
         title: Text(current == null ? p.collection.title : '${p.collection.title} · n° ${current.label}',
-            maxLines: 1, overflow: TextOverflow.ellipsis, style: kTitleStyle),
+            maxLines: 1, overflow: TextOverflow.ellipsis, style: _latin),
         actions: [
           IconButton(
             tooltip: 'Copier',
@@ -200,13 +199,13 @@ class _HadithView extends StatelessWidget {
                   style: _latin.copyWith(fontSize: 14, color: _blue)),
               children: [
                 Text(hadith.translation,
-                    style: kReadingStyle.copyWith(fontSize: 17, height: 1.45, color: _ink)),
+                    style: _latin.copyWith(fontSize: 15, height: 1.55, color: _ink)),
               ],
             ),
           )
         else
           SelectableText(hadith.translation,
-              style: kReadingStyle.copyWith(fontSize: 18, height: 1.45, color: _ink)),
+              style: _latin.copyWith(fontSize: 16, height: 1.6, color: _ink)),
         if (hadith.grades.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 12),

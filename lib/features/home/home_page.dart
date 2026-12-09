@@ -4,7 +4,6 @@ import '../mushaf/presentation/pages/surah_list_page.dart';
 import '../settings/presentation/pages/settings_page.dart';
 import 'app_modules.dart';
 import '../../core/resume/resume_service.dart';
-import '../../core/theme/fonts.dart';
 
 const _paper = Color(0xFFFBF8F1);
 const _ink = Color(0xFF1E2A24);
@@ -38,7 +37,8 @@ class HomePage extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('eKitabay',
-                            style: kTitleStyle.copyWith(fontSize: 25, letterSpacing: 0.5, color: _ink)),
+                            style: _latin.copyWith(
+                                fontSize: 24, fontWeight: FontWeight.w800, color: _ink)),
                         Text('Coran · Hadith · Invocations · Tajwid · Usul · Fiqh · Arabe',
                             style: _latin.copyWith(fontSize: 12, color: _muted)),
                       ],
@@ -57,10 +57,11 @@ class HomePage extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 22, 20, 10),
               child: Text('MODULES',
-                  style: kTitleStyle.copyWith(
-                      fontSize: 13,
-                      letterSpacing: 2.4,
-                      color: const Color(0xFFB8965B))),
+                  style: _latin.copyWith(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.2,
+                      color: _muted)),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -147,8 +148,10 @@ class _ModuleTile extends StatelessWidget {
               const Spacer(),
               Text(m.arabic,
                   textDirection: TextDirection.rtl,
-                  style: TextStyle(fontFamily: kFontArabicTitle, fontSize: 17, color: m.color)),
-              Text(m.title, style: kTitleStyle.copyWith(fontSize: 17.5, color: _ink)),
+                  style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 18, color: m.color)),
+              Text(m.title,
+                  style: _latin.copyWith(
+                      fontSize: 17, fontWeight: FontWeight.w700, color: _ink)),
               const SizedBox(height: 2),
               Text(m.subtitle,
                   maxLines: 2,

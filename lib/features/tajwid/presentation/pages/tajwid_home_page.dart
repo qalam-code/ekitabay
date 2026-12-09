@@ -7,7 +7,6 @@ import '../../data/tajwid_lessons.dart';
 import '../tajwid_provider.dart';
 import 'tajwid_lesson_page.dart';
 import 'tajwid_surah_page.dart';
-import '../../../../core/theme/fonts.dart';
 
 const tajwidRed = Color(0xFF8E2F3C);
 const _paper = Color(0xFFFBF8F1);
@@ -36,7 +35,7 @@ class TajwidHomePage extends StatelessWidget {
             child: Image.asset('assets/branding/modules/tajwid.png', width: 32, height: 32),
           ),
           const SizedBox(width: 10),
-          const Text('Tajwid', style: kTitleStyle),
+          const Text('Tajwid', style: _latin),
         ]),
       ),
       body: ListView(
@@ -57,7 +56,7 @@ class TajwidHomePage extends StatelessWidget {
                   ),
                   const Text('التجويد',
                       style: TextStyle(
-                          fontFamily: kFontArabicTitle, fontSize: 18, color: Color(0xFFF3E3B5))),
+                          fontFamily: 'UthmanicHafs', fontSize: 20, color: Color(0xFFF3E3B5))),
                 ]),
                 const SizedBox(height: 10),
                 ClipRRect(
@@ -188,7 +187,7 @@ class _SurahPicker extends StatelessWidget {
       backgroundColor: _paper,
       appBar: AppBar(backgroundColor: _paper,
       foregroundColor: _ink,
-      surfaceTintColor: Colors.transparent, title: const Text('Choisir une sourate', style: kTitleStyle)),
+      surfaceTintColor: Colors.transparent, title: const Text('Choisir une sourate', style: _latin)),
       body: ListView.builder(
         itemCount: surahs.length,
         itemBuilder: (_, i) {

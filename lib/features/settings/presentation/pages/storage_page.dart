@@ -12,7 +12,6 @@ import '../../../hadith/data/hadith_repository.dart';
 import '../../../mushaf/data/mushaf_repository.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 import '../../../translation/data/translation_repository.dart';
-import '../../../../core/theme/fonts.dart';
 
 const _paper = Color(0xFFFBF8F1);
 const _ink = Color(0xFF1E2A24);
@@ -56,7 +55,7 @@ class _StoragePageState extends State<StoragePage> {
         backgroundColor: _paper,
         foregroundColor: _ink,
         surfaceTintColor: Colors.transparent,
-        title: const Text('Stockage', style: kTitleStyle),
+        title: const Text('Stockage', style: _latin),
       ),
       body: FutureBuilder<List<_Entry>>(
         future: _entries,
@@ -123,7 +122,7 @@ class _FolderPageState extends State<_FolderPage> {
           backgroundColor: _paper,
           foregroundColor: _ink,
           surfaceTintColor: Colors.transparent,
-          title: Text(widget.names.of(widget.entry.path), style: kTitleStyle),
+          title: Text(widget.names.of(widget.entry.path), style: _latin),
         ),
         body: FutureBuilder<List<_Entry>>(
           future: _entries,

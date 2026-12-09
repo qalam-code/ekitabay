@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../../../injection_container.dart';
 import '../../data/translation_repository.dart';
 import '../providers/translation_provider.dart';
-import '../../../../core/theme/fonts.dart';
 
 /// Choix de la traduction. L'édition choisie (et le texte arabe, la première
 /// fois) est téléchargée une seule fois, puis disponible hors ligne.
@@ -62,7 +61,7 @@ class _TranslationSettingsPageState extends State<TranslationSettingsPage> {
     const latin = TextStyle(fontFamily: 'Roboto');
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Traduction', style: kTitleStyle)),
+      appBar: AppBar(title: const Text('Traduction', style: latin)),
       body: FutureBuilder<List<TranslationEdition>>(
         future: _editions,
         builder: (context, snap) {

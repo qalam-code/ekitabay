@@ -5,7 +5,6 @@ import '../../../../injection_container.dart';
 import '../../data/mushaf_repository.dart';
 import '../providers/highlights_provider.dart';
 import 'mushaf_reader_page.dart';
-import '../../../../core/theme/fonts.dart';
 
 /// Liste des versets surlignés, dans l'ordre du Mushaf.
 class HighlightsPage extends StatelessWidget {
@@ -19,7 +18,7 @@ class HighlightsPage extends StatelessWidget {
     const latin = TextStyle(fontFamily: 'Roboto');
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Mes surlignages', style: kTitleStyle)),
+      appBar: AppBar(title: const Text('Mes surlignages', style: latin)),
       body: serials.isEmpty
           ? const Center(
               child: Padding(

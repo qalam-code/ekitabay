@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../data/adhkar_repository.dart';
 import '../adhkar_provider.dart';
 import 'adhkar_category_page.dart';
-import '../../../../core/theme/fonts.dart';
 
 const _brown = Color(0xFF7A4E12);
 const _paper = Color(0xFFFBF8F1);
@@ -51,7 +50,7 @@ class _AdhkarHomePageState extends State<AdhkarHomePage> {
             child: Image.asset('assets/branding/modules/adhkar.png', width: 32, height: 32),
           ),
           const SizedBox(width: 10),
-          const Text('Invocations', style: kTitleStyle),
+          const Text('Invocations', style: _latin),
         ]),
       ),
       body: all == null
