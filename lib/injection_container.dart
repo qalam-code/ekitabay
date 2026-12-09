@@ -117,7 +117,6 @@ Future<void> init() async {
   // Charge le Mushaf Hafs (seule riwaya proposée).
   // Apparence (jour / nuit) avant le premier écran.
   await Palette.instance.restore();
-  await MushafDisplay.instance.restore();
   sl.registerLazySingleton(() => MushafTextRepository());
   await sl<RiwayaProvider>().restore();
   await sl<TranslationProvider>().restore();
@@ -131,15 +130,7 @@ Future<void> init() async {
   await sl<UsulProvider>().restore();
   await sl<WirdProvider>().restore();
   sl<WirdProvider>().onChanged = () => sl<NotificationService>().reschedule();
-  // Mushaf installé (au démarrage ou après son téléchargement) : la traduction
-  // par défaut et le texte arabe suivent, en arrière-plan.
-  final assets = sl<MushafAssetsProvider>();
-  void prefetch() {
-    if (assets.status == MushafAssetsStatus.ready) sl<TranslationProvider>().prefetchDefault();
-  }
-  assets.addListener(prefetch);
-  // Mushaf en texte : la traduction par défaut se prépare sans attendre les images.
-  unawaited(assets.check());
-  if (MushafDisplay.instance.text) unawaited(sl<TranslationProvider>().prefetchDefault());
+  // La traduction par défaut se prépare en arrière-plan dès le démarrage.
+  unawaited(sl<TranslationProvider>().prefetchDefault());
   await sl<NotificationService>().init();
 }

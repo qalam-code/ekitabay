@@ -1,13 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../injection_container.dart';
 import '../../../bookmarks/bookmarks_provider.dart';
-import '../../../mushaf_assets/data/mushaf_assets_repository.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 import '../../../mushaf_audio/presentation/widgets/mushaf_audio_bar.dart';
 import '../../../settings/presentation/pages/settings_page.dart';
@@ -15,11 +13,7 @@ import '../../../translation/presentation/providers/translation_provider.dart';
 import '../../../translation/presentation/widgets/translation_page_view.dart';
 import '../../data/juz.dart';
 import '../../data/mushaf_repository.dart';
-import '../widgets/mushaf_page_view.dart';
 import '../widgets/mushaf_text_page_view.dart';
-import '../../../mushaf_assets/presentation/pages/mushaf_download_page.dart';
-import '../../../mushaf_assets/presentation/providers/mushaf_assets_provider.dart';
-import '../../data/mushaf_text_repository.dart';
 import '../../../../core/resume/resume_service.dart';
 import '../../../../core/theme/palette.dart';
 
@@ -40,7 +34,6 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
   late final PageController _controller =
       PageController(initialPage: widget.initialPage - 1);
   late int _page = widget.initialPage;
-  String? _pagesDir;
   final _audio = sl<MushafAudioProvider>();
   int? _followedSerial;
   bool _controlsVisible = true;
@@ -52,23 +45,14 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
     // Plein écran : barres système masquées (un glissement depuis le bord les rappelle).
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _audio.addListener(_followAudio);
-    MushafDisplay.instance.addListener(_onDisplay);
     sl<BookmarksProvider>().setLastPage(widget.initialPage);
-    sl<MushafAssetsRepository>().pagesDirectory().then((d) {
-      if (mounted) setState(() => _pagesDir = d.path);
-    });
     _scheduleHide();
-  }
-
-  void _onDisplay() {
-    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
     _hideTimer?.cancel();
     _audio.removeListener(_followAudio);
-    MushafDisplay.instance.removeListener(_onDisplay);
     // En quittant le lecteur, on arrête la récitation.
     if (_audio.hasSession) _audio.stop();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -149,20 +133,6 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
     _scheduleHide();
   }
 
-  bool _zoomed = false;
-
-  void _setZoomed(bool zoomed) {
-    if (!mounted || _zoomed == zoomed) return;
-    // Appelé aussi quand une page quitte l'écran (pendant la construction).
-    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _zoomed != zoomed) setState(() => _zoomed = zoomed);
-      });
-    } else {
-      setState(() => _zoomed = zoomed);
-    }
-  }
-
   @override
   Widget build(BuildContext context) =>
       ResumeMarker(kind: 'mushaf', args: {'page': widget.initialPage}, child: Builder(builder: _resumable));
@@ -178,40 +148,18 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
     const latin = TextStyle(fontFamily: 'Roboto', color: Colors.white);
     const green = Color(0xFF006437);
 
-    // Images choisies mais pas encore téléchargées : leur écran de téléchargement.
-    if (!MushafDisplay.instance.text &&
-        context.watch<MushafAssetsProvider>().status != MushafAssetsStatus.ready) {
-      return Scaffold(
-        appBar: AppBar(
-          flexibleSpace: const StarPattern(),
-          backgroundColor: P.bar,
-          foregroundColor: P.onBar,
-          title: const Text('Pages du Mushaf', style: TextStyle(fontFamily: 'Roboto')),
-        ),
-        body: const MushafDownloadPage(),
-      );
-    }
-
     return Scaffold(
       // même fond que la page en texte, pour que la feuille se détache
-      backgroundColor: MushafDisplay.instance.text
-          ? (P.dark ? const Color(0xFF0B120F) : const Color(0xFFEFE7D4))
-          : P.card,
+      backgroundColor: P.dark ? const Color(0xFF0B120F) : const Color(0xFFEFE7D4),
       body: Stack(
         children: [
           // La page occupe tout l'écran, sous les commandes flottantes.
           Positioned.fill(
             child: SafeArea(
-              child: _pagesDir == null
-                  ? const Center(child: CircularProgressIndicator())
-                  : ListenableBuilder(
-                      listenable: MushafDisplay.instance,
-                      builder: (context, _) => PageView.builder(
+              child: PageView.builder(
                       controller: _controller,
                       // La page voisine est préparée à l'avance : pas d'attente en tournant.
                       allowImplicitScrolling: true,
-                      // Page agrandie : pas de changement de page pendant le zoom.
-                      physics: _zoomed ? const NeverScrollableScrollPhysics() : null,
                       // Sens de lecture arabe : la page suivante est à gauche.
                       reverse: true,
                       itemCount: MushafRepository.pageCount,
@@ -221,22 +169,12 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
                       },
                       itemBuilder: (context, i) => mode == ReadingMode.translation
                           ? TranslationPageView(page: i + 1, onEmptyTap: _toggleControls)
-                          : MushafDisplay.instance.text
-                              ? MushafTextPageView(
-                                  page: i + 1,
-                                  pagesDir: _pagesDir!,
-                                  focusSerial: i + 1 == widget.initialPage ? widget.focusSerial : null,
-                                  onEmptyTap: _toggleControls,
-                                  onZoomChanged: _setZoomed,
-                                )
-                              : MushafPageView(
-                                  page: i + 1,
-                                  pagesDir: _pagesDir!,
-                                  focusSerial: i + 1 == widget.initialPage ? widget.focusSerial : null,
-                                  onEmptyTap: _toggleControls,
-                                  onZoomChanged: _setZoomed,
-                                ),
-                    )),
+                          : MushafTextPageView(
+                              page: i + 1,
+                              focusSerial: i + 1 == widget.initialPage ? widget.focusSerial : null,
+                              onEmptyTap: _toggleControls,
+                            ),
+                    ),
             ),
           ),
 

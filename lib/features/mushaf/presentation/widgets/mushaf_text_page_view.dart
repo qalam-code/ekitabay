@@ -7,35 +7,29 @@ import 'package:provider/provider.dart';
 import '../../../../core/theme/palette.dart';
 
 import '../../../../injection_container.dart';
-import '../../../mushaf_assets/presentation/providers/mushaf_assets_provider.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 import '../../data/juz.dart';
 import '../../data/mushaf_repository.dart';
 import '../../data/mushaf_text_repository.dart';
 import '../providers/highlights_provider.dart';
 import 'highlight_palette_sheet.dart';
-import 'mushaf_page_view.dart';
 
 /// Une page du Mushaf en texte net (polices QPC V2 du complexe du roi Fahd) :
 /// 15 lignes justifiées, net à toute taille. Mêmes gestes que les images :
 /// toucher = commandes, appui long = fenêtre du verset, double-tap = écoute.
-/// Si la page n'est pas encore téléchargée et qu'il n'y a pas de connexion,
-/// l'image de la page est affichée à la place.
+/// Si la page n'est pas encore sur le téléphone et qu'il n'y a pas de
+/// connexion, un message propose de réessayer.
 class MushafTextPageView extends StatefulWidget {
   const MushafTextPageView({
     super.key,
     required this.page,
-    required this.pagesDir,
     this.focusSerial,
     this.onEmptyTap,
-    this.onZoomChanged,
   });
 
   final int page;
-  final String pagesDir;
   final int? focusSerial;
   final VoidCallback? onEmptyTap;
-  final ValueChanged<bool>? onZoomChanged;
 
   @override
   State<MushafTextPageView> createState() => _MushafTextPageViewState();
@@ -94,9 +88,6 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
     }).ignore();
   }
 
-  bool get _imagesInstalled =>
-      context.read<MushafAssetsProvider>().status == MushafAssetsStatus.ready;
-
   Widget _offline([Object? error]) => GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.onEmptyTap,
@@ -149,16 +140,8 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
       initialData: _ready,
       builder: (context, snap) {
         if (snap.hasError) {
-          // Hors ligne et page pas encore en texte : l'image si elle est sur
-          // le téléphone, sinon un message.
-          if (!_imagesInstalled) return _offline(snap.error);
-          return MushafPageView(
-            page: widget.page,
-            pagesDir: widget.pagesDir,
-            focusSerial: widget.focusSerial,
-            onEmptyTap: widget.onEmptyTap,
-            onZoomChanged: widget.onZoomChanged,
-          );
+          // Hors ligne et page pas encore sur le téléphone : un message.
+          return _offline(snap.error);
         }
         final page = snap.data;
         return GestureDetector(

@@ -7,35 +7,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/network/http_client.dart';
 import '../../../injection_container.dart';
 import 'mushaf_repository.dart';
-
-/// Affichage du Mushaf : texte net dessiné avec les polices officielles du
-/// complexe du roi Fahd (par défaut), ou images des pages (téléchargées
-/// seulement si l'utilisateur les choisit). Le choix est gardé.
-class MushafDisplay extends ChangeNotifier {
-  MushafDisplay._();
-  static final instance = MushafDisplay._();
-  static const _key = 'mushaf_display_text';
-
-  bool _text = true;
-  bool get text => _text;
-
-  Future<void> restore() async {
-    final prefs = await SharedPreferences.getInstance();
-    _text = prefs.getBool(_key) ?? true;
-  }
-
-  Future<void> setText(bool value) async {
-    _text = value;
-    notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_key, value);
-  }
-}
 
 /// Un mot de la page : son glyphe dans la police de la page, et son verset.
 class QcfWord {

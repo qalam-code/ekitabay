@@ -16,7 +16,6 @@ import 'storage_page.dart';
 import '../../../translation/presentation/pages/translation_settings_page.dart';
 import '../../../translation/presentation/providers/translation_provider.dart';
 import '../../../../core/share/share_content.dart';
-import '../../../mushaf/data/mushaf_text_repository.dart';
 import '../../../../core/theme/palette.dart';
 import '../../../../core/widgets/premium_widgets.dart';
 
@@ -379,33 +378,6 @@ class QuranReadingSettingsPage extends StatelessWidget {
             const SizedBox(width: 10),
             modeCard(ReadingMode.translation, 'Avec traduction', 'Verset par verset', false),
           ]),
-          const SizedBox(height: 16),
-          const SectionTitle('AFFICHAGE DES PAGES', padding: EdgeInsets.only(bottom: 8)),
-          ListenableBuilder(
-            listenable: MushafDisplay.instance,
-            builder: (context, _) => card([
-              const SizedBox(height: 6),
-              SegmentedButton<bool>(
-                showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(value: true, icon: Icon(Icons.text_fields_rounded), label: Text('Texte net', style: _latin)),
-                  ButtonSegment(value: false, icon: Icon(Icons.image_outlined), label: Text('Images', style: _latin)),
-                ],
-                selected: {MushafDisplay.instance.text},
-                onSelectionChanged: (s) => MushafDisplay.instance.setText(s.first),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                MushafDisplay.instance.text
-                    ? 'Les pages sont dessinées avec les polices officielles du complexe du roi Fahd '
-                        '(copie d\'Uthman Taha, vers 1423 H) : nettes à toute taille. Chaque page se '
-                        'télécharge à sa première ouverture, les suivantes à l\'avance, puis restent sur le téléphone.'
-                    : 'Les pages du Mushaf de Médine 1441 H en images. Elles se téléchargent en une fois '
-                        'à la prochaine ouverture du Coran, si elles ne sont pas déjà sur le téléphone.',
-                style: _latin.copyWith(fontSize: 12.5, color: P.muted, height: 1.4),
-              ),
-            ]),
-          ),
           const SizedBox(height: 16),
           const SectionTitle('TRADUCTION', padding: EdgeInsets.only(bottom: 8)),
           card([
