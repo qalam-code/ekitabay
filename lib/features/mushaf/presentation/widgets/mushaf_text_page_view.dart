@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -44,8 +45,31 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
   late Future<QcfPage> _future = _load();
 
   /// Jamais d'attente sans fin : au-delà de 40 s, message et « Réessayer ».
-  Future<QcfPage> _load() =>
-      sl<MushafTextRepository>().page(widget.page).timeout(const Duration(seconds: 40));
+  Future<QcfPage> _load() {
+    _failure = null;
+    _started = DateTime.now();
+    _ticker?.cancel();
+    // l'étape en cours s'affiche et se met à jour pendant l'attente
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+    final repo = sl<MushafTextRepository>();
+    return repo.page(widget.page).timeout(const Duration(seconds: 40)).catchError((Object e) {
+      // étape au moment de l'échec (elle peut finir plus tard)
+      _failure = 'étape : ${repo.stepOf(widget.page) ?? '?'} · fait : ${repo.logOf(widget.page)}';
+      throw e;
+    }).whenComplete(() => _ticker?.cancel());
+  }
+
+  String? _failure;
+  DateTime _started = DateTime.now();
+  Timer? _ticker;
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
   late final QcfPage? _ready = sl<MushafTextRepository>().readyPage(widget.page);
   int? _selected;
 
@@ -95,8 +119,7 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
                   // cause exacte, pour la corriger
                   Text(
                     '${sl<MushafTextRepository>().installed ? 'Mushaf installé' : 'Mushaf non installé'}'
-                    ' · étape : ${sl<MushafTextRepository>().stepOf(widget.page) ?? '?'}'
-                    ' · ${error.toString().split('\n').first}',
+                    ' · ${_failure ?? ''} · ${error.toString().split('\n').first}',
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontFamily: 'Roboto', fontSize: 11, color: Color(0xFF9A8A6A)),
                   ),
@@ -154,6 +177,17 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
                             : 'Téléchargement de la page…',
                         style: TextStyle(fontFamily: 'Roboto', fontSize: 13, color: _muted),
                       ),
+                      if (DateTime.now().difference(_started).inSeconds >= 3)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 6, 24, 0),
+                          child: Text(
+                            '${DateTime.now().difference(_started).inSeconds} s · '
+                            '${sl<MushafTextRepository>().stepOf(widget.page) ?? '?'} · '
+                            '${sl<MushafTextRepository>().logOf(widget.page)}',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontFamily: 'Roboto', fontSize: 11, color: _muted),
+                          ),
+                        ),
                     ]),
                   )
                 : _content(page),

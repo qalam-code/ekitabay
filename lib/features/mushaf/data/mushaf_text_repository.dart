@@ -87,7 +87,24 @@ class MushafTextRepository extends ChangeNotifier {
 
   /// Étape en cours pour chaque page (affichée si la page n'aboutit pas).
   final Map<int, String> _steps = {};
+  final Map<int, Stopwatch> _clocks = {};
+  final Map<int, List<String>> _log = {};
   String? stepOf(int p) => _steps[p];
+
+  /// Étapes déjà faites pour la page, avec leur durée (diagnostic).
+  String logOf(int p) => (_log[p] ?? const []).join(' · ');
+
+  void _step(int p, String name) {
+    final clock = _clocks.putIfAbsent(p, () => Stopwatch()..start());
+    final prev = _steps[p];
+    if (prev != null) {
+      (_log[p] ??= []).add('$prev ${(clock.elapsedMilliseconds / 1000).toStringAsFixed(1)} s');
+    }
+    clock
+      ..reset()
+      ..start();
+    _steps[p] = name;
+  }
 
   // --- Téléchargement de toutes les pages en une fois -----------------------
 
@@ -229,13 +246,15 @@ class MushafTextRepository extends ChangeNotifier {
   Future<QcfPage> _prepare(int p) async {
     final cached = _pages[p];
     if (cached != null && _fontsLoaded.contains(p)) return cached;
-    _steps[p] = 'dossier';
+    _log.remove(p);
+    _step(p, 'dossier');
     final dir = await _dir();
     if (_installed == null) await check();
-    _steps[p] = installed ? 'mots (pack)' : 'mots (internet)';
+    _step(p, installed ? 'mots (pack)' : 'mots (internet)');
     final page = cached ?? await _fromPack(p, dir) ?? await _words(p, dir);
     await _font(p, dir);
     _steps.remove(p);
+    _clocks.remove(p);
     _pages[p] = page;
     return page;
   }
@@ -279,9 +298,9 @@ class MushafTextRepository extends ChangeNotifier {
   Future<void> _font(int p, Directory dir) async {
     if (_fontsLoaded.contains(p)) return;
     final file = File('${dir.path}/p$p.ttf');
-    _steps[p] = 'police : fichier';
+    _step(p, 'police : fichier');
     if (!await file.exists() || await file.length() < 1000) {
-      _steps[p] = 'police : téléchargement';
+      _step(p, 'police : téléchargement');
       Object? last;
       for (final template in _fontUrls) {
         final url = template
@@ -304,9 +323,9 @@ class MushafTextRepository extends ChangeNotifier {
       }
       if (last != null) throw last;
     }
-    _steps[p] = 'police : lecture';
+    _step(p, 'police : lecture');
     final bytes = await file.readAsBytes();
-    _steps[p] = 'police : chargement (${bytes.length ~/ 1024} Ko)';
+    _step(p, 'police : chargement (${bytes.length ~/ 1024} Ko)');
     final loader = FontLoader('QCF2P$p')..addFont(Future.value(ByteData.sublistView(bytes)));
     await loader.load();
     _fontsLoaded.add(p);
