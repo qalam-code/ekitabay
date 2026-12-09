@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../notifications/notification_router.dart';
 import '../../features/home/home_page.dart';
+import '../../features/mushaf/data/mushaf_text_repository.dart';
 import '../../features/mushaf_assets/presentation/widgets/mushaf_assets_gate.dart';
 import 'riwaya_config.dart';
 import 'riwaya_provider.dart';
@@ -17,10 +18,15 @@ class RiwayaGate extends StatelessWidget {
   Widget build(BuildContext context) {
     final riwaya = context.watch<RiwayaProvider>().current;
     if (riwaya == null) return const RiwayaChoicePage();
-    return MushafAssetsGate(
-      key: ValueKey(riwaya.id),
-      // Les notifications touchées s'ouvrent une fois l'accueil prêt.
-      child: NotificationRouter(child: HomePage(key: ValueKey('home_${riwaya.id}'))),
+    // Les notifications touchées s'ouvrent une fois l'accueil prêt.
+    final home = NotificationRouter(child: HomePage(key: ValueKey('home_${riwaya.id}')));
+    // Mushaf en texte (par défaut) : pas de téléchargement des images au
+    // démarrage ; elles ne le sont que si l'utilisateur choisit « Images ».
+    return ListenableBuilder(
+      listenable: MushafDisplay.instance,
+      builder: (context, _) => MushafDisplay.instance.text
+          ? home
+          : MushafAssetsGate(key: ValueKey(riwaya.id), child: home),
     );
   }
 }

@@ -17,6 +17,8 @@ import '../../data/juz.dart';
 import '../../data/mushaf_repository.dart';
 import '../widgets/mushaf_page_view.dart';
 import '../widgets/mushaf_text_page_view.dart';
+import '../../../mushaf_assets/presentation/pages/mushaf_download_page.dart';
+import '../../../mushaf_assets/presentation/providers/mushaf_assets_provider.dart';
 import '../../data/mushaf_text_repository.dart';
 import '../../../../core/resume/resume_service.dart';
 import '../../../../core/theme/palette.dart';
@@ -50,6 +52,7 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
     // Plein écran : barres système masquées (un glissement depuis le bord les rappelle).
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _audio.addListener(_followAudio);
+    MushafDisplay.instance.addListener(_onDisplay);
     sl<BookmarksProvider>().setLastPage(widget.initialPage);
     sl<MushafAssetsRepository>().pagesDirectory().then((d) {
       if (mounted) setState(() => _pagesDir = d.path);
@@ -57,10 +60,15 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
     _scheduleHide();
   }
 
+  void _onDisplay() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
     _hideTimer?.cancel();
     _audio.removeListener(_followAudio);
+    MushafDisplay.instance.removeListener(_onDisplay);
     // En quittant le lecteur, on arrête la récitation.
     if (_audio.hasSession) _audio.stop();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -170,6 +178,20 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
     const latin = TextStyle(fontFamily: 'Roboto', color: Colors.white);
     const green = Color(0xFF006437);
 
+    // Images choisies mais pas encore téléchargées : leur écran de téléchargement.
+    if (!MushafDisplay.instance.text &&
+        context.watch<MushafAssetsProvider>().status != MushafAssetsStatus.ready) {
+      return Scaffold(
+        appBar: AppBar(
+          flexibleSpace: const StarPattern(),
+          backgroundColor: P.bar,
+          foregroundColor: P.onBar,
+          title: const Text('Pages du Mushaf', style: TextStyle(fontFamily: 'Roboto')),
+        ),
+        body: const MushafDownloadPage(),
+      );
+    }
+
     return Scaffold(
       backgroundColor: P.card,
       body: Stack(
@@ -183,6 +205,8 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
                       listenable: MushafDisplay.instance,
                       builder: (context, _) => PageView.builder(
                       controller: _controller,
+                      // La page voisine est préparée à l'avance : pas d'attente en tournant.
+                      allowImplicitScrolling: true,
                       // Page agrandie : pas de changement de page pendant le zoom.
                       physics: _zoomed ? const NeverScrollableScrollPhysics() : null,
                       // Sens de lecture arabe : la page suivante est à gauche.

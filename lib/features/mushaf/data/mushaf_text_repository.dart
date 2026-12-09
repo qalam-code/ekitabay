@@ -10,20 +10,20 @@ import '../../../core/network/http_client.dart';
 import '../../../injection_container.dart';
 import 'mushaf_repository.dart';
 
-/// Affichage du Mushaf : images des pages (par défaut) ou texte net dessiné
-/// avec les polices officielles du complexe du roi Fahd (essai). Le choix
-/// est gardé ; on peut revenir aux images à tout moment.
+/// Affichage du Mushaf : texte net dessiné avec les polices officielles du
+/// complexe du roi Fahd (par défaut), ou images des pages (téléchargées
+/// seulement si l'utilisateur les choisit). Le choix est gardé.
 class MushafDisplay extends ChangeNotifier {
   MushafDisplay._();
   static final instance = MushafDisplay._();
   static const _key = 'mushaf_display_text';
 
-  bool _text = false;
+  bool _text = true;
   bool get text => _text;
 
   Future<void> restore() async {
     final prefs = await SharedPreferences.getInstance();
-    _text = prefs.getBool(_key) ?? false;
+    _text = prefs.getBool(_key) ?? true;
   }
 
   Future<void> setText(bool value) async {
@@ -73,6 +73,9 @@ class MushafTextRepository {
   final Map<int, QcfPage> _pages = {};
   final Set<int> _fontsLoaded = {};
 
+  /// Pages en cours de préparation : une seule fois chacune.
+  final Map<int, Future<QcfPage>> _inflight = {};
+
   Future<Directory> _dir() async {
     final d = Directory('${(await getApplicationSupportDirectory()).path}/mushaf_text');
     if (!await d.exists()) await d.create(recursive: true);
@@ -80,7 +83,23 @@ class MushafTextRepository {
   }
 
   /// La page prête à dessiner (mots et police), ou une erreur hors ligne.
-  Future<QcfPage> page(int p) async {
+  Future<QcfPage> page(int p) {
+    final ready = _pages[p];
+    if (ready != null && _fontsLoaded.contains(p)) return Future.value(ready);
+    return _inflight[p] ??= _prepare(p).whenComplete(() => _inflight.remove(p));
+  }
+
+  /// Prépare en avance les pages voisines (sans attendre ni signaler d'erreur).
+  void prefetch(Iterable<int> pages) {
+    for (final p in pages) {
+      if (p >= 1 && p <= 604) page(p).ignore();
+    }
+  }
+
+  /// Déjà prête : dessinée sans attente.
+  QcfPage? readyPage(int p) => _fontsLoaded.contains(p) ? _pages[p] : null;
+
+  Future<QcfPage> _prepare(int p) async {
     final cached = _pages[p];
     if (cached != null && _fontsLoaded.contains(p)) return cached;
     final dir = await _dir();

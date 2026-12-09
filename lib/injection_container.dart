@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:get_it/get_it.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -136,5 +138,8 @@ Future<void> init() async {
     if (assets.status == MushafAssetsStatus.ready) sl<TranslationProvider>().prefetchDefault();
   }
   assets.addListener(prefetch);
+  // Mushaf en texte : la traduction par défaut se prépare sans attendre les images.
+  unawaited(assets.check());
+  if (MushafDisplay.instance.text) unawaited(sl<TranslationProvider>().prefetchDefault());
   await sl<NotificationService>().init();
 }

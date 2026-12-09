@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../injection_container.dart';
+import '../../../mushaf_assets/presentation/providers/mushaf_assets_provider.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 import '../../data/juz.dart';
 import '../../data/mushaf_repository.dart';
@@ -39,6 +40,7 @@ class MushafTextPageView extends StatefulWidget {
 
 class _MushafTextPageViewState extends State<MushafTextPageView> {
   late Future<QcfPage> _future = sl<MushafTextRepository>().page(widget.page);
+  late final QcfPage? _ready = sl<MushafTextRepository>().readyPage(widget.page);
   int? _selected;
 
   static const _basmala = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
@@ -49,7 +51,43 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
   void initState() {
     super.initState();
     _selected = widget.focusSerial;
+    // Pages voisines préparées pendant la lecture : elles s'ouvrent sans attente.
+    _future.whenComplete(() {
+      final p = widget.page;
+      sl<MushafTextRepository>().prefetch([p + 1, p - 1, p + 2, p + 3]);
+    }).ignore();
   }
+
+  bool get _imagesInstalled =>
+      context.read<MushafAssetsProvider>().status == MushafAssetsStatus.ready;
+
+  Widget _offline() => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onEmptyTap,
+        child: ColoredBox(
+          color: Colors.white,
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(28),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.wifi_off_rounded, size: 40, color: Color(0xFF8A7A55)),
+                const SizedBox(height: 12),
+                const Text(
+                  'Cette page n\'est pas encore sur le téléphone.\nConnectez-vous pour l\'afficher : '
+                  'elle restera ensuite disponible hors ligne.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontFamily: 'Roboto', fontSize: 14, height: 1.4, color: Color(0xFF5B6660)),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  onPressed: () => setState(() => _future = sl<MushafTextRepository>().page(widget.page)),
+                  child: const Text('Réessayer', style: TextStyle(fontFamily: 'Roboto')),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      );
 
   Future<void> _longPress(int serial) async {
     final repo = sl<MushafRepository>();
@@ -62,9 +100,12 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
   Widget build(BuildContext context) {
     return FutureBuilder<QcfPage>(
       future: _future,
+      initialData: _ready,
       builder: (context, snap) {
         if (snap.hasError) {
-          // Hors ligne et page pas encore en texte : l'image, comme avant.
+          // Hors ligne et page pas encore en texte : l'image si elle est sur
+          // le téléphone, sinon un message.
+          if (!_imagesInstalled) return _offline();
           return MushafPageView(
             page: widget.page,
             pagesDir: widget.pagesDir,
