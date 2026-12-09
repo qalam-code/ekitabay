@@ -4,6 +4,7 @@ import 'package:just_audio/just_audio.dart';
 import 'core/riwaya/riwaya_provider.dart';
 import 'features/bookmarks/bookmarks_provider.dart';
 import 'features/mushaf/data/highlights_repository.dart';
+import 'features/mushaf/data/mushaf_text_repository.dart';
 import 'features/mushaf/data/mushaf_repository.dart';
 import 'features/mushaf/presentation/providers/highlights_provider.dart';
 import 'features/mushaf_assets/data/mushaf_assets_repository.dart';
@@ -114,6 +115,8 @@ Future<void> init() async {
   // Charge le Mushaf Hafs (seule riwaya proposée).
   // Apparence (jour / nuit) avant le premier écran.
   await Palette.instance.restore();
+  await MushafDisplay.instance.restore();
+  sl.registerLazySingleton(() => MushafTextRepository());
   await sl<RiwayaProvider>().restore();
   await sl<TranslationProvider>().restore();
   await sl<MushafAudioProvider>().restoreReciter();
