@@ -9,13 +9,14 @@ import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart'
 import '../hifz_provider.dart';
 import 'hifz_recite_page.dart';
 import '../../../../core/resume/resume_service.dart';
+import '../../../../core/theme/palette.dart';
 
-const _violet = Color(0xFF4B3B8F);
-const _paper = Color(0xFFFBF8F1);
-const _ink = Color(0xFF1E2A24);
-const _muted = Color(0xFF5B6660);
+Color get _violet => P.tone(const Color(0xFF4B3B8F));
+Color get _paper => P.bg;
+Color get _ink => P.ink;
+Color get _muted => P.muted;
 const _latin = TextStyle(fontFamily: 'Roboto');
-const _quran = TextStyle(fontFamily: 'UthmanicHafs', fontSize: 25, height: 1.9, color: Colors.black);
+TextStyle get _quran => TextStyle(fontFamily: 'UthmanicHafs', fontSize: 25, height: 1.9, color: P.arabic);
 
 /// Apprendre une sourate : masquage progressif des mots, écoute répétée
 /// de chaque verset (récitateur choisi dans les paramètres) et statut par verset.
@@ -51,11 +52,11 @@ class _HifzSurahPageState extends State<HifzSurahPage> {
 
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink, // titre, retour et menu ⋮ lisibles sur fond clair
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar, // titre, retour et menu ⋮ lisibles sur fond clair
         surfaceTintColor: Colors.transparent,
-        title: Text('${surah.number}. ${surah.englishName}', style: _latin.copyWith(color: _ink)),
+        title: Text('${surah.number}. ${surah.englishName}', style: _latin.copyWith(color: P.onBar)),
         actions: [
           if (audio.hasSession || audio.isDownloading)
             IconButton(
@@ -248,12 +249,12 @@ class _AyahCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(14, 12, 8, 4),
       decoration: BoxDecoration(
-        color: playing ? const Color(0xFFFBF1D6) : Colors.white,
+        color: playing ? const Color(0xFFFBF1D6) : P.card,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
             color: status == HifzStatus.memorized
                 ? const Color(0xFFB9DFC6)
-                : const Color(0xFFECE6D8)),
+                : P.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -283,7 +284,7 @@ class _AyahCard extends StatelessWidget {
                         level: level,
                         textDirection: TextDirection.ltr,
                         style: _latin.copyWith(
-                            fontSize: 17, height: 1.6, fontStyle: FontStyle.italic, color: Colors.black),
+                            fontSize: 17, height: 1.6, fontStyle: FontStyle.italic, color: P.arabic),
                       ),
                     ),
                   ])
@@ -311,7 +312,7 @@ class _AyahCard extends StatelessWidget {
             ),
             IconButton(
               tooltip: 'Réciter de mémoire (vérification vocale)',
-              icon: const Icon(Icons.mic_none_rounded, color: _violet),
+              icon: Icon(Icons.mic_none_rounded, color: _violet),
               onPressed: onRecite,
             ),
             const Spacer(),

@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/tajwid_rules.dart';
+import '../../../../core/theme/palette.dart';
 
 /// Texte coranique coloré selon les règles de tajwid.
 /// [only] : ne colorer que ces règles (les autres restent en noir).
@@ -55,7 +56,7 @@ class _TajwidTextState extends State<TajwidText> {
     }
     _recognizers.clear();
     final base = TextStyle(
-        fontFamily: 'UthmanicHafs', fontSize: widget.fontSize, height: 1.9, color: Colors.black);
+        fontFamily: 'UthmanicHafs', fontSize: widget.fontSize, height: 1.9, color: P.arabic);
     final spans = <InlineSpan>[];
     for (final s in widget.segments) {
       final rule = s.rule == null ? null : tajwidRules[s.rule];

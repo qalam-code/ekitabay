@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../share/share_content.dart';
 import '../share/share_sheet.dart';
+import '../../core/theme/palette.dart';
 
-const _paper = Color(0xFFFBF8F1);
-const _ink = Color(0xFF1E2A24);
-const _muted = Color(0xFF5B6660);
-const _line = Color(0xFFECE6D8);
+Color get _paper => P.bg;
+Color get _ink => P.ink;
+Color get _muted => P.muted;
+Color get _line => P.line;
 const _latin = TextStyle(fontFamily: 'Roboto');
 
 /// Ouverte en touchant le verset ou le hadith du jour : le texte, un grand
@@ -31,9 +32,9 @@ class DailyContentPage extends StatelessWidget {
     final c = content;
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: Text(c.label, style: _latin),
       ),
@@ -46,7 +47,7 @@ class DailyContentPage extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: P.card,
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(color: _line),
                   ),
@@ -56,10 +57,10 @@ class DailyContentPage extends StatelessWidget {
                         c.arabic,
                         textDirection: TextDirection.rtl,
                         textAlign: TextAlign.right,
-                        style: const TextStyle(fontSize: 24, height: 1.9, color: Colors.black),
+                        style: TextStyle(fontSize: 24, height: 1.9, color: P.arabic),
                       ),
                     if (c.arabic.isNotEmpty && c.translation.isNotEmpty)
-                      const Divider(height: 28, color: _line),
+                      Divider(height: 28, color: _line),
                     if (c.translation.isNotEmpty)
                       SelectableText(
                         c.translation,

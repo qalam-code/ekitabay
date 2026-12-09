@@ -9,11 +9,12 @@ import '../../data/arabic_speaker.dart';
 import '../../data/makhraj.dart';
 import '../widgets/makhraj_diagram.dart';
 import 'arabic_grammar_pages.dart';
+import '../../../../core/theme/palette.dart';
 
-const arabicOlive = Color(0xFF5B6B2E);
-const _paper = Color(0xFFFBF8F1);
-const _ink = Color(0xFF1E2A24);
-const _muted = Color(0xFF5B6660);
+Color get arabicOlive => P.tone(const Color(0xFF5B6B2E));
+Color get _paper => P.bg;
+Color get _ink => P.ink;
+Color get _muted => P.muted;
 const _latin = TextStyle(fontFamily: 'Roboto');
 
 /// Prononce un texte arabe et prévient si la voix arabe n'est pas installée.
@@ -63,7 +64,7 @@ class ArabicHomePage extends StatelessWidget {
     Widget level(int n, String title, String sub, IconData icon, Widget? page) => Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
           child: Material(
-            color: Colors.white,
+            color: P.card,
             borderRadius: BorderRadius.circular(16),
             child: InkWell(
               borderRadius: BorderRadius.circular(16),
@@ -75,7 +76,7 @@ class ArabicHomePage extends StatelessWidget {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFECE6D8)),
+                  border: Border.all(color: P.line),
                 ),
                 child: Row(children: [
                   Container(
@@ -107,9 +108,9 @@ class ArabicHomePage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: Row(children: [
           ClipRRect(
@@ -172,13 +173,13 @@ class AlphabetPage extends StatelessWidget {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: P.card,
       constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.9),
       builder: (ctx) => SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(l.letter, style: const TextStyle(fontSize: 72, color: arabicOlive, height: 1.2)),
+            Text(l.letter, style: TextStyle(fontSize: 72, color: arabicOlive, height: 1.2)),
             Text('${l.name} · ${l.arabicName}',
                 style: _latin.copyWith(fontSize: 18, fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
@@ -235,8 +236,8 @@ class AlphabetPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(backgroundColor: _paper,
-      foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), backgroundColor: P.bar,
+      foregroundColor: P.onBar,
       surfaceTintColor: Colors.transparent, title: const Text('L\'alphabet', style: _latin)),
       body: Directionality(
         textDirection: TextDirection.rtl,
@@ -248,13 +249,13 @@ class AlphabetPage extends StatelessWidget {
           children: [
             for (final l in arabicAlphabet)
               Material(
-                color: Colors.white,
+                color: P.card,
                 borderRadius: BorderRadius.circular(14),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(14),
                   onTap: () => _open(context, l),
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Text(l.letter, style: const TextStyle(fontSize: 34, color: _ink, height: 1.3)),
+                    Text(l.letter, style: TextStyle(fontSize: 34, color: _ink, height: 1.3)),
                     Text(l.name, style: _latin.copyWith(fontSize: 11, color: _muted)),
                   ]),
                 ),
@@ -274,9 +275,9 @@ class SignsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-          backgroundColor: _paper,
-          foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+          backgroundColor: P.bar,
+          foregroundColor: P.onBar,
           surfaceTintColor: Colors.transparent, title: const Text('Voyelles et signes', style: _latin)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
@@ -284,10 +285,10 @@ class SignsPage extends StatelessWidget {
           for (final s in arabicSigns)
             Card(
               elevation: 0,
-              color: Colors.white,
+              color: P.card,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
-                side: const BorderSide(color: Color(0xFFECE6D8)),
+                side: BorderSide(color: P.line),
               ),
               child: ListTile(
                 onTap: () => speakArabic(context, s.example),
@@ -295,12 +296,12 @@ class SignsPage extends StatelessWidget {
                   width: 56,
                   child: Center(
                       child: Text(s.example,
-                          style: const TextStyle(fontSize: 30, color: arabicOlive, height: 1.4))),
+                          style: TextStyle(fontSize: 30, color: arabicOlive, height: 1.4))),
                 ),
                 title: Text('${s.name} · « ${s.sound} »',
                     style: _latin.copyWith(fontWeight: FontWeight.w700)),
                 subtitle: Text(s.explanation, style: _latin),
-                trailing: const Icon(Icons.volume_up_rounded, color: arabicOlive),
+                trailing: Icon(Icons.volume_up_rounded, color: arabicOlive),
               ),
             ),
         ],
@@ -358,9 +359,9 @@ class _LetterQuizPageState extends State<LetterQuizPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: const Text('Reconnaître les lettres', style: _latin),
         actions: [
@@ -381,7 +382,7 @@ class _LetterQuizPageState extends State<LetterQuizPage> {
             child: Center(
               child: Text(_shown,
                   textDirection: TextDirection.rtl,
-                  style: const TextStyle(fontSize: 110, color: _ink, height: 1.3)),
+                  style: TextStyle(fontSize: 110, color: _ink, height: 1.3)),
             ),
           ),
           GridView.count(
@@ -434,9 +435,9 @@ class _WordsPageState extends State<WordsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: const Text('Lire ses premiers mots', style: _latin),
         actions: [
@@ -456,7 +457,7 @@ class _WordsPageState extends State<WordsPage> {
         children: [
           for (final l in arabicAlphabet)
             Material(
-              color: Colors.white,
+              color: P.card,
               borderRadius: BorderRadius.circular(14),
               child: InkWell(
                 borderRadius: BorderRadius.circular(14),
@@ -511,7 +512,7 @@ class _MakhrajSectionState extends State<_MakhrajSection> {
         }
         final data = snap.data;
         if (data == null) {
-          return const Padding(
+          return Padding(
             padding: EdgeInsets.all(16),
             child: CircularProgressIndicator(color: arabicOlive),
           );
@@ -524,7 +525,7 @@ class _MakhrajSectionState extends State<_MakhrajSection> {
           const SizedBox(height: 6),
           Container(
             decoration: BoxDecoration(
-              color: const Color(0xFFFBF8F1),
+              color: P.bg,
               borderRadius: BorderRadius.circular(14),
             ),
             padding: const EdgeInsets.all(6),
@@ -542,7 +543,7 @@ class _MakhrajSectionState extends State<_MakhrajSection> {
             ),
             Text(m.makhrajAr,
                 textDirection: TextDirection.rtl,
-                style: const TextStyle(fontSize: 18, color: arabicOlive)),
+                style: TextStyle(fontSize: 18, color: arabicOlive)),
           ]),
           const SizedBox(height: 4),
           Text(m.explain, style: _latin.copyWith(fontSize: 13.5, color: _ink, height: 1.45)),

@@ -9,6 +9,7 @@ import '../../../translation/presentation/providers/translation_provider.dart';
 import '../../data/tafsir_repository.dart';
 import '../tafsir_provider.dart';
 import 'tafsir_settings_page.dart';
+import '../../../../core/theme/palette.dart';
 
 /// Explication (tafsir) d'un verset, avec passage au verset précédent/suivant.
 class TafsirPage extends StatefulWidget {
@@ -22,7 +23,7 @@ class TafsirPage extends StatefulWidget {
 
 class _TafsirPageState extends State<TafsirPage> {
   static const _latin = TextStyle(fontFamily: 'Roboto');
-  static const _green = Color(0xFF006437);
+  static Color get _green => P.tone(const Color(0xFF006437));
   static const _lastSerial = 6236;
 
   late int _serial = widget.serial;
@@ -70,14 +71,14 @@ class _TafsirPageState extends State<TafsirPage> {
     final dir = edition.isArabic ? TextDirection.rtl : TextDirection.ltr;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFBF8F1),
-      appBar: AppBar(
+      backgroundColor: P.bg,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Tafsir · ${ref.surah.englishName} ${ref.surah.number}:${ref.ayah}',
                 style: _latin.copyWith(fontSize: 17)),
-            Text(edition.name, style: _latin.copyWith(fontSize: 12, color: Colors.black54)),
+            Text(edition.name, style: _latin.copyWith(fontSize: 12, color: P.muted)),
           ],
         ),
         actions: [
@@ -124,15 +125,15 @@ class _TafsirPageState extends State<TafsirPage> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: P.card,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFECE6D8)),
+                border: Border.all(color: P.line),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text('Page $page · Juz ${juzOfPage(page)}',
-                      style: _latin.copyWith(fontSize: 12, color: Colors.black54)),
+                      style: _latin.copyWith(fontSize: 12, color: P.muted)),
                   if (tr.isReady) ...[
                     const SizedBox(height: 8),
                     Text('${tr.arabicOf(_serial)} ${arabicDigits(ref.ayah)}',
@@ -142,7 +143,7 @@ class _TafsirPageState extends State<TafsirPage> {
                             fontFamily: 'UthmanicHafs', fontSize: 23, height: 1.8)),
                     const SizedBox(height: 6),
                     Text(tr.translationOf(_serial),
-                        style: _latin.copyWith(fontSize: 14, height: 1.45, color: Colors.black87)),
+                        style: _latin.copyWith(fontSize: 14, height: 1.45, color: P.ink)),
                   ],
                 ],
               ),
@@ -177,20 +178,20 @@ class _TafsirPageState extends State<TafsirPage> {
                 child: Text(
                   'Ce commentaire porte sur un passage qui commence au verset ${entry.fromAyah} et inclut le verset ${entry.ayah}.',
                   style: _latin.copyWith(
-                      fontSize: 12, fontStyle: FontStyle.italic, color: Colors.black54),
+                      fontSize: 12, fontStyle: FontStyle.italic, color: P.muted),
                 ),
               ));
             }
             children.add(entry.text.isEmpty
                 ? Text('Pas d\'explication pour ce verset dans ce tafsir.',
-                    style: _latin.copyWith(color: Colors.black54))
+                    style: _latin.copyWith(color: P.muted))
                 : SelectableText(
                     entry.text,
                     textDirection: dir,
                     textAlign: edition.isArabic ? TextAlign.right : TextAlign.left,
                     style: edition.isArabic
-                        ? const TextStyle(fontSize: 19, height: 1.9, color: Colors.black)
-                        : _latin.copyWith(fontSize: 16, height: 1.6, color: Colors.black87),
+                        ? TextStyle(fontSize: 19, height: 1.9, color: P.arabic)
+                        : _latin.copyWith(fontSize: 16, height: 1.6, color: P.ink),
                   ));
             if (entry.text.isNotEmpty)
               children.add(Align(

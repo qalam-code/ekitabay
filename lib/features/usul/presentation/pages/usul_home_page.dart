@@ -5,11 +5,12 @@ import '../../data/usul_repository.dart';
 import '../usul_provider.dart';
 import 'usul_book_page.dart';
 import 'usul_reader_page.dart';
+import '../../../../core/theme/palette.dart';
 
-const usulColor = Color(0xFF3A4A6B);
-const usulPaper = Color(0xFFF7F6F2);
-const usulInk = Color(0xFF1F2533);
-const usulMuted = Color(0xFF5E6472);
+Color get usulColor => P.tone(const Color(0xFF3A4A6B));
+Color get usulPaper => P.bg;
+Color get usulInk => P.ink;
+Color get usulMuted => P.muted;
 const usulLatin = TextStyle(fontFamily: 'Roboto');
 
 /// Module Usul : les textes fondamentaux de la croyance, à lire en arabe ou en français.
@@ -26,9 +27,9 @@ class UsulHomePage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: usulPaper,
-      appBar: AppBar(
-        backgroundColor: usulPaper,
-        foregroundColor: usulInk,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         centerTitle: false,
         title: Row(children: [
           ClipRRect(
@@ -67,7 +68,7 @@ class UsulHomePage extends StatelessWidget {
           if (last != null && lastText != null) ...[
             const SizedBox(height: 14),
             Material(
-              color: Colors.white,
+              color: P.card,
               borderRadius: BorderRadius.circular(16),
               child: InkWell(
                 borderRadius: BorderRadius.circular(16),
@@ -81,7 +82,7 @@ class UsulHomePage extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(14),
                   child: Row(children: [
-                    const Icon(Icons.play_circle_fill_rounded, color: usulColor, size: 34),
+                    Icon(Icons.play_circle_fill_rounded, color: usulColor, size: 34),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -135,7 +136,7 @@ class _TextCard extends StatelessWidget {
     return Opacity(
       opacity: text.maintenance ? 0.6 : 1,
       child: Material(
-      color: Colors.white,
+      color: P.card,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -168,7 +169,7 @@ class _TextCard extends StatelessWidget {
                   ),
                   Text(text.arabicTitle,
                       textDirection: TextDirection.rtl,
-                      style: const TextStyle(fontSize: 18, color: usulColor)),
+                      style: TextStyle(fontSize: 18, color: usulColor)),
                 ]),
                 const SizedBox(height: 2),
                 Text(text.author, style: usulLatin.copyWith(fontSize: 12.5, color: usulMuted)),

@@ -8,17 +8,18 @@ import '../../../../core/widgets/lesson_validation_note.dart';
 import '../../../usul/presentation/pages/usul_book_page.dart';
 import '../../data/fiqh_content.dart';
 import '../../../../core/resume/resume_service.dart';
+import '../../../../core/theme/palette.dart';
 
-const fiqhColor = Color(0xFF2F5D62);
-const _paper = Color(0xFFF7F6F2);
-const _ink = Color(0xFF1E2A2B);
-const _muted = Color(0xFF5B6664);
-const _line = Color(0xFFE6E2D6);
+Color get fiqhColor => P.tone(const Color(0xFF2F5D62));
+Color get _paper => P.bg;
+Color get _ink => P.ink;
+Color get _muted => P.muted;
+Color get _line => P.line;
 const _latin = TextStyle(fontFamily: 'Roboto');
-const _gold = Color(0xFFB8913A);
-const _good = Color(0xFF2E7D32);
-const _bad = Color(0xFFC62828);
-const _verse = Color(0xFF1B6B3A);
+Color get _gold => P.tone(const Color(0xFFB8913A));
+Color get _good => P.tone(const Color(0xFF2E7D32));
+Color get _bad => P.tone(const Color(0xFFC62828));
+Color get _verse => P.tone(const Color(0xFF1B6B3A));
 
 /// Module Fiqh : les cinq piliers de l'islam, avec la purification.
 /// Pour chaque pilier : des leçons courtes avec exercice, et les livres
@@ -58,9 +59,9 @@ class _FiqhHomePageState extends State<FiqhHomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: Row(children: [
           ClipRRect(
@@ -104,7 +105,7 @@ class _FiqhHomePageState extends State<FiqhHomePage> {
           if (course == null) {
             return Center(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                const CircularProgressIndicator(color: fiqhColor),
+                CircularProgressIndicator(color: fiqhColor),
                 const SizedBox(height: 12),
                 Text('Téléchargement des leçons…', style: _latin.copyWith(color: _muted)),
               ]),
@@ -177,7 +178,7 @@ class _FiqhHomePageState extends State<FiqhHomePage> {
             ),
           ),
           Text(pillar.arabic,
-              textDirection: TextDirection.rtl, style: const TextStyle(fontSize: 18, color: fiqhColor)),
+              textDirection: TextDirection.rtl, style: TextStyle(fontSize: 18, color: fiqhColor)),
         ]),
       ),
       for (final (i, l) in lessons)
@@ -194,7 +195,7 @@ class _FiqhHomePageState extends State<FiqhHomePage> {
             height: 36,
             alignment: Alignment.center,
             decoration: BoxDecoration(color: const Color(0xFFF3EBD6), borderRadius: BorderRadius.circular(10)),
-            child: const Icon(Icons.menu_book_rounded, color: _gold, size: 20),
+            child: Icon(Icons.menu_book_rounded, color: _gold, size: 20),
           ),
           title: b.title,
           subtitle: 'Livre · ${b.author}',
@@ -235,7 +236,7 @@ class _Tile extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
         child: Material(
-          color: Colors.white,
+          color: P.card,
           borderRadius: BorderRadius.circular(14),
           child: InkWell(
             borderRadius: BorderRadius.circular(14),
@@ -283,9 +284,9 @@ class FiqhLessonPage extends StatelessWidget {
     final hasNext = index < course.lessons.length - 1;
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: Text('Leçon ${index + 1}', style: _latin),
       ),
@@ -295,7 +296,7 @@ class FiqhLessonPage extends StatelessWidget {
           Text(lesson.arabic,
               textAlign: TextAlign.center,
               textDirection: TextDirection.rtl,
-              style: const TextStyle(fontSize: 30, color: fiqhColor, height: 1.6)),
+              style: TextStyle(fontSize: 30, color: fiqhColor, height: 1.6)),
           Text(lesson.title,
               textAlign: TextAlign.center,
               style: _latin.copyWith(fontSize: 19, fontWeight: FontWeight.w800, color: _ink)),
@@ -304,7 +305,7 @@ class FiqhLessonPage extends StatelessWidget {
               textAlign: TextAlign.center, style: _latin.copyWith(fontSize: 13.5, color: _muted, height: 1.4)),
           if (lesson.quiz.isNotEmpty) ...[
             const SizedBox(height: 12),
-            const LessonValidationNote(
+            LessonValidationNote(
               color: fiqhColor,
               text: 'Cette leçon est validée quand vous réussissez l\'exercice en bas de page '
                   '(au moins 75 % de bonnes réponses). Vous pouvez le refaire autant de fois que nécessaire.',
@@ -354,7 +355,7 @@ class _BlockView extends StatelessWidget {
   const _BlockView({required this.block});
   final FiqhBlock block;
 
-  static const _body = TextStyle(fontFamily: 'Roboto', fontSize: 15, height: 1.55, color: _ink);
+  static TextStyle get _body => TextStyle(fontFamily: 'Roboto', fontSize: 15, height: 1.55, color: _ink);
 
   @override
   Widget build(BuildContext context) {
@@ -365,7 +366,7 @@ class _BlockView extends StatelessWidget {
           decoration: BoxDecoration(
             color: const Color(0xFFE9F1F1),
             borderRadius: BorderRadius.circular(14),
-            border: const Border(left: BorderSide(color: fiqhColor, width: 4)),
+            border: Border(left: BorderSide(color: fiqhColor, width: 4)),
           ),
           child: Text(fr, style: _body.copyWith(fontWeight: FontWeight.w600)),
         ),
@@ -377,7 +378,7 @@ class _BlockView extends StatelessWidget {
             border: Border.all(color: const Color(0xFFEBD9AE)),
           ),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Icon(Icons.info_outline_rounded, color: _gold, size: 20),
+            Icon(Icons.info_outline_rounded, color: _gold, size: 20),
             const SizedBox(width: 8),
             Expanded(child: Text(fr, style: _body.copyWith(fontSize: 13.5, color: const Color(0xFF5A4A22)))),
           ]),
@@ -385,7 +386,7 @@ class _BlockView extends StatelessWidget {
       FiqhEvidence(:final ar, :final fr, :final ref) => Container(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: P.card,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: _verse.withValues(alpha: 0.35)),
           ),
@@ -393,7 +394,7 @@ class _BlockView extends StatelessWidget {
             Text(ar,
                 textDirection: TextDirection.rtl,
                 textAlign: TextAlign.right,
-                style: const TextStyle(fontSize: 21, height: 1.9, color: _verse)),
+                style: TextStyle(fontSize: 21, height: 1.9, color: _verse)),
             const SizedBox(height: 6),
             Text(fr, style: _body.copyWith(fontSize: 14, fontStyle: FontStyle.italic)),
             const SizedBox(height: 4),
@@ -429,7 +430,7 @@ class _BlockView extends StatelessWidget {
                         alignment: Alignment.centerRight,
                         child: Text(it.ar!,
                             textDirection: TextDirection.rtl,
-                            style: const TextStyle(fontSize: 17, color: fiqhColor, height: 1.6)),
+                            style: TextStyle(fontSize: 17, color: fiqhColor, height: 1.6)),
                       ),
                     if (it.note != null)
                       Text(it.note!, style: _latin.copyWith(fontSize: 12.5, color: _muted)),
@@ -445,7 +446,7 @@ class _BlockView extends StatelessWidget {
             defaultVerticalAlignment: TableCellVerticalAlignment.middle,
             children: [
               TableRow(
-                decoration: const BoxDecoration(color: fiqhColor),
+                decoration: BoxDecoration(color: fiqhColor),
                 children: [
                   for (final h in head)
                     Padding(
@@ -457,7 +458,7 @@ class _BlockView extends StatelessWidget {
               ),
               for (final (i, r) in rows.indexed)
                 TableRow(
-                  decoration: BoxDecoration(color: i.isEven ? Colors.white : const Color(0xFFF4F6F5)),
+                  decoration: BoxDecoration(color: i.isEven ? P.card : const Color(0xFFF4F6F5)),
                   children: [
                     for (var c = 0; c < head.length; c++)
                       Padding(
@@ -543,9 +544,9 @@ class _FiqhQuizPageState extends State<FiqhQuizPage> {
     final finished = _index >= _questions.length;
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: Text(widget.lesson.title, style: _latin.copyWith(fontSize: 16)),
       ),
@@ -613,12 +614,12 @@ class _FiqhQuizPageState extends State<FiqhQuizPage> {
             padding: const EdgeInsets.only(bottom: 8),
             child: Material(
               color: picked == null
-                  ? Colors.white
+                  ? P.card
                   : o == q.answer
                       ? const Color(0xFFE3F1E4)
                       : o == picked
                           ? const Color(0xFFFBE4E4)
-                          : Colors.white,
+                          : P.card,
               borderRadius: BorderRadius.circular(12),
               child: InkWell(
                 borderRadius: BorderRadius.circular(12),
@@ -637,8 +638,8 @@ class _FiqhQuizPageState extends State<FiqhQuizPage> {
                   ),
                   child: Row(children: [
                     Expanded(child: Text(q.options[o], style: _latin.copyWith(fontSize: 15, color: _ink))),
-                    if (picked != null && o == q.answer) const Icon(Icons.check_circle_rounded, color: _good),
-                    if (picked == o && o != q.answer) const Icon(Icons.cancel_rounded, color: _bad),
+                    if (picked != null && o == q.answer) Icon(Icons.check_circle_rounded, color: _good),
+                    if (picked == o && o != q.answer) Icon(Icons.cancel_rounded, color: _bad),
                   ]),
                 ),
               ),

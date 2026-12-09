@@ -6,6 +6,7 @@ import '../../data/usul_repository.dart';
 import '../usul_provider.dart';
 import '../widgets/usul_rich_text.dart';
 import 'usul_home_page.dart';
+import '../../../../core/theme/palette.dart';
 
 /// Lecture d'une épître, chapitre par chapitre (glisser pour passer au suivant).
 class UsulReaderPage extends StatefulWidget {
@@ -61,15 +62,15 @@ class _UsulReaderPageState extends State<UsulReaderPage> {
 
     return Scaffold(
       backgroundColor: usulPaper,
-      appBar: AppBar(
-        backgroundColor: usulPaper,
-        foregroundColor: usulInk,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         centerTitle: false,
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(widget.text.title, style: usulLatin.copyWith(fontSize: 17)),
           if (sections != null && sections.length > 1)
             Text('Chapitre ${_index + 1} / ${sections.length}',
-                style: usulLatin.copyWith(fontSize: 12, color: usulMuted)),
+                style: usulLatin.copyWith(fontSize: 12, color: P.onBar)),
         ]),
         actions: [
           IconButton(
@@ -99,7 +100,7 @@ class _UsulReaderPageState extends State<UsulReaderPage> {
                           textAlign: TextAlign.center,
                           style: usulLatin.copyWith(color: Colors.red.shade700)),
                     )
-                  : const CircularProgressIndicator(color: usulColor),
+                  : CircularProgressIndicator(color: usulColor),
             )
           : PageView.builder(
               controller: _controller,

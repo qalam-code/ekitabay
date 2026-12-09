@@ -18,12 +18,13 @@ import '../../data/models/mushaf_models.dart';
 import '../../data/mushaf_repository.dart';
 import '../providers/highlights_provider.dart';
 import '../../../../core/share/share_content.dart';
+import '../../../../core/theme/palette.dart';
 
 const _latin = TextStyle(fontFamily: 'Roboto');
-const _green = Color(0xFF006437);
-const _ink = Color(0xFF1E2A24);
-const _muted = Color(0xFF5B6660);
-const _soft = Color(0xFFF3EFE5);
+Color get _green => P.tone(const Color(0xFF006437));
+Color get _ink => P.ink;
+Color get _muted => P.muted;
+Color get _soft => P.soft;
 
 /// Appui long sur un verset : légère vibration, puis sa fenêtre.
 Future<void> openVerseSheet(BuildContext context, AyahRef ref) {
@@ -51,7 +52,7 @@ Future<void> showHighlightPalette(BuildContext context, AyahRef ref) {
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
-    backgroundColor: Colors.white,
+    backgroundColor: P.card,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -100,8 +101,8 @@ class _VerseSheet extends StatelessWidget {
             '${tr.arabicOf(ref.serial)} ${arabicDigits(ref.ayah)}',
             textDirection: TextDirection.rtl,
             textAlign: TextAlign.right,
-            style: const TextStyle(
-                fontFamily: 'UthmanicHafs', fontSize: 23, height: 1.8, color: Colors.black),
+            style: TextStyle(
+                fontFamily: 'UthmanicHafs', fontSize: 23, height: 1.8, color: P.arabic),
           ),
           if (tr.isReady) ...[
             const SizedBox(height: 8),
@@ -166,7 +167,7 @@ class _VerseSheet extends StatelessWidget {
                   ),
                   Text(ref.surah.name,
                       textDirection: TextDirection.rtl,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontFamily: 'UthmanicHafs', fontSize: 22, color: _green)),
                 ],
               ),
@@ -412,7 +413,7 @@ class _ColorDot extends StatelessWidget {
             width: selected ? 3 : 1,
           ),
         ),
-        child: selected ? const Icon(Icons.check, size: 20, color: _ink) : null,
+        child: selected ? Icon(Icons.check, size: 20, color: _ink) : null,
       ),
     );
   }

@@ -10,11 +10,12 @@ import '../../data/models/mushaf_models.dart';
 import '../../data/mushaf_repository.dart';
 import 'highlights_page.dart';
 import 'mushaf_reader_page.dart';
+import '../../../../core/theme/palette.dart';
 
-const _green = Color(0xFF006437);
-const _paper = Color(0xFFFBF8F1);
-const _ink = Color(0xFF1E2A24);
-const _muted = Color(0xFF5B6660);
+Color get _green => P.tone(const Color(0xFF006437));
+Color get _paper => P.bg;
+Color get _ink => P.ink;
+Color get _muted => P.muted;
 const _latin = TextStyle(fontFamily: 'Roboto');
 
 enum _Tab { surahs, juz, bookmarks }
@@ -81,7 +82,7 @@ class _SurahListPageState extends State<SurahListPage> {
             if (Navigator.canPop(context))
               IconButton(
                 tooltip: 'Accueil',
-                icon: const Icon(Icons.arrow_back_rounded, color: _ink),
+                icon: Icon(Icons.arrow_back_rounded, color: _ink),
                 onPressed: () => Navigator.pop(context),
               ),
             ClipRRect(
@@ -97,13 +98,13 @@ class _SurahListPageState extends State<SurahListPage> {
             ),
             IconButton(
               tooltip: 'Mes surlignages',
-              icon: const Icon(Icons.format_paint_outlined, color: _ink),
+              icon: Icon(Icons.format_paint_outlined, color: _ink),
               onPressed: () => Navigator.push(
                   context, MaterialPageRoute(builder: (_) => const HighlightsPage())),
             ),
             IconButton(
               tooltip: 'Paramètres',
-              icon: const Icon(Icons.settings_outlined, color: _ink),
+              icon: Icon(Icons.settings_outlined, color: _ink),
               onPressed: () => Navigator.push(
                   context, MaterialPageRoute(builder: (_) => const SettingsPage())),
             ),
@@ -121,7 +122,7 @@ class _SurahListPageState extends State<SurahListPage> {
           decoration: InputDecoration(
             hintText: 'Sourate, numéro, 18:10 ou page',
             hintStyle: _latin.copyWith(color: _muted),
-            prefixIcon: const Icon(Icons.search_rounded, color: _muted),
+            prefixIcon: Icon(Icons.search_rounded, color: _muted),
             suffixIcon: _query.isEmpty
                 ? null
                 : IconButton(
@@ -133,7 +134,7 @@ class _SurahListPageState extends State<SurahListPage> {
                     }),
                   ),
             filled: true,
-            fillColor: Colors.white,
+            fillColor: P.card,
             contentPadding: const EdgeInsets.symmetric(vertical: 14),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
@@ -141,7 +142,7 @@ class _SurahListPageState extends State<SurahListPage> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: _green, width: 1.5),
+              borderSide: BorderSide(color: _green, width: 1.5),
             ),
           ),
         ),
@@ -152,7 +153,7 @@ class _SurahListPageState extends State<SurahListPage> {
       final on = _tab == t;
       return Expanded(
         child: Material(
-          color: on ? Colors.white : Colors.transparent,
+          color: on ? P.card : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
           elevation: on ? 1 : 0,
           child: InkWell(
@@ -342,8 +343,8 @@ class _Row extends StatelessWidget {
       child: Container(
         height: 66,
         margin: const EdgeInsets.symmetric(horizontal: 20),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: Color(0xFFECE6D8))),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: P.line)),
         ),
         child: Row(
           children: [
@@ -382,7 +383,7 @@ class _Row extends StatelessWidget {
             ),
             Text(trailing,
                 textDirection: TextDirection.rtl,
-                style: const TextStyle(
+                style: TextStyle(
                     fontFamily: 'UthmanicHafs', fontSize: 20, color: _green)),
           ],
         ),
@@ -483,7 +484,7 @@ class ResumeCard extends StatelessWidget {
                   height: 44,
                   child: FilledButton(
                     style: FilledButton.styleFrom(
-                      backgroundColor: Colors.white,
+                      backgroundColor: P.card,
                       foregroundColor: _green,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),

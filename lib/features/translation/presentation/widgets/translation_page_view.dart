@@ -9,6 +9,7 @@ import '../../../mushaf/presentation/providers/highlights_provider.dart';
 import '../../../mushaf/presentation/widgets/highlight_palette_sheet.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 import '../providers/translation_provider.dart';
+import '../../../../core/theme/palette.dart';
 
 /// Mode « lecture avec traduction » : les versets qui commencent sur cette page
 /// du Mushaf, chacun avec le texte arabe puis la traduction en dessous.
@@ -30,8 +31,8 @@ class _TranslationPageViewState extends State<TranslationPageView> {
   int? _selected;
   int? _scrolledTo;
 
-  static const _ink = Color(0xFF4A3B22);
-  static const _green = Color(0xFF006437);
+  static Color get _ink => P.tone(const Color(0xFF4A3B22));
+  static Color get _green => P.tone(const Color(0xFF006437));
 
   List<int> _serials(MushafRepository repo) {
     final ayahs = repo.layout(widget.page).ayahs;
@@ -75,10 +76,10 @@ class _TranslationPageViewState extends State<TranslationPageView> {
         textDirection: TextDirection.rtl,
         child: Row(children: [
           Text(repo.surahForPage(widget.page).name,
-              style: const TextStyle(fontFamily: 'UthmanicHafs', fontSize: 15, color: _ink)),
+              style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 15, color: _ink)),
           const Spacer(),
           Text('الجزء ${arabicDigits(juzOfPage(widget.page))} · ${arabicDigits(widget.page)}',
-              style: const TextStyle(fontFamily: 'UthmanicHafs', fontSize: 15, color: _ink)),
+              style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 15, color: _ink)),
         ]),
       ),
       const SizedBox(height: 8),
@@ -113,7 +114,7 @@ class _TranslationPageViewState extends State<TranslationPageView> {
       behavior: HitTestBehavior.opaque,
       onTap: widget.onEmptyTap,
       child: ColoredBox(
-        color: Colors.white,
+        color: P.card,
         // marges haute et basse : place pour les commandes flottantes
         child: ListView(padding: const EdgeInsets.fromLTRB(12, 76, 12, 170), children: children),
       ),
@@ -140,14 +141,14 @@ class _SurahHeader extends StatelessWidget {
             textDirection: TextDirection.rtl,
             style: const TextStyle(fontFamily: 'UthmanicHafs', fontSize: 24, color: green)),
         Text('${surah.englishName} · ${surah.translation}',
-            style: const TextStyle(fontFamily: 'Roboto', fontSize: 12, color: Colors.black54)),
+            style: TextStyle(fontFamily: 'Roboto', fontSize: 12, color: P.muted)),
         // Al-Fatiha : la basmala est le verset 1 ; At-Tawba : pas de basmala.
         if (surah.number != 1 && surah.number != 9)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 6),
             child: Text('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
                 textDirection: TextDirection.rtl,
-                style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 22, color: Colors.black87)),
+                style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 22, color: P.ink)),
           ),
       ]),
     );
@@ -230,8 +231,8 @@ class _VerseCard extends StatelessWidget {
                         const SizedBox(height: 6),
                         Text(
                           translation,
-                          style: const TextStyle(
-                              fontFamily: 'Roboto', fontSize: 15, height: 1.45, color: Colors.black87),
+                          style: TextStyle(
+                              fontFamily: 'Roboto', fontSize: 15, height: 1.45, color: P.ink),
                         ),
                       ],
                     ]),
@@ -242,15 +243,15 @@ class _VerseCard extends StatelessWidget {
                   '$arabic ${arabicDigits(ayah)}',
                   textDirection: TextDirection.rtl,
                   textAlign: TextAlign.right,
-                  style: const TextStyle(
-                      fontFamily: 'UthmanicHafs', fontSize: 25, height: 1.9, color: Colors.black),
+                  style: TextStyle(
+                      fontFamily: 'UthmanicHafs', fontSize: 25, height: 1.9, color: P.arabic),
                 ),
                 if (translation.isNotEmpty) ...[
                   const SizedBox(height: 6),
                   Text(
                     '$ayah. $translation',
-                    style: const TextStyle(
-                        fontFamily: 'Roboto', fontSize: 15, height: 1.45, color: Colors.black87),
+                    style: TextStyle(
+                        fontFamily: 'Roboto', fontSize: 15, height: 1.45, color: P.ink),
                   ),
                 ],
               ],

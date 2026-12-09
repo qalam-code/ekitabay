@@ -305,7 +305,7 @@ class NotificationService {
       );
 
   /// Jour de l'année depuis une date fixe : un contenu différent chaque jour.
-  static int _dayIndex(DateTime d) => DateTime.utc(d.year, d.month, d.day).difference(DateTime.utc(2024)).inDays;
+  static int dayIndex(DateTime d) => DateTime.utc(d.year, d.month, d.day).difference(DateTime.utc(2024)).inDays;
 
   Future<void> _scheduleVerses(tz.TZDateTime now, int minutes) async {
     final repo = sl<MushafRepository>();
@@ -323,7 +323,7 @@ class NotificationService {
     final first = _next(now, minutes);
     for (var d = 0; d < 30; d++) {
       final when = first.add(Duration(days: d));
-      final (surah, ayah) = dailyVerses[_dayIndex(when) % dailyVerses.length];
+      final (surah, ayah) = dailyVerses[dayIndex(when) % dailyVerses.length];
       final s = repo.surahs[surah - 1];
       final serial = s.firstSerial + ayah - 1;
       final tr = translation?[serial - 1];
@@ -367,7 +367,7 @@ class NotificationService {
         );
         continue;
       }
-      final i = _dayIndex(when) % hadiths.length;
+      final i = dayIndex(when) % hadiths.length;
       final h = hadiths[i];
       var text = h.translation.trim();
       if (text.length > 600) text = '${text.substring(0, 600)}…';

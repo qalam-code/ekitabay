@@ -10,11 +10,12 @@ import '../../../../core/share/share_sheet.dart';
 import '../../../../core/resume/resume_service.dart';
 import '../../../../injection_container.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
+import '../../../../core/theme/palette.dart';
 
-const _brown = Color(0xFF7A4E12);
-const _paper = Color(0xFFFBF8F1);
-const _ink = Color(0xFF1E2A24);
-const _muted = Color(0xFF5B6660);
+Color get _brown => P.tone(const Color(0xFF7A4E12));
+Color get _paper => P.bg;
+Color get _ink => P.ink;
+Color get _muted => P.muted;
 const _latin = TextStyle(fontFamily: 'Roboto');
 
 /// Un chapitre : une invocation par écran, avec un grand compteur.
@@ -72,7 +73,7 @@ class _AdhkarCategoryPageState extends State<AdhkarCategoryPage> {
     if (c == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
     if (c.items.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: Text(c.title, style: _latin)),
+        appBar: AppBar(flexibleSpace: const StarPattern(), title: Text(c.title, style: _latin)),
         body: const Center(child: Text('Ce chapitre est vide.', style: _latin)),
       );
     }
@@ -83,9 +84,9 @@ class _AdhkarCategoryPageState extends State<AdhkarCategoryPage> {
 
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: Text(c.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: _latin),
         actions: [
@@ -128,7 +129,7 @@ class _AdhkarCategoryPageState extends State<AdhkarCategoryPage> {
                     value: total == 0 ? 0 : done / total,
                     minHeight: 6,
                     color: _brown,
-                    backgroundColor: const Color(0xFFECE6D8),
+                    backgroundColor: P.line,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -202,28 +203,29 @@ class _DhikrView extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: P.card,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFECE6D8)),
+            border: Border.all(color: P.goldLine, width: 0.8),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Text('۞', textAlign: TextAlign.center, style: TextStyle(fontSize: 18, color: P.gold)),
               SelectableText(
                 dhikr.text,
                 textDirection: TextDirection.rtl,
-                textAlign: TextAlign.right,
-                style: const TextStyle(fontSize: 23, height: 1.95, color: Colors.black),
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 23, height: 1.95, color: P.arabic),
               ),
               if (showTr) ...[
-                const Divider(height: 24, color: Color(0xFFECE6D8)),
+                Divider(height: 24, color: P.gold.withValues(alpha: 0.6)),
                 SelectableText(dhikr.translit,
                     style: _latin.copyWith(
                         fontSize: 15.5, height: 1.5, fontStyle: FontStyle.italic, color: _brown)),
               ],
               if (showFr) ...[
                 SizedBox(height: showTr ? 12 : 0),
-                if (!showTr) const Divider(height: 24, color: Color(0xFFECE6D8)),
+                if (!showTr) Divider(height: 24, color: P.gold.withValues(alpha: 0.6)),
                 SelectableText(dhikr.french, style: _latin.copyWith(fontSize: 15.5, height: 1.5, color: _ink)),
               ],
               if ((showTr || showFr) && dhikr.source.isNotEmpty) ...[
@@ -288,8 +290,11 @@ class _Counter extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
         child: Material(
-          color: complete ? const Color(0xFF2E8A5C) : _brown,
-          borderRadius: BorderRadius.circular(22),
+          color: complete ? const Color(0xFF2E8A5C) : P.bar,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+            side: BorderSide(color: P.gold, width: 1),
+          ),
           child: InkWell(
             borderRadius: BorderRadius.circular(22),
             onTap: onTap,

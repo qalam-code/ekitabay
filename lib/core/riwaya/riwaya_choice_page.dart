@@ -6,6 +6,7 @@ import '../../features/home/home_page.dart';
 import '../../features/mushaf_assets/presentation/widgets/mushaf_assets_gate.dart';
 import 'riwaya_config.dart';
 import 'riwaya_provider.dart';
+import '../../core/theme/palette.dart';
 
 /// Racine de l'application : choix de la riwaya, puis téléchargement des pages,
 /// puis l'index des sourates.
@@ -47,7 +48,7 @@ class RiwayaChoicePage extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text('Vous pourrez en changer à tout moment depuis l\'accueil.',
                     textAlign: TextAlign.center,
-                    style: latin.copyWith(color: Colors.black54)),
+                    style: latin.copyWith(color: P.muted)),
                 const SizedBox(height: 24),
                 const RiwayaOptions(),
               ],

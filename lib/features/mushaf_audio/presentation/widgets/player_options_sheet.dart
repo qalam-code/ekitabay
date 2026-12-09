@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../mushaf/data/models/mushaf_models.dart';
 import '../providers/mushaf_audio_provider.dart';
 import 'player_settings_section.dart';
+import '../../../../core/theme/palette.dart';
 
 /// Fenêtre « Lecteur » : répétition d'une plage de versets, répétition de
 /// chaque verset, pause et vitesse. S'ouvre depuis la barre audio ou depuis
@@ -27,7 +28,7 @@ class _PlayerOptionsSheet extends StatefulWidget {
 
 class _PlayerOptionsSheetState extends State<_PlayerOptionsSheet> {
   static const _latin = TextStyle(fontFamily: 'Roboto');
-  static const _green = Color(0xFF006437);
+  static Color get _green => P.tone(const Color(0xFF006437));
 
   late int _from;
   late int _to;

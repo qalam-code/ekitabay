@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../data/tafsir_repository.dart';
 import '../tafsir_provider.dart';
+import '../../../../core/theme/palette.dart';
 
 /// Choix du tafsir : les recommandés d'abord, puis tous les autres par langue.
 class TafsirSettingsPage extends StatefulWidget {
@@ -14,7 +15,7 @@ class TafsirSettingsPage extends StatefulWidget {
 
 class _TafsirSettingsPageState extends State<TafsirSettingsPage> {
   static const _latin = TextStyle(fontFamily: 'Roboto');
-  static const _green = Color(0xFF006437);
+  static Color get _green => P.tone(const Color(0xFF006437));
 
   late final Future<List<TafsirEdition>> _editions =
       context.read<TafsirProvider>().repository.editions();
@@ -33,8 +34,8 @@ class _TafsirSettingsPageState extends State<TafsirSettingsPage> {
     final current = tp.edition;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFBF8F1),
-      appBar: AppBar(title: const Text('Tafsir', style: _latin)),
+      backgroundColor: P.bg,
+      appBar: AppBar(flexibleSpace: const StarPattern(), title: const Text('Tafsir', style: _latin)),
       body: FutureBuilder<List<TafsirEdition>>(
         future: _editions,
         builder: (context, snap) {
@@ -78,7 +79,7 @@ class _TafsirSettingsPageState extends State<TafsirSettingsPage> {
                   '${e.languageFr}${e.author.isNotEmpty && e.author != e.name ? ' · ${e.author}' : ''}',
                   style: _latin.copyWith(fontSize: 12)),
               trailing: selected
-                  ? const Icon(Icons.check_circle, color: _green)
+                  ? Icon(Icons.check_circle, color: _green)
                   : const Icon(Icons.circle_outlined, color: Colors.black26),
               onTap: () async {
                 await context.read<TafsirProvider>().select(e);
@@ -107,7 +108,7 @@ class _TafsirSettingsPageState extends State<TafsirSettingsPage> {
                     hintText: 'Rechercher un tafsir, un auteur, une langue',
                     prefixIcon: const Icon(Icons.search_rounded),
                     filled: true,
-                    fillColor: Colors.white,
+                    fillColor: P.card,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide: const BorderSide(color: Color(0xFFE6E0D2)),
@@ -119,21 +120,21 @@ class _TafsirSettingsPageState extends State<TafsirSettingsPage> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
                   child: Material(
-                    color: tp.isAuto ? const Color(0xFFEAF2EC) : Colors.white,
+                    color: tp.isAuto ? const Color(0xFFEAF2EC) : P.card,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                       side: BorderSide(
                           color: tp.isAuto ? _green : const Color(0xFFE6E0D2)),
                     ),
                     child: ListTile(
-                      leading: const Icon(Icons.auto_awesome_rounded, color: _green),
+                      leading: Icon(Icons.auto_awesome_rounded, color: _green),
                       title: Text('Automatique, selon la langue de la traduction',
                           style: _latin.copyWith(fontWeight: FontWeight.w600)),
                       subtitle: Text(
                           '${tp.automatic.name} · ${tp.automatic.languageFr}',
                           style: _latin.copyWith(fontSize: 12)),
                       trailing: tp.isAuto
-                          ? const Icon(Icons.check_circle, color: _green)
+                          ? Icon(Icons.check_circle, color: _green)
                           : const Icon(Icons.circle_outlined, color: Colors.black26),
                       onTap: () async {
                         await context.read<TafsirProvider>().setAuto();
@@ -156,7 +157,7 @@ class _TafsirSettingsPageState extends State<TafsirSettingsPage> {
                   'Source : tafsir_api (github.com/spa5k/tafsir_api). '
                   'L\'explication de chaque verset est téléchargée à la première lecture, '
                   'puis gardée sur l\'appareil.',
-                  style: _latin.copyWith(fontSize: 12, color: Colors.black54),
+                  style: _latin.copyWith(fontSize: 12, color: P.muted),
                 ),
               ),
             ],

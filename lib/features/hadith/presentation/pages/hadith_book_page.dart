@@ -5,11 +5,12 @@ import '../../data/hadith_repository.dart';
 import '../hadith_provider.dart';
 import 'hadith_page.dart';
 import '../../../../core/resume/resume_service.dart';
+import '../../../../core/theme/palette.dart';
 
-const _blue = Color(0xFF1F4E79);
-const _paper = Color(0xFFFBF8F1);
-const _ink = Color(0xFF1E2A24);
-const _muted = Color(0xFF5B6660);
+Color get _blue => P.tone(const Color(0xFF1F4E79));
+Color get _paper => P.bg;
+Color get _ink => P.ink;
+Color get _muted => P.muted;
 const _latin = TextStyle(fontFamily: 'Roboto');
 
 /// Un recueil : progression, livres (chapitres), puis les hadiths d'un livre.
@@ -52,8 +53,8 @@ class _HadithBookPageState extends State<HadithBookPage> {
 
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(backgroundColor: _paper,
-      foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), backgroundColor: P.bar,
+      foregroundColor: P.onBar,
       surfaceTintColor: Colors.transparent, title: Text(c.title, style: _latin)),
       body: book == null
           ? Center(
@@ -103,7 +104,7 @@ class _HadithBookPageState extends State<HadithBookPage> {
               hintText: 'Aller au hadith n°…',
               prefixIcon: const Icon(Icons.tag_rounded),
               filled: true,
-              fillColor: Colors.white,
+              fillColor: P.card,
               contentPadding: const EdgeInsets.symmetric(vertical: 12),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
@@ -143,8 +144,8 @@ class _HadithBookPageState extends State<HadithBookPage> {
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 20),
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: const BoxDecoration(
-                  border: Border(bottom: BorderSide(color: Color(0xFFECE6D8))),
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: P.line)),
                 ),
                 child: Row(children: [
                   SizedBox(
@@ -221,9 +222,9 @@ class _SectionPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-          backgroundColor: _paper,
-          foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+          backgroundColor: P.bar,
+          foregroundColor: P.onBar,
           surfaceTintColor: Colors.transparent,
           title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: _latin)),
       body: ListView.builder(
@@ -256,8 +257,8 @@ class HadithTile extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 20),
         padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: Color(0xFFECE6D8))),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: P.line)),
         ),
         child: Row(children: [
           Container(

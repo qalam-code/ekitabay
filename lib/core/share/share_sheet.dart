@@ -13,11 +13,12 @@ import '../../injection_container.dart';
 import 'share_card.dart';
 import 'share_content.dart';
 import 'video_share.dart';
+import '../../core/theme/palette.dart';
 
-const _green = Color(0xFF006437);
-const _ink = Color(0xFF1E2A24);
-const _muted = Color(0xFF5F5A50);
-const _red = Color(0xFFC62828);
+Color get _green => P.tone(const Color(0xFF006437));
+Color get _ink => P.ink;
+Color get _muted => P.muted;
+Color get _red => P.tone(const Color(0xFFC62828));
 const _latin = TextStyle(fontFamily: 'Roboto');
 
 enum _Mode { text, image, video }
@@ -30,7 +31,7 @@ Future<void> showShareSheet(BuildContext context, ShareContent content) async {
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: const Color(0xFFFBF8F1),
+    backgroundColor: P.bg,
     showDragHandle: true,
     builder: (_) => _ShareSheet(content: content),
   );
@@ -189,7 +190,7 @@ class _ShareSheetState extends State<_ShareSheet> {
     return Container(
       margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(color: P.card, borderRadius: BorderRadius.circular(14)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text('Son de la vidéo', style: _latin.copyWith(fontSize: 13, fontWeight: FontWeight.w700, color: _ink)),
         const SizedBox(height: 8),
@@ -339,7 +340,7 @@ class _ShareSheetState extends State<_ShareSheet> {
           ] else
             Container(
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: P.card, borderRadius: BorderRadius.circular(14)),
               child: Text(c.asText(withTranslation: _withTranslation),
                   maxLines: 14, overflow: TextOverflow.ellipsis, style: _latin.copyWith(fontSize: 13.5, color: _ink, height: 1.4)),
             ),
@@ -355,7 +356,7 @@ class _ShareSheetState extends State<_ShareSheet> {
               }),
             ),
           Row(children: [
-            const Icon(Icons.verified_outlined, size: 18, color: _muted),
+            Icon(Icons.verified_outlined, size: 18, color: _muted),
             const SizedBox(width: 6),
             Expanded(
               child: Text('La signature eKitabay (nom, logo et lien) est ajoutée.',

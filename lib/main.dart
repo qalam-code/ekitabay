@@ -16,6 +16,8 @@ import 'package:ekitabay/features/wird/data/wird.dart';
 import 'package:ekitabay/features/bookmarks/bookmarks_provider.dart';
 import 'package:ekitabay/features/translation/presentation/providers/translation_provider.dart';
 import 'package:ekitabay/features/mushaf_assets/presentation/providers/mushaf_assets_provider.dart';
+import '/core/theme/palette.dart';
+import 'package:ekitabay/core/theme/palette.dart';
 
 void main() async {
   // Indispensable pour l'accès aux assets et aux plugins (Audio/PathProvider)
@@ -55,40 +57,83 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: sl<UsulProvider>()),
         ChangeNotifierProvider.value(value: sl<WirdProvider>()),
       ],
-      child: MaterialApp(
-        title: 'eKitabay',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          useMaterial3: true,
-          // Couleur principale : Vert de Médine
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF006437),
-            primary: const Color(0xFF006437),
-            secondary: const Color(0xFFB8965B), // Or pour les ornements
-          ),
-          fontFamily: 'UthmanicHafs',
-          // Amélioration du rendu des textes par défaut
-          textTheme: const TextTheme(
-            bodyLarge: TextStyle(fontSize: 18),
-          ),
-          appBarTheme: const AppBarTheme(
-            backgroundColor: Color(0xFF006437),
-            foregroundColor: Colors.white,
-            elevation: 0,
-            centerTitle: true,
-          ),
+      child: const _ThemedApp(),
+    );
+  }
+}
+
+
+/// Application avec le thème premium, en mode jour ou nuit (Paramètres ›
+/// Apparence). Au changement de mode, toute l'interface est redessinée.
+class _ThemedApp extends StatefulWidget {
+  const _ThemedApp();
+
+  @override
+  State<_ThemedApp> createState() => _ThemedAppState();
+}
+
+class _ThemedAppState extends State<_ThemedApp> {
+  @override
+  void initState() {
+    super.initState();
+    Palette.instance.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    Palette.instance.removeListener(_changed);
+    super.dispose();
+  }
+
+  void _changed() {
+    setState(() {});
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) rebuildAll(context);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = P.dark;
+    return MaterialApp(
+      title: 'eKitabay',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        brightness: dark ? Brightness.dark : Brightness.light,
+        // Vert émeraude et or mat
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF0B3D2A),
+          brightness: dark ? Brightness.dark : Brightness.light,
+          primary: dark ? const Color(0xFF7FC4A0) : const Color(0xFF0B3D2A),
+          secondary: P.gold, // Or pour les ornements
+          surface: P.bg,
         ),
-        // Android dessine l'application sous la barre de navigation (boutons du
-        // bas) : on réserve sa hauteur pour tous les écrans, sinon la fin des
-        // listes reste cachée dessous. Le Mushaf plein écran (barres masquées)
-        // n'est pas concerné : la marge y vaut alors zéro.
-        builder: (context, child) => ColoredBox(
-          color: const Color(0xFFF7F6F2),
-          child: SafeArea(top: false, left: false, right: false, child: child!),
+        scaffoldBackgroundColor: P.bg,
+        cardColor: P.card,
+        dividerColor: P.line,
+        fontFamily: 'UthmanicHafs',
+        // Amélioration du rendu des textes par défaut
+        textTheme: const TextTheme(
+          bodyLarge: TextStyle(fontSize: 18),
         ),
-        // Choix de la riwaya, téléchargement des pages, puis index des sourates.
-        home: const RiwayaGate(),
+        appBarTheme: AppBarTheme(
+          backgroundColor: P.bar,
+          foregroundColor: P.onBar,
+          elevation: 0,
+          centerTitle: true,
+        ),
       ),
+      // Android dessine l'application sous la barre de navigation (boutons du
+      // bas) : on réserve sa hauteur pour tous les écrans, sinon la fin des
+      // listes reste cachée dessous. Le Mushaf plein écran (barres masquées)
+      // n'est pas concerné : la marge y vaut alors zéro.
+      builder: (context, child) => ColoredBox(
+        color: P.bg,
+        child: SafeArea(top: false, left: false, right: false, child: child!),
+      ),
+      // Choix de la riwaya, téléchargement des pages, puis index des sourates.
+      home: const RiwayaGate(),
     );
   }
 }

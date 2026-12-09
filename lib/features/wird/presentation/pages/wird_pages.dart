@@ -20,14 +20,15 @@ import '../../../mushaf/data/mushaf_repository.dart';
 import '../../../mushaf/presentation/pages/mushaf_reader_page.dart';
 import '../../data/wird.dart';
 import '../../data/wird_lessons.dart';
+import '../../../../core/theme/palette.dart';
 
-const wirdColor = Color(0xFF6B3E75);
-const _paper = Color(0xFFF7F6F2);
-const _ink = Color(0xFF241E28);
-const _muted = Color(0xFF615A66);
-const _line = Color(0xFFE6E0E8);
+Color get wirdColor => P.tone(const Color(0xFF6B3E75));
+Color get _paper => P.bg;
+Color get _ink => P.ink;
+Color get _muted => P.muted;
+Color get _line => P.line;
 const _latin = TextStyle(fontFamily: 'Roboto');
-const _good = Color(0xFF2E7D32);
+Color get _good => P.tone(const Color(0xFF2E7D32));
 
 const _dayLetters = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 const _dayNames = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
@@ -64,9 +65,9 @@ class WirdHomePage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: Row(children: [
           ClipRRect(
@@ -149,7 +150,7 @@ class WirdHomePage extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(28),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.event_repeat_rounded, size: 56, color: wirdColor),
+            Icon(Icons.event_repeat_rounded, size: 56, color: wirdColor),
             const SizedBox(height: 12),
             Text('Votre wird quotidien',
                 style: _latin.copyWith(fontSize: 19, fontWeight: FontWeight.w800, color: _ink)),
@@ -523,7 +524,7 @@ class _WirdCardState extends State<_WirdCard> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: done ? const Color(0xFFEFF6EE) : Colors.white,
+        color: done ? const Color(0xFFEFF6EE) : P.card,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
@@ -709,7 +710,7 @@ class _WirdEditPageState extends State<WirdEditPage> {
       barrierDismissible: false,
       builder: (_) => AlertDialog(
         content: Row(children: [
-          const CircularProgressIndicator(color: wirdColor),
+          CircularProgressIndicator(color: wirdColor),
           const SizedBox(width: 16),
           Expanded(child: Text(message, style: _latin)),
         ]),
@@ -821,7 +822,7 @@ class _WirdEditPageState extends State<WirdEditPage> {
         labelText: label,
         hintText: hint,
         filled: true,
-        fillColor: Colors.white,
+        fillColor: P.card,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       );
 
@@ -829,12 +830,12 @@ class _WirdEditPageState extends State<WirdEditPage> {
   Widget _verseTile(String label, int serial, ValueChanged<int> onPicked) {
     final ref = sl<MushafRepository>().refOf(serial.clamp(1, 6236));
     return Material(
-      color: Colors.white,
+      color: P.card,
       borderRadius: BorderRadius.circular(12),
       child: ListTile(
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12), side: const BorderSide(color: Color(0xFFBDB5C2))),
-        leading: const Icon(Icons.bookmark_border_rounded, color: wirdColor),
+        leading: Icon(Icons.bookmark_border_rounded, color: wirdColor),
         title: Text(label, style: _latin.copyWith(fontSize: 12.5, color: _muted)),
         subtitle: Text('${ref.surah.number}. ${ref.surah.englishName}, verset ${ref.ayah}',
             style: _latin.copyWith(fontSize: 15, fontWeight: FontWeight.w600, color: _ink)),
@@ -849,7 +850,7 @@ class _WirdEditPageState extends State<WirdEditPage> {
 
   /// Nombre réglable (versets ou hadiths par séance).
   Widget _stepper(String label, int value, int min, int max, ValueChanged<int> onChanged) => Material(
-        color: Colors.white,
+        color: P.card,
         borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 6, 4),
@@ -858,7 +859,7 @@ class _WirdEditPageState extends State<WirdEditPage> {
             IconButton(
               tooltip: 'Moins',
               onPressed: value > min ? () => onChanged(value - 1) : null,
-              icon: const Icon(Icons.remove_circle_outline, color: wirdColor),
+              icon: Icon(Icons.remove_circle_outline, color: wirdColor),
             ),
             SizedBox(
               width: 34,
@@ -869,7 +870,7 @@ class _WirdEditPageState extends State<WirdEditPage> {
             IconButton(
               tooltip: 'Plus',
               onPressed: value < max ? () => onChanged(value + 1) : null,
-              icon: const Icon(Icons.add_circle_outline, color: wirdColor),
+              icon: Icon(Icons.add_circle_outline, color: wirdColor),
             ),
           ]),
         ),
@@ -962,7 +963,7 @@ class _WirdEditPageState extends State<WirdEditPage> {
             Padding(
               padding: const EdgeInsets.all(12),
               child: Row(children: [
-                const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: wirdColor)),
+                SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: wirdColor)),
                 const SizedBox(width: 12),
                 Text('Chargement des chapitres…', style: _latin.copyWith(color: _muted)),
               ]),
@@ -1008,9 +1009,9 @@ class _WirdEditPageState extends State<WirdEditPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: Text(widget.wird == null ? 'Nouveau wird' : 'Modifier le wird', style: _latin),
         actions: [
@@ -1051,7 +1052,7 @@ class _WirdEditPageState extends State<WirdEditPage> {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: _days.contains(d) ? wirdColor : Colors.white,
+                    color: _days.contains(d) ? wirdColor : P.card,
                     border: Border.all(color: _days.contains(d) ? wirdColor : _line),
                   ),
                   child: Text(_dayLetters[d - 1],
@@ -1061,7 +1062,7 @@ class _WirdEditPageState extends State<WirdEditPage> {
           ]),
           const SizedBox(height: 16),
           Material(
-            color: Colors.white,
+            color: P.card,
             borderRadius: BorderRadius.circular(14),
             child: Column(children: [
               SwitchListTile(
@@ -1183,7 +1184,7 @@ class _RemindersSettingsPageState extends State<RemindersSettingsPage> with Widg
     return Container(
       margin: const EdgeInsets.only(top: 6, bottom: 14),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(color: P.card, borderRadius: BorderRadius.circular(14)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('Recevoir les rappels application fermée',
             style: _latin.copyWith(fontSize: 15, fontWeight: FontWeight.w800, color: _ink)),
@@ -1226,14 +1227,14 @@ class _RemindersSettingsPageState extends State<RemindersSettingsPage> with Widg
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: const Text('Rappels quotidiens', style: _latin),
       ),
       body: _on.length < dailyReminders.length
-          ? const Center(child: CircularProgressIndicator(color: wirdColor))
+          ? Center(child: CircularProgressIndicator(color: wirdColor))
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
@@ -1247,7 +1248,7 @@ class _RemindersSettingsPageState extends State<RemindersSettingsPage> with Widg
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Material(
-                      color: Colors.white,
+                      color: P.card,
                       borderRadius: BorderRadius.circular(14),
                       child: Row(children: [
                         Expanded(

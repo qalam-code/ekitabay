@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/palette.dart';
 
 /// Couleurs de mise en évidence des textes du module Usul.
-const usulVerseColor = Color(0xFF1B6B3A); // vert du Mushaf
-const usulHadithColor = Color(0xFF8A4B12); // brun
-const usulRefColor = Color(0xFF7B8190);
+Color get usulVerseColor => P.tone(const Color(0xFF1B6B3A)); // vert du Mushaf
+Color get usulHadithColor => P.tone(const Color(0xFF8A4B12)); // brun
+Color get usulRefColor => P.muted;
 
 /// Un morceau de texte dans un paragraphe : ordinaire, court verset, ou hadith.
 class _Span {
@@ -189,7 +190,7 @@ class UsulRichParagraph extends StatelessWidget {
                   reference,
                   textDirection: dir,
                   textAlign: TextAlign.end,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontFamily: 'Roboto', fontSize: 12, color: usulRefColor, height: 1.3),
                 ),
               ],
@@ -217,7 +218,7 @@ class UsulLegend extends StatelessWidget {
               decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(3))),
           const SizedBox(width: 5),
           Text(label,
-              style: const TextStyle(fontFamily: 'Roboto', fontSize: 11.5, color: usulRefColor)),
+              style: TextStyle(fontFamily: 'Roboto', fontSize: 11.5, color: usulRefColor)),
         ]);
     return Wrap(
       alignment: WrapAlignment.center,

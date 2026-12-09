@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../../injection_container.dart';
 import '../../data/reciter_repository.dart';
 import '../providers/mushaf_audio_provider.dart';
+import '../../../../core/theme/palette.dart';
 
 /// Choix du récitateur (Hafs, avec surlignage verset par verset).
 class ReciterPickerPage extends StatefulWidget {
@@ -23,7 +24,7 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
     const latin = TextStyle(fontFamily: 'Roboto');
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Récitateur', style: latin)),
+      appBar: AppBar(flexibleSpace: const StarPattern(), title: const Text('Récitateur', style: latin)),
       body: FutureBuilder<List<Reciter>>(
         future: _reciters,
         builder: (context, snap) {
@@ -50,7 +51,7 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                 child: Text(
                   '${snap.data!.length} récitateurs avec surlignage verset par verset (source : mp3quran.net).',
-                  style: latin.copyWith(fontSize: 12, color: Colors.black54),
+                  style: latin.copyWith(fontSize: 12, color: P.muted),
                 ),
               ),
               Expanded(

@@ -17,6 +17,7 @@ import '../../data/juz.dart';
 import '../../data/mushaf_repository.dart';
 import '../widgets/mushaf_page_view.dart';
 import '../../../../core/resume/resume_service.dart';
+import '../../../../core/theme/palette.dart';
 
 /// Lecteur du Mushaf en plein écran : la page occupe tout l'écran (le titre de
 /// la sourate et le numéro de page sont déjà imprimés sur la page).
@@ -168,7 +169,7 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
     const green = Color(0xFF006437);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: P.card,
       body: Stack(
         children: [
           // La page occupe tout l'écran, sous les commandes flottantes.
@@ -355,7 +356,7 @@ class _PageSliderState extends State<_PageSlider> {
     final surah = sl<MushafRepository>().surahForPage(shown);
 
     return Material(
-      color: Colors.white,
+      color: P.card,
       elevation: 8,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       child: Padding(
@@ -390,7 +391,7 @@ class _PageSliderState extends State<_PageSlider> {
                       data: SliderTheme.of(context).copyWith(
                         trackHeight: 4,
                         activeTrackColor: green,
-                        inactiveTrackColor: const Color(0xFFECE6D8),
+                        inactiveTrackColor: P.line,
                         thumbColor: green,
                         overlayColor: green.withValues(alpha: 0.12),
                       ),

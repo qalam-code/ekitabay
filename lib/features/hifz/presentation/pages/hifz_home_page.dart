@@ -6,11 +6,12 @@ import '../../../mushaf/data/models/mushaf_models.dart';
 import '../../../mushaf/data/mushaf_repository.dart';
 import '../hifz_provider.dart';
 import 'hifz_surah_page.dart';
+import '../../../../core/theme/palette.dart';
 
-const _violet = Color(0xFF4B3B8F);
-const _paper = Color(0xFFFBF8F1);
-const _ink = Color(0xFF1E2A24);
-const _muted = Color(0xFF5B6660);
+Color get _violet => P.tone(const Color(0xFF4B3B8F));
+Color get _paper => P.bg;
+Color get _ink => P.ink;
+Color get _muted => P.muted;
 const _latin = TextStyle(fontFamily: 'Roboto');
 
 /// Module Mémorisation : progression globale, sourates en cours, toutes les sourates.
@@ -48,9 +49,9 @@ class _HifzHomePageState extends State<HifzHomePage> {
 
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: Row(children: [
           ClipRRect(
@@ -116,7 +117,7 @@ class _HifzHomePageState extends State<HifzHomePage> {
                 hintText: 'Rechercher une sourate (nom ou numéro)',
                 prefixIcon: const Icon(Icons.search_rounded),
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: P.card,
                 contentPadding: const EdgeInsets.symmetric(vertical: 12),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -160,8 +161,8 @@ class _SurahRow extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 20),
         padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: Color(0xFFECE6D8))),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: P.line)),
         ),
         child: Row(children: [
           Container(
@@ -189,7 +190,7 @@ class _SurahRow extends StatelessWidget {
                     value: done / surah.ayahCount,
                     minHeight: 4,
                     color: const Color(0xFF2E8A5C),
-                    backgroundColor: const Color(0xFFECE6D8),
+                    backgroundColor: P.line,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -201,7 +202,7 @@ class _SurahRow extends StatelessWidget {
           const SizedBox(width: 12),
           Text(surah.name,
               textDirection: TextDirection.rtl,
-              style: const TextStyle(fontFamily: 'UthmanicHafs', fontSize: 18, color: _violet)),
+              style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 18, color: _violet)),
         ]),
       ),
     );

@@ -8,13 +8,14 @@ import '../../data/hadith_repository.dart';
 import '../hadith_provider.dart';
 import '../widgets/masked_text.dart';
 import '../../../../core/share/share_content.dart';
+import '../../../../core/theme/palette.dart';
 
-const _blue = Color(0xFF1F4E79);
-const _paper = Color(0xFFFBF8F1);
-const _ink = Color(0xFF1E2A24);
-const _muted = Color(0xFF5B6660);
+Color get _blue => P.tone(const Color(0xFF1F4E79));
+Color get _paper => P.bg;
+Color get _ink => P.ink;
+Color get _muted => P.muted;
 const _latin = TextStyle(fontFamily: 'Roboto');
-const _arabicStyle = TextStyle(fontSize: 23, height: 1.9, color: Colors.black);
+TextStyle get _arabicStyle => TextStyle(fontSize: 23, height: 1.9, color: P.arabic);
 
 /// Un hadith : lecture, ou mémorisation avec masquage progressif.
 /// On glisse d'un hadith à l'autre.
@@ -55,9 +56,9 @@ class _HadithPageState extends State<HadithPage> {
 
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: Text(current == null ? p.collection.title : '${p.collection.title} · n° ${current.label}',
             maxLines: 1, overflow: TextOverflow.ellipsis, style: _latin),
@@ -145,7 +146,7 @@ class _HadithPageState extends State<HadithPage> {
 
   Widget _seg(String label, bool on, VoidCallback onTap) => Expanded(
         child: Material(
-          color: on ? Colors.white : Colors.transparent,
+          color: on ? P.card : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
           child: InkWell(
             borderRadius: BorderRadius.circular(10),
@@ -175,12 +176,24 @@ class _HadithView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
+        // Séparateur ornemental
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Row(children: [
+            Expanded(child: Divider(color: P.gold.withValues(alpha: 0.6))),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text('❖', style: TextStyle(fontSize: 13, color: P.gold)),
+            ),
+            Expanded(child: Divider(color: P.gold.withValues(alpha: 0.6))),
+          ]),
+        ),
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: P.card,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFECE6D8)),
+            border: Border.all(color: P.goldLine, width: 0.8),
           ),
           child: memorize
               ? MaskedText(text: hadith.arabic, level: level, style: _arabicStyle)

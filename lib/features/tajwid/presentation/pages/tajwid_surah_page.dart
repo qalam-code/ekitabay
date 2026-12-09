@@ -10,8 +10,9 @@ import '../../data/tajwid_rules.dart';
 import '../tajwid_provider.dart';
 import '../widgets/tajwid_text.dart';
 import 'tajwid_home_page.dart' show tajwidRed;
+import '../../../../core/theme/palette.dart';
 
-const _paper = Color(0xFFFBF8F1);
+Color get _paper => P.bg;
 const _latin = TextStyle(fontFamily: 'Roboto');
 
 /// Une sourate entière colorée selon le tajwid, chaque verset écoutable.
@@ -82,8 +83,8 @@ class _TajwidSurahPageState extends State<TajwidSurahPage> {
 
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
         foregroundColor: Color(0xFF1E2A24),
         surfaceTintColor: Colors.transparent,
         title: Text('${surah.number}. ${surah.englishName}', style: _latin),
@@ -142,9 +143,9 @@ class _TajwidSurahPageState extends State<TajwidSurahPage> {
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.fromLTRB(12, 6, 4, 2),
                   decoration: BoxDecoration(
-                    color: playing ? const Color(0xFFFBF1D6) : Colors.white,
+                    color: playing ? const Color(0xFFFBF1D6) : P.card,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFECE6D8)),
+                    border: Border.all(color: P.line),
                   ),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     TajwidText(
@@ -157,7 +158,7 @@ class _TajwidSurahPageState extends State<TajwidSurahPage> {
                       child: IconButton(
                         tooltip: playing ? 'Arrêter' : 'Écouter ce verset',
                         icon: _busyAyah == ayah
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 20,
                                 height: 20,
                                 child: CircularProgressIndicator(strokeWidth: 2, color: tajwidRed))

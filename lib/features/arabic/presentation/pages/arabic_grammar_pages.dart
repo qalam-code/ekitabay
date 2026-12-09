@@ -9,14 +9,15 @@ import '../../../../core/widgets/lesson_validation_note.dart';
 import '../../data/arabic_content_repository.dart';
 import 'arabic_home_page.dart';
 import '../../../../core/resume/resume_service.dart';
+import '../../../../core/theme/palette.dart';
 
-const _paper = Color(0xFFFBF8F1);
-const _ink = Color(0xFF1E2A24);
-const _muted = Color(0xFF5B6660);
-const _line = Color(0xFFECE6D8);
+Color get _paper => P.bg;
+Color get _ink => P.ink;
+Color get _muted => P.muted;
+Color get _line => P.line;
 const _latin = TextStyle(fontFamily: 'Roboto');
-const _good = Color(0xFF2E7D32);
-const _bad = Color(0xFFC62828);
+Color get _good => P.tone(const Color(0xFF2E7D32));
+Color get _bad => P.tone(const Color(0xFFC62828));
 
 bool _hasArabic(String s) => RegExp(r'[؀-ۿ]').hasMatch(s);
 
@@ -96,7 +97,7 @@ class _LoaderState<T> extends State<_Loader<T>> {
         }
         return Center(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const CircularProgressIndicator(color: arabicOlive),
+            CircularProgressIndicator(color: arabicOlive),
             const SizedBox(height: 12),
             Text('Téléchargement du contenu…', style: _latin.copyWith(color: _muted)),
           ]),
@@ -144,9 +145,9 @@ class _ArabicLessonsPageState extends State<ArabicLessonsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         title: const Text('Comprendre l\'arabe', style: _latin),
       ),
       body: _Loader<ArabicCourse>(
@@ -244,7 +245,7 @@ class _LessonTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
       child: Material(
-        color: Colors.white,
+        color: P.card,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
@@ -285,7 +286,7 @@ class _LessonTile extends StatelessWidget {
               const SizedBox(width: 8),
               Text(lesson.arabic,
                   textDirection: TextDirection.rtl,
-                  style: const TextStyle(fontSize: 16, color: arabicOlive)),
+                  style: TextStyle(fontSize: 16, color: arabicOlive)),
             ]),
           ),
         ),
@@ -311,9 +312,9 @@ class ArabicLessonPage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         title: Text('Leçon ${index + 1}', style: _latin),
       ),
       body: ListView(
@@ -322,7 +323,7 @@ class ArabicLessonPage extends StatelessWidget {
           Text(lesson.arabic,
               textAlign: TextAlign.center,
               textDirection: TextDirection.rtl,
-              style: const TextStyle(fontSize: 30, color: arabicOlive, height: 1.6)),
+              style: TextStyle(fontSize: 30, color: arabicOlive, height: 1.6)),
           Text(lesson.title,
               textAlign: TextAlign.center,
               style: _latin.copyWith(fontSize: 19, fontWeight: FontWeight.w800, color: _ink)),
@@ -332,7 +333,7 @@ class ArabicLessonPage extends StatelessWidget {
               style: _latin.copyWith(fontSize: 13.5, color: _muted, height: 1.4)),
           if (lesson.quiz.isNotEmpty) ...[
             const SizedBox(height: 12),
-            const LessonValidationNote(
+            LessonValidationNote(
               color: arabicOlive,
               text: 'Cette leçon est validée quand vous réussissez l\'exercice en bas de page '
                   '(au moins 75 % de bonnes réponses). Vous pouvez le refaire autant de fois que nécessaire.',
@@ -411,10 +412,10 @@ class _BlockView extends StatelessWidget {
           decoration: BoxDecoration(
             color: const Color(0xFFEEF0E3),
             borderRadius: BorderRadius.circular(14),
-            border: const BorderDirectional(start: BorderSide(color: arabicOlive, width: 3)),
+            border: BorderDirectional(start: BorderSide(color: arabicOlive, width: 3)),
           ),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Icon(Icons.lightbulb_outline_rounded, color: arabicOlive, size: 20),
+            Icon(Icons.lightbulb_outline_rounded, color: arabicOlive, size: 20),
             const SizedBox(width: 10),
             Expanded(
               child: Text(fr, style: _latin.copyWith(fontSize: 14.5, height: 1.5, color: _ink)),
@@ -429,7 +430,7 @@ class _BlockView extends StatelessWidget {
       case LessonTable(:final head, :final rows):
         return Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: P.card,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: _line),
           ),
@@ -458,7 +459,7 @@ class _BlockView extends StatelessWidget {
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: const BoxDecoration(border: Border(top: BorderSide(color: _line))),
+                  decoration: BoxDecoration(border: Border(top: BorderSide(color: _line))),
                   child: Row(children: [
                     for (final c in r)
                       Expanded(
@@ -466,7 +467,7 @@ class _BlockView extends StatelessWidget {
                             ? Text(c,
                                 textDirection: TextDirection.rtl,
                                 textAlign: TextAlign.start,
-                                style: const TextStyle(fontSize: 20, color: _ink, height: 1.6))
+                                style: TextStyle(fontSize: 20, color: _ink, height: 1.6))
                             : Text(c, style: _latin.copyWith(fontSize: 13.5, color: _ink)),
                       ),
                   ]),
@@ -487,7 +488,7 @@ class _ExampleCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
-        color: Colors.white,
+        color: P.card,
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
@@ -506,7 +507,7 @@ class _ExampleCard extends StatelessWidget {
                   child: Text(pair.ar,
                       textDirection: TextDirection.rtl,
                       textAlign: TextAlign.right,
-                      style: const TextStyle(fontSize: 23, color: _ink, height: 1.7)),
+                      style: TextStyle(fontSize: 23, color: _ink, height: 1.7)),
                 ),
               ]),
               Text(pair.fr, style: _latin.copyWith(fontSize: 13.5, color: _muted)),
@@ -530,14 +531,14 @@ class _VocabChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: P.card,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: _line),
         ),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(pair.ar,
               textDirection: TextDirection.rtl,
-              style: const TextStyle(fontSize: 20, color: arabicOlive, height: 1.6)),
+              style: TextStyle(fontSize: 20, color: arabicOlive, height: 1.6)),
           Text(pair.fr, style: _latin.copyWith(fontSize: 12, color: _muted)),
         ]),
       ),
@@ -602,9 +603,9 @@ class _ArabicQuizPageState extends State<ArabicQuizPage> {
     final finished = _index >= _questions.length;
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         title: Text(widget.lesson.title, style: _latin.copyWith(fontSize: 16)),
       ),
       body: finished ? _result() : _question(),
@@ -763,9 +764,9 @@ class _OptionButton extends StatelessWidget {
               ),
             ),
             if (state == _OptionState.correct)
-              const Icon(Icons.check_circle_rounded, color: _good)
+              Icon(Icons.check_circle_rounded, color: _good)
             else if (state == _OptionState.wrong)
-              const Icon(Icons.cancel_rounded, color: _bad),
+              Icon(Icons.cancel_rounded, color: _bad),
           ]),
         ),
       ),
@@ -787,9 +788,9 @@ class ClassicTextPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         title: const Text('Grammaire classique', style: _latin),
       ),
       body: _Loader<ClassicText>(
@@ -801,7 +802,7 @@ class ClassicTextPage extends StatelessWidget {
             Text(text.arabicTitle,
                 textAlign: TextAlign.center,
                 textDirection: TextDirection.rtl,
-                style: const TextStyle(fontSize: 28, color: arabicOlive, height: 1.6)),
+                style: TextStyle(fontSize: 28, color: arabicOlive, height: 1.6)),
             Text(text.title,
                 textAlign: TextAlign.center,
                 style: _latin.copyWith(fontSize: 18, fontWeight: FontWeight.w800, color: _ink)),
@@ -823,7 +824,7 @@ class ClassicTextPage extends StatelessWidget {
                 ),
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 10),
-                  decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: _line))),
+                  decoration: BoxDecoration(border: Border(bottom: BorderSide(color: _line))),
                   child: Row(children: [
                     SizedBox(
                       width: 32,
@@ -839,7 +840,7 @@ class ClassicTextPage extends StatelessWidget {
                           textDirection: TextDirection.rtl,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 17, color: arabicOlive)),
+                          style: TextStyle(fontSize: 17, color: arabicOlive)),
                     ),
                   ]),
                 ),
@@ -873,9 +874,9 @@ class _ClassicChapterPageState extends State<ClassicChapterPage> {
     final hasNext = widget.index < widget.text.chapters.length - 1;
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         title: Text('Chapitre ${widget.index + 1} / ${widget.text.chapters.length}',
             style: _latin.copyWith(fontSize: 16)),
         actions: [
@@ -892,7 +893,7 @@ class _ClassicChapterPageState extends State<ClassicChapterPage> {
           Text(chapter.ar,
               textAlign: TextAlign.center,
               textDirection: TextDirection.rtl,
-              style: const TextStyle(fontSize: 26, color: arabicOlive, height: 1.6)),
+              style: TextStyle(fontSize: 26, color: arabicOlive, height: 1.6)),
           Text(chapter.fr,
               textAlign: TextAlign.center,
               style: _latin.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: _ink)),
@@ -902,7 +903,7 @@ class _ClassicChapterPageState extends State<ClassicChapterPage> {
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: P.card,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: _line),
               ),
@@ -918,10 +919,10 @@ class _ClassicChapterPageState extends State<ClassicChapterPage> {
                   child: Text(p.ar,
                       textDirection: TextDirection.rtl,
                       textAlign: TextAlign.justify,
-                      style: const TextStyle(fontSize: 22, height: 2.0, color: _ink)),
+                      style: TextStyle(fontSize: 22, height: 2.0, color: _ink)),
                 ),
                 if (_translation) ...[
-                  const Divider(height: 18, color: _line),
+                  Divider(height: 18, color: _line),
                   Text(p.fr, style: _latin.copyWith(fontSize: 14.5, height: 1.5, color: _muted)),
                 ],
               ]),

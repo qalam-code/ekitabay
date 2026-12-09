@@ -12,10 +12,11 @@ import '../tajwid_provider.dart';
 import '../widgets/tajwid_text.dart';
 import 'tajwid_home_page.dart' show tajwidRed;
 import '../../../../core/resume/resume_service.dart';
+import '../../../../core/theme/palette.dart';
 
-const _paper = Color(0xFFFBF8F1);
-const _ink = Color(0xFF1E2A24);
-const _muted = Color(0xFF5B6660);
+Color get _paper => P.bg;
+Color get _ink => P.ink;
+Color get _muted => P.muted;
 const _latin = TextStyle(fontFamily: 'Roboto');
 
 /// Une leçon : explication, points clés, exemples coraniques colorés et écoutables.
@@ -51,9 +52,9 @@ class _TajwidLessonPageState extends State<TajwidLessonPage> {
 
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: Text('Leçon ${widget.index + 1} / ${last + 1}', style: _latin),
       ),
@@ -64,9 +65,9 @@ class _TajwidLessonPageState extends State<TajwidLessonPage> {
               style: _latin.copyWith(fontSize: 22, fontWeight: FontWeight.w800, color: _ink)),
           Text(lesson.arabic,
               textDirection: TextDirection.rtl,
-              style: const TextStyle(fontSize: 20, color: tajwidRed)),
+              style: TextStyle(fontSize: 20, color: tajwidRed)),
           const SizedBox(height: 12),
-          const LessonValidationNote(
+          LessonValidationNote(
             color: tajwidRed,
             text: 'Quand vous avez bien compris, validez la leçon avec le bouton '
                 '« J\'ai compris cette leçon » en bas de page.',
@@ -79,7 +80,7 @@ class _TajwidLessonPageState extends State<TajwidLessonPage> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 7, right: 10),
                     child: Icon(Icons.circle, size: 6, color: tajwidRed),
                   ),
@@ -216,7 +217,7 @@ class _ExampleCardState extends State<_ExampleCard> {
     final playing = playingPart || playingAyah;
 
     Widget icon(bool busy, bool active) => busy
-        ? const SizedBox(
+        ? SizedBox(
             width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: tajwidRed))
         : Icon(active ? Icons.stop_circle_outlined : Icons.play_circle_outline_rounded,
             color: tajwidRed);
@@ -225,9 +226,9 @@ class _ExampleCardState extends State<_ExampleCard> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
       decoration: BoxDecoration(
-        color: playing ? const Color(0xFFFBF1D6) : Colors.white,
+        color: playing ? const Color(0xFFFBF1D6) : P.card,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFECE6D8)),
+        border: Border.all(color: P.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

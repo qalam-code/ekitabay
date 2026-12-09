@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/mushaf_audio_provider.dart';
+import '../../../../core/theme/palette.dart';
 
 /// Réglages du lecteur (dans la fenêtre « Lecteur ») : répétition de chaque verset, pause et vitesse.
 class PlayerSettingsSection extends StatelessWidget {
@@ -24,7 +25,7 @@ class PlayerSettingsSection extends StatelessWidget {
         children: [
           Text(title, style: _latin.copyWith(fontWeight: FontWeight.w600)),
           if (help != null)
-            Text(help, style: _latin.copyWith(fontSize: 12, color: Colors.black54)),
+            Text(help, style: _latin.copyWith(fontSize: 12, color: P.muted)),
           const SizedBox(height: 6),
           Wrap(
             spacing: 6,

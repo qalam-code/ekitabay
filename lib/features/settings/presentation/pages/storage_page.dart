@@ -12,11 +12,12 @@ import '../../../hadith/data/hadith_repository.dart';
 import '../../../mushaf/data/mushaf_repository.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 import '../../../translation/data/translation_repository.dart';
+import '../../../../core/theme/palette.dart';
 
-const _paper = Color(0xFFFBF8F1);
-const _ink = Color(0xFF1E2A24);
-const _muted = Color(0xFF5B6660);
-const _danger = Color(0xFFC62828);
+Color get _paper => P.bg;
+Color get _ink => P.ink;
+Color get _muted => P.muted;
+Color get _danger => P.tone(const Color(0xFFC62828));
 const _latin = TextStyle(fontFamily: 'Roboto');
 
 /// Tout ce que l'application a téléchargé : taille de chaque élément et
@@ -51,9 +52,9 @@ class _StoragePageState extends State<StoragePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: const Text('Stockage', style: _latin),
       ),
@@ -118,9 +119,9 @@ class _FolderPageState extends State<_FolderPage> {
       },
       child: Scaffold(
         backgroundColor: _paper,
-        appBar: AppBar(
-          backgroundColor: _paper,
-          foregroundColor: _ink,
+        appBar: AppBar(flexibleSpace: const StarPattern(), 
+          backgroundColor: P.bar,
+          foregroundColor: P.onBar,
           surfaceTintColor: Colors.transparent,
           title: Text(widget.names.of(widget.entry.path), style: _latin),
         ),
@@ -209,12 +210,12 @@ class _EntryList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: P.card,
       borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
       child: Column(children: [
         for (var i = 0; i < entries.length; i++) ...[
-          if (i > 0) const Divider(height: 1, indent: 16, color: Color(0xFFECE6D8)),
+          if (i > 0) Divider(height: 1, indent: 16, color: P.line),
           Builder(builder: (context) {
             final e = entries[i];
             final isDir = e.entity is Directory && e.path != 'tmp';

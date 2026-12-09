@@ -7,11 +7,12 @@ import '../../data/tajwid_lessons.dart';
 import '../tajwid_provider.dart';
 import 'tajwid_lesson_page.dart';
 import 'tajwid_surah_page.dart';
+import '../../../../core/theme/palette.dart';
 
-const tajwidRed = Color(0xFF8E2F3C);
-const _paper = Color(0xFFFBF8F1);
-const _ink = Color(0xFF1E2A24);
-const _muted = Color(0xFF5B6660);
+Color get tajwidRed => P.tone(const Color(0xFF8E2F3C));
+Color get _paper => P.bg;
+Color get _ink => P.ink;
+Color get _muted => P.muted;
 const _latin = TextStyle(fontFamily: 'Roboto');
 
 /// Module Tajwid : les leçons dans l'ordre, et la lecture d'une sourate en couleurs.
@@ -25,9 +26,9 @@ class TajwidHomePage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: Row(children: [
           ClipRRect(
@@ -77,7 +78,7 @@ class TajwidHomePage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Material(
-              color: Colors.white,
+              color: P.card,
               borderRadius: BorderRadius.circular(16),
               child: InkWell(
                 borderRadius: BorderRadius.circular(16),
@@ -87,10 +88,10 @@ class TajwidHomePage extends StatelessWidget {
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFECE6D8)),
+                    border: Border.all(color: P.line),
                   ),
                   child: Row(children: [
-                    const Icon(Icons.palette_outlined, color: tajwidRed),
+                    Icon(Icons.palette_outlined, color: tajwidRed),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -123,8 +124,8 @@ class TajwidHomePage extends StatelessWidget {
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 20),
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: const BoxDecoration(
-                  border: Border(bottom: BorderSide(color: Color(0xFFECE6D8))),
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: P.line)),
                 ),
                 child: Row(children: [
                   Container(
@@ -148,7 +149,7 @@ class TajwidHomePage extends StatelessWidget {
                                 fontSize: 15, fontWeight: FontWeight.w600, color: _ink)),
                         Text(tajwidLessons[i].arabic,
                             textDirection: TextDirection.rtl,
-                            style: const TextStyle(fontSize: 14, color: _muted)),
+                            style: TextStyle(fontSize: 14, color: _muted)),
                       ],
                     ),
                   ),
@@ -185,8 +186,8 @@ class _SurahPicker extends StatelessWidget {
     final surahs = sl<MushafRepository>().surahs;
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(backgroundColor: _paper,
-      foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), backgroundColor: P.bar,
+      foregroundColor: P.onBar,
       surfaceTintColor: Colors.transparent, title: const Text('Choisir une sourate', style: _latin)),
       body: ListView.builder(
         itemCount: surahs.length,
@@ -199,7 +200,7 @@ class _SurahPicker extends StatelessWidget {
             subtitle: Text('${s.ayahCount} versets', style: _latin.copyWith(fontSize: 12)),
             trailing: Text(s.name,
                 textDirection: TextDirection.rtl,
-                style: const TextStyle(fontFamily: 'UthmanicHafs', fontSize: 18, color: tajwidRed)),
+                style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 18, color: tajwidRed)),
             onTap: () => Navigator.push(
                 context, MaterialPageRoute(builder: (_) => TajwidSurahPage(surahNumber: s.number))),
           );

@@ -4,11 +4,12 @@ import 'package:provider/provider.dart';
 import '../../data/hadith_repository.dart';
 import '../hadith_provider.dart';
 import 'hadith_book_page.dart';
+import '../../../../core/theme/palette.dart';
 
-const _blue = Color(0xFF1F4E79);
-const _paper = Color(0xFFFBF8F1);
-const _ink = Color(0xFF1E2A24);
-const _muted = Color(0xFF5B6660);
+Color get _blue => P.tone(const Color(0xFF1F4E79));
+Color get _paper => P.bg;
+Color get _ink => P.ink;
+Color get _muted => P.muted;
 const _latin = TextStyle(fontFamily: 'Roboto');
 
 /// Module Hadith : choix du recueil. Les six livres sont classés selon
@@ -54,9 +55,9 @@ class HadithLibraryPage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: Row(children: [
           ClipRRect(
@@ -191,8 +192,8 @@ class _BookTile extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 20),
         padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: Color(0xFFECE6D8))),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: P.line)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -221,7 +222,7 @@ class _BookTile extends StatelessWidget {
                     ),
                     Text(c.arabicTitle,
                         textDirection: TextDirection.rtl,
-                        style: const TextStyle(fontSize: 16, color: _blue)),
+                        style: TextStyle(fontSize: 16, color: _blue)),
                   ]),
                   const SizedBox(height: 2),
                   Text('${c.author} · ${c.size}',

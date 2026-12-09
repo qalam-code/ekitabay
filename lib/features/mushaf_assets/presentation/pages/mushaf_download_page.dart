@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/mushaf_assets_provider.dart';
+import '../../../../core/theme/palette.dart';
 
 /// Écran du premier lancement : téléchargement des pages du Mushaf.
 class MushafDownloadPage extends StatelessWidget {
@@ -42,11 +43,11 @@ class MushafDownloadPage extends StatelessWidget {
                   style: const TextStyle(fontFamily: 'Roboto', fontSize: 15),
                 ),
                 const SizedBox(height: 6),
-                const Text(
+                Text(
                   'Une connexion Wi-Fi est conseillée.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                      fontFamily: 'Roboto', fontSize: 13, color: Colors.black54),
+                      fontFamily: 'Roboto', fontSize: 13, color: P.muted),
                 ),
                 const SizedBox(height: 32),
                 _Body(provider: p, mb: _mb),

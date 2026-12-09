@@ -5,6 +5,7 @@ import '../../../../injection_container.dart';
 import '../../../mushaf/data/mushaf_repository.dart';
 import '../providers/mushaf_audio_provider.dart';
 import 'player_options_sheet.dart';
+import '../../../../core/theme/palette.dart';
 
 /// Barre de lecture en bas du lecteur.
 class MushafAudioBar extends StatelessWidget {
@@ -60,7 +61,7 @@ class MushafAudioBar extends StatelessWidget {
 
     return Material(
       elevation: 8,
-      color: Colors.white,
+      color: P.card,
       child: SafeArea(
         top: false,
         child: Padding(

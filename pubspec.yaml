@@ -50,6 +50,7 @@ dependencies:
 
   # Rappels locaux (verset et hadith du jour, adhkâr, wird) : notifications
   # programmées sur le téléphone, sans serveur
+  hijri: ^3.0.0
   flutter_local_notifications: ^19.5.0
   timezone: ^0.10.1
   flutter_timezone: ^4.1.1

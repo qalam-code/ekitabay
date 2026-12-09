@@ -40,7 +40,7 @@ class AppModule {
   bool get available => builder != null && !maintenance;
 }
 
-final appModules = <AppModule>[
+List<AppModule> get appModules => <AppModule>[
   AppModule(
     id: 'quran',
     title: 'Coran',

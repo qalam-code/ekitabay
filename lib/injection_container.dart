@@ -32,6 +32,7 @@ import 'features/hadith/presentation/hadith_provider.dart';
 import 'features/tafsir/data/tafsir_repository.dart';
 import 'features/tafsir/presentation/tafsir_provider.dart';
 import 'features/translation/presentation/providers/translation_provider.dart';
+import 'core/theme/palette.dart';
 
 final sl = GetIt.instance;
 
@@ -111,6 +112,8 @@ Future<void> init() async {
       ));
 
   // Charge le Mushaf Hafs (seule riwaya proposée).
+  // Apparence (jour / nuit) avant le premier écran.
+  await Palette.instance.restore();
   await sl<RiwayaProvider>().restore();
   await sl<TranslationProvider>().restore();
   await sl<MushafAudioProvider>().restoreReciter();

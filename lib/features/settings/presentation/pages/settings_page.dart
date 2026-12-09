@@ -17,6 +17,7 @@ import 'about_page.dart';
 import 'storage_page.dart';
 import '../../../translation/presentation/pages/translation_settings_page.dart';
 import '../../../translation/presentation/providers/translation_provider.dart';
+import '../../../../core/theme/palette.dart';
 
 /// Paramètres. Ouverts depuis l'accueil ([global] = true) : seulement les
 /// réglages communs à tous les modules (récitation, espace, sources).
@@ -27,17 +28,17 @@ class SettingsPage extends StatelessWidget {
 
   final bool global;
 
-  static const _green = Color(0xFF006437);
+  static Color get _green => P.tone(const Color(0xFF006437));
   static const _latin = TextStyle(fontFamily: 'Roboto');
 
   /// Groupe de réglages sur une carte blanche arrondie.
   Widget _card(List<Widget> children) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Material(
-          color: Colors.white,
+          color: P.card,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: Color(0xFFECE6D8)),
+            side: BorderSide(color: P.line),
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -67,8 +68,8 @@ class SettingsPage extends StatelessWidget {
     final bookmarkCount = context.watch<BookmarksProvider>().bookmarks.length;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFBF8F1),
-      appBar: AppBar(
+      backgroundColor: P.bg,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
           title: Text(global ? 'Paramètres' : 'Paramètres du Coran', style: _latin)),
       body: ListView(
         children: [
@@ -103,7 +104,7 @@ class SettingsPage extends StatelessWidget {
             child: Text(
               'En mode « avec traduction », chaque verset est affiché sur sa ligne, '
               'avec sa traduction en dessous quand elle est téléchargée et activée.',
-              style: _latin.copyWith(fontSize: 12, color: Colors.black54),
+              style: _latin.copyWith(fontSize: 12, color: P.muted),
             ),
           ),
           SwitchListTile(
@@ -120,7 +121,7 @@ class SettingsPage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
             child: Text('Texte des versets (lecture avec traduction)',
-                style: _latin.copyWith(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.black87)),
+                style: _latin.copyWith(fontSize: 13, fontWeight: FontWeight.w600, color: P.ink)),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -148,7 +149,7 @@ class SettingsPage extends StatelessWidget {
               tr.downloading == TranslationRepository.transliterationEdition
                   ? 'Téléchargement de la translittération… ${(tr.receivedBytes / 1024).round()} Ko'
                   : 'La translittération (lettres latines) remplace l\'arabe ; la traduction reste en dessous.',
-              style: _latin.copyWith(fontSize: 12, color: Colors.black54),
+              style: _latin.copyWith(fontSize: 12, color: P.muted),
             ),
           ),
           ],
@@ -251,6 +252,28 @@ class SettingsPage extends StatelessWidget {
           ]),
           ],
 
+          _section('Apparence'),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: ListenableBuilder(
+              listenable: Palette.instance,
+              builder: (context, _) => SegmentedButton<Appearance>(
+                segments: const [
+                  ButtonSegment(value: Appearance.auto, icon: Icon(Icons.brightness_auto_rounded), label: Text('Auto', style: _latin)),
+                  ButtonSegment(value: Appearance.light, icon: Icon(Icons.light_mode_rounded), label: Text('Jour', style: _latin)),
+                  ButtonSegment(value: Appearance.dark, icon: Icon(Icons.dark_mode_rounded), label: Text('Nuit', style: _latin)),
+                ],
+                selected: {Palette.instance.appearance},
+                onSelectionChanged: (s) => Palette.instance.setAppearance(s.first),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
+            child: Text('« Auto » suit le réglage clair ou sombre du téléphone.',
+                style: _latin.copyWith(fontSize: 12, color: P.muted)),
+          ),
+
           _section('Application'),
           _card([
             ListTile(
@@ -290,7 +313,7 @@ class SettingsPage extends StatelessWidget {
                       'Récitations et minutage des versets : mp3quran.net.\n'
                       'Texte arabe et traductions du mode « avec traduction » : alquran.cloud.\n'
                       'Tafsirs : tafsir_api (spa5k).',
-              style: _latin.copyWith(fontSize: 13, color: Colors.black87, height: 1.5),
+              style: _latin.copyWith(fontSize: 13, color: P.ink, height: 1.5),
             ),
           ),
           ]),

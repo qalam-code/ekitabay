@@ -4,11 +4,12 @@ import 'package:provider/provider.dart';
 import '../../data/adhkar_repository.dart';
 import '../adhkar_provider.dart';
 import 'adhkar_category_page.dart';
+import '../../../../core/theme/palette.dart';
 
-const _brown = Color(0xFF7A4E12);
-const _paper = Color(0xFFFBF8F1);
-const _ink = Color(0xFF1E2A24);
-const _muted = Color(0xFF5B6660);
+Color get _brown => P.tone(const Color(0xFF7A4E12));
+Color get _paper => P.bg;
+Color get _ink => P.ink;
+Color get _muted => P.muted;
 const _latin = TextStyle(fontFamily: 'Roboto');
 
 /// Module Invocations : la journée (matin et soir, après la prière…),
@@ -40,9 +41,9 @@ class _AdhkarHomePageState extends State<AdhkarHomePage> {
 
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         title: Row(children: [
           ClipRRect(
@@ -80,7 +81,7 @@ class _AdhkarHomePageState extends State<AdhkarHomePage> {
                       hintText: 'Rechercher (voyage, pluie, السفر…)',
                       prefixIcon: const Icon(Icons.search_rounded),
                       filled: true,
-                      fillColor: Colors.white,
+                      fillColor: P.card,
                       contentPadding: const EdgeInsets.symmetric(vertical: 12),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -190,8 +191,8 @@ class _CategoryTile extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 20),
         padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: Color(0xFFECE6D8))),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: P.line)),
         ),
         child: Row(
           children: [

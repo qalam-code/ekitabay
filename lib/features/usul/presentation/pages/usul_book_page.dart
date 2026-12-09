@@ -6,6 +6,7 @@ import '../usul_provider.dart';
 import 'usul_home_page.dart';
 import 'usul_reader_page.dart';
 import '../../../../core/resume/resume_service.dart';
+import '../../../../core/theme/palette.dart';
 
 /// Une épître : choix de la langue, téléchargement, puis sommaire des chapitres.
 class UsulBookPage extends StatefulWidget {
@@ -70,9 +71,9 @@ class _UsulBookPageState extends State<UsulBookPage> {
 
     return Scaffold(
       backgroundColor: usulPaper,
-      appBar: AppBar(
-        backgroundColor: usulPaper,
-        foregroundColor: usulInk,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         centerTitle: false,
         title: Text(text.title, style: usulLatin),
       ),
@@ -82,7 +83,7 @@ class _UsulBookPageState extends State<UsulBookPage> {
           Text(text.arabicTitle,
               textDirection: TextDirection.rtl,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 28, color: usulColor)),
+              style: TextStyle(fontSize: 28, color: usulColor)),
           const SizedBox(height: 4),
           Text(text.author,
               textAlign: TextAlign.center,
@@ -118,7 +119,7 @@ class _UsulBookPageState extends State<UsulBookPage> {
             Padding(
               padding: const EdgeInsets.all(28),
               child: Column(children: [
-                const CircularProgressIndicator(color: usulColor),
+                CircularProgressIndicator(color: usulColor),
                 const SizedBox(height: 12),
                 Text(
                   p.received(text, _lang) > 0
@@ -197,7 +198,7 @@ class _UsulBookPageState extends State<UsulBookPage> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: arabic
-                        ? const TextStyle(fontSize: 18, color: usulInk)
+                        ? TextStyle(fontSize: 18, color: usulInk)
                         : usulLatin.copyWith(fontSize: 14.5, color: usulInk),
                   ),
                 ),
@@ -226,7 +227,7 @@ class _Notice extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(color: P.card, borderRadius: BorderRadius.circular(16)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Icon(icon, color: usulMuted),
         const SizedBox(height: 8),

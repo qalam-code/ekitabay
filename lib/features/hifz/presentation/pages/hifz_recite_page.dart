@@ -15,16 +15,17 @@ import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart'
 import '../../data/recitation_matcher.dart';
 import '../../data/recitation_model_repository.dart';
 import '../hifz_provider.dart';
+import '../../../../core/theme/palette.dart';
 
-const _violet = Color(0xFF4B3B8F);
-const _paper = Color(0xFFFBF8F1);
-const _ink = Color(0xFF1E2A24);
-const _muted = Color(0xFF5B6660);
-const _line = Color(0xFFECE6D8);
+Color get _violet => P.tone(const Color(0xFF4B3B8F));
+Color get _paper => P.bg;
+Color get _ink => P.ink;
+Color get _muted => P.muted;
+Color get _line => P.line;
 const _latin = TextStyle(fontFamily: 'Roboto');
-const _good = Color(0xFF2E8A5C);
-const _close = Color(0xFFC08A1E);
-const _bad = Color(0xFFC62828);
+Color get _good => P.tone(const Color(0xFF2E8A5C));
+Color get _close => P.tone(const Color(0xFFC08A1E));
+Color get _bad => P.tone(const Color(0xFFC62828));
 
 enum _Phase { checking, needModel, downloading, loading, ready, listening, analysing, result, error }
 
@@ -629,9 +630,9 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
     final hasNext = _ayah < widget.surah.ayahCount;
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+      appBar: AppBar(flexibleSpace: const StarPattern(), 
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
         title: Text(
             'Réciter · ${widget.surah.englishName} ${widget.surah.number}:$_ayah${_group ? '–$_last' : ''}',
             style: _latin.copyWith(fontSize: 16)),
@@ -671,13 +672,13 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
       ),
       body: switch (_phase) {
         _Phase.checking || _Phase.loading => _centered(
-            const CircularProgressIndicator(color: _violet),
+            CircularProgressIndicator(color: _violet),
             _phase == _Phase.loading ? 'Préparation de la reconnaissance…' : null,
           ),
         _Phase.needModel => _modelChoice(),
         _Phase.downloading => _downloading(),
         _Phase.error => ListView(children: [
-            _centered(const Icon(Icons.error_outline, color: _bad, size: 40), _message),
+            _centered(Icon(Icons.error_outline, color: _bad, size: 40), _message),
             _forceButton(),
           ]),
         _ => ListView(
@@ -721,7 +722,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: P.card,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: _line),
       ),
@@ -736,7 +737,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
               for (var v = 0; v + 1 < _bounds.length; v++) ...[
                 for (var i = _bounds[v]; i < _bounds[v + 1]; i++) _word(i),
                 Text(arabicDigits(_ayah + v),
-                    style: const TextStyle(fontFamily: 'UthmanicHafs', fontSize: 24, color: _muted)),
+                    style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 24, color: _muted)),
               ],
             ],
           ),
@@ -793,7 +794,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
             _heard,
             textDirection: TextDirection.rtl,
             textAlign: TextAlign.right,
-            style: const TextStyle(fontSize: 18, color: _muted, height: 1.6),
+            style: TextStyle(fontSize: 18, color: _muted, height: 1.6),
           ),
         ],
       ]),
@@ -914,7 +915,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: P.card,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: _line),
       ),
@@ -1000,7 +1001,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: P.card,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: _line),
       ),
@@ -1025,7 +1026,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              const Icon(Icons.check_circle_rounded, color: _good, size: 20),
+              Icon(Icons.check_circle_rounded, color: _good, size: 20),
               const SizedBox(width: 6),
               Text('Verset validé : marqué comme mémorisé.',
                   style: _latin.copyWith(color: _good, fontWeight: FontWeight.w700)),
@@ -1094,7 +1095,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
       children: [
-        const Icon(Icons.record_voice_over_outlined, color: _violet, size: 48),
+        Icon(Icons.record_voice_over_outlined, color: _violet, size: 48),
         const SizedBox(height: 10),
         Text('Reconnaissance de la récitation',
             textAlign: TextAlign.center,
@@ -1117,7 +1118,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Material(
-              color: Colors.white,
+              color: P.card,
               borderRadius: BorderRadius.circular(16),
               child: InkWell(
                 borderRadius: BorderRadius.circular(16),
@@ -1140,7 +1141,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
                             style: _latin.copyWith(fontSize: 12.5, color: _muted, height: 1.35)),
                       ]),
                     ),
-                    const Icon(Icons.download_rounded, color: _violet),
+                    Icon(Icons.download_rounded, color: _violet),
                   ]),
                 ),
               ),

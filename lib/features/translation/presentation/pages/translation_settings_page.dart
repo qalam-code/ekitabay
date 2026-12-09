@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../../injection_container.dart';
 import '../../data/translation_repository.dart';
 import '../providers/translation_provider.dart';
+import '../../../../core/theme/palette.dart';
 
 /// Choix de la traduction. L'édition choisie (et le texte arabe, la première
 /// fois) est téléchargée une seule fois, puis disponible hors ligne.
@@ -61,7 +62,7 @@ class _TranslationSettingsPageState extends State<TranslationSettingsPage> {
     const latin = TextStyle(fontFamily: 'Roboto');
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Traduction', style: latin)),
+      appBar: AppBar(flexibleSpace: const StarPattern(), title: const Text('Traduction', style: latin)),
       body: FutureBuilder<List<TranslationEdition>>(
         future: _editions,
         builder: (context, snap) {
@@ -94,7 +95,7 @@ class _TranslationSettingsPageState extends State<TranslationSettingsPage> {
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Text('Texte des versets',
-                      style: latin.copyWith(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.black54)),
+                      style: latin.copyWith(fontSize: 13, fontWeight: FontWeight.w700, color: P.muted)),
                   const SizedBox(height: 8),
                   SegmentedButton<bool>(
                     showSelectedIcon: false,
@@ -115,7 +116,7 @@ class _TranslationSettingsPageState extends State<TranslationSettingsPage> {
                   Text(
                     'La translittération (lettres latines) remplace l\'arabe dans la lecture avec traduction. '
                     'Elle aide à lire, mais ne rend pas toutes les lettres arabes : apprenez l\'arabe pour une récitation juste.',
-                    style: latin.copyWith(fontSize: 11.5, color: Colors.black54),
+                    style: latin.copyWith(fontSize: 11.5, color: P.muted),
                   ),
                 ]),
               ),
