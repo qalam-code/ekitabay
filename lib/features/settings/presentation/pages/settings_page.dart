@@ -5,8 +5,6 @@ import '../../../bookmarks/bookmarks_page.dart';
 import '../../../bookmarks/bookmarks_provider.dart';
 import '../../../mushaf/presentation/pages/highlights_page.dart';
 import '../../../mushaf/presentation/providers/highlights_provider.dart';
-import '../../../../injection_container.dart';
-import '../../../mushaf_audio/data/audio_cache_repository.dart';
 import '../../../mushaf_audio/presentation/pages/reciter_picker_page.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 import '../../../tafsir/presentation/pages/tafsir_settings_page.dart';
@@ -17,118 +15,399 @@ import 'about_page.dart';
 import 'storage_page.dart';
 import '../../../translation/presentation/pages/translation_settings_page.dart';
 import '../../../translation/presentation/providers/translation_provider.dart';
+import '../../../../core/share/share_content.dart';
 import '../../../../core/theme/palette.dart';
+import '../../../../core/widgets/premium_widgets.dart';
 
-/// Paramètres. Ouverts depuis l'accueil ([global] = true) : seulement les
-/// réglages communs à tous les modules (récitation, espace, sources).
-/// Ouverts depuis le module Coran : aussi lecture, traduction, tafsir,
-/// marque-pages et surlignages.
+const _latin = TextStyle(fontFamily: 'Roboto');
+
+/// Groupe de réglages : titre orné, puis une carte à liseré doré.
+Widget _group(String title, List<Widget> rows) => Padding(
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SectionTitle(title.toUpperCase(), padding: const EdgeInsets.only(bottom: 8)),
+        Material(
+          color: P.card,
+          shape: premiumCardShape(16),
+          clipBehavior: Clip.antiAlias,
+          child: Column(children: [
+            for (var i = 0; i < rows.length; i++) ...[
+              if (i > 0) Divider(height: 1, indent: 62, endIndent: 14, color: P.line),
+              rows[i],
+            ],
+          ]),
+        ),
+      ]),
+    );
+
+/// Une ligne de réglage : pastille à la couleur du module, titre, valeur actuelle.
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+          child: Row(children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(color: P.moduleBar(color), borderRadius: BorderRadius.circular(10)),
+              child: Icon(icon, size: 19, color: Colors.white),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: _latin.copyWith(fontSize: 15, fontWeight: FontWeight.w600, color: P.ink)),
+                Text(subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: _latin.copyWith(fontSize: 12.5, color: P.muted, height: 1.3)),
+              ]),
+            ),
+            Icon(Icons.chevron_right_rounded, color: P.muted),
+          ]),
+        ),
+      );
+}
+
+/// Paramètres. Ouverts depuis l'accueil ([global] = true) : tous les
+/// réglages ; depuis le module Coran : ceux du Coran et de l'application.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, this.global = false});
 
   final bool global;
 
-  static Color get _green => P.tone(const Color(0xFF006437));
-  static const _latin = TextStyle(fontFamily: 'Roboto');
-
-  /// Groupe de réglages sur une carte blanche arrondie.
-  Widget _card(List<Widget> children) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Material(
-          color: P.card,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(color: P.line),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            children: [
-              for (var i = 0; i < children.length; i++) ...[
-                if (i > 0) const Divider(height: 1, indent: 16, endIndent: 16),
-                children[i],
-              ],
-            ],
-          ),
-        ),
-      );
-
-  Widget _section(String title) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 22, 20, 8),
-        child: Text(title.toUpperCase(),
-            style: _latin.copyWith(
-                fontSize: 12, fontWeight: FontWeight.bold, color: _green, letterSpacing: 0.8)),
-      );
+  static const _quran = Color(0xFF006437);
 
   @override
   Widget build(BuildContext context) {
     final audio = context.watch<MushafAudioProvider>();
     final tr = context.watch<TranslationProvider>();
-    final tafsir = context.watch<TafsirProvider>().edition;
+    final tafsirP = context.watch<TafsirProvider>();
+    final tafsir = tafsirP.edition;
     final highlightCount = context.watch<HighlightsProvider>().highlights.length;
     final bookmarkCount = context.watch<BookmarksProvider>().bookmarks.length;
 
+    String plural(int n, String one, String many) => n == 0 ? 'aucun $one' : '$n ${n > 1 ? many : one}';
+
     return Scaffold(
       backgroundColor: P.bg,
-      appBar: AppBar(flexibleSpace: const StarPattern(), 
-          title: Text(global ? 'Paramètres' : 'Paramètres du Coran', style: _latin)),
+      appBar: AppBar(
+        flexibleSpace: const StarPattern(),
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: Text(global ? 'Paramètres' : 'Paramètres du Coran', style: _latin),
+        actions: [
+          Center(
+            child: Container(
+              margin: const EdgeInsets.only(right: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFFC9A55C)),
+              ),
+              child: const Text('v$kAppVersion',
+                  style: TextStyle(fontFamily: 'Roboto', fontSize: 12, color: Color(0xFFE8D3A6))),
+            ),
+          ),
+        ],
+      ),
       body: ListView(
+        padding: const EdgeInsets.only(bottom: 16),
         children: [
-          if (!global) ...[
-          _section('Lecture'),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: SegmentedButton<ReadingMode>(
-              segments: const [
-                ButtonSegment(
-                    value: ReadingMode.mushaf,
-                    icon: Icon(Icons.menu_book_rounded),
-                    label: Text('Mushaf', style: _latin)),
-                ButtonSegment(
-                    value: ReadingMode.translation,
-                    icon: Icon(Icons.translate_rounded),
-                    label: Text('Avec traduction', style: _latin)),
-              ],
-              selected: {tr.mode},
-              onSelectionChanged: (s) async {
-                final ok = await tr.setMode(s.first);
-                if (!ok && context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text(tr.errorMessage ?? 'Texte arabe indisponible pour le moment.',
-                          style: _latin)));
-                }
-              },
+          // Bandeau, et l'apparence dans une carte qui le chevauche
+          Container(height: 44, color: P.bar, child: const StarPattern()),
+          OverlapCard(
+            overlap: 30,
+            padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const SectionTitle('APPARENCE', padding: EdgeInsets.fromLTRB(4, 0, 4, 8)),
+              ListenableBuilder(
+                listenable: Palette.instance,
+                builder: (context, _) => SegmentedButton<Appearance>(
+                  segments: const [
+                    ButtonSegment(value: Appearance.auto, icon: Icon(Icons.brightness_auto_rounded), label: Text('Auto', style: _latin)),
+                    ButtonSegment(value: Appearance.light, icon: Icon(Icons.light_mode_rounded), label: Text('Jour', style: _latin)),
+                    ButtonSegment(value: Appearance.dark, icon: Icon(Icons.dark_mode_rounded), label: Text('Nuit', style: _latin)),
+                  ],
+                  selected: {Palette.instance.appearance},
+                  onSelectionChanged: (s) => Palette.instance.setAppearance(s.first),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
+                child: Text('« Auto » suit le réglage clair ou sombre du téléphone.',
+                    style: _latin.copyWith(fontSize: 12, color: P.muted)),
+              ),
+            ]),
+          ),
+          Transform.translate(
+            offset: const Offset(0, -16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (global)
+                _group('Mon quotidien', [
+                  _Row(
+                    icon: Icons.notifications_active_rounded,
+                    color: const Color(0xFF7A4E12),
+                    title: 'Rappels',
+                    subtitle: 'Verset et hadith du jour, adhkâr du matin et du soir',
+                    onTap: () => Navigator.push(
+                        context, MaterialPageRoute(builder: (_) => const RemindersSettingsPage())),
+                  ),
+                  _Row(
+                    icon: Icons.event_repeat_rounded,
+                    color: const Color(0xFF6B3E75),
+                    title: 'Mon wird',
+                    subtitle: 'Pratiques régulières, rappels et suivi',
+                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WirdHomePage())),
+                  ),
+                ]),
+              _group('Coran', [
+                _Row(
+                  icon: Icons.auto_stories_rounded,
+                  color: _quran,
+                  title: 'Lecture et traduction',
+                  subtitle: '${tr.mode == ReadingMode.mushaf ? 'Mushaf' : 'Avec traduction'} · '
+                      '${tr.isReady ? 'traduction ${tr.editionId}' : 'aucune traduction téléchargée'}',
+                  onTap: () => Navigator.push(
+                      context, MaterialPageRoute(builder: (_) => const QuranReadingSettingsPage())),
+                ),
+                _Row(
+                  icon: Icons.record_voice_over_rounded,
+                  color: _quran,
+                  title: 'Récitateur',
+                  subtitle: global ? '${audio.reciter.name} · Coran et mémorisation' : audio.reciter.name,
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ReciterPickerPage())),
+                ),
+                _Row(
+                  icon: Icons.format_quote_rounded,
+                  color: _quran,
+                  title: 'Tafsir',
+                  subtitle: '${tafsir.name} · ${tafsir.languageFr}${tafsirP.isAuto ? ' (selon la traduction)' : ''}',
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TafsirSettingsPage())),
+                ),
+                _Row(
+                  icon: Icons.bookmark_rounded,
+                  color: _quran,
+                  title: 'Marque-pages et surlignages',
+                  subtitle: '${plural(bookmarkCount, 'marque-page', 'marque-pages')} · '
+                      '${plural(highlightCount, 'verset surligné', 'versets surlignés')}',
+                  onTap: () => _marks(context, bookmarkCount, highlightCount),
+                ),
+              ]),
+              _group('Application', [
+                _Row(
+                  icon: Icons.storage_rounded,
+                  color: const Color(0xFF3A4A6B),
+                  title: 'Stockage',
+                  subtitle: 'Mushaf, audio, livres : voir la place prise et libérer',
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StoragePage())),
+                ),
+                _Row(
+                  icon: Icons.info_rounded,
+                  color: const Color(0xFF1F4E79),
+                  title: 'À propos d\'eKitabay',
+                  subtitle: 'Présentation, nouveautés, partager l\'application',
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AboutPage())),
+                ),
+                _Row(
+                  icon: Icons.menu_book_rounded,
+                  color: const Color(0xFF5B6B2E),
+                  title: 'Sources et crédits',
+                  subtitle: 'D\'où viennent les textes, les traductions et les récitations',
+                  onTap: () => Navigator.push(
+                      context, MaterialPageRoute(builder: (_) => SourcesPage(global: global))),
+                ),
+              ]),
+            ]),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Marque-pages ou surlignages.
+  void _marks(BuildContext context, int bookmarks, int highlights) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: P.card,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(
+            leading: Icon(Icons.bookmark_rounded, color: P.tone(_quran)),
+            title: const Text('Mes marque-pages', style: _latin),
+            subtitle: Text('$bookmarks', style: _latin),
+            onTap: () {
+              Navigator.pop(ctx);
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const BookmarksPage()));
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.format_paint_rounded, color: P.tone(_quran)),
+            title: const Text('Mes surlignages', style: _latin),
+            subtitle: Text('$highlights', style: _latin),
+            onTap: () {
+              Navigator.pop(ctx);
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const HighlightsPage()));
+            },
+          ),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Lecture du Coran : mode, traduction, texte des versets, aperçu.
+class QuranReadingSettingsPage extends StatelessWidget {
+  const QuranReadingSettingsPage({super.key});
+
+  static const _quran = Color(0xFF006437);
+
+  @override
+  Widget build(BuildContext context) {
+    final tr = context.watch<TranslationProvider>();
+
+    Widget modeCard(ReadingMode m, String title, String sub, bool lines) {
+      final on = tr.mode == m;
+      Widget bar(double w, {bool light = false, bool end = true}) => Align(
+            alignment: end ? Alignment.centerRight : Alignment.centerLeft,
+            child: FractionallySizedBox(
+              widthFactor: w,
+              child: Container(
+                height: light ? 4 : 5,
+                margin: const EdgeInsets.only(bottom: 5),
+                decoration: BoxDecoration(
+                  color: (light ? P.line : P.goldLine),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+            ),
+          );
+      return Expanded(
+        child: Material(
+          color: on ? P.tone(_quran).withValues(alpha: P.dark ? 0.18 : 0.06) : P.card,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: on ? P.tone(_quran) : P.goldLine, width: on ? 2 : 0.8),
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () async {
+              final ok = await tr.setMode(m);
+              if (!ok && context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(tr.errorMessage ?? 'Texte arabe indisponible pour le moment.', style: _latin)));
+              }
+            },
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Container(
+                  height: 78,
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: P.soft,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: P.goldLine),
+                  ),
+                  child: Column(
+                    children: lines
+                        ? [bar(1), bar(1), bar(0.8), bar(1), bar(0.6)]
+                        : [bar(0.85), bar(0.7, light: true, end: false), bar(0.5, light: true, end: false), bar(0.75), bar(0.65, light: true, end: false)],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(title,
+                    style: _latin.copyWith(
+                        fontSize: 14, fontWeight: on ? FontWeight.w700 : FontWeight.w600,
+                        color: on ? P.tone(_quran) : P.ink)),
+                Text(sub, style: _latin.copyWith(fontSize: 11.5, color: P.muted)),
+              ]),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Text(
-              'En mode « avec traduction », chaque verset est affiché sur sa ligne, '
-              'avec sa traduction en dessous quand elle est téléchargée et activée.',
-              style: _latin.copyWith(fontSize: 12, color: P.muted),
+        ),
+      );
+    }
+
+    Widget card(List<Widget> children) => Container(
+          padding: const EdgeInsets.fromLTRB(14, 6, 10, 10),
+          decoration: BoxDecoration(
+            color: P.card,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: P.goldLine, width: 0.8),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+        );
+
+    return Scaffold(
+      backgroundColor: P.bg,
+      appBar: AppBar(
+        flexibleSpace: const StarPattern(),
+        backgroundColor: P.moduleBar(_quran),
+        foregroundColor: P.onBar,
+        surfaceTintColor: Colors.transparent,
+        title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Paramètres · Coran', style: _latin.copyWith(fontSize: 11.5, color: const Color(0xFFE8D3A6))),
+          const Text('Lecture et traduction', style: _latin),
+        ]),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
+        children: [
+          const SectionTitle('MODE DE LECTURE', padding: EdgeInsets.only(bottom: 8)),
+          Row(children: [
+            modeCard(ReadingMode.mushaf, 'Mushaf', 'Les pages de Médine', true),
+            const SizedBox(width: 10),
+            modeCard(ReadingMode.translation, 'Avec traduction', 'Verset par verset', false),
+          ]),
+          const SizedBox(height: 16),
+          const SectionTitle('TRADUCTION', padding: EdgeInsets.only(bottom: 8)),
+          card([
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: tr.translationEnabled,
+              activeTrackColor: P.tone(_quran),
+              title: Text('Afficher la traduction', style: _latin.copyWith(fontWeight: FontWeight.w600, color: P.ink)),
+              subtitle: Text('Sous chaque verset, en mode « avec traduction »',
+                  style: _latin.copyWith(fontSize: 12.5, color: P.muted)),
+              onChanged: tr.setShowTranslation,
             ),
-          ),
-          SwitchListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-            value: tr.translationEnabled,
-            title: const Text('Afficher la traduction sous les versets', style: _latin),
-            subtitle: Text(
-              tr.isReady ? 'Traduction : ${tr.editionId}' : 'Aucune traduction téléchargée : choisissez-en une ci-dessous.',
-              style: _latin.copyWith(fontSize: 12),
+            Divider(height: 1, color: P.line),
+            _Row(
+              icon: Icons.translate_rounded,
+              color: _quran,
+              title: 'Traduction choisie',
+              subtitle: tr.isReady ? tr.editionId : 'Aucune traduction téléchargée : choisissez-en une',
+              onTap: () => Navigator.push(
+                  context, MaterialPageRoute(builder: (_) => const TranslationSettingsPage())),
             ),
-            onChanged: tr.setShowTranslation,
-          ),
-          // Texte des versets en mode « avec traduction » : arabe ou translittération.
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-            child: Text('Texte des versets (lecture avec traduction)',
-                style: _latin.copyWith(fontSize: 13, fontWeight: FontWeight.w600, color: P.ink)),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: SegmentedButton<bool>(
+          ]),
+          const SizedBox(height: 16),
+          const SectionTitle('TEXTE DES VERSETS', padding: EdgeInsets.only(bottom: 8)),
+          card([
+            const SizedBox(height: 6),
+            SegmentedButton<bool>(
               showSelectedIcon: false,
               segments: const [
-                ButtonSegment(value: false, label: Text('Arabe')),
+                ButtonSegment(value: false, label: Text('Arabe', style: _latin)),
                 ButtonSegment(value: true, label: Text('Translittération', style: _latin)),
               ],
               selected: {tr.transliteration},
@@ -142,166 +421,28 @@ class SettingsPage extends StatelessWidget {
                       }
                     },
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
-            child: Text(
+            const SizedBox(height: 8),
+            Text(
               tr.downloading == TranslationRepository.transliterationEdition
                   ? 'Téléchargement de la translittération… ${(tr.receivedBytes / 1024).round()} Ko'
                   : 'La translittération (lettres latines) remplace l\'arabe ; la traduction reste en dessous.',
-              style: _latin.copyWith(fontSize: 12, color: P.muted),
-            ),
-          ),
-          ],
-
-          if (global) ...[
-            _section('Rappels'),
-            _card([
-              ListTile(
-                leading: const Icon(Icons.notifications_active_outlined),
-                title: const Text('Rappels quotidiens', style: _latin),
-                subtitle: const Text('Verset et hadith du jour, adhkâr du matin et du soir', style: _latin),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.push(
-                    context, MaterialPageRoute(builder: (_) => const RemindersSettingsPage())),
-              ),
-              ListTile(
-                leading: const Icon(Icons.event_repeat_rounded),
-                title: const Text('Mon wird', style: _latin),
-                subtitle: const Text('Pratiques régulières, rappels et suivi', style: _latin),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.push(
-                    context, MaterialPageRoute(builder: (_) => const WirdHomePage())),
-              ),
-            ]),
-          ],
-
-          _section(global ? 'Récitation (Coran et Mémorisation)' : 'Récitation'),
-          _card([
-          ListTile(
-            leading: const Icon(Icons.record_voice_over_outlined),
-            title: const Text('Récitateur', style: _latin),
-            subtitle: Text(audio.reciter.name, style: _latin),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.push(
-                context, MaterialPageRoute(builder: (_) => const ReciterPickerPage())),
-          ),
-          const _AudioStorageTile(),
-          ]),
-
-          if (!global) ...[
-          _section('Traduction'),
-          _card([
-          ListTile(
-            leading: const Icon(Icons.translate_rounded),
-            title: const Text('Traduction affichée', style: _latin),
-            subtitle: Text(
-                tr.isReady ? tr.editionId : 'Aucune traduction téléchargée',
-                style: _latin),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.push(
-                context, MaterialPageRoute(builder: (_) => const TranslationSettingsPage())),
-          ),
-          ]),
-
-          _section('Tafsir'),
-          _card([
-          ListTile(
-            leading: const Icon(Icons.menu_book_outlined),
-            title: const Text('Tafsir (explication des versets)', style: _latin),
-            subtitle: Text(
-                '${tafsir.name} · ${tafsir.languageFr}'
-                '${context.watch<TafsirProvider>().isAuto ? ' (selon la traduction)' : ''}',
-                style: _latin),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.push(
-                context, MaterialPageRoute(builder: (_) => const TafsirSettingsPage())),
-          ),
-          ]),
-
-          _section('Marque-pages'),
-          _card([
-          ListTile(
-            leading: const Icon(Icons.bookmark_outline),
-            title: const Text('Mes marque-pages', style: _latin),
-            subtitle: Text(
-                bookmarkCount == 0
-                    ? 'Aucun marque-page'
-                    : '$bookmarkCount marque-page${bookmarkCount > 1 ? 's' : ''}',
-                style: _latin),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.push(
-                context, MaterialPageRoute(builder: (_) => const BookmarksPage())),
-          ),
-          ]),
-
-          _section('Surlignages'),
-          _card([
-          ListTile(
-            leading: const Icon(Icons.format_paint_outlined),
-            title: const Text('Mes surlignages', style: _latin),
-            subtitle: Text(
-                highlightCount == 0
-                    ? 'Aucun verset surligné'
-                    : '$highlightCount verset${highlightCount > 1 ? 's' : ''} surligné${highlightCount > 1 ? 's' : ''}',
-                style: _latin),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.push(
-                context, MaterialPageRoute(builder: (_) => const HighlightsPage())),
-          ),
-          ]),
-          ],
-
-          _section('Apparence'),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: ListenableBuilder(
-              listenable: Palette.instance,
-              builder: (context, _) => SegmentedButton<Appearance>(
-                segments: const [
-                  ButtonSegment(value: Appearance.auto, icon: Icon(Icons.brightness_auto_rounded), label: Text('Auto', style: _latin)),
-                  ButtonSegment(value: Appearance.light, icon: Icon(Icons.light_mode_rounded), label: Text('Jour', style: _latin)),
-                  ButtonSegment(value: Appearance.dark, icon: Icon(Icons.dark_mode_rounded), label: Text('Nuit', style: _latin)),
-                ],
-                selected: {Palette.instance.appearance},
-                onSelectionChanged: (s) => Palette.instance.setAppearance(s.first),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
-            child: Text('« Auto » suit le réglage clair ou sombre du téléphone.',
-                style: _latin.copyWith(fontSize: 12, color: P.muted)),
-          ),
-
-          _section('Application'),
-          _card([
-            ListTile(
-              leading: const Icon(Icons.info_outline_rounded),
-              title: const Text('À propos d\'eKitabay', style: _latin),
-              subtitle: const Text('Présentation, nouveautés, partager l\'application', style: _latin),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AboutPage())),
+              style: _latin.copyWith(fontSize: 12.5, color: P.muted, height: 1.4),
             ),
           ]),
+        ],
+      ),
+    );
+  }
+}
 
-          _section('Stockage'),
-          _card([
-            ListTile(
-              leading: const Icon(Icons.storage_rounded),
-              title: const Text('Données téléchargées', style: _latin),
-              subtitle: const Text('Voir la place prise par chaque élément et le supprimer', style: _latin),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StoragePage())),
-            ),
-          ]),
+/// D'où viennent les textes, les traductions et les récitations.
+class SourcesPage extends StatelessWidget {
+  const SourcesPage({super.key, this.global = true});
+  final bool global;
 
-          _section('Sources'),
-          _card([
-            Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(
-              global
+  @override
+  Widget build(BuildContext context) {
+    final text = global
                   ? 'Coran : Mushaf de Médine 1441 H (complexe du roi Fahd), récitations mp3quran.net, '
                       'texte et traductions alquran.cloud, tafsirs tafsir_api.\n'
                       'Hadith : hadith-api (fawazahmed0).\n'
@@ -312,100 +453,33 @@ class SettingsPage extends StatelessWidget {
                   : 'Mushaf : Mushaf de Médine 1441 H, complexe du roi Fahd pour l\'impression du Noble Coran (riwaya Hafs ʿan ʿĀsim).\n'
                       'Récitations et minutage des versets : mp3quran.net.\n'
                       'Texte arabe et traductions du mode « avec traduction » : alquran.cloud.\n'
-                      'Tafsirs : tafsir_api (spa5k).',
-              style: _latin.copyWith(fontSize: 13, color: P.ink, height: 1.5),
-            ),
-          ),
-          ]),
-          const SizedBox(height: 24),
+                      'Tafsirs : tafsir_api (spa5k).';
+    return Scaffold(
+      backgroundColor: P.bg,
+      appBar: AppBar(
+        flexibleSpace: const StarPattern(),
+        backgroundColor: P.bar,
+        foregroundColor: P.onBar,
+        surfaceTintColor: Colors.transparent,
+        title: const Text('Sources et crédits', style: _latin),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(14),
+        children: [
+          for (final line in text.split('\n'))
+            if (line.trim().isNotEmpty)
+              Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: P.card,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: P.goldLine, width: 0.8),
+                ),
+                child: Text(line.trim(), style: _latin.copyWith(fontSize: 13.5, color: P.ink, height: 1.5)),
+              ),
         ],
       ),
-    );
-  }
-}
-
-/// Espace occupé par les sourates téléchargées, avec possibilité de le libérer.
-class _AudioStorageTile extends StatefulWidget {
-  const _AudioStorageTile();
-
-  @override
-  State<_AudioStorageTile> createState() => _AudioStorageTileState();
-}
-
-class _AudioStorageTileState extends State<_AudioStorageTile> {
-  static const _latin = TextStyle(fontFamily: 'Roboto');
-  final _cache = sl<AudioCacheRepository>();
-  int? _bytes;
-
-  @override
-  void initState() {
-    super.initState();
-    _refresh();
-  }
-
-  Future<void> _refresh() async {
-    final b = await _cache.usedBytes();
-    if (mounted) setState(() => _bytes = b);
-  }
-
-  String _size(int b) => b >= 1024 * 1024 * 1024
-      ? '${(b / (1024 * 1024 * 1024)).toStringAsFixed(2)} Go'
-      : '${(b / (1024 * 1024)).toStringAsFixed(1)} Mo';
-
-  Future<void> _confirmDelete() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Supprimer l\'audio téléchargé ?', style: _latin),
-        content: Text(
-          'Toutes les sourates téléchargées (${_size(_bytes ?? 0)}, tous récitateurs) '
-          'seront supprimées de l\'appareil. Elles seront téléchargées à nouveau '
-          'à la prochaine écoute.',
-          style: _latin,
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Annuler', style: _latin)),
-          FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700),
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Supprimer', style: _latin)),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    await context.read<MushafAudioProvider>().stop();
-    await _cache.deleteAll();
-    await _refresh();
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Audio téléchargé supprimé', style: _latin)),
-      );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final b = _bytes;
-    return ListTile(
-      leading: const Icon(Icons.download_done_rounded),
-      title: const Text('Audio téléchargé', style: _latin),
-      subtitle: Text(
-        b == null
-            ? 'Calcul…'
-            : b == 0
-                ? 'Aucune sourate téléchargée. Chaque sourate écoutée est gardée sur l\'appareil.'
-                : '${_size(b)} utilisés sur l\'appareil',
-        style: _latin,
-      ),
-      trailing: (b ?? 0) > 0
-          ? IconButton(
-              tooltip: 'Libérer l\'espace',
-              icon: const Icon(Icons.delete_outline),
-              onPressed: _confirmDelete,
-            )
-          : null,
     );
   }
 }
