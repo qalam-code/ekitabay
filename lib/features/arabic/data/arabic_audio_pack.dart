@@ -64,6 +64,10 @@ class ArabicAudioPack extends ChangeNotifier {
     final client = createHttpClient();
     try {
       final res = await client.send(http.Request('GET', Uri.parse(url)));
+      if (res.statusCode == 404) {
+        _error = 'Les sons ne sont pas encore disponibles sur le serveur. Réessayez plus tard.';
+        return false;
+      }
       if (res.statusCode != 200) throw Exception('Le serveur a répondu ${res.statusCode}.');
       final total = res.contentLength ?? 0;
       final bytes = BytesBuilder(copy: false);
