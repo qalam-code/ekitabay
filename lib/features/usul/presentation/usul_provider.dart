@@ -17,7 +17,9 @@ class UsulProvider extends ChangeNotifier {
   UsulLang get preferredLang => _lang;
 
   /// Taille du texte (multiplicateur).
-  double _scale = 1.0;
+  /// Taille du texte des livres ; 0,9 par défaut (choisie à l'usage).
+  static const defaultScale = 0.9;
+  double _scale = defaultScale;
   double get scale => _scale;
 
   final Map<String, List<UsulSection>> _loaded = {};
@@ -43,7 +45,7 @@ class UsulProvider extends ChangeNotifier {
   Future<void> restore() async {
     final prefs = await SharedPreferences.getInstance();
     _lang = prefs.getString(_langKey) == 'ar' ? UsulLang.ar : UsulLang.fr;
-    _scale = prefs.getDouble(_sizeKey) ?? 1.0;
+    _scale = prefs.getDouble(_sizeKey) ?? defaultScale;
     final last = prefs.getString(_lastKey)?.split('|');
     if (last != null && last.length == 3 && usulTexts.any((t) => t.id == last[0])) {
       _last = (
