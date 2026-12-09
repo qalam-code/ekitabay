@@ -406,3 +406,52 @@ class ReadingProgress extends StatelessWidget {
         Text('${index + 1} / $total', style: TextStyle(fontFamily: 'Roboto', fontSize: 11.5, color: P.muted)),
       ]);
 }
+
+
+/// Pastilles de choix : l'option choisie en or, les autres sur papier.
+class GoldChoices<T> extends StatelessWidget {
+  const GoldChoices({
+    super.key,
+    required this.values,
+    required this.selected,
+    required this.label,
+    required this.onSelected,
+  });
+  final List<T> values;
+  final T selected;
+  final String Function(T) label;
+  final ValueChanged<T> onSelected;
+
+  @override
+  Widget build(BuildContext context) => Wrap(spacing: 6, runSpacing: 6, children: [
+        for (final v in values)
+          Material(
+            color: Colors.transparent,
+            child: Ink(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(19),
+                gradient: v == selected
+                    ? const LinearGradient(colors: [Color(0xFFF1D98F), Color(0xFFD9B36C), Color(0xFFB8965B)])
+                    : null,
+                color: v == selected ? null : P.card,
+                border: v == selected ? null : Border.all(color: P.goldLine, width: 0.8),
+              ),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(19),
+                onTap: () => onSelected(v),
+                child: Container(
+                  constraints: const BoxConstraints(minWidth: 46, minHeight: 38),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  alignment: Alignment.center,
+                  child: Text(label(v),
+                      style: TextStyle(
+                          fontFamily: 'Roboto',
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          color: v == selected ? const Color(0xFF0B3B26) : P.ink)),
+                ),
+              ),
+            ),
+          ),
+      ]);
+}

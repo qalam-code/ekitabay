@@ -10,6 +10,7 @@ import '../../../mushaf/presentation/widgets/highlight_palette_sheet.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 import '../providers/translation_provider.dart';
 import '../../../../core/theme/palette.dart';
+import '../../../../core/widgets/premium_widgets.dart';
 
 /// Mode « lecture avec traduction » : les versets qui commencent sur cette page
 /// du Mushaf, chacun avec le texte arabe puis la traduction en dessous.
@@ -32,7 +33,6 @@ class _TranslationPageViewState extends State<TranslationPageView> {
   int? _scrolledTo;
 
   static Color get _ink => P.tone(const Color(0xFF4A3B22));
-  static Color get _green => P.tone(const Color(0xFF006437));
 
   List<int> _serials(MushafRepository repo) {
     final ayahs = repo.layout(widget.page).ayahs;
@@ -99,6 +99,7 @@ class _TranslationPageViewState extends State<TranslationPageView> {
       children.add(_VerseCard(
         key: _keys.putIfAbsent(serial, GlobalKey.new),
         ayah: ref.ayah,
+        onPlay: () => playFromVerse(context, ref),
         arabic: tr.transliteration ? tr.transliterationOf(serial) : tr.arabicOf(serial),
         latin: tr.transliteration,
         translation: tr.showTranslation ? tr.translationOf(serial) : '',
@@ -114,7 +115,8 @@ class _TranslationPageViewState extends State<TranslationPageView> {
       behavior: HitTestBehavior.opaque,
       onTap: widget.onEmptyTap,
       child: ColoredBox(
-        color: P.card,
+        // même fond que les pages du Mushaf
+        color: P.dark ? const Color(0xFF0B120F) : const Color(0xFFEFE7D4),
         // marges haute et basse : place pour les commandes flottantes
         child: ListView(padding: const EdgeInsets.fromLTRB(12, 76, 12, 170), children: children),
       ),
@@ -128,30 +130,45 @@ class _SurahHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final green = _TranslationPageViewState._green;
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 10),
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-      decoration: BoxDecoration(
-        color: P.soft,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Column(children: [
-        Text(surah.name,
-            textDirection: TextDirection.rtl,
-            style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 24, color: green)),
-        Text('${surah.englishName} · ${surah.translation}',
-            style: TextStyle(fontFamily: 'Roboto', fontSize: 12, color: P.muted)),
-        // Al-Fatiha : la basmala est le verset 1 ; At-Tawba : pas de basmala.
-        if (surah.number != 1 && surah.number != 9)
+    return Column(children: [
+      // bandeau vert étoilé de la sourate
+      Container(
+        margin: const EdgeInsets.only(top: 10, bottom: 8),
+        decoration: BoxDecoration(
+          color: P.bar,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0x80E8D3A6), width: 0.8),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(children: [
+          const Positioned.fill(child: StarPattern()),
           Padding(
-            padding: EdgeInsets.only(top: 6),
-            child: Text('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
-                textDirection: TextDirection.rtl,
-                style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 22, color: P.ink)),
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+            child: Column(children: [
+              Text('◆ SOURATE ${surah.number} · ${surah.revelationType.toUpperCase()} · ${surah.ayahCount} VERSETS',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontFamily: 'Roboto', fontSize: 10.5, fontWeight: FontWeight.w700,
+                      letterSpacing: 1.3, color: Color(0xFFE8D3A6))),
+              const SizedBox(height: 2),
+              Text(surah.name,
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 26, color: P.onBar)),
+              Text('${surah.englishName} · ${surah.translation}',
+                  style: const TextStyle(fontFamily: 'Roboto', fontSize: 12.5, color: Color(0xFFE8D3A6))),
+            ]),
           ),
-      ]),
-    );
+        ]),
+      ),
+      // Al-Fatiha : la basmala est le verset 1 ; At-Tawba : pas de basmala.
+      if (surah.number != 1 && surah.number != 9)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+              textDirection: TextDirection.rtl,
+              style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 22, color: P.arabic)),
+        ),
+    ]);
   }
 }
 
@@ -164,6 +181,7 @@ class _VerseCard extends StatelessWidget {
     required this.onLongPress,
     this.latin = false,
     required this.onDoubleTap,
+    required this.onPlay,
     this.onTap,
     this.background,
     this.isPlaying = false,
@@ -180,108 +198,116 @@ class _VerseCard extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback onLongPress;
   final VoidCallback onDoubleTap;
+  final VoidCallback onPlay;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: background ?? Colors.transparent,
-      borderRadius: BorderRadius.circular(8),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: onTap,
-        onLongPress: onLongPress,
-        onDoubleTap: onDoubleTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (isPlaying)
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Padding(
-                    padding: EdgeInsets.only(bottom: 4),
-                    child: Text('EN COURS',
-                        style: TextStyle(
-                            fontFamily: 'Roboto',
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.6,
-                            color: Color(0xFF7A5A12))),
-                  ),
-                ),
-              // Translittération : numéro du verset dans une pastille au
-              // début, texte et traduction alignés à côté.
-              if (latin)
-                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  _AyahBadge(ayah),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      Text(
-                        arabic,
-                        style: const TextStyle(
-                            fontFamily: 'Roboto',
-                            fontSize: 17.5,
-                            height: 1.6,
-                            fontStyle: FontStyle.italic,
-                            color: Color(0xFF1B4D2E)),
+    final gold = P.dark ? const Color(0xFFC9A55C) : const Color(0xFFB8965B);
+    final paper = P.dark ? const Color(0xFF15201B) : const Color(0xFFFFFDF6);
+    Widget action(IconData icon, String tip, VoidCallback onPressed) => SizedBox(
+          width: 38,
+          height: 38,
+          child: IconButton(
+            tooltip: tip,
+            padding: EdgeInsets.zero,
+            iconSize: 19,
+            color: P.muted,
+            onPressed: onPressed,
+            icon: Icon(icon),
+          ),
+        );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: isPlaying
+            ? Color.alphaBlend(gold.withValues(alpha: P.dark ? 0.14 : 0.16), paper)
+            : background != null
+                ? Color.alphaBlend(background!, paper)
+                : paper,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: isPlaying ? BorderSide(color: gold, width: 1.5) : BorderSide(color: P.line, width: 0.8),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          onLongPress: onLongPress,
+          onDoubleTap: onDoubleTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 6, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // médaillon du verset, « en cours », raccourcis
+                Row(children: [
+                  isPlaying
+                      ? StarMedal(label: '$ayah', color: const Color(0xFF006437), gold: true, size: 32)
+                      : StarMedal(label: '$ayah', color: const Color(0xFF006437), size: 32),
+                  if (isPlaying) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        gradient: const LinearGradient(colors: [Color(0xFFF1D98F), Color(0xFFD9B36C)]),
                       ),
-                      if (translation.isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          translation,
+                      child: const Text('◆ EN COURS',
                           style: TextStyle(
-                              fontFamily: 'Roboto', fontSize: 15, height: 1.45, color: P.ink),
+                              fontFamily: 'Roboto', fontSize: 10.5, fontWeight: FontWeight.w700,
+                              letterSpacing: 1.2, color: Color(0xFF0B3B26))),
+                    ),
+                  ],
+                  const Spacer(),
+                  action(Icons.play_arrow_rounded, 'Écouter à partir de ce verset', onPlay),
+                  action(Icons.more_horiz_rounded, 'Tafsir, marque-page, partage…', onLongPress),
+                ]),
+                const SizedBox(height: 4),
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: latin
+                      ? Text(
+                          arabic,
+                          style: TextStyle(
+                              fontFamily: 'Roboto',
+                              fontSize: 17.5,
+                              height: 1.6,
+                              fontStyle: FontStyle.italic,
+                              color: P.dark ? const Color(0xFFB9D8C2) : const Color(0xFF1B4D2E)),
+                        )
+                      : Text(
+                          arabic,
+                          textDirection: TextDirection.rtl,
+                          textAlign: TextAlign.right,
+                          style: TextStyle(
+                              fontFamily: 'UthmanicHafs', fontSize: 25, height: 1.9, color: P.arabic),
                         ),
-                      ],
-                    ]),
-                  ),
-                ])
-              else ...[
-                Text(
-                  '$arabic ${arabicDigits(ayah)}',
-                  textDirection: TextDirection.rtl,
-                  textAlign: TextAlign.right,
-                  style: TextStyle(
-                      fontFamily: 'UthmanicHafs', fontSize: 25, height: 1.9, color: P.arabic),
                 ),
                 if (translation.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    '$ayah. $translation',
-                    style: TextStyle(
-                        fontFamily: 'Roboto', fontSize: 15, height: 1.45, color: P.ink),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 6, 6, 6),
+                    child: Row(children: [
+                      Expanded(child: Divider(height: 1, color: P.line)),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Text('❖', style: TextStyle(fontSize: 9, color: gold)),
+                      ),
+                      Expanded(child: Divider(height: 1, color: P.line)),
+                    ]),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: Text(
+                      translation,
+                      style: TextStyle(fontFamily: 'Roboto', fontSize: 15, height: 1.5, color: P.ink),
+                    ),
                   ),
                 ],
               ],
-            ],
+            ),
           ),
         ),
       ),
     );
   }
-}
-
-/// Numéro du verset dans une pastille (mode translittération).
-class _AyahBadge extends StatelessWidget {
-  const _AyahBadge(this.ayah);
-  final int ayah;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(top: 3),
-        constraints: const BoxConstraints(minWidth: 30),
-        height: 30,
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.rectangle,
-          borderRadius: BorderRadius.circular(15),
-          border: Border.all(color: const Color(0xFF006437), width: 1.4),
-        ),
-        child: Text('$ayah',
-            style: const TextStyle(
-                fontFamily: 'Roboto', fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF006437))),
-      );
 }
