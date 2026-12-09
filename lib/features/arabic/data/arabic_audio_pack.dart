@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -22,6 +23,8 @@ class ArabicAudioPack extends ChangeNotifier {
   bool _checked = false;
   bool _downloading = false;
   double _progress = 0;
+  int _received = 0;
+  int _total = 0;
   String? _error;
   Directory? _dir;
 
@@ -31,6 +34,10 @@ class ArabicAudioPack extends ChangeNotifier {
   /// De 0 à 1 pendant le téléchargement (0 si la taille est inconnue).
   double get progress => _progress;
   String? get error => _error;
+
+  /// Mégaoctets reçus, et taille totale (0 si inconnue).
+  double get receivedMb => _received / 1048576;
+  double get totalMb => _total / 1048576;
 
   /// Même clé que tool/arabic_audio/make_audio.py (key_of).
   static String keyOf(String text) =>
@@ -62,6 +69,8 @@ class ArabicAudioPack extends ChangeNotifier {
     _error = null;
     notifyListeners();
     final client = createHttpClient();
+    final dir0 = await _folder();
+    final zip = File('${dir0.path}.zip');
     try {
       final res = await client.send(http.Request('GET', Uri.parse(url)));
       if (res.statusCode == 404) {
@@ -69,20 +78,28 @@ class ArabicAudioPack extends ChangeNotifier {
         return false;
       }
       if (res.statusCode != 200) throw Exception('Le serveur a répondu ${res.statusCode}.');
-      final total = res.contentLength ?? 0;
-      final bytes = BytesBuilder(copy: false);
-      await for (final chunk in res.stream) {
-        bytes.add(chunk);
-        if (total > 0) {
-          _progress = bytes.length / total;
+      final total = res.contentLength ?? int.tryParse(res.headers['content-length'] ?? '') ?? 0;
+      _total = total;
+      _received = 0;
+      // Écrit au fur et à mesure (pas tout en mémoire) ; abandon si plus rien
+      // n'arrive pendant 45 s.
+      final sink = zip.openWrite();
+      try {
+        await for (final chunk in res.stream.timeout(const Duration(seconds: 45))) {
+          sink.add(chunk);
+          _received += chunk.length;
+          if (total > 0) _progress = _received / total;
           notifyListeners();
         }
+      } finally {
+        await sink.close();
       }
+      if (total > 0 && _received < total) throw Exception('Téléchargement interrompu.');
       final dir = await _folder();
       final tmp = Directory('${dir.path}.tmp');
       if (await tmp.exists()) await tmp.delete(recursive: true);
       await tmp.create(recursive: true);
-      final archive = ZipDecoder().decodeBytes(bytes.takeBytes());
+      final archive = ZipDecoder().decodeBytes(await zip.readAsBytes());
       for (final f in archive.files) {
         if (!f.isFile || f.name.contains('/') || f.name.contains('..')) continue;
         final data = f.readBytes();
@@ -96,9 +113,11 @@ class ArabicAudioPack extends ChangeNotifier {
       return true;
     } catch (e) {
       debugPrint('Sons arabes : $e');
-      _error = 'Téléchargement impossible : vérifiez la connexion puis réessayez.';
+      final detail = e is TimeoutException ? 'plus de réponse du serveur' : '$e';
+      _error = 'Téléchargement impossible ($detail). Vérifiez la connexion puis réessayez.';
       return false;
     } finally {
+      if (await zip.exists()) await zip.delete();
       client.close();
       _downloading = false;
       notifyListeners();

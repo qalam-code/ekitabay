@@ -142,7 +142,10 @@ class _AudioPackCard extends StatelessWidget {
         pack.check();
         final String subtitle;
         if (pack.downloading) {
-          subtitle = 'Téléchargement… ${(pack.progress * 100).round()} %';
+          String mb(double v) => v.toStringAsFixed(1).replaceAll('.', ',');
+          subtitle = pack.totalMb > 0
+              ? 'Téléchargement… ${mb(pack.receivedMb)} / ${mb(pack.totalMb)} Mo'
+              : 'Téléchargement… ${mb(pack.receivedMb)} Mo';
         } else if (pack.installed) {
           subtitle = 'Installés : précis et disponibles hors ligne.';
         } else {
