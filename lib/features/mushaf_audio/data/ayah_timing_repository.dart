@@ -51,15 +51,12 @@ class AyahTimingRepository {
     }
 
     if (timings == null) {
-      final res = await _client
-          .get(Uri.parse(
-              'https://www.mp3quran.net/api/v3/ayat_timing?surah=$surah&read=$readId'))
-          .timeout(const Duration(seconds: 20));
+      final res = await Mp3Quran.get(_client, '/api/v3/ayat_timing?surah=$surah&read=$readId');
       if (res.statusCode != 200) {
         throw HttpException('Minutage indisponible (${res.statusCode})');
       }
       timings = _normalize([
-        for (final m in json.decode(res.body) as List)
+        for (final m in json.decode(utf8.decode(res.bodyBytes)) as List)
           AyahTiming(
             (m['ayah'] as num).toInt(),
             (m['start_time'] as num).toInt(),

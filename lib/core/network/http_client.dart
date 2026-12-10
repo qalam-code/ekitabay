@@ -32,3 +32,32 @@ http.Client createHttpClient() {
   }
   return IOClient();
 }
+
+/// API de mp3quran.net, sous ses deux adresses. Leurs certificats viennent
+/// d'autorités différentes : certains téléphones anciens refusent celui de
+/// « www » (ERR_CERT_AUTHORITY_INVALID). On essaie l'une puis l'autre, et on
+/// garde celle qui marche.
+class Mp3Quran {
+  static const _hosts = ['https://mp3quran.net', 'https://www.mp3quran.net'];
+  static int _preferred = 0;
+
+  /// GET sur [path] (ex. « /api/v3/ayat_timing/reads »).
+  static Future<http.Response> get(http.Client client, String path,
+      {Duration timeout = const Duration(seconds: 20)}) async {
+    Object? last;
+    for (var k = 0; k < _hosts.length; k++) {
+      final i = (_preferred + k) % _hosts.length;
+      try {
+        final res = await client.get(Uri.parse('${_hosts[i]}$path')).timeout(timeout);
+        if (res.statusCode == 200) {
+          _preferred = i;
+          return res;
+        }
+        last = http.ClientException('Le serveur a répondu ${res.statusCode}.');
+      } catch (e) {
+        last = e;
+      }
+    }
+    throw last ?? http.ClientException('mp3quran.net injoignable');
+  }
+}

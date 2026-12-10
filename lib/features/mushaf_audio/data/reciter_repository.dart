@@ -50,7 +50,6 @@ class ReciterRepository {
   ReciterRepository({http.Client? client}) : _client = client ?? createHttpClient();
 
   final http.Client _client;
-  static const _api = 'https://www.mp3quran.net/api/v3';
 
   Future<File> _cache() async {
     final support = await getApplicationSupportDirectory();
@@ -64,16 +63,12 @@ class ReciterRepository {
     final cache = await _cache();
     lastError = null;
     try {
-      final reads = await _client
-          .get(Uri.parse('$_api/ayat_timing/reads'))
-          .timeout(const Duration(seconds: 20));
+      final reads = await Mp3Quran.get(_client, '/api/v3/ayat_timing/reads');
       if (reads.statusCode == 200) {
         // Noms en français : facultatifs (en cas d'échec, les noms arabes).
         final frNames = <int, String>{};
         try {
-          final names = await _client
-              .get(Uri.parse('$_api/reciters?language=fr'))
-              .timeout(const Duration(seconds: 20));
+          final names = await Mp3Quran.get(_client, '/api/v3/reciters?language=fr');
           if (names.statusCode == 200) {
             // Toujours décoder en UTF-8 : le serveur n'indique pas toujours
             // l'encodage, et l'arabe serait alors illisible.
