@@ -9,10 +9,13 @@ import '../../../../core/theme/palette.dart';
 
 /// Barre de lecture en bas du lecteur.
 class MushafAudioBar extends StatelessWidget {
-  const MushafAudioBar({super.key, required this.currentPage});
+  const MushafAudioBar({super.key, required this.currentPage, this.footer});
 
   /// Page affichée : la lecture démarre au premier verset qui commence sur cette page.
   final int currentPage;
+
+  /// Sous les commandes, dans la même carte (progression dans le Coran).
+  final Widget? footer;
 
   int _firstSerialOnPage(MushafRepository repo) {
     final ayahs = repo.layout(currentPage).ayahs;
@@ -70,7 +73,8 @@ class MushafAudioBar extends StatelessWidget {
             borderRadius: BorderRadius.circular(18),
             side: BorderSide(color: P.goldLine, width: 0.8),
           ),
-          child: Padding(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Padding(
           padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
           child: Row(
             children: [
@@ -146,6 +150,8 @@ class MushafAudioBar extends StatelessWidget {
             ],
           ),
         ),
+          if (footer != null) footer!,
+          ]),
         ),
       ),
     );

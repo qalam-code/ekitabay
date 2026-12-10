@@ -308,20 +308,18 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
               child: AnimatedOpacity(
                 opacity: _controlsVisible ? 1 : 0,
                 duration: const Duration(milliseconds: 200),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_controlsVisible)
-                      _PageSlider(
-                        page: _page,
-                        onDragStart: () => _hideTimer?.cancel(),
-                        onPicked: (p) {
-                          _controller.jumpToPage(p - 1);
-                          _scheduleHide();
-                        },
-                      ),
-                    MushafAudioBar(currentPage: _page),
-                  ],
+                // Une seule carte : commandes du lecteur, puis la progression
+                // dans le Coran juste en dessous.
+                child: MushafAudioBar(
+                  currentPage: _page,
+                  footer: _PageSlider(
+                    page: _page,
+                    onDragStart: () => _hideTimer?.cancel(),
+                    onPicked: (p) {
+                      _controller.jumpToPage(p - 1);
+                      _scheduleHide();
+                    },
+                  ),
                 ),
               ),
             ),
@@ -356,10 +354,9 @@ class _PageSliderState extends State<_PageSlider> {
     final shown = value.round();
     final surah = sl<MushafRepository>().surahForPage(shown);
 
-    return Material(
-      color: P.card,
-      elevation: 8,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+    final gold = P.gold;
+    return Container(
+      decoration: BoxDecoration(border: Border(top: BorderSide(color: P.line))),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
         child: Column(
@@ -371,7 +368,7 @@ class _PageSliderState extends State<_PageSlider> {
                 fontFamily: 'Roboto',
                 fontSize: 12,
                 fontWeight: _dragging == null ? FontWeight.w400 : FontWeight.w700,
-                color: _dragging == null ? Colors.black54 : green,
+                color: _dragging == null ? P.muted : P.tone(green),
               ),
             ),
             Directionality(
@@ -391,10 +388,10 @@ class _PageSliderState extends State<_PageSlider> {
                     SliderTheme(
                       data: SliderTheme.of(context).copyWith(
                         trackHeight: 4,
-                        activeTrackColor: green,
+                        activeTrackColor: gold,
                         inactiveTrackColor: P.line,
-                        thumbColor: green,
-                        overlayColor: green.withValues(alpha: 0.12),
+                        thumbColor: gold,
+                        overlayColor: gold.withValues(alpha: 0.15),
                       ),
                       child: Slider(
                         min: 1,
