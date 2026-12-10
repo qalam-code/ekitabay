@@ -1,10 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
+import 'dart:math' as math;
 
 import 'package:archive/archive_io.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/painting.dart' show TextPainter, TextSpan, TextStyle, TextDirection;
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
@@ -141,6 +144,9 @@ class MushafTextRepository extends ChangeNotifier {
       // Décompression hors de l'interface.
       await compute(_extract, [zip.path, dir.path]);
       await File('${dir.path}/.complete').writeAsString('1');
+      final old = File('${dir.path}/$_measuresFile');
+      if (await old.exists()) await old.delete();
+      _measures = null;
       _installed = true;
       _packPages = null;
       return true;
@@ -313,13 +319,212 @@ class MushafTextRepository extends ChangeNotifier {
     _fontsLoaded.add(p);
   }
 
+  // --- Mesures de toutes les pages, faites une seule fois --------------------
+  //
+  // Pour chaque page : largeur de sa ligne la plus longue (en em de sa
+  // police) et ses lignes pleines. Lues directement dans les fichiers des
+  // polices, hors de l'interface, puis gardées dans measures.json : le
+  // lecteur n'a plus rien à mesurer en tournant les pages.
+
+  static const _measuresFile = 'measures.json';
+  Map<int, ({double widest, Set<int> full})>? _measures;
+  bool _measuring = false;
+  bool _measuresFailed = false;
+  int _measured = 0;
+
+  bool get measuring => _measuring;
+  int get measured => _measured;
+
+  /// Prêtes, ou impossibles (le lecteur mesure alors lui-même).
+  bool get measuresDone => _measures != null || _measuresFailed;
+
+  ({double widest, Set<int> full})? measureOf(int p) => _measures?[p];
+
+  /// Écart constaté avec le moteur de texte : on n'utilise plus ces mesures.
+  Future<void> discardMeasures() async {
+    _measures = null;
+    _measuresFailed = true;
+    try {
+      final f = File('${(await _dir()).path}/$_measuresFile');
+      if (await f.exists()) await f.delete();
+    } catch (_) {}
+  }
+
+  static Map<int, ({double widest, Set<int> full})> _parseMeasures(Map<String, dynamic> m) => {
+        for (final e in m.entries)
+          int.parse(e.key): (
+            widest: ((e.value as List)[0] as num).toDouble(),
+            full: {for (final n in (e.value as List)[1] as List) (n as num).toInt()},
+          ),
+      };
+
+  static Map<String, dynamic> _readMeasures(String path) {
+    final j = json.decode(File(path).readAsStringSync()) as Map<String, dynamic>;
+    if (j['v'] != 1) throw const FormatException('version');
+    return j['p'] as Map<String, dynamic>;
+  }
+
+  /// Mesure les 604 pages en une fois (quelques secondes), ou relit le
+  /// résultat déjà gardé. [measured] avance pendant le calcul.
+  Future<void> prepareMeasures() async {
+    if (measuresDone || _measuring || !installed) return;
+    _measuring = true;
+    _measured = 0;
+    notifyListeners();
+    final dir = await _dir();
+    final file = File('${dir.path}/$_measuresFile');
+    final port = ReceivePort();
+    try {
+      if (await file.exists()) {
+        try {
+          _measures = _parseMeasures(await compute(_readMeasures, file.path));
+          return;
+        } catch (_) {/* illisible : on recalcule */}
+      }
+      // Espace absente d'une police : le moteur prend celle de la police
+      // du système ; sa largeur, en em, est passée au calcul.
+      final sp = TextPainter(
+        text: const TextSpan(text: ' ', style: TextStyle(fontSize: 100)),
+        textDirection: TextDirection.rtl,
+      )..layout();
+      final fallbackSpace = sp.width / 100;
+      sp.dispose();
+
+      await Isolate.spawn(_measureAll, [port.sendPort, dir.path, fallbackSpace]);
+      Map<String, dynamic>? result;
+      await for (final msg in port) {
+        if (msg is int) {
+          _measured = msg;
+          notifyListeners();
+        } else if (msg is Map) {
+          result = msg.cast<String, dynamic>();
+          break;
+        } else {
+          throw Exception('$msg');
+        }
+      }
+      await file.writeAsString(json.encode({'v': 1, 'p': result}));
+      _measures = _parseMeasures(result!);
+    } catch (e) {
+      debugPrint('Mesures du Mushaf : $e');
+      _measuresFailed = true;
+    } finally {
+      port.close();
+      _measuring = false;
+      notifyListeners();
+    }
+  }
+
+  /// Calcul (dans un isolat) : [port, dossier, espace de secours en em].
+  static void _measureAll(List<Object> args) {
+    final send = args[0] as SendPort;
+    final dir = args[1] as String;
+    final fallbackSpace = args[2] as double;
+    try {
+      final pages = _decodePages('$dir/pages.json');
+      final out = <String, List<Object>>{};
+      for (var p = 1; p <= 604; p++) {
+        final page = pages['$p'] as Map<String, dynamic>?;
+        if (page == null) continue;
+        final font = _TtfAdvances(File('$dir/p$p.ttf').readAsBytesSync(), fallbackSpace);
+        final lines = <int, List<String>>{};
+        for (final w in page['w'] as List) {
+          lines.putIfAbsent((w[0] as num).toInt(), () => []).add(w[1] as String);
+        }
+        final widths = {for (final e in lines.entries) e.key: font.width(e.value.join(' '))};
+        final widest = widths.values.fold<double>(0, math.max);
+        out['$p'] = [
+          widest,
+          [for (final e in widths.entries) if (e.value >= widest * 0.82) e.key],
+        ];
+        if (p % 8 == 0 || p == 604) send.send(p);
+      }
+      send.send(out);
+    } catch (e) {
+      send.send('$e');
+    }
+  }
+
   /// Place prise sur le téléphone, et suppression (retour aux images).
   Future<void> clear() async {
     final d = Directory('${(await getApplicationSupportDirectory()).path}/mushaf_text');
     if (await d.exists()) await d.delete(recursive: true);
     _pages.clear();
+    _measures = null;
     _installed = false;
     _packPages = null;
     notifyListeners();
+  }
+}
+
+/// Largeurs des caractères d'une police TrueType (tables cmap, hmtx), en em.
+class _TtfAdvances {
+  _TtfAdvances(Uint8List bytes, this._fallbackSpace) : _d = ByteData.sublistView(bytes) {
+    final tables = <String, int>{};
+    final n = _d.getUint16(4);
+    for (var i = 0; i < n; i++) {
+      final o = 12 + i * 16;
+      tables[String.fromCharCodes(bytes.sublist(o, o + 4))] = _d.getUint32(o + 8);
+    }
+    _upem = _d.getUint16(tables['head']! + 18);
+    _nMetrics = _d.getUint16(tables['hhea']! + 34);
+    _hmtx = tables['hmtx']!;
+    final cmap = tables['cmap']!;
+    int? f4, f12;
+    for (var i = 0; i < _d.getUint16(cmap + 2); i++) {
+      final r = cmap + 4 + i * 8;
+      final sub = cmap + _d.getUint32(r + 4);
+      final format = _d.getUint16(sub);
+      if (format == 12) f12 ??= sub;
+      if (format == 4) f4 ??= sub;
+    }
+    _f4 = f4;
+    _f12 = f12;
+  }
+
+  final ByteData _d;
+  final double _fallbackSpace;
+  late final int _upem, _nMetrics, _hmtx;
+  int? _f4, _f12;
+  final Map<int, double> _cache = {};
+
+  double width(String text) {
+    var w = 0.0;
+    for (final c in text.runes) {
+      w += _cache.putIfAbsent(c, () {
+        final g = _glyph(c);
+        if (g == 0) return c == 32 ? _fallbackSpace : 0;
+        return _d.getUint16(_hmtx + 4 * (g < _nMetrics ? g : _nMetrics - 1)) / _upem;
+      });
+    }
+    return w;
+  }
+
+  int _glyph(int c) {
+    final t12 = _f12;
+    if (t12 != null) {
+      final groups = _d.getUint32(t12 + 12);
+      for (var i = 0; i < groups; i++) {
+        final o = t12 + 16 + i * 12;
+        final start = _d.getUint32(o), end = _d.getUint32(o + 4);
+        if (c >= start && c <= end) return _d.getUint32(o + 8) + c - start;
+      }
+      return 0;
+    }
+    final t4 = _f4;
+    if (t4 == null || c > 0xFFFF) return 0;
+    final segX2 = _d.getUint16(t4 + 6);
+    final ends = t4 + 14, starts = ends + segX2 + 2, deltas = starts + segX2, ranges = deltas + segX2;
+    for (var i = 0; i < segX2; i += 2) {
+      if (_d.getUint16(ends + i) < c) continue;
+      final start = _d.getUint16(starts + i);
+      if (start > c) return 0;
+      final delta = _d.getInt16(deltas + i);
+      final ro = _d.getUint16(ranges + i);
+      if (ro == 0) return (c + delta) & 0xFFFF;
+      final g = _d.getUint16(ranges + i + ro + 2 * (c - start));
+      return g == 0 ? 0 : (g + delta) & 0xFFFF;
+    }
+    return 0;
   }
 }

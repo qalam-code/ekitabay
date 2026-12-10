@@ -34,7 +34,14 @@ class _MushafTextGateState extends State<MushafTextGate> {
       listenable: _repo,
       builder: (context, _) {
         if (!_repo.checked) return Scaffold(backgroundColor: P.bg);
-        if (_repo.installed || _skipped) return widget.child;
+        if (_skipped) return widget.child;
+        if (_repo.installed) {
+          if (_repo.measuresDone) return widget.child;
+          // Une seule fois : mesure de toutes les pages, message en cours.
+          WidgetsBinding.instance.addPostFrameCallback((_) => _repo.prepareMeasures());
+          if (!_repo.measuring || _repo.measured == 0) return Scaffold(backgroundColor: P.bg);
+          return const _PreparePage();
+        }
         return _DownloadPage(onSkip: () => setState(() => _skipped = true));
       },
     );
@@ -107,6 +114,49 @@ class _DownloadPage extends StatelessWidget {
                       style: latin.copyWith(fontSize: 13, color: P.muted)),
                 ),
               ],
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// « Préparation des pages » : mesure des 604 pages, une seule fois.
+class _PreparePage extends StatelessWidget {
+  const _PreparePage();
+
+  @override
+  Widget build(BuildContext context) {
+    final repo = sl<MushafTextRepository>();
+    const latin = TextStyle(fontFamily: 'Roboto');
+    return Scaffold(
+      backgroundColor: P.bg,
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(28),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const StarMedal(label: '', color: Color(0xFF006437), size: 64),
+              const SizedBox(height: 18),
+              Text('Préparation des pages',
+                  textAlign: TextAlign.center,
+                  style: latin.copyWith(fontSize: 20, fontWeight: FontWeight.w800, color: P.ink)),
+              const SizedBox(height: 8),
+              Text(
+                'Mise en page des 604 pages du Mushaf, une seule fois.\n'
+                'Elles s\'ouvriront ensuite sans aucun calcul.',
+                textAlign: TextAlign.center,
+                style: latin.copyWith(fontSize: 14, height: 1.45, color: P.muted),
+              ),
+              const SizedBox(height: 22),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(3),
+                child: LinearProgressIndicator(
+                    value: repo.measured / 604, minHeight: 6, color: P.gold, backgroundColor: P.line),
+              ),
+              const SizedBox(height: 8),
+              Text('Page ${repo.measured} / 604', style: latin.copyWith(fontSize: 13, color: P.muted)),
             ]),
           ),
         ),

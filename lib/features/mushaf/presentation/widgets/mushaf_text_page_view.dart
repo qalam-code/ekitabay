@@ -69,6 +69,9 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
 
   // Mesures de la page, gardées tant que la taille ne change pas.
   String? _measureKey;
+
+  /// Mesures gardées comparées une fois au moteur de texte (par session).
+  static bool _verified = false;
   Set<int> _full = const {};
   double _fs = 20;
 
@@ -285,9 +288,30 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
     // Mesure des lignes : coûteuse, faite une fois (pas à chaque verset lu).
     final key = '${page.page}:${width.round()}x${height.round()}';
     if (_measureKey != key) {
-      final widths = {for (final l in page.lines) l.number: _width(l, family, probe)};
-      final widest = widths.values.fold<double>(0, math.max);
-      _full = {for (final e in widths.entries) if (e.value >= widest * 0.82) e.key};
+      final repo = sl<MushafTextRepository>();
+      final m = repo.measureOf(page.page);
+      double widest;
+      if (m != null && !_verified) {
+        // Une fois par session : les mesures gardées concordent-elles avec
+        // le moteur de texte ? Sinon on les abandonne.
+        _verified = true;
+        final widths = {for (final l in page.lines) l.number: _width(l, family, probe)};
+        final real = widths.values.fold<double>(0, math.max);
+        if (real > 0 && ((m.widest * probe - real) / real).abs() > 0.02) {
+          debugPrint('Mesures du Mushaf écartées : ${m.widest * probe} au lieu de $real');
+          repo.discardMeasures();
+        }
+      }
+      final cached = repo.measureOf(page.page);
+      if (cached != null) {
+        // mesures préparées une fois pour toutes les pages
+        widest = cached.widest * probe;
+        _full = cached.full;
+      } else {
+        final widths = {for (final l in page.lines) l.number: _width(l, family, probe)};
+        widest = widths.values.fold<double>(0, math.max);
+        _full = {for (final e in widths.entries) if (e.value >= widest * 0.82) e.key};
+      }
       _fs = math.min(probe * width / (widest == 0 ? width : widest), lineH * 0.62);
       _measureKey = key;
     }
