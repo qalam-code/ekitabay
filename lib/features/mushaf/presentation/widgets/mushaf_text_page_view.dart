@@ -67,6 +67,11 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
   late final QcfPage? _ready = sl<MushafTextRepository>().readyPage(widget.page);
   int? _selected;
 
+  // Mesures de la page, gardées tant que la taille ne change pas.
+  String? _measureKey;
+  Set<int> _full = const {};
+  double _fs = 20;
+
   static const _basmala = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
 
   // Feuille ivoire (jour) ou vert très sombre (nuit), ornements dorés.
@@ -277,11 +282,17 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
 
     // Taille commune : les lignes pleines remplissent la largeur.
     const probe = 30.0;
-    final widths = {for (final l in page.lines) l.number: _width(l, family, probe)};
-    final widest = widths.values.fold<double>(0, math.max);
-    final full = {for (final e in widths.entries) if (e.value >= widest * 0.82) e.key};
-    var fs = probe * width / (widest == 0 ? width : widest);
-    fs = math.min(fs, lineH * 0.62);
+    // Mesure des lignes : coûteuse, faite une fois (pas à chaque verset lu).
+    final key = '${page.page}:${width.round()}x${height.round()}';
+    if (_measureKey != key) {
+      final widths = {for (final l in page.lines) l.number: _width(l, family, probe)};
+      final widest = widths.values.fold<double>(0, math.max);
+      _full = {for (final e in widths.entries) if (e.value >= widest * 0.82) e.key};
+      _fs = math.min(probe * width / (widest == 0 ? width : widest), lineH * 0.62);
+      _measureKey = key;
+    }
+    final full = _full;
+    final fs = _fs;
 
     final repo = sl<MushafRepository>();
 

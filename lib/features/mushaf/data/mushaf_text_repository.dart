@@ -177,11 +177,14 @@ class MushafTextRepository extends ChangeNotifier {
     }
   }
 
+  static Map<String, dynamic> _decodePages(String path) =>
+      (json.decode(File(path).readAsStringSync()) as Map<String, dynamic>)['pages'] as Map<String, dynamic>;
+
   /// Mots de la page [p] depuis le pack installé, ou null.
   Future<QcfPage?> _fromPack(int p, Directory dir) async {
     if (!installed) return null;
-    _packPages ??= (json.decode(await File('${dir.path}/pages.json').readAsString())
-        as Map<String, dynamic>)['pages'] as Map<String, dynamic>;
+    // Décodage du fichier des 604 pages hors de l'interface (pas de saccade).
+    _packPages ??= await compute(_decodePages, '${dir.path}/pages.json');
     final page = _packPages!['$p'] as Map<String, dynamic>?;
     if (page == null) return null;
     final repo = sl<MushafRepository>();

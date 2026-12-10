@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../../injection_container.dart';
 import '../../../bookmarks/bookmarks_provider.dart';
@@ -45,6 +46,9 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
     // Plein écran : barres système masquées (un glissement depuis le bord les rappelle).
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _audio.addListener(_followAudio);
+    _audio.addListener(_hideWhenPlaying);
+    // Pendant la lecture, l'écran ne s'éteint pas.
+    WakelockPlus.enable();
     sl<BookmarksProvider>().setLastPage(widget.initialPage);
     _scheduleHide();
   }
@@ -53,6 +57,8 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
   void dispose() {
     _hideTimer?.cancel();
     _audio.removeListener(_followAudio);
+    _audio.removeListener(_hideWhenPlaying);
+    WakelockPlus.disable();
     // En quittant le lecteur, on arrête la récitation.
     if (_audio.hasSession) _audio.stop();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -66,6 +72,20 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
     _hideTimer = Timer(const Duration(seconds: 3), () {
       if (mounted) setState(() => _controlsVisible = false);
     });
+  }
+
+  /// La récitation démarre : les commandes et la barre du lecteur se cachent
+  /// peu après (toucher la page les fait revenir).
+  bool _wasPlaying = false;
+  void _hideWhenPlaying() {
+    final playing = _audio.isPlaying;
+    if (playing && !_wasPlaying && _controlsVisible) {
+      _hideTimer?.cancel();
+      _hideTimer = Timer(const Duration(milliseconds: 1500), () {
+        if (mounted) setState(() => _controlsVisible = false);
+      });
+    }
+    _wasPlaying = playing;
   }
 
   void _toggleControls() {
@@ -143,8 +163,6 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
     final bookmarked = context.select<BookmarksProvider, bool>((b) => b.isBookmarked(_page));
     // La barre audio reste visible pendant une récitation.
     // … et aussi pendant le téléchargement ou le chargement de la sourate.
-    final audioActive = context.select<MushafAudioProvider, bool>(
-        (a) => a.hasSession || a.isDownloading || a.isLoading);
     const latin = TextStyle(fontFamily: 'Roboto', color: Colors.white);
     const green = Color(0xFF006437);
 
@@ -280,15 +298,15 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
             ),
           ),
 
-          // Barre audio en bas : avec les commandes, ou en permanence pendant la récitation.
+          // Barre audio en bas, avec les commandes (cachée pendant la récitation).
           Positioned(
             left: 0,
             right: 0,
             bottom: 0,
             child: IgnorePointer(
-              ignoring: !(_controlsVisible || audioActive),
+              ignoring: !_controlsVisible,
               child: AnimatedOpacity(
-                opacity: _controlsVisible || audioActive ? 1 : 0,
+                opacity: _controlsVisible ? 1 : 0,
                 duration: const Duration(milliseconds: 200),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
