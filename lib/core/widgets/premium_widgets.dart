@@ -439,16 +439,22 @@ class GoldChoices<T> extends StatelessWidget {
               child: InkWell(
                 borderRadius: BorderRadius.circular(19),
                 onTap: () => onSelected(v),
+                // Pas d'« alignment » ici : il étirerait la pastille sur toute la largeur.
                 child: Container(
                   constraints: const BoxConstraints(minWidth: 46, minHeight: 38),
                   padding: const EdgeInsets.symmetric(horizontal: 12),
-                  alignment: Alignment.center,
-                  child: Text(label(v),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(label(v),
                       style: TextStyle(
                           fontFamily: 'Roboto',
                           fontSize: 13.5,
                           fontWeight: FontWeight.w600,
                           color: v == selected ? const Color(0xFF0B3B26) : P.ink)),
+                    ],
+                  ),
                 ),
               ),
             ),

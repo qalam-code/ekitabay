@@ -159,7 +159,7 @@ class _PlayerOptionsSheetState extends State<_PlayerOptionsSheet> {
               _reciterCard(audio),
 
               // --- plage de versets ---
-              _title('Répéter une plage · ${_surah.englishName}'),
+              _title('Répéter · ${_surah.englishName}'),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                 child: Row(children: [
