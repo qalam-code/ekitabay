@@ -70,6 +70,8 @@ class WirdHomePage extends StatelessWidget {
         backgroundColor: P.moduleBar(const Color(0xFF6B3E75)),
         foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
         title: Row(children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
@@ -87,58 +89,43 @@ class WirdHomePage extends StatelessWidget {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: wirdColor,
-        foregroundColor: Colors.white,
-        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WirdEditPage())),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Nouveau wird', style: _latin),
-      ),
+      floatingActionButton: p.items.isEmpty
+          ? null
+          : FloatingActionButton.extended(
+              backgroundColor: const Color(0xFFD9B36C),
+              foregroundColor: const Color(0xFF2A1630),
+              shape: const StadiumBorder(side: BorderSide(color: Color(0xFFFFF1C9), width: 0.8)),
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WirdEditPage())),
+              icon: const Icon(Icons.add_rounded),
+              label: Text('Nouveau wird', style: _latin.copyWith(fontWeight: FontWeight.w700)),
+            ),
       body: p.items.isEmpty
           ? _empty(context)
           : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+              padding: const EdgeInsets.only(bottom: 96),
               children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: PremiumBannerDecoration(color: const Color(0xFF6B3E75), radius: 18),
-                  child: Row(children: [
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Aujourd\'hui',
-                            style: _latin.copyWith(fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
-                        const SizedBox(height: 4),
-                        Text(
-                          due.isEmpty
-                              ? 'Aucun wird prévu aujourd\'hui.'
-                              : doneToday == due.length
-                                  ? 'Tout est fait, bārak Allāhu fīk !'
-                                  : '$doneToday / ${due.length} accompli${doneToday > 1 ? 's' : ''}',
-                          style: _latin.copyWith(fontSize: 13.5, color: Colors.white70),
-                        ),
-                      ]),
-                    ),
-                    if (due.isNotEmpty)
-                      SizedBox(
-                        width: 46,
-                        height: 46,
-                        child: CircularProgressIndicator(
-                          value: doneToday / due.length,
-                          strokeWidth: 5,
-                          color: const Color(0xFFF1DCA8),
-                          backgroundColor: Colors.white24,
-                        ),
-                      ),
-                  ]),
-                ),
-                const SizedBox(height: 14),
-                for (final w in due) _WirdCard(wird: w, today: today, highlighted: w.id == highlight),
-                if (others.isNotEmpty) ...[
+                _TodayHero(items: p.items, today: today, due: due.length, done: doneToday),
+                const SizedBox(height: 16),
+                if (due.isNotEmpty)
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
+                    child: SectionTitle('AUJOURD\'HUI'),
+                  ),
+                for (final w in due)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 10, 4, 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: _WirdCard(wird: w, today: today, highlighted: w.id == highlight),
+                  ),
+                if (others.isNotEmpty) ...[
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(16, 10, 16, 10),
                     child: SectionTitle('LES AUTRES JOURS'),
                   ),
-                  for (final w in others) _WirdCard(wird: w, today: today, highlighted: w.id == highlight),
+                  for (final w in others)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      child: _WirdCard(wird: w, today: today, highlighted: w.id == highlight),
+                    ),
                 ],
               ],
             ),
@@ -146,13 +133,13 @@ class WirdHomePage extends StatelessWidget {
   }
 
   Widget _empty(BuildContext context) => Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(28),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.event_repeat_rounded, size: 56, color: wirdColor),
-            const SizedBox(height: 12),
+            const StarMedal(label: '', color: Color(0xFF6B3E75), size: 76),
+            const SizedBox(height: 16),
             Text('Votre wird quotidien',
-                style: _latin.copyWith(fontSize: 19, fontWeight: FontWeight.w800, color: _ink)),
+                style: _latin.copyWith(fontSize: 20, fontWeight: FontWeight.w800, color: _ink)),
             const SizedBox(height: 8),
             Text(
               'Choisissez une pratique régulière : des pages du Coran à lire, des versets à mémoriser, '
@@ -161,9 +148,142 @@ class WirdHomePage extends StatelessWidget {
               textAlign: TextAlign.center,
               style: _latin.copyWith(fontSize: 14, color: _muted, height: 1.45),
             ),
+            const SizedBox(height: 22),
+            GoldButton(
+              icon: Icons.add_rounded,
+              label: 'Créer mon premier wird',
+              arrow: false,
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WirdEditPage())),
+            ),
           ]),
         ),
       );
+}
+
+/// Bandeau du jour : date, anneau doré d'avancement, meilleure série et
+/// la semaine en cours (jour accompli en or, jour partiel en demi-teinte).
+class _TodayHero extends StatelessWidget {
+  const _TodayHero({required this.items, required this.today, required this.due, required this.done});
+  final List<Wird> items;
+  final DateTime today;
+  final int due;
+  final int done;
+
+  static const _months = [
+    'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
+    'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    const cream = Color(0xFFE8D3A6);
+    final best = items.fold<int>(0, (m, w) => math.max(m, w.streak(today)));
+    final monday = DateTime(today.year, today.month, today.day).subtract(Duration(days: today.weekday - 1));
+    final date = '${_dayNames[today.weekday - 1]} ${today.day} ${_months[today.month - 1]}';
+
+    Widget day(int i) {
+      final d = monday.add(Duration(days: i));
+      final isToday = d.weekday == today.weekday;
+      final future = d.isAfter(today) && !isToday;
+      final dueThen = items.where((w) => w.isDue(d)).toList();
+      final doneThen = dueThen.where((w) => w.isDone(d)).length;
+      final full = dueThen.isNotEmpty && doneThen == dueThen.length;
+      final part = doneThen > 0 && !full;
+      return Column(children: [
+        Text(_dayLetters[i],
+            style: _latin.copyWith(
+                fontSize: 11,
+                fontWeight: isToday ? FontWeight.w800 : FontWeight.w500,
+                color: isToday ? const Color(0xFFF3E3B5) : cream.withValues(alpha: 0.75))),
+        const SizedBox(height: 5),
+        Container(
+          width: 26,
+          height: 26,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: full
+                ? const Color(0xFFE8C46A)
+                : part
+                    ? const Color(0xFFE8C46A).withValues(alpha: 0.4)
+                    : Colors.white.withValues(alpha: future ? 0.04 : 0.1),
+            border: Border.all(
+                color: isToday ? const Color(0xFFF3E3B5) : cream.withValues(alpha: 0.35),
+                width: isToday ? 1.6 : 0.8),
+          ),
+          child: full
+              ? const Icon(Icons.check_rounded, size: 15, color: Color(0xFF3B1F42))
+              : dueThen.isEmpty
+                  ? null
+                  : Center(
+                      child: Text('${dueThen.length}',
+                          style: _latin.copyWith(fontSize: 10.5, color: cream.withValues(alpha: 0.85)))),
+        ),
+      ]);
+    }
+
+    return Container(
+      color: P.moduleBar(const Color(0xFF6B3E75)),
+      child: Stack(children: [
+        const Positioned.fill(child: StarPattern()),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('◆ ${date.toUpperCase()}',
+                      style: _latin.copyWith(
+                          fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.3, color: cream)),
+                  const SizedBox(height: 4),
+                  Text(
+                    due == 0
+                        ? 'Aucun wird prévu aujourd\'hui'
+                        : done == due
+                            ? 'Tout est fait, bārak Allāhu fīk !'
+                            : '$done sur $due accompli${done > 1 ? 's' : ''}',
+                    style: _latin.copyWith(fontSize: 18, fontWeight: FontWeight.w700, color: P.onBar),
+                  ),
+                  if (best > 0) ...[
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: cream.withValues(alpha: 0.5), width: 0.8),
+                      ),
+                      child: Text('🔥 Meilleure série : $best jour${best > 1 ? 's' : ''}',
+                          style: _latin.copyWith(fontSize: 12, color: const Color(0xFFF3E3B5))),
+                    ),
+                  ],
+                ]),
+              ),
+              if (due > 0)
+                SizedBox(
+                  width: 64,
+                  height: 64,
+                  child: Stack(alignment: Alignment.center, children: [
+                    SizedBox.expand(
+                      child: CircularProgressIndicator(
+                        value: done / due,
+                        strokeWidth: 5,
+                        strokeCap: StrokeCap.round,
+                        color: const Color(0xFFE8C46A),
+                        backgroundColor: Colors.white.withValues(alpha: 0.15),
+                      ),
+                    ),
+                    Text('${(done * 100 / due).round()} %',
+                        style: _latin.copyWith(fontSize: 13.5, fontWeight: FontWeight.w800, color: P.onBar)),
+                  ]),
+                ),
+            ]),
+            const SizedBox(height: 16),
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [for (var i = 0; i < 7; i++) day(i)]),
+          ]),
+        ),
+      ]),
+    );
+  }
 }
 
 class _WirdCard extends StatefulWidget {
@@ -375,9 +495,9 @@ class _WirdCardState extends State<_WirdCard> {
                   borderRadius: BorderRadius.circular(4),
                   child: LinearProgressIndicator(
                     value: value.clamp(0.0, 1.0),
-                    minHeight: 6,
-                    color: value >= 1 ? _good : wirdColor,
-                    backgroundColor: const Color(0xFFEDE6EF),
+                    minHeight: 5,
+                    color: value >= 1 ? _good : P.gold,
+                    backgroundColor: P.line,
                   ),
                 ),
               const SizedBox(height: 4),
@@ -520,64 +640,134 @@ class _WirdCardState extends State<_WirdCard> {
     final streak = wird.streak(today);
     final action = _action;
 
+    Widget chip(IconData icon, String text) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+          decoration: BoxDecoration(
+            color: wirdColor.withValues(alpha: P.dark ? 0.2 : 0.07),
+            borderRadius: BorderRadius.circular(9),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 12.5, color: wirdColor),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(text,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _latin.copyWith(fontSize: 11.5, color: _ink.withValues(alpha: 0.8))),
+            ),
+          ]),
+        );
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: done ? const Color(0xFFEFF6EE) : P.card,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
+        color: done ? (P.dark ? const Color(0xFF163126) : const Color(0xFFEFF6EE)) : P.card,
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+              color: widget.highlighted ? P.gold : (done ? _good.withValues(alpha: 0.5) : P.goldLine),
+              width: widget.highlighted ? 1.8 : 0.8),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
           onTap: () async {
             await Navigator.push(context, MaterialPageRoute(builder: (_) => WirdEditPage(wird: wird)));
             if (mounted) setState(_loadLesson);
           },
+          // liseré du module à gauche ; vert quand c'est fait
           child: Container(
-            padding: const EdgeInsets.fromLTRB(12, 12, 8, 10),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: widget.highlighted ? wirdColor : _line, width: widget.highlighted ? 2 : 1),
+              border: Border(
+                  left: BorderSide(color: done ? _good : P.moduleBar(const Color(0xFF6B3E75)), width: 4)),
             ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(color: const Color(0xFFF1E9F3), borderRadius: BorderRadius.circular(10)),
-                  child: Icon(_icon(wird.kind), color: wirdColor, size: 21),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(wird.title, style: _latin.copyWith(fontSize: 15.5, fontWeight: FontWeight.w700, color: _ink)),
-                    const SizedBox(height: 2),
-                    Text(wird.detail, style: _latin.copyWith(fontSize: 13, color: _ink.withValues(alpha: 0.8))),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${_days(wird.weekdays)}${wird.reminder ? ' · rappel à ${wird.timeLabel}' : ' · sans rappel'}',
-                      style: _latin.copyWith(fontSize: 12, color: _muted),
-                    ),
+            child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 10, 8),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: P.moduleBar(const Color(0xFF6B3E75)),
+                          border: Border.all(color: P.gold, width: 1),
+                        ),
+                        child: Icon(_icon(wird.kind), color: const Color(0xFFE8C46A), size: 20),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(wird.title,
+                              style: _latin.copyWith(fontSize: 15.5, fontWeight: FontWeight.w700, color: _ink)),
+                          if (wird.detail.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(wird.detail, style: _latin.copyWith(fontSize: 13, color: _muted)),
+                          ],
+                          const SizedBox(height: 6),
+                          Wrap(spacing: 6, runSpacing: 4, children: [
+                            chip(Icons.event_repeat_rounded, _days(wird.weekdays)),
+                            chip(wird.reminder ? Icons.notifications_active_outlined : Icons.notifications_off_outlined,
+                                wird.reminder ? wird.timeLabel : 'Sans rappel'),
+                          ]),
+                        ]),
+                      ),
+                      if (due)
+                        Semantics(
+                          button: true,
+                          label: done ? 'Marquer comme non fait' : 'Marquer comme fait',
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: () => p.toggleDone(wird, today),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: done ? _good : Colors.transparent,
+                                border: Border.all(color: done ? _good : P.gold, width: 1.6),
+                              ),
+                              child: Icon(Icons.check_rounded,
+                                  size: 20, color: done ? Colors.white : P.gold.withValues(alpha: 0.55)),
+                            ),
+                          ),
+                        ),
+                    ]),
+                    _progress(),
+                    if (streak > 0 || action != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Row(children: [
+                          if (streak > 0)
+                            Container(
+                              margin: const EdgeInsets.only(left: 52),
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFB0571C).withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text('🔥 $streak jour${streak > 1 ? 's' : ''} de suite',
+                                  style: _latin.copyWith(
+                                      fontSize: 11.5, fontWeight: FontWeight.w600, color: const Color(0xFFB0571C))),
+                            ),
+                          const Spacer(),
+                          if (action != null)
+                            OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: wirdColor,
+                                side: BorderSide(color: P.gold),
+                                shape: const StadiumBorder(),
+                                visualDensity: VisualDensity.compact,
+                                padding: const EdgeInsets.symmetric(horizontal: 12),
+                              ),
+                              onPressed: action.$2,
+                              icon: const Icon(Icons.arrow_forward_rounded, size: 17),
+                              label: Text(action.$1, style: _latin.copyWith(fontWeight: FontWeight.w600)),
+                            ),
+                        ]),
+                      ),
                   ]),
                 ),
-                if (due) Checkbox(value: done, activeColor: _good, onChanged: (_) => p.toggleDone(wird, today)),
-              ]),
-              _progress(),
-              Row(children: [
-                if (streak > 0)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 50),
-                    child: Text('🔥 $streak jour${streak > 1 ? 's' : ''} de suite',
-                        style: _latin.copyWith(fontSize: 12.5, fontWeight: FontWeight.w600, color: const Color(0xFFB0571C))),
-                  ),
-                const Spacer(),
-                if (action != null)
-                  TextButton.icon(
-                    style: TextButton.styleFrom(foregroundColor: wirdColor, visualDensity: VisualDensity.compact),
-                    onPressed: action.$2,
-                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                    label: Text(action.$1, style: _latin),
-                  ),
-              ]),
-            ]),
           ),
         ),
       ),
