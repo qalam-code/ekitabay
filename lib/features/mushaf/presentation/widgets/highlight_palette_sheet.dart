@@ -19,12 +19,12 @@ import '../../data/mushaf_repository.dart';
 import '../providers/highlights_provider.dart';
 import '../../../../core/share/share_content.dart';
 import '../../../../core/theme/palette.dart';
+import '../../../../core/widgets/premium_widgets.dart';
 
 const _latin = TextStyle(fontFamily: 'Roboto');
 Color get _green => P.tone(const Color(0xFF006437));
 Color get _ink => P.ink;
 Color get _muted => P.muted;
-Color get _soft => P.soft;
 
 /// Appui long sur un verset : légère vibration, puis sa fenêtre.
 Future<void> openVerseSheet(BuildContext context, AyahRef ref) {
@@ -52,9 +52,10 @@ Future<void> showHighlightPalette(BuildContext context, AyahRef ref) {
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
-    backgroundColor: P.card,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    backgroundColor: P.bg,
+    shape: RoundedRectangleBorder(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      side: BorderSide(color: P.gold, width: 1.2),
     ),
     builder: (ctx) => _VerseSheet(ref: ref),
   );
@@ -91,8 +92,9 @@ class _VerseSheet extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF7F4EC),
-        borderRadius: BorderRadius.circular(14),
+        color: P.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: P.goldLine, width: 0.8),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -105,9 +107,19 @@ class _VerseSheet extends StatelessWidget {
                 fontFamily: 'UthmanicHafs', fontSize: 23, height: 1.8, color: P.arabic),
           ),
           if (tr.isReady) ...[
-            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(children: [
+                Expanded(child: Divider(height: 1, color: P.line)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Text('❖', style: TextStyle(fontSize: 9, color: P.gold)),
+                ),
+                Expanded(child: Divider(height: 1, color: P.line)),
+              ]),
+            ),
             Text(tr.translationOf(ref.serial),
-                style: _latin.copyWith(fontSize: 15, height: 1.5, color: const Color(0xFF33403A))),
+                style: _latin.copyWith(fontSize: 15, height: 1.5, color: P.ink)),
             const SizedBox(height: 6),
             Text(tr.editionId, style: _latin.copyWith(fontSize: 11, color: _muted)),
           ] else
@@ -153,12 +165,14 @@ class _VerseSheet extends StatelessWidget {
               // En-tête : référence à gauche, nom arabe de la sourate à droite.
               Row(
                 children: [
+                  StarMedal(label: '${ref.ayah}', color: const Color(0xFF006437), size: 40),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('${ref.surah.englishName} · verset ${ref.ayah}',
-                            style: _latin.copyWith(fontSize: 17, fontWeight: FontWeight.w700)),
+                            style: _latin.copyWith(fontSize: 17, fontWeight: FontWeight.w700, color: _ink)),
                         const SizedBox(height: 2),
                         Text('Page $page · Juz ${juzOfPage(page)}',
                             style: _latin.copyWith(fontSize: 12, color: _muted)),
@@ -181,7 +195,8 @@ class _VerseSheet extends StatelessWidget {
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
                     foregroundColor: _green,
-                    side: const BorderSide(color: Color(0xFFCFE0D4)),
+                    backgroundColor: P.card,
+                    side: BorderSide(color: P.goldLine),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
                   onPressed: () {
@@ -264,9 +279,8 @@ class _VerseSheet extends StatelessWidget {
               const SizedBox(height: 18),
 
               // Répéter le verset seul n fois (0 = sans fin).
-              Text('Répéter ce verset',
-                  style: _latin.copyWith(fontSize: 13, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 8),
+              const SectionTitle('RÉPÉTER CE VERSET'),
+              const SizedBox(height: 10),
               Row(
                 children: [
                   for (final n in const [2, 3, 5, 10, 0]) ...[
@@ -278,9 +292,9 @@ class _VerseSheet extends StatelessWidget {
                           style: OutlinedButton.styleFrom(
                             padding: EdgeInsets.zero,
                             foregroundColor: _ink,
-                            side: const BorderSide(color: Color(0xFFDCD5C6)),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12)),
+                            backgroundColor: P.card,
+                            side: BorderSide(color: P.goldLine),
+                            shape: const StadiumBorder(),
                           ),
                           onPressed: () {
                             context
@@ -300,9 +314,8 @@ class _VerseSheet extends StatelessWidget {
               const SizedBox(height: 18),
 
               // Surlignage.
-              Text('Surligner',
-                  style: _latin.copyWith(fontSize: 13, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 8),
+              const SectionTitle('SURLIGNER'),
+              const SizedBox(height: 10),
               Row(
                 children: [
                   for (final c in highlightPalette) ...[
@@ -357,17 +370,23 @@ class _BigAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = filled
-        ? _green
-        : active
-            ? const Color(0xFFEAF2EC)
-            : _soft;
-    final fg = filled ? Colors.white : (active ? _green : _ink);
+    final fg = filled ? const Color(0xFF0B3B26) : (active ? _green : _ink);
     return Expanded(
       child: Material(
-        color: bg,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
+        type: MaterialType.transparency,
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            gradient: filled
+                ? const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFFF1D98F), Color(0xFFD9B36C), Color(0xFFB8965B)])
+                : null,
+            color: filled ? null : (active ? _green.withValues(alpha: P.dark ? 0.2 : 0.08) : P.card),
+            border: filled ? null : Border.all(color: active ? _green : P.goldLine, width: 0.8),
+          ),
+          child: InkWell(
           borderRadius: BorderRadius.circular(14),
           onTap: onTap,
           child: SizedBox(
@@ -385,6 +404,7 @@ class _BigAction extends StatelessWidget {
               ],
             ),
           ),
+        ),
         ),
       ),
     );
