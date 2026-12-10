@@ -284,17 +284,8 @@ class _VerseCard extends StatelessWidget {
                         ),
                 ),
                 if (translation.isNotEmpty) ...[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(0, 6, 6, 6),
-                    child: Row(children: [
-                      Expanded(child: Divider(height: 1, color: P.line)),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        child: Text('❖', style: TextStyle(fontSize: 9, color: gold)),
-                      ),
-                      Expanded(child: Divider(height: 1, color: P.line)),
-                    ]),
-                  ),
+                  // traduction juste sous l'arabe, sans filet (comme le verset du jour)
+                  const SizedBox(height: 4),
                   Padding(
                     padding: const EdgeInsets.only(right: 6),
                     child: Text(
