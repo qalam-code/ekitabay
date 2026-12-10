@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -178,6 +179,8 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
                       controller: _controller,
                       // La page voisine est préparée à l'avance : pas d'attente en tournant.
                       allowImplicitScrolling: true,
+                      // Un court glissement suffit pour tourner la page.
+                      physics: const _EasyPageTurnPhysics(),
                       // Sens de lecture arabe : la page suivante est à gauche.
                       reverse: true,
                       itemCount: MushafRepository.pageCount,
@@ -432,4 +435,50 @@ class _JuzTicksPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+
+/// Tourner la page comme un livre : un glissement d'environ un cinquième de
+/// l'écran, ou un geste vif même court, suffit (au lieu de la moitié).
+class _EasyPageTurnPhysics extends PageScrollPhysics {
+  const _EasyPageTurnPhysics({super.parent});
+
+  @override
+  _EasyPageTurnPhysics applyTo(ScrollPhysics? ancestor) =>
+      _EasyPageTurnPhysics(parent: buildParent(ancestor));
+
+  // un geste vif, même court, tourne la page
+  @override
+  double get minFlingVelocity => 80;
+
+  @override
+  double get minFlingDistance => 8;
+
+  @override
+  Simulation? createBallisticSimulation(ScrollMetrics position, double velocity) {
+    if ((velocity <= 0.0 && position.pixels <= position.minScrollExtent) ||
+        (velocity >= 0.0 && position.pixels >= position.maxScrollExtent)) {
+      return super.createBallisticSimulation(position, velocity);
+    }
+    final viewport = position.viewportDimension;
+    if (viewport <= 0) return super.createBallisticSimulation(position, velocity);
+    final page = position.pixels / viewport;
+    final f = page - page.floorToDouble(); // part de la page voisine déjà visible
+    double target;
+    if (velocity > minFlingVelocity) {
+      target = page.ceilToDouble();
+    } else if (velocity < -minFlingVelocity) {
+      target = page.floorToDouble();
+    } else if (f > 0.2 && f < 0.8 && velocity.abs() > 1) {
+      // glissement d'un cinquième, puis le doigt se lève : sens du geste
+      target = velocity > 0 ? page.ceilToDouble() : page.floorToDouble();
+    } else {
+      target = page.roundToDouble();
+    }
+    target = target.clamp(position.minScrollExtent / viewport, position.maxScrollExtent / viewport);
+    final targetPixels = target * viewport;
+    if ((targetPixels - position.pixels).abs() < toleranceFor(position).distance) return null;
+    return ScrollSpringSimulation(spring, position.pixels, targetPixels, velocity,
+        tolerance: toleranceFor(position));
+  }
 }
