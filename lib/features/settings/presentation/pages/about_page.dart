@@ -28,17 +28,18 @@ const _advantages = [
 
 /// Nouveautés en version courte pour l'image.
 const _newsShort = [
-  'Nouveau design premium, jour et nuit',
-  'Hadith du jour dans le module Hadith',
-  'Lecture des livres et cours repensée',
+  'Mushaf en texte net, lisible à toute taille',
+  'Lecture du Coran et traduction redessinées',
+  'Paramètres et partages plus clairs',
 ];
 
 /// Nouveautés de la version [kAppVersion].
 const _news = [
-  'Nouveau design premium : mode jour et mode nuit, chaque module avec sa couleur et son motif',
-  'Hadith du jour dans le module Hadith, date hégirienne sur l\'accueil',
-  'Lecture repensée : hadiths, livres Uṣūl (arabe, français ou bilingue) et leçons',
-  'Images et vidéos de partage aux couleurs de chaque module',
+  'Mushaf en texte net, dessiné avec les polices du complexe du roi Fahd : téléchargé une seule fois, disponible hors ligne',
+  'Lecture du Coran redessinée : feuille à cadre doré, cartouches de sourate, mode nuit',
+  'Lecture avec traduction, lecteur et fenêtre du verset au nouveau design',
+  'Livres et cours plus agréables à lire (arabe, français ou bilingue), paramètres réorganisés',
+  'Partage des versets et hadiths en une seule langue, plus lisible en statut WhatsApp',
 ];
 
 String get _message => [
