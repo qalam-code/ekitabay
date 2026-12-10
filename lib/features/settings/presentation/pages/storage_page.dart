@@ -13,9 +13,9 @@ import '../../../mushaf/data/mushaf_repository.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 import '../../../translation/data/translation_repository.dart';
 import '../../../../core/theme/palette.dart';
+import '../../../../core/widgets/premium_widgets.dart';
 
 Color get _paper => P.bg;
-Color get _ink => P.ink;
 Color get _muted => P.muted;
 Color get _danger => P.tone(const Color(0xFFC62828));
 const _latin = TextStyle(fontFamily: 'Roboto');
@@ -52,38 +52,109 @@ class _StoragePageState extends State<StoragePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _paper,
-      appBar: AppBar(flexibleSpace: const StarPattern(), 
-        backgroundColor: P.bar,
-        foregroundColor: P.onBar,
-        surfaceTintColor: Colors.transparent,
-        title: const Text('Stockage', style: _latin),
-      ),
+      appBar: premiumAppBar('Stockage'),
       body: FutureBuilder<List<_Entry>>(
         future: _entries,
         builder: (context, snap) {
           final list = snap.data;
-          if (list == null) return const Center(child: CircularProgressIndicator());
-          final total = list.fold<int>(0, (s, e) => s + e.bytes);
+          final total = (list ?? const <_Entry>[]).fold<int>(0, (s, e) => s + e.bytes);
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+            padding: const EdgeInsets.only(bottom: 24),
             children: [
-              Text('Données téléchargées : ${_size(total)}',
-                  style: _latin.copyWith(fontSize: 18, fontWeight: FontWeight.w800, color: _ink)),
-              const SizedBox(height: 4),
-              Text(
-                'Touchez un élément pour voir son contenu. Ce que vous supprimez sera '
-                'téléchargé de nouveau quand vous en aurez besoin.',
-                style: _latin.copyWith(fontSize: 13, color: _muted, height: 1.4),
+              PremiumHero(
+                color: const Color(0xFF3A4A6B),
+                medal: '',
+                kicker: 'Données téléchargées',
+                title: list == null ? 'Calcul en cours…' : _size(total),
+                overlap: list == null || list.isEmpty ? 0 : 34,
               ),
-              const SizedBox(height: 12),
-              if (list.isEmpty)
-                Text('Rien n\'a encore été téléchargé.', style: _latin.copyWith(color: _muted)),
-              _EntryList(entries: list, names: _names!, onChanged: _reload),
+              if (list == null)
+                const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
+              else if (list.isEmpty)
+                const PremiumEmpty(
+                  icon: Icons.cloud_download_outlined,
+                  title: 'Rien n\'a encore été téléchargé',
+                  text: 'Les pages, récitations et textes téléchargés apparaîtront ici.',
+                )
+              else ...[
+                OverlapCard(
+                  overlap: 34,
+                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+                  child: _Breakdown(entries: list, names: _names!, total: total),
+                ),
+                Transform.translate(
+                  offset: const Offset(0, -22),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    SectionTitle('${list.length} ÉLÉMENTS', padding: const EdgeInsets.fromLTRB(16, 0, 16, 6)),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                      child: Text(
+                        'Touchez un élément pour voir son contenu. Ce que vous supprimez sera '
+                        'téléchargé de nouveau quand vous en aurez besoin.',
+                        style: _latin.copyWith(fontSize: 12.5, color: _muted, height: 1.4),
+                      ),
+                    ),
+                    _EntryList(entries: list, names: _names!, total: total, onChanged: _reload),
+                  ]),
+                ),
+              ],
             ],
           );
         },
       ),
     );
+  }
+}
+
+/// Répartition de la place : barre en couleurs et légende des plus gros éléments.
+class _Breakdown extends StatelessWidget {
+  const _Breakdown({required this.entries, required this.names, required this.total});
+  final List<_Entry> entries;
+  final _Names names;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final top = entries.take(4).toList();
+    final rest = total - top.fold<int>(0, (s, e) => s + e.bytes);
+    final parts = <(Color, int, String)>[
+      for (final e in top) (names.color(e.path), e.bytes, names.of(e.path)),
+      if (rest > 0) (P.muted.withValues(alpha: 0.5), rest, 'Autres'),
+    ];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      ClipRRect(
+        borderRadius: BorderRadius.circular(5),
+        child: SizedBox(
+          height: 10,
+          child: Row(children: [
+            for (final p in parts)
+              Expanded(
+                flex: total == 0 ? 1 : (p.$2 * 1000 ~/ total).clamp(1, 1000),
+                child: Container(
+                  color: p.$1,
+                  margin: const EdgeInsetsDirectional.only(end: 1.5),
+                ),
+              ),
+          ]),
+        ),
+      ),
+      const SizedBox(height: 10),
+      for (final p in parts)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2.5),
+          child: Row(children: [
+            Container(width: 10, height: 10, decoration: BoxDecoration(color: p.$1, shape: BoxShape.circle)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(p.$3,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _latin.copyWith(fontSize: 12.5, color: P.ink)),
+            ),
+            Text(_size(p.$2), style: _latin.copyWith(fontSize: 12.5, fontWeight: FontWeight.w600, color: P.ink)),
+          ]),
+        ),
+    ]);
   }
 }
 
@@ -119,31 +190,39 @@ class _FolderPageState extends State<_FolderPage> {
       },
       child: Scaffold(
         backgroundColor: _paper,
-        appBar: AppBar(flexibleSpace: const StarPattern(), 
-          backgroundColor: P.bar,
-          foregroundColor: P.onBar,
-          surfaceTintColor: Colors.transparent,
-          title: Text(widget.names.of(widget.entry.path), style: _latin),
-        ),
+        appBar: premiumAppBar(widget.names.of(widget.entry.path)),
         body: FutureBuilder<List<_Entry>>(
           future: _entries,
           builder: (context, snap) {
             final list = snap.data;
-            if (list == null) return const Center(child: CircularProgressIndicator());
-            if (list.isEmpty) {
-              return Center(child: Text('Dossier vide.', style: _latin.copyWith(color: _muted)));
-            }
+            final total = (list ?? const <_Entry>[]).fold<int>(0, (s, e) => s + e.bytes);
             return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              padding: const EdgeInsets.only(bottom: 24),
               children: [
-                _EntryList(
-                  entries: list,
-                  names: widget.names,
-                  onChanged: () => setState(() {
-                    _changed = true;
-                    _entries = _scan();
-                  }),
+                PremiumHero(
+                  color: const Color(0xFF3A4A6B),
+                  medal: '',
+                  kicker: widget.names.of(widget.entry.path.split('/').first),
+                  title: list == null
+                      ? 'Calcul en cours…'
+                      : '${_size(total)} · ${list.length} ${list.length > 1 ? 'éléments' : 'élément'}',
+                  overlap: 0,
                 ),
+                const SizedBox(height: 14),
+                if (list == null)
+                  const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
+                else if (list.isEmpty)
+                  const PremiumEmpty(icon: Icons.folder_open_rounded, title: 'Dossier vide', text: 'Plus rien à libérer ici.')
+                else
+                  _EntryList(
+                    entries: list,
+                    names: widget.names,
+                    total: total,
+                    onChanged: () => setState(() {
+                      _changed = true;
+                      _entries = _scan();
+                    }),
+                  ),
               ],
             );
           },
@@ -154,8 +233,9 @@ class _FolderPageState extends State<_FolderPage> {
 }
 
 class _EntryList extends StatelessWidget {
-  const _EntryList({required this.entries, required this.names, required this.onChanged});
+  const _EntryList({required this.entries, required this.names, required this.total, required this.onChanged});
   final List<_Entry> entries;
+  final int total;
   final _Names names;
   final VoidCallback onChanged;
 
@@ -168,15 +248,25 @@ class _EntryList extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Supprimer « ${names.of(e.path)} » ?', style: _latin),
+        backgroundColor: P.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: P.gold, width: 1),
+        ),
+        icon: Icon(Icons.delete_outline_rounded, color: _danger, size: 30),
+        title: Text('Supprimer « ${names.of(e.path)} » ?',
+            textAlign: TextAlign.center,
+            style: _latin.copyWith(fontSize: 18, fontWeight: FontWeight.w700, color: P.ink)),
         content: Text(
           '${_size(e.bytes)} seront libérés. ${names.warning(e.path) ?? 'Ce contenu sera téléchargé de nouveau quand vous en aurez besoin.'}',
-          style: _latin,
+          textAlign: TextAlign.center,
+          style: _latin.copyWith(fontSize: 14, height: 1.4, color: _muted),
         ),
+        actionsAlignment: MainAxisAlignment.center,
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler', style: _latin)),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: _danger),
+            style: FilledButton.styleFrom(backgroundColor: _danger, shape: const StadiumBorder()),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Supprimer', style: _latin),
           ),
@@ -209,44 +299,69 @@ class _EntryList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: P.card,
-      borderRadius: BorderRadius.circular(14),
-      clipBehavior: Clip.antiAlias,
-      child: Column(children: [
-        for (var i = 0; i < entries.length; i++) ...[
-          if (i > 0) Divider(height: 1, indent: 16, color: P.line),
-          Builder(builder: (context) {
-            final e = entries[i];
-            final isDir = e.entity is Directory && e.path != 'tmp';
-            final protected = names.protectedReason(e.path) != null;
-            return ListTile(
-              leading: Icon(names.icon(e.path, isDir), color: _muted),
-              title: Text(names.of(e.path), style: _latin.copyWith(fontWeight: FontWeight.w600)),
-              subtitle: Text(
-                protected ? '${_size(e.bytes)} · en cours d\'utilisation' : _size(e.bytes),
-                style: _latin.copyWith(fontSize: 12.5),
+    return Column(children: [
+      for (final e in entries)
+        Builder(builder: (context) {
+          final isDir = e.entity is Directory && e.path != 'tmp';
+          final protected = names.protectedReason(e.path) != null;
+          final color = names.color(e.path);
+          final share = total == 0 ? 0.0 : e.bytes / total;
+          return PremiumTile(
+            leading: Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: color.withValues(alpha: P.dark ? 0.3 : 0.14),
+                border: Border.all(color: P.gold, width: 0.8),
               ),
-              onTap: isDir
-                  ? () async {
-                      final changed = await Navigator.push<bool>(
-                          context, MaterialPageRoute(builder: (_) => _FolderPage(entry: e, names: names)));
-                      if (changed == true) onChanged();
-                    }
-                  : null,
-              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                IconButton(
-                  tooltip: 'Supprimer',
-                  icon: Icon(Icons.delete_outline_rounded, color: protected ? Colors.black26 : _danger),
-                  onPressed: () => _delete(context, e),
-                ),
-                if (isDir) const Icon(Icons.chevron_right, color: Colors.black38),
+              child: Icon(names.icon(e.path, isDir), color: P.tone(color), size: 21),
+            ),
+            title: names.of(e.path),
+            subtitleWidget: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Text(_size(e.bytes),
+                    style: _latin.copyWith(fontSize: 12.5, fontWeight: FontWeight.w600, color: _muted)),
+                if (protected) ...[const SizedBox(width: 6), const StatusTag('En cours d\'utilisation')],
               ]),
-            );
-          }),
-        ],
-      ]),
-    );
+              const SizedBox(height: 6),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(2),
+                child: LinearProgressIndicator(
+                  value: share.clamp(0.02, 1.0),
+                  minHeight: 3,
+                  color: color,
+                  backgroundColor: P.line,
+                ),
+              ),
+            ]),
+            onTap: isDir
+                ? () async {
+                    final changed = await Navigator.push<bool>(
+                        context, MaterialPageRoute(builder: (_) => _FolderPage(entry: e, names: names)));
+                    if (changed == true) onChanged();
+                  }
+                : null,
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+              InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () => _delete(context, e),
+                child: Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: protected ? P.line : _danger.withValues(alpha: 0.6)),
+                  ),
+                  child: Icon(Icons.delete_outline_rounded,
+                      size: 19, color: protected ? P.muted.withValues(alpha: 0.5) : _danger),
+                ),
+              ),
+              if (isDir) ...[const SizedBox(width: 4), Icon(Icons.chevron_right_rounded, color: P.gold)],
+            ]),
+          );
+        }),
+    ]);
   }
 }
 
@@ -333,7 +448,8 @@ class _Names {
   }
 
   static const _top = {
-    'mushaf': 'Pages du Mushaf',
+    'mushaf_text': 'Mushaf (texte et polices)',
+    'mushaf': 'Anciennes images du Mushaf (inutiles, peuvent être supprimées)',
     'audio': 'Récitations audio',
     'timings4': 'Minutage des versets',
     'timings3': 'Ancien minutage (inutile, peut être supprimé)',
@@ -392,10 +508,25 @@ class _Names {
     return name;
   }
 
+  /// Couleur du module auquel appartient l'élément.
+  Color color(String path) => switch (path.split('/').first) {
+        'mushaf' || 'mushaf_text' || 'audio' || 'timings3' || 'timings4' || 'texts' || 'tafsir' ||
+        'reciters_hafs.json' =>
+          const Color(0xFF006437),
+        'hadith_v2' => const Color(0xFF1F4E79),
+        'usul' => const Color(0xFF3A4A6B),
+        'arabic' => const Color(0xFF5B6B2E),
+        'fiqh' => const Color(0xFF2F5D62),
+        'adhkar' => const Color(0xFF7A4E12),
+        'recitation' => const Color(0xFF4B3B8F),
+        'tajwid' || 'tajwid_audio' => const Color(0xFF8E2F3C),
+        _ => const Color(0xFF8A8F8C),
+      };
+
   IconData icon(String path, bool isDir) {
     final top = path.split('/').first;
     return switch (top) {
-      'mushaf' => Icons.menu_book_rounded,
+      'mushaf' || 'mushaf_text' => Icons.menu_book_rounded,
       'audio' || 'timings3' || 'timings4' || 'tajwid_audio' => Icons.headphones_rounded,
       'texts' || 'tafsir' => Icons.translate_rounded,
       'hadith_v2' || 'usul' || 'fiqh' || 'arabic' || 'adhkar' => Icons.library_books_outlined,
@@ -405,12 +536,11 @@ class _Names {
     };
   }
 
-  /// Pages du Mushaf en cours d'utilisation : les supprimer empêcherait la lecture.
+  /// Mushaf en texte : le supprimer empêcherait la lecture hors ligne.
+  /// (Les anciennes images du Mushaf ne servent plus : on peut les supprimer.)
   String? protectedReason(String path) {
-    final active = activeMushaf;
-    if (active == null) return null;
-    if (path == 'mushaf' || path == active || path.startsWith('$active/')) {
-      return 'Ces pages sont utilisées pour lire le Mushaf : changez de riwaya avant de les supprimer.';
+    if (path == 'mushaf_text' || path.startsWith('mushaf_text/')) {
+      return 'Ces pages servent à lire le Mushaf : elles ne peuvent pas être supprimées.';
     }
     return null;
   }
