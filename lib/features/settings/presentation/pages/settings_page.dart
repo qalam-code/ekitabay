@@ -18,6 +18,8 @@ import '../../../translation/presentation/providers/translation_provider.dart';
 import '../../../../core/share/share_content.dart';
 import '../../../../core/theme/palette.dart';
 import '../../../../core/widgets/premium_widgets.dart';
+import '../../../../injection_container.dart';
+import '../../../mushaf/data/mushaf_repository.dart';
 
 const _latin = TextStyle(fontFamily: 'Roboto');
 
@@ -246,30 +248,191 @@ class SettingsPage extends StatelessWidget {
   void _marks(BuildContext context, int bookmarks, int highlights) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: P.card,
+      isScrollControlled: true,
       showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(
-            leading: Icon(Icons.bookmark_rounded, color: P.tone(_quran)),
-            title: const Text('Mes marque-pages', style: _latin),
-            subtitle: Text('$bookmarks', style: _latin),
-            onTap: () {
-              Navigator.pop(ctx);
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const BookmarksPage()));
-            },
+      backgroundColor: P.bg,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        side: BorderSide(color: P.gold, width: 1.2),
+      ),
+      builder: (ctx) => _MarksSheet(parent: context),
+    );
+  }
+}
+
+/// Fenêtre « Mes repères » : marque-pages et surlignages, chacun dans une
+/// carte premium (médaillon au nombre, aperçu, chevron doré).
+class _MarksSheet extends StatelessWidget {
+  const _MarksSheet({required this.parent});
+
+  /// Contexte de la page des réglages, pour ouvrir la page choisie.
+  final BuildContext parent;
+
+  static const _quran = Color(0xFF006437);
+
+  void _go(BuildContext ctx, Widget page) {
+    Navigator.pop(ctx);
+    Navigator.push(parent, MaterialPageRoute(builder: (_) => page));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bookmarks = context.watch<BookmarksProvider>().bookmarks;
+    final hl = context.watch<HighlightsProvider>();
+    final repo = sl<MushafRepository>();
+
+    String? lastBookmark;
+    if (bookmarks.isNotEmpty) {
+      final b = bookmarks.first;
+      if (b.serial != null) {
+        final r = repo.refOf(b.serial!);
+        lastBookmark = 'Dernier : ${r.surah.englishName} · verset ${r.ayah}';
+      } else {
+        lastBookmark = 'Dernier : page ${b.page} · ${repo.surahForPage(b.page).englishName}';
+      }
+    }
+    // couleurs réellement utilisées, dans l'ordre de la palette
+    final used = hl.highlights.values.toSet();
+    final colors = [
+      for (final c in highlightPalette)
+        if (used.contains(c.toARGB32())) c,
+    ];
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          // En-tête : bandeau vert étoilé
+          Container(
+            decoration: BoxDecoration(
+              color: P.bar,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0x88E8D3A6), width: 0.8),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Stack(children: [
+              const Positioned.fill(child: StarPattern()),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+                child: Row(children: [
+                  const StarMedal(label: '', color: _quran, gold: true, size: 46),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('◆ MES REPÈRES',
+                          style: _latin.copyWith(
+                              fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 1.4,
+                              color: const Color(0xFFE8D3A6))),
+                      const SizedBox(height: 2),
+                      Text('Marque-pages et surlignages',
+                          style: _latin.copyWith(fontSize: 17, fontWeight: FontWeight.w700, color: P.onBar)),
+                    ]),
+                  ),
+                  const Text('العلامات',
+                      textDirection: TextDirection.rtl,
+                      style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 20, color: Color(0xFFE8D3A6))),
+                ]),
+              ),
+            ]),
           ),
-          ListTile(
-            leading: Icon(Icons.format_paint_rounded, color: P.tone(_quran)),
-            title: const Text('Mes surlignages', style: _latin),
-            subtitle: Text('$highlights', style: _latin),
-            onTap: () {
-              Navigator.pop(ctx);
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const HighlightsPage()));
-            },
+          const SizedBox(height: 14),
+          _MarkCard(
+            count: bookmarks.length,
+            icon: Icons.bookmark_rounded,
+            title: 'Mes marque-pages',
+            subtitle: lastBookmark ?? 'Touchez l\'icône marque-page dans le lecteur',
+            onTap: () => _go(context, const BookmarksPage()),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
+          _MarkCard(
+            count: hl.highlights.length,
+            icon: Icons.format_paint_rounded,
+            title: 'Mes surlignages',
+            subtitle: hl.highlights.isEmpty
+                ? 'Touchez un verset dans le Mushaf pour le surligner'
+                : '${hl.highlights.length} ${hl.highlights.length > 1 ? 'versets' : 'verset'} en couleur',
+            colors: colors,
+            onTap: () => _go(context, const HighlightsPage()),
+          ),
         ]),
+      ),
+    );
+  }
+}
+
+/// Carte d'un type de repère : médaillon au nombre, titre, aperçu, chevron doré.
+class _MarkCard extends StatelessWidget {
+  const _MarkCard({
+    required this.count,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    this.colors = const [],
+  });
+
+  final int count;
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final List<Color> colors;
+
+  @override
+  Widget build(BuildContext context) {
+    final green = P.tone(const Color(0xFF006437));
+    return Material(
+      color: P.card,
+      shape: premiumCardShape(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+          child: Row(children: [
+            StarMedal(label: '$count', color: const Color(0xFF006437), size: 44),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Icon(icon, size: 16, color: green),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(title,
+                        style: _latin.copyWith(fontSize: 15.5, fontWeight: FontWeight.w700, color: P.ink)),
+                  ),
+                ]),
+                const SizedBox(height: 3),
+                Text(subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: _latin.copyWith(fontSize: 12.5, color: P.muted)),
+                if (colors.isNotEmpty) ...[
+                  const SizedBox(height: 7),
+                  Row(children: [
+                    for (final c in colors)
+                      Container(
+                        width: 14,
+                        height: 14,
+                        margin: const EdgeInsetsDirectional.only(end: 5),
+                        decoration: BoxDecoration(
+                          color: c,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: P.goldLine),
+                        ),
+                      ),
+                  ]),
+                ],
+              ]),
+            ),
+            Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: P.gold)),
+              child: Icon(Icons.chevron_right_rounded, color: P.gold, size: 20),
+            ),
+          ]),
+        ),
       ),
     );
   }
