@@ -290,7 +290,8 @@ class _VerseCard extends StatelessWidget {
                     padding: const EdgeInsets.only(right: 6),
                     child: Text(
                       translation,
-                      style: TextStyle(fontFamily: 'Roboto', fontSize: 15, height: 1.5, color: P.ink),
+                      // même teinte douce que la traduction du verset du jour
+                      style: TextStyle(fontFamily: 'Roboto', fontSize: 15, height: 1.5, color: P.muted),
                     ),
                   ),
                 ],
