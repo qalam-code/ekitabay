@@ -461,3 +461,189 @@ class GoldChoices<T> extends StatelessWidget {
           ),
       ]);
 }
+
+// --- Listes premium (marque-pages, surlignages, récitateurs, tafsirs) -------
+
+/// Barre du haut des listes : couleur du module, motif d'étoiles, sans ombre,
+/// pour se fondre dans le [PremiumHero] qui suit.
+PreferredSizeWidget premiumAppBar(String title,
+        {Color color = const Color(0xFF006437), List<Widget>? actions}) =>
+    AppBar(
+      flexibleSpace: const StarPattern(),
+      backgroundColor: P.moduleBar(color),
+      foregroundColor: P.onBar,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      title: Text(title, style: const TextStyle(fontFamily: 'Roboto')),
+      actions: actions,
+    );
+
+/// Champ de recherche sans cadre, à poser dans une [OverlapCard].
+class PremiumSearchField extends StatelessWidget {
+  const PremiumSearchField({super.key, required this.hint, required this.onChanged});
+  final String hint;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => TextField(
+        onChanged: onChanged,
+        textInputAction: TextInputAction.search,
+        style: TextStyle(fontFamily: 'Roboto', fontSize: 15, color: P.ink),
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: TextStyle(fontFamily: 'Roboto', color: P.muted),
+          prefixIcon: Icon(Icons.search_rounded, color: P.gold),
+          border: InputBorder.none,
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+        ),
+      );
+}
+
+/// Coche dorée (choisi) ou cercle discret.
+class GoldCheck extends StatelessWidget {
+  const GoldCheck(this.selected, {super.key});
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 26,
+        height: 26,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: selected ? P.gold : Colors.transparent,
+          border: Border.all(color: selected ? P.gold : P.goldLine, width: 1.4),
+        ),
+        child: selected ? const Icon(Icons.check_rounded, size: 17, color: Color(0xFF0B3B26)) : null,
+      );
+}
+
+/// Ligne de liste en carte : liseré doré, teinte verte quand elle est choisie.
+class PremiumTile extends StatelessWidget {
+  const PremiumTile({
+    super.key,
+    required this.title,
+    this.leading,
+    this.subtitle,
+    this.subtitleWidget,
+    this.trailing,
+    this.selected = false,
+    this.onTap,
+    this.margin = const EdgeInsets.fromLTRB(14, 0, 14, 8),
+  });
+
+  final Widget? leading;
+  final String title;
+  final String? subtitle;
+  final Widget? subtitleWidget;
+  final Widget? trailing;
+  final bool selected;
+  final VoidCallback? onTap;
+  final EdgeInsetsGeometry margin;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: margin,
+        child: Material(
+          color: selected ? (P.dark ? const Color(0xFF163126) : const Color(0xFFEAF2EC)) : P.card,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: selected ? P.gold : P.goldLine, width: selected ? 1.3 : 0.8),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              child: Row(children: [
+                if (leading != null) ...[leading!, const SizedBox(width: 12)],
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontFamily: 'Roboto', fontSize: 15, fontWeight: FontWeight.w700, color: P.ink)),
+                    if (subtitle != null && subtitle!.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(subtitle!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontFamily: 'Roboto', fontSize: 12.5, color: P.muted)),
+                    ],
+                    if (subtitleWidget != null) ...[const SizedBox(height: 4), subtitleWidget!],
+                  ]),
+                ),
+                if (trailing != null) ...[const SizedBox(width: 10), trailing!],
+              ]),
+            ),
+          ),
+        ),
+      );
+}
+
+/// Liste vide : médaillon, titre et explication.
+class PremiumEmpty extends StatelessWidget {
+  const PremiumEmpty({super.key, required this.icon, required this.title, required this.text});
+  final IconData icon;
+  final String title;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(32, 36, 32, 32),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: P.card,
+              border: Border.all(color: P.gold, width: 1.2),
+            ),
+            child: Icon(icon, color: P.gold, size: 30),
+          ),
+          const SizedBox(height: 14),
+          Text(title,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontFamily: 'Roboto', fontSize: 17, fontWeight: FontWeight.w700, color: P.ink)),
+          const SizedBox(height: 6),
+          Text(text,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontFamily: 'Roboto', fontSize: 13.5, height: 1.45, color: P.muted)),
+        ]),
+      );
+}
+
+/// Bandeau [hero] (créé avec overlap: 24) et carte de recherche à cheval sur
+/// son bas, sans espace vide en dessous.
+class HeroSearch extends StatelessWidget {
+  const HeroSearch({super.key, required this.hero, required this.search});
+  final Widget hero;
+  final Widget search;
+
+  @override
+  Widget build(BuildContext context) => Stack(children: [
+        Column(children: [hero, const SizedBox(height: 28)]),
+        Positioned(
+          left: 14,
+          right: 14,
+          bottom: 4,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            decoration: BoxDecoration(
+              color: P.card,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: P.goldLine, width: 0.8),
+              boxShadow: [
+                BoxShadow(
+                    color: Colors.black.withValues(alpha: P.dark ? 0.3 : 0.08),
+                    blurRadius: 14,
+                    offset: const Offset(0, 5)),
+              ],
+            ),
+            child: search,
+          ),
+        ),
+      ]);
+}

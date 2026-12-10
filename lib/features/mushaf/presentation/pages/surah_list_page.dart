@@ -225,7 +225,7 @@ class _SurahListPageState extends State<SurahListPage> {
         return const [
           SliverToBoxAdapter(
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8),
+              padding: EdgeInsets.only(top: 12),
               child: BookmarksList(shrinkWrap: true),
             ),
           ),

@@ -5,6 +5,7 @@ import '../../../../injection_container.dart';
 import '../../data/reciter_repository.dart';
 import '../providers/mushaf_audio_provider.dart';
 import '../../../../core/theme/palette.dart';
+import '../../../../core/widgets/premium_widgets.dart';
 
 /// Choix du récitateur (Hafs, avec surlignage verset par verset).
 class ReciterPickerPage extends StatefulWidget {
@@ -22,75 +23,113 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
   Widget build(BuildContext context) {
     final audio = context.watch<MushafAudioProvider>();
     const latin = TextStyle(fontFamily: 'Roboto');
+    const quran = Color(0xFF006437);
 
     return Scaffold(
-      appBar: AppBar(flexibleSpace: const StarPattern(), title: const Text('Récitateur', style: latin)),
+      backgroundColor: P.bg,
+      appBar: premiumAppBar('Récitateur'),
       body: FutureBuilder<List<Reciter>>(
         future: _reciters,
         builder: (context, snap) {
-          if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+          final all = snap.data ?? const <Reciter>[];
           final q = _query.toLowerCase();
-          final list = snap.data!
+          final list = all
               .where((r) => q.isEmpty || r.name.toLowerCase().contains(q) || r.arabicName.contains(_query))
               .toList();
-          return Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-                child: TextField(
-                  decoration: const InputDecoration(
-                    prefixIcon: Icon(Icons.search),
-                    hintText: 'Rechercher un récitateur',
-                    border: OutlineInputBorder(),
-                    isDense: true,
-                  ),
+          return CustomScrollView(slivers: [
+            SliverToBoxAdapter(
+              child: HeroSearch(
+                hero: PremiumHero(
+                  color: quran,
+                  medal: '',
+                  kicker: 'Récitation · ${audio.riwayaName}',
+                  title: audio.reciterName,
+                  overlap: 24,
+                ),
+                search: PremiumSearchField(
+                  hint: 'Rechercher un récitateur',
                   onChanged: (v) => setState(() => _query = v.trim()),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                child: Text(
-                  '${snap.data!.length} récitateurs avec surlignage verset par verset (source : mp3quran.net).',
-                  style: latin.copyWith(fontSize: 12, color: P.muted),
-                ),
-              ),
-              // Liste complète pas encore reçue (connexion) : on peut réessayer.
-              if (snap.data!.length <= 1)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Row(children: [
-                    Expanded(
-                      child: Text(
-                          'La liste complète n\'a pas pu être chargée. Vérifiez la connexion.'
-                          '${sl<ReciterRepository>().lastError == null ? '' : '\n(${sl<ReciterRepository>().lastError})'}',
-                          style: latin.copyWith(fontSize: 12.5, color: P.ink)),
-                    ),
-                    TextButton(
-                      onPressed: () => setState(() => _reciters = sl<ReciterRepository>().hafsReciters()),
-                      child: const Text('Réessayer', style: latin),
+            ),
+            if (!snap.hasData)
+              const SliverToBoxAdapter(
+                child: Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator())),
+              )
+            else ...[
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 14),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    // Liste complète pas encore reçue (connexion) : on peut réessayer.
+                    if (all.length <= 1)
+                      Container(
+                        margin: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+                        padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
+                        decoration: BoxDecoration(
+                          color: P.card,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: Colors.red.shade300),
+                        ),
+                        child: Row(children: [
+                          Icon(Icons.wifi_off_rounded, color: Colors.red.shade400, size: 20),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                                'La liste complète n\'a pas pu être chargée. Vérifiez la connexion.'
+                                '${sl<ReciterRepository>().lastError == null ? '' : '\n(${sl<ReciterRepository>().lastError})'}',
+                                style: latin.copyWith(fontSize: 12.5, color: P.ink)),
+                          ),
+                          TextButton(
+                            onPressed: () => setState(() => _reciters = sl<ReciterRepository>().hafsReciters()),
+                            child: const Text('Réessayer', style: latin),
+                          ),
+                        ]),
+                      ),
+                    SectionTitle('${all.length} récitateurs'.toUpperCase(),
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 4)),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                      child: Text('Surlignage verset par verset pendant l\'écoute · source : mp3quran.net',
+                          style: latin.copyWith(fontSize: 11.5, color: P.muted)),
                     ),
                   ]),
                 ),
-              Expanded(
-                child: ListView.separated(
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.only(bottom: 24),
+                sliver: SliverList.builder(
                   itemCount: list.length,
-                  separatorBuilder: (_, __) => const Divider(height: 1),
                   itemBuilder: (context, i) {
                     final r = list[i];
                     final current = audio.reciter.readId == r.readId;
-                    return ListTile(
-                      title: Text(r.name, style: latin.copyWith(fontWeight: FontWeight.w600)),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(r.arabicName,
-                              textDirection: TextDirection.rtl,
-                              style: const TextStyle(fontFamily: 'UthmanicHafs', fontSize: 16)),
-                          const SizedBox(width: 10),
-                          Icon(current ? Icons.check_circle : Icons.radio_button_unchecked,
-                              color: current ? const Color(0xFF006437) : Colors.black26),
-                        ],
+                    final initial = r.name.trim().isEmpty ? '?' : r.name.trim()[0].toUpperCase();
+                    return PremiumTile(
+                      selected: current,
+                      leading: Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: current ? P.moduleBar(quran) : P.tone(quran).withValues(alpha: 0.12),
+                          border: Border.all(color: P.gold, width: current ? 1.4 : 0.8),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(initial,
+                            style: latin.copyWith(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800,
+                                color: current ? const Color(0xFFE8C46A) : P.tone(quran))),
                       ),
+                      title: r.name,
+                      subtitleWidget: r.arabicName.isEmpty
+                          ? null
+                          : Text(r.arabicName,
+                              textDirection: TextDirection.rtl,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 16, color: P.muted)),
+                      trailing: GoldCheck(current),
                       onTap: () async {
                         await context.read<MushafAudioProvider>().setReciter(r);
                         if (context.mounted) Navigator.pop(context);
@@ -100,7 +139,7 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
                 ),
               ),
             ],
-          );
+          ]);
         },
       ),
     );
