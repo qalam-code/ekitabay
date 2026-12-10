@@ -310,7 +310,15 @@ class _SectionView extends StatelessWidget {
     final frHeading = usulLatin.copyWith(
         fontSize: 15.5 * scale, height: 1.4, fontWeight: FontWeight.w700, color: usulColor);
 
-    Widget paragraph(String p, {required bool ar}) => GestureDetector(
+    Widget paragraph(String p, {required bool ar}) {
+      // Paragraphe entièrement en arabe dans la version française (une
+      // citation) : écrit de droite à gauche, sinon ses parenthèses et son
+      // ponctuation sont inversées.
+      if (!ar) {
+        final t = UsulSection.text(p);
+        if (RegExp(r'[\u0600-\u06FF]').hasMatch(t) && !RegExp(r'[A-Za-zÀ-ÿ]').hasMatch(t)) ar = true;
+      }
+      return GestureDetector(
           onLongPress: () {
             HapticFeedback.lightImpact();
             Clipboard.setData(ClipboardData(text: UsulSection.text(p)));
@@ -328,10 +336,13 @@ class _SectionView extends StatelessWidget {
               : UsulRichParagraph(
                   text: p,
                   arabic: ar,
-                  style: ar ? body : (translation != null ? frBody : body),
+                  style: ar
+                      ? (arabic ? body : TextStyle(fontSize: 20 * scale, height: 1.9, color: P.arabic))
+                      : (translation != null ? frBody : body),
                   textAlign: ar ? TextAlign.justify : TextAlign.left,
                 ),
         );
+    }
 
     // Bilingue : paragraphe par paragraphe quand les deux versions se
     // correspondent, sinon l'arabe puis la traduction du chapitre.
