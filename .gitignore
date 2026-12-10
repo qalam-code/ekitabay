@@ -47,3 +47,6 @@ app.*.map.json
 # APK copié pour les releases GitHub
 /ekitabay.apk
 /_to_delete/
+
+# Liste des autorités de Mozilla (source des certificats de res/raw/extra_roots.pem)
+cacert.pem

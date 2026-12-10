@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Autorités de certification récentes (liste de Mozilla) ajoutées à celles du
+  téléphone : les Android anciens ne les connaissent pas encore et refusent
+  certains sites (ex. mp3quran.net : ERR_CERT_AUTHORITY_INVALID).
+  Sectigo R46/E46, USERTrust, Google Trust Services, Let's Encrypt (ISRG),
+  GlobalSign R46/E46. La vérification des certificats reste entière.
+-->
+<network-security-config>
+    <!-- comme android:usesCleartextTraffic="true" du manifeste, ignoré dès que ce fichier existe -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/extra_roots" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
