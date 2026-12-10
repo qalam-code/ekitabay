@@ -15,7 +15,7 @@ class ReciterPickerPage extends StatefulWidget {
 }
 
 class _ReciterPickerPageState extends State<ReciterPickerPage> {
-  late final Future<List<Reciter>> _reciters = sl<ReciterRepository>().hafsReciters();
+  late Future<List<Reciter>> _reciters = sl<ReciterRepository>().hafsReciters();
   String _query = '';
 
   @override
@@ -54,6 +54,21 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
                   style: latin.copyWith(fontSize: 12, color: P.muted),
                 ),
               ),
+              // Liste complète pas encore reçue (connexion) : on peut réessayer.
+              if (snap.data!.length <= 1)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Row(children: [
+                    Expanded(
+                      child: Text('La liste complète n\'a pas pu être chargée. Vérifiez la connexion.',
+                          style: latin.copyWith(fontSize: 12.5, color: P.ink)),
+                    ),
+                    TextButton(
+                      onPressed: () => setState(() => _reciters = sl<ReciterRepository>().hafsReciters()),
+                      child: const Text('Réessayer', style: latin),
+                    ),
+                  ]),
+                ),
               Expanded(
                 child: ListView.separated(
                   itemCount: list.length,

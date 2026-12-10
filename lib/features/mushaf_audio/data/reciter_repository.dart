@@ -62,39 +62,47 @@ class ReciterRepository {
     try {
       final reads = await _client
           .get(Uri.parse('$_api/ayat_timing/reads'))
-          .timeout(const Duration(seconds: 15));
-      final names = await _client
-          .get(Uri.parse('$_api/reciters?language=fr'))
-          .timeout(const Duration(seconds: 15));
+          .timeout(const Duration(seconds: 20));
       if (reads.statusCode == 200) {
-        // Nom en français : la lecture (read) correspond à un « moshaf » du récitateur.
+        // Noms en français : facultatifs (en cas d'échec, les noms arabes).
         final frNames = <int, String>{};
-        if (names.statusCode == 200) {
-          for (final r in json.decode(names.body)['reciters'] as List) {
-            for (final m in r['moshaf'] as List) {
-              frNames[m['id'] as int] = (r['name'] as String).trim();
+        try {
+          final names = await _client
+              .get(Uri.parse('$_api/reciters?language=fr'))
+              .timeout(const Duration(seconds: 20));
+          if (names.statusCode == 200) {
+            // Toujours décoder en UTF-8 : le serveur n'indique pas toujours
+            // l'encodage, et l'arabe serait alors illisible.
+            for (final r in json.decode(utf8.decode(names.bodyBytes))['reciters'] as List) {
+              for (final m in r['moshaf'] as List) {
+                frNames[(m['id'] as num).toInt()] = (r['name'] as String).trim();
+              }
             }
           }
-        }
+        } catch (_) {/* noms arabes */}
         final list = <Reciter>[
-          for (final r in json.decode(reads.body) as List)
-            if (r['rewaya'] == 'حفص عن عاصم' && r['soar_count'] == 114)
+          for (final r in json.decode(utf8.decode(reads.bodyBytes)) as List)
+            if ((r['rewaya'] as String?)?.trim() == 'حفص عن عاصم' && (r['soar_count'] as num?) == 114)
               Reciter(
-                readId: r['id'] as int,
-                name: frNames[r['id']] ?? (r['name'] as String),
+                readId: (r['id'] as num).toInt(),
+                name: frNames[(r['id'] as num).toInt()] ?? (r['name'] as String).trim(),
                 arabicName: (r['name'] as String).trim(),
                 folder: r['folder_url'] as String,
               )
         ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-        await cache.writeAsString(json.encode([for (final r in list) r.toJson()]));
-        return list;
+        // Liste vide (réponse inattendue) : on garde le cache précédent.
+        if (list.isNotEmpty) {
+          await cache.writeAsString(json.encode([for (final r in list) r.toJson()]));
+          return list;
+        }
       }
     } catch (_) {/* hors ligne : on utilise le cache */}
     if (await cache.exists()) {
-      return [
+      final cached = [
         for (final r in json.decode(await cache.readAsString()) as List)
           Reciter.fromJson(r as Map<String, dynamic>)
       ];
+      if (cached.isNotEmpty) return cached;
     }
     return const [Reciter.alafasy];
   }
