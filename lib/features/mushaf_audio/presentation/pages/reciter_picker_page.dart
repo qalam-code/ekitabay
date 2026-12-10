@@ -60,7 +60,9 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: Row(children: [
                     Expanded(
-                      child: Text('La liste complète n\'a pas pu être chargée. Vérifiez la connexion.',
+                      child: Text(
+                          'La liste complète n\'a pas pu être chargée. Vérifiez la connexion.'
+                          '${sl<ReciterRepository>().lastError == null ? '' : '\n(${sl<ReciterRepository>().lastError})'}',
                           style: latin.copyWith(fontSize: 12.5, color: P.ink)),
                     ),
                     TextButton(

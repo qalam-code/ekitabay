@@ -57,8 +57,12 @@ class ReciterRepository {
     return File('${support.path}/reciters_hafs.json');
   }
 
+  /// Cause du dernier échec de chargement (affichée pour la corriger).
+  String? lastError;
+
   Future<List<Reciter>> hafsReciters() async {
     final cache = await _cache();
+    lastError = null;
     try {
       final reads = await _client
           .get(Uri.parse('$_api/ayat_timing/reads'))
@@ -95,8 +99,14 @@ class ReciterRepository {
           await cache.writeAsString(json.encode([for (final r in list) r.toJson()]));
           return list;
         }
+        lastError = 'réponse reçue mais aucun récitateur Hafs reconnu';
+      } else {
+        lastError = 'le serveur a répondu ${reads.statusCode}';
       }
-    } catch (_) {/* hors ligne : on utilise le cache */}
+    } catch (e) {
+      // hors ligne : on utilise le cache
+      lastError = '$e'.split('\n').first;
+    }
     if (await cache.exists()) {
       final cached = [
         for (final r in json.decode(await cache.readAsString()) as List)
