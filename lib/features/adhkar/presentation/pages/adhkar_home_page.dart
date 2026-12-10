@@ -45,6 +45,8 @@ class _AdhkarHomePageState extends State<AdhkarHomePage> {
         backgroundColor: P.moduleBar(const Color(0xFF7A4E12)),
         foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
         title: Row(children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
@@ -73,23 +75,21 @@ class _AdhkarHomePageState extends State<AdhkarHomePage> {
           : ListView(
               padding: const EdgeInsets.only(bottom: 24),
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
-                  child: TextField(
+                HeroSearch(
+                  hero: PremiumHero(
+                    color: const Color(0xFF7A4E12),
+                    medal: '',
+                    kicker: 'Ḥiṣn al-Muslim',
+                    title: '${all.length} chapitres d\'invocations',
+                    arabic: 'حصن المسلم',
+                    overlap: 24,
+                  ),
+                  search: PremiumSearchField(
+                    hint: 'Rechercher (voyage, pluie, السفر…)',
                     onChanged: (v) => setState(() => _query = v),
-                    decoration: InputDecoration(
-                      hintText: 'Rechercher (voyage, pluie, السفر…)',
-                      prefixIcon: const Icon(Icons.search_rounded),
-                      filled: true,
-                      fillColor: P.card,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: Color(0xFFE6E0D2)),
-                      ),
-                    ),
                   ),
                 ),
+                const SizedBox(height: 4),
                 if (_query.trim().isEmpty) ...[
                   _header('Au quotidien'),
                   SizedBox(
