@@ -7,6 +7,7 @@ import '../../../mushaf/data/juz.dart';
 import '../../../mushaf/data/mushaf_repository.dart';
 import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
 import '../hifz_provider.dart';
+import 'hifz_quiz_page.dart';
 import 'hifz_recite_page.dart';
 import '../../../../core/resume/resume_service.dart';
 import '../../../../core/theme/palette.dart';
@@ -58,6 +59,13 @@ class _HifzSurahPageState extends State<HifzSurahPage> {
         surfaceTintColor: Colors.transparent,
         title: Text('${surah.number}. ${surah.englishName}', style: _latin.copyWith(color: P.onBar)),
         actions: [
+          if (h.isReady && surah.ayahCount >= 3)
+            IconButton(
+              tooltip: 'Quiz de mémorisation',
+              icon: const Icon(Icons.quiz_outlined),
+              onPressed: () =>
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => HifzQuizPage(surah: surah))),
+            ),
           if (audio.hasSession || audio.isDownloading)
             IconButton(
               tooltip: 'Arrêter l\'écoute',
@@ -69,6 +77,8 @@ class _HifzSurahPageState extends State<HifzSurahPage> {
               switch (v) {
                 case 'all':
                   _audio.playRange(serials.first, serials.last, repeat: 1);
+                case 'quiz':
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => HifzQuizPage(surah: surah)));
                 case 'level':
                   pickValidationLevel(context);
                 case 'latin':
@@ -94,6 +104,8 @@ class _HifzSurahPageState extends State<HifzSurahPage> {
             itemBuilder: (_) => [
               const PopupMenuItem(value: 'all', child: Text('Écouter toute la sourate', style: _latin)),
               const PopupMenuItem(value: 'group', child: Text('Réciter un groupe de versets (IA)', style: _latin)),
+              if (h.isReady && surah.ayahCount >= 3)
+                const PopupMenuItem(value: 'quiz', child: Text('Quiz de mémorisation', style: _latin)),
               const PopupMenuItem(value: 'level', child: Text('Niveau de validation…', style: _latin)),
               PopupMenuItem(
                 value: 'latin',
