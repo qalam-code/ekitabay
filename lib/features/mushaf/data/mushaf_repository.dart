@@ -7,7 +7,7 @@ import '../../../core/riwaya/riwaya_config.dart';
 import 'models/mushaf_models.dart';
 
 /// Données du Mushaf embarquées dans l'application :
-///   assets/data/ayah_boxes_<riwaya>.json  boîtes des versets par page
+///   assets/data/<riwaya>_pages.json       premier et dernier verset de chaque page
 ///   assets/data/<riwaya>_surahs.json      index des 114 sourates
 class MushafRepository {
   static const int pageCount = 604;
@@ -21,9 +21,9 @@ class MushafRepository {
 
   Future<void> load(RiwayaConfig riwaya) async {
     if (_loadedId == riwaya.id) return;
-    final boxes = await rootBundle.loadString(riwaya.boxesAsset);
+    final boxes = await rootBundle.loadString(riwaya.pagesAsset);
     final surahs = await rootBundle.loadString(riwaya.surahsAsset);
-    // Décodage (environ 870 Ko) hors du thread UI.
+    // Décodage hors du thread UI.
     final parsed = await compute(_parse, [boxes, surahs]);
     _pages = parsed.pages;
     _surahs = parsed.surahs;
@@ -67,23 +67,19 @@ class _Parsed {
 }
 
 _Parsed _parse(List<String> input) {
-  final boxesDoc = json.decode(input[0]) as Map<String, dynamic>;
+  final doc = json.decode(input[0]) as Map<String, dynamic>;
   final pages = <MushafPageLayout>[];
   final firstPage = <int, int>{};
-  for (final p in boxesDoc['pages'] as List) {
-    final page = p['page'] as int;
-    final ayahs = <PageAyah>[];
-    for (final a in p['ayahs'] as List) {
-      final boxes = [
-        for (final b in a['bounding_boxes'] as List)
-          AyahBox.fromJson(b as Map<String, dynamic>)
-      ];
-      if (boxes.isEmpty) continue;
-      final serial = a['ayah_serial'] as int;
-      ayahs.add(PageAyah(serial, boxes));
+  var page = 0;
+  for (final r in doc['pages'] as List) {
+    page++;
+    final first = (r[0] as num).toInt(), last = (r[1] as num).toInt();
+    pages.add(MushafPageLayout(page, [
+      for (var serial = first; serial <= last; serial++) PageAyah(serial, const []),
+    ]));
+    for (var serial = first; serial <= last; serial++) {
       firstPage.putIfAbsent(serial, () => page);
     }
-    pages.add(MushafPageLayout(page, ayahs));
   }
   final surahs = [
     for (final s in json.decode(input[1]) as List)

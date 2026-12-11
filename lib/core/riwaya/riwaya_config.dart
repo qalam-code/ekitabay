@@ -13,7 +13,7 @@ class RiwayaConfig {
     required this.archiveUrl,
     required this.archiveSha256,
     required this.archiveSizeBytes,
-    required this.boxesAsset,
+    required this.pagesAsset,
     required this.surahsAsset,
     required this.totalAyahs,
     required this.reciterName,
@@ -33,7 +33,7 @@ class RiwayaConfig {
   final int archiveSizeBytes;
 
   /// Coordonnées des versets et index des sourates, embarqués dans l'application.
-  final String boxesAsset;
+  final String pagesAsset;
   final String surahsAsset;
   final int totalAyahs;
 
@@ -60,7 +60,7 @@ class RiwayaConfig {
     archiveUrl: '$_release/hafs_sobre_v2.zip',
     archiveSha256: 'd854c5b6d49f46a255d8f71c69ba6b368dc663a87feb23ac6b24fe9296654270',
     archiveSizeBytes: 50228353,
-    boxesAsset: 'assets/data/ayah_boxes_hafs.json',
+    pagesAsset: 'assets/data/hafs_pages.json',
     surahsAsset: 'assets/data/hafs_surahs.json',
     totalAyahs: 6236,
     reciterName: 'Mishary Rashid Alafasy',
