@@ -5,6 +5,7 @@ import '../../data/hadith_repository.dart';
 import '../hadith_provider.dart';
 import 'hadith_book_page.dart';
 import 'hadith_page.dart';
+import 'hadeethenc_pages.dart';
 import '../../../../core/notifications/notification_service.dart';
 import '../../../../core/theme/palette.dart';
 import '../../../../core/widgets/premium_widgets.dart';
@@ -87,6 +88,7 @@ class HadithLibraryPage extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 24),
         children: [
           const HadithOfTheDay(),
+          const HecEntryCard(),
           if (last != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
