@@ -10,6 +10,7 @@ import '../../data/models/mushaf_models.dart';
 import '../../data/mushaf_repository.dart';
 import 'highlights_page.dart';
 import 'mushaf_reader_page.dart';
+import 'surah_info_page.dart';
 import '../../../../core/theme/palette.dart';
 import '../../../../core/widgets/premium_widgets.dart';
 
@@ -329,6 +330,7 @@ class _Row extends StatelessWidget {
     required this.subtitle,
     required this.trailing,
     required this.onTap,
+    this.onInfo,
   });
 
   final String badge;
@@ -336,6 +338,9 @@ class _Row extends StatelessWidget {
   final String subtitle;
   final String trailing;
   final VoidCallback onTap;
+
+  /// Présentation (sourates) : petit bouton « i ».
+  final VoidCallback? onInfo;
 
   @override
   Widget build(BuildContext context) {
@@ -383,6 +388,13 @@ class _Row extends StatelessWidget {
                 ],
               ),
             ),
+            if (onInfo != null)
+              IconButton(
+                tooltip: 'Présentation de la sourate',
+                visualDensity: VisualDensity.compact,
+                icon: Icon(Icons.info_outline_rounded, size: 20, color: P.gold),
+                onPressed: onInfo,
+              ),
             Text(trailing,
                 textDirection: TextDirection.rtl,
                 style: TextStyle(
@@ -407,6 +419,8 @@ class _SurahTile extends StatelessWidget {
       subtitle: '${surah.revelationType} · ${surah.ayahCount} versets · p. ${surah.startPage}',
       trailing: surah.name,
       onTap: onTap,
+      onInfo: () => Navigator.push(
+          context, MaterialPageRoute(builder: (_) => SurahInfoPage(surah: surah))),
     );
   }
 }
