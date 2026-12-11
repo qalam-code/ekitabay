@@ -145,7 +145,7 @@ class _TajwidSurahPageState extends State<TajwidSurahPage> {
                   decoration: BoxDecoration(
                     color: playing ? const Color(0xFFFBF1D6) : P.card,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: P.line),
+                    border: Border.all(color: P.goldLine, width: 0.8),
                   ),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     TajwidText(

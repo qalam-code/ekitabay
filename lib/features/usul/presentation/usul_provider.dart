@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/usul_repository.dart';
+import '../../../core/errors/user_message.dart';
 
 /// Module Usul : textes chargés, langue de lecture et dernière lecture.
 class UsulProvider extends ChangeNotifier {
@@ -102,13 +103,10 @@ class UsulProvider extends ChangeNotifier {
 
   static String _message(Object e) {
     final s = e.toString();
-    if (s.contains('CERT') || s.contains('Handshake')) {
-      return 'Connexion refusée : ce réseau intercepte les échanges sécurisés. '
-          'Essayez avec un autre réseau (données mobiles, autre Wi-Fi).';
+    if (s.contains('pas disponible dans cette langue')) {
+      return 'Ce texte n\'est pas disponible dans cette langue.';
     }
-    if (s.contains('SocketException') || s.contains('Failed host lookup') || s.contains('Timeout')) {
-      return 'Pas de connexion. Vérifiez internet puis réessayez.';
-    }
-    return 'Téléchargement impossible : ${s.replaceFirst('Exception: ', '')}';
+    return userMessage(e, fallback: 'Téléchargement du texte impossible. Réessayez.');
   }
+
 }

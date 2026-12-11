@@ -239,7 +239,7 @@ class _ExampleCardState extends State<_ExampleCard> {
       decoration: BoxDecoration(
         color: playing ? const Color(0xFFFBF1D6) : P.card,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: P.line),
+        border: Border.all(color: P.goldLine, width: 0.8),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

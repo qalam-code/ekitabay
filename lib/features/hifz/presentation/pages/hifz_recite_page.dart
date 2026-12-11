@@ -326,7 +326,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
         _message = '$e'.contains('permission')
             ? 'L\'accès au micro est nécessaire pour écouter votre récitation. '
                 'Autorisez-le dans les réglages du téléphone (Applications › eKitabay › Autorisations).'
-            : 'Impossible de démarrer l\'écoute : $e';
+            : 'Impossible de démarrer l\'écoute. Fermez les autres applications qui utilisent le micro, puis réessayez.';
       });
     }
   }
@@ -725,7 +725,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
       decoration: BoxDecoration(
         color: P.card,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _line),
+        border: Border.all(color: P.goldLine, width: 0.8),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Directionality(
@@ -763,7 +763,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (listening) ...[
           Row(children: [
-            Icon(Icons.graphic_eq_rounded, size: 18, color: _level > 0.05 ? _violet : Colors.black26),
+            Icon(Icons.graphic_eq_rounded, size: 18, color: _level > 0.05 ? _violet : P.muted.withValues(alpha: 0.5)),
             const SizedBox(width: 8),
             Expanded(
               child: ClipRRect(
@@ -904,7 +904,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
         'La reconnaissance vérifie les mots, pas les règles de tajwid. '
         'Elle fonctionne sur le téléphone, sans connexion.',
         textAlign: TextAlign.center,
-        style: _latin.copyWith(fontSize: 11.5, color: Colors.black38, height: 1.4),
+        style: _latin.copyWith(fontSize: 11.5, color: P.muted.withValues(alpha: 0.7), height: 1.4),
       ),
     ]);
   }
@@ -918,7 +918,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
       decoration: BoxDecoration(
         color: P.card,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _line),
+        border: Border.all(color: P.goldLine, width: 0.8),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text('$score %',
@@ -1004,7 +1004,7 @@ class _HifzRecitePageState extends State<HifzRecitePage> {
       decoration: BoxDecoration(
         color: P.card,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _line),
+        border: Border.all(color: P.goldLine, width: 0.8),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text('$score %',

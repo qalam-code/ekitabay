@@ -6,6 +6,7 @@ import 'package:http/http.dart' show ClientException;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/translation_repository.dart';
+import '../../../../core/errors/user_message.dart';
 
 enum ReadingMode { mushaf, translation }
 
@@ -213,15 +214,17 @@ class TranslationProvider extends ChangeNotifier {
       await prefs.setString(_editionKey, id);
       return true;
     } on TranslationException catch (e) {
-      _error = e.message;
+      debugPrint('Traduction : $e');
+      _error = userMessage(e, fallback: 'Téléchargement de la traduction impossible. Réessayez.');
     } on SocketException {
       _error = 'Pas de connexion Internet. Vérifiez votre réseau puis réessayez.';
     } on TimeoutException {
       _error = 'La connexion est trop lente. Réessayez.';
     } on ClientException {
-      _error = 'Erreur réseau. Réessayez.';
+      _error = 'Pas de connexion internet. Vérifiez votre réseau puis réessayez.';
     } catch (e) {
-      _error = 'Erreur inattendue : $e';
+      debugPrint('Traduction : $e');
+      _error = userMessage(e, fallback: 'Téléchargement de la traduction impossible. Réessayez.');
     } finally {
       _downloading = null;
       notifyListeners();

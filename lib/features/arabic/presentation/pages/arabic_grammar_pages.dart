@@ -253,7 +253,7 @@ class _LessonTile extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: _line),
+              border: Border.all(color: P.goldLine, width: 0.8),
             ),
             child: Row(children: [
               StarMedal(label: '$number', color: const Color(0xFF5B6B2E), done: passed),
@@ -462,7 +462,7 @@ class _BlockView extends StatelessWidget {
           decoration: BoxDecoration(
             color: P.card,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: _line),
+            border: Border.all(color: P.goldLine, width: 0.8),
           ),
           child: Column(children: [
             if (head.isNotEmpty)
@@ -783,10 +783,10 @@ class _OptionButton extends StatelessWidget {
                     ? TextStyle(
                         fontSize: 22,
                         height: 1.6,
-                        color: state == _OptionState.dimmed ? Colors.black38 : _ink)
+                        color: state == _OptionState.dimmed ? P.muted.withValues(alpha: 0.7) : _ink)
                     : _latin.copyWith(
                         fontSize: 15,
-                        color: state == _OptionState.dimmed ? Colors.black38 : _ink),
+                        color: state == _OptionState.dimmed ? P.muted.withValues(alpha: 0.7) : _ink),
               ),
             ),
             if (state == _OptionState.correct)

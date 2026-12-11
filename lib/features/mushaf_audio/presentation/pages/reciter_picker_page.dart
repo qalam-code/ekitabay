@@ -76,8 +76,8 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                                'La liste complète n\'a pas pu être chargée. Vérifiez la connexion.'
-                                '${sl<ReciterRepository>().lastError == null ? '' : '\n(${sl<ReciterRepository>().lastError})'}',
+                                'La liste complète des récitateurs n\'a pas pu être chargée. '
+                                'Vérifiez votre connexion puis réessayez.',
                                 style: latin.copyWith(fontSize: 12.5, color: P.ink)),
                           ),
                           TextButton(

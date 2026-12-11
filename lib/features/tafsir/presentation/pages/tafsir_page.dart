@@ -10,6 +10,7 @@ import '../../data/tafsir_repository.dart';
 import '../tafsir_provider.dart';
 import 'tafsir_settings_page.dart';
 import '../../../../core/theme/palette.dart';
+import '../../../../core/widgets/premium_widgets.dart';
 
 /// Explication (tafsir) d'un verset, avec passage au verset précédent/suivant.
 class TafsirPage extends StatefulWidget {
@@ -71,48 +72,41 @@ class _TafsirPageState extends State<TafsirPage> {
 
     return Scaffold(
       backgroundColor: P.bg,
-      appBar: AppBar(flexibleSpace: const StarPattern(), 
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Tafsir · ${ref.surah.englishName} ${ref.surah.number}:${ref.ayah}',
-                style: _latin.copyWith(fontSize: 17)),
-            Text(edition.name, style: _latin.copyWith(fontSize: 12, color: P.muted)),
-          ],
+      appBar: premiumAppBar('Tafsir', actions: [
+        IconButton(
+          tooltip: 'Changer de tafsir',
+          icon: const Icon(Icons.tune_rounded),
+          onPressed: () => Navigator.push(
+              context, MaterialPageRoute(builder: (_) => const TafsirSettingsPage())),
         ),
-        actions: [
-          IconButton(
-            tooltip: 'Changer de tafsir',
-            icon: const Icon(Icons.tune_rounded),
-            onPressed: () => Navigator.push(
-                context, MaterialPageRoute(builder: (_) => const TafsirSettingsPage())),
-          ),
-        ],
-      ),
+      ]),
       body: Column(children: [
+        PremiumHero(
+          color: const Color(0xFF006437),
+          medal: '${ref.ayah}',
+          kicker: '${ref.surah.englishName} · verset ${ref.ayah}',
+          title: edition.name,
+          arabic: ref.surah.name,
+          overlap: 0,
+        ),
+        // Bascule rapide entre tafsirs : pastilles dorées
         SizedBox(
-          height: 48,
+          height: 54,
           child: ListView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
             children: [
-              for (final e in choices)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8, top: 6, bottom: 6),
-                  child: ChoiceChip(
-                    label: Text(
-                        e.slug.contains('ibn-kathir')
-                            ? 'Ibn Kathir · ${e.languageFr.toLowerCase()}'
-                            : '${e.name} · ${e.languageFr.toLowerCase()}',
-                        style: _latin),
-                    selected: edition.slug == e.slug,
-                    selectedColor: const Color(0xFFDCEBE1),
-                    onSelected: (_) => setState(() {
-                      _override = e.slug == setting.slug ? null : e;
-                      _load(e);
-                    }),
-                  ),
-                ),
+              GoldChoices<TafsirEdition>(
+                values: choices,
+                selected: choices.firstWhere((c) => c.slug == edition.slug, orElse: () => choices.first),
+                label: (e) => e.slug.contains('ibn-kathir')
+                    ? 'Ibn Kathir · ${e.languageFr.toLowerCase()}'
+                    : '${e.name} · ${e.languageFr.toLowerCase()}',
+                onSelected: (e) => setState(() {
+                  _override = e.slug == setting.slug ? null : e;
+                  _load(e);
+                }),
+              ),
             ],
           ),
         ),
@@ -126,7 +120,7 @@ class _TafsirPageState extends State<TafsirPage> {
               decoration: BoxDecoration(
                 color: P.card,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: P.line),
+                border: Border.all(color: P.goldLine, width: 0.8),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -157,10 +151,12 @@ class _TafsirPageState extends State<TafsirPage> {
             ));
           } else if (snap.hasError) {
             children.add(Column(children: [
+              Icon(Icons.wifi_off_rounded, color: P.gold, size: 34),
+              const SizedBox(height: 8),
               Text(
-                'Impossible de charger le tafsir. Vérifiez votre connexion Internet.',
+                'Impossible de charger le tafsir. Vérifiez votre connexion internet.',
                 textAlign: TextAlign.center,
-                style: _latin.copyWith(color: Colors.red.shade700),
+                style: _latin.copyWith(color: P.ink),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(

@@ -6,6 +6,7 @@ import 'package:http/http.dart' show ClientException;
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../data/mushaf_assets_repository.dart';
+import '../../../../core/errors/user_message.dart';
 
 enum MushafAssetsStatus {
   checking,
@@ -79,9 +80,10 @@ class MushafAssetsProvider extends ChangeNotifier {
       await _fail('La connexion est trop lente ou a été coupée. Réessayez : '
           'le téléchargement reprendra là où il s\'est arrêté.');
     } on ClientException {
-      await _fail('Erreur réseau. Réessayez.');
+      await _fail('Pas de connexion internet. Vérifiez votre réseau puis réessayez.');
     } catch (e) {
-      await _fail('Erreur inattendue : $e');
+      debugPrint('Mushaf (images) : $e');
+      await _fail(userMessage(e, fallback: 'Téléchargement impossible. Réessayez.'));
     } finally {
       await WakelockPlus.disable();
     }

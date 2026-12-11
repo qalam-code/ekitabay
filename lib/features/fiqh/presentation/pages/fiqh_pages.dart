@@ -235,7 +235,7 @@ class _Tile extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration:
-                  BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: _line)),
+                  BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: P.goldLine, width: 0.8)),
               child: Row(children: [
                 leading,
                 const SizedBox(width: 12),
@@ -248,7 +248,7 @@ class _Tile extends StatelessWidget {
                         style: _latin.copyWith(fontSize: 12, color: _muted)),
                   ]),
                 ),
-                const Icon(Icons.chevron_right_rounded, color: Colors.black26),
+                Icon(Icons.chevron_right_rounded, color: P.muted.withValues(alpha: 0.5)),
               ]),
             ),
           ),
@@ -458,7 +458,7 @@ class _BlockView extends StatelessWidget {
       FiqhTable(:final head, :final rows) => ClipRRect(
           borderRadius: BorderRadius.circular(12),
           child: Table(
-            border: TableBorder.all(color: _line),
+            border: TableBorder.all(color: P.goldLine, width: 0.8),
             defaultVerticalAlignment: TableCellVerticalAlignment.middle,
             children: [
               TableRow(

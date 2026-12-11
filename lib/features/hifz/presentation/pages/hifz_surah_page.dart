@@ -234,7 +234,7 @@ class _AyahCard extends StatelessWidget {
       return IconButton(
         tooltip: tip,
         visualDensity: VisualDensity.compact,
-        icon: Icon(icon, color: on ? color : Colors.black26),
+        icon: Icon(icon, color: on ? color : P.muted.withValues(alpha: 0.5)),
         onPressed: () {
           if (s == HifzStatus.memorized && status != HifzStatus.memorized && onValidate != null) {
             onValidate!();

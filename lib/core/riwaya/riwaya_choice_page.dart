@@ -7,6 +7,7 @@ import '../../features/mushaf/presentation/pages/mushaf_text_download_page.dart'
 import 'riwaya_config.dart';
 import 'riwaya_provider.dart';
 import '../../core/theme/palette.dart';
+import '../widgets/premium_widgets.dart';
 
 /// Racine de l'application : choix de la riwaya, puis téléchargement des pages,
 /// puis l'index des sourates.
@@ -32,7 +33,7 @@ class RiwayaChoicePage extends StatelessWidget {
   Widget build(BuildContext context) {
     const latin = TextStyle(fontFamily: 'Roboto');
     return Scaffold(
-      backgroundColor: const Color(0xFFFDFBF8),
+      backgroundColor: P.bg,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -40,10 +41,10 @@ class RiwayaChoicePage extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.menu_book_rounded, size: 64, color: Color(0xFF006437)),
+                const StarMedal(label: '', color: Color(0xFF006437), size: 72),
                 const SizedBox(height: 16),
                 Text('Choisissez votre lecture',
-                    style: latin.copyWith(fontSize: 22, fontWeight: FontWeight.bold)),
+                    style: latin.copyWith(fontSize: 22, fontWeight: FontWeight.bold, color: P.ink)),
                 const SizedBox(height: 8),
                 Text('Vous pourrez en changer à tout moment depuis l\'accueil.',
                     textAlign: TextAlign.center,
@@ -67,38 +68,24 @@ class RiwayaOptions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<RiwayaProvider>();
-    const latin = TextStyle(fontFamily: 'Roboto');
     const green = Color(0xFF006437);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final r in RiwayaConfig.all)
-          Card(
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-              side: BorderSide(
-                color: provider.current?.id == r.id ? green : Colors.black12,
-                width: provider.current?.id == r.id ? 2 : 1,
-              ),
-            ),
-            child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              title: Text(r.name, style: latin.copyWith(fontWeight: FontWeight.w600)),
-              subtitle: Text(
-                '${r.description}\n'
-                'Récitation : ${r.reciterName} · ${r.totalAyahs} versets\n'
-                'Pages : ${(r.archiveSizeBytes / (1024 * 1024)).round()} Mo à télécharger une fois',
-                style: latin.copyWith(fontSize: 12),
-              ),
-              isThreeLine: true,
-              trailing: Text(r.arabicName,
-                  style: const TextStyle(fontFamily: 'UthmanicHafs', fontSize: 18, color: green)),
-              onTap: () async {
-                await context.read<RiwayaProvider>().select(r);
-                onSelected?.call();
-              },
-            ),
+          PremiumTile(
+            margin: const EdgeInsets.only(bottom: 10),
+            selected: provider.current?.id == r.id,
+            leading: StarMedal(label: '', color: green, size: 42, gold: provider.current?.id == r.id),
+            title: r.name,
+            subtitle: '${r.description}\n'
+                'Récitation : ${r.reciterName} · ${r.totalAyahs} versets',
+            trailing: Text(r.arabicName,
+                style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 18, color: P.tone(green))),
+            onTap: () async {
+              await context.read<RiwayaProvider>().select(r);
+              onSelected?.call();
+            },
           ),
       ],
     );

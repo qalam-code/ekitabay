@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import '../share/share_content.dart';
 import '../share/share_sheet.dart';
 import '../../core/theme/palette.dart';
+import '../widgets/premium_widgets.dart';
 
 Color get _paper => P.bg;
 Color get _ink => P.ink;
 Color get _muted => P.muted;
-Color get _line => P.line;
 const _latin = TextStyle(fontFamily: 'Roboto');
 
 /// Ouverte en touchant le verset ou le hadith du jour : le texte, un grand
@@ -49,7 +49,7 @@ class DailyContentPage extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: P.card,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: _line),
+                    border: Border.all(color: P.goldLine, width: 0.8),
                   ),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     if (c.arabic.isNotEmpty)
@@ -60,7 +60,10 @@ class DailyContentPage extends StatelessWidget {
                         style: TextStyle(fontSize: 24, height: 1.9, color: P.arabic),
                       ),
                     if (c.arabic.isNotEmpty && c.translation.isNotEmpty)
-                      Divider(height: 28, color: _line),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: Center(child: Ornament()),
+                      ),
                     if (c.translation.isNotEmpty)
                       SelectableText(
                         c.translation,
@@ -78,11 +81,12 @@ class DailyContentPage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              FilledButton.icon(
-                style: FilledButton.styleFrom(backgroundColor: color, minimumSize: const Size.fromHeight(52)),
-                onPressed: () => showShareSheet(context, c),
-                icon: const Icon(Icons.share_rounded),
-                label: const Text('Partager (texte, image ou vidéo)', style: _latin),
+              GoldButton(
+                icon: Icons.share_rounded,
+                label: 'Partager (texte, image ou vidéo)',
+                arrow: false,
+                height: 52,
+                onTap: () => showShareSheet(context, c),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(

@@ -89,7 +89,7 @@ class TajwidHomePage extends StatelessWidget {
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: P.line),
+                    border: Border.all(color: P.goldLine, width: 0.8),
                   ),
                   child: Row(children: [
                     Icon(Icons.palette_outlined, color: tajwidRed),

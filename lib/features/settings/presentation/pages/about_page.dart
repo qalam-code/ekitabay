@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/share/share_content.dart';
+import '../../../../core/theme/palette.dart';
 import '../../../../core/widgets/premium_widgets.dart';
 
 const _green = Color(0xFF006437);
@@ -114,7 +115,8 @@ class _AboutPageState extends State<AboutPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('À propos', style: _latin)),
+      backgroundColor: P.bg,
+      appBar: AppBar(flexibleSpace: const StarPattern(), title: const Text('À propos', style: _latin)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
@@ -127,14 +129,12 @@ class _AboutPageState extends State<AboutPage> {
             ),
           ),
           const SizedBox(height: 16),
-          FilledButton.icon(
-            style: FilledButton.styleFrom(backgroundColor: _green, minimumSize: const Size.fromHeight(50)),
-            onPressed: _busy ? null : _shareImage,
-            icon: _busy
-                ? const SizedBox(
-                    width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : const Icon(Icons.image_rounded),
-            label: const Text('Partager l\'image', style: _latin),
+          GoldButton(
+            icon: Icons.image_rounded,
+            label: _busy ? 'Préparation de l\'image…' : 'Partager l\'image',
+            arrow: false,
+            height: 50,
+            onTap: _busy ? null : _shareImage,
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(

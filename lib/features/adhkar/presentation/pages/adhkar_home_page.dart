@@ -218,7 +218,7 @@ class _CategoryTile extends StatelessWidget {
             IconButton(
               tooltip: p.isFavorite(c.id) ? 'Retirer des favoris' : 'Ajouter aux favoris',
               icon: Icon(p.isFavorite(c.id) ? Icons.star_rounded : Icons.star_border_rounded,
-                  color: p.isFavorite(c.id) ? const Color(0xFFB88A2E) : Colors.black38),
+                  color: p.isFavorite(c.id) ? const Color(0xFFB88A2E) : P.muted.withValues(alpha: 0.7)),
               onPressed: () => p.toggleFavorite(c.id),
             ),
           ],

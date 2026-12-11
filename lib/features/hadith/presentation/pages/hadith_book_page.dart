@@ -289,7 +289,7 @@ class HadithTile extends StatelessWidget {
             color: switch (status) {
               HifzStatus.memorized => const Color(0xFF2E8A5C),
               HifzStatus.learning => const Color(0xFFB88A2E),
-              HifzStatus.fresh => Colors.black26,
+              HifzStatus.fresh => P.muted.withValues(alpha: 0.5),
             },
           ),
         ]),

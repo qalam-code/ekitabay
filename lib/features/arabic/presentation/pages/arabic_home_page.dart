@@ -141,7 +141,7 @@ class ArabicHomePage extends StatelessWidget {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: P.line),
+                  border: Border.all(color: P.goldLine, width: 0.8),
                 ),
                 child: Row(children: [
                   Container(
@@ -152,7 +152,7 @@ class ArabicHomePage extends StatelessWidget {
                       color: page == null ? const Color(0xFFF0EEE6) : const Color(0xFFEEF0E3),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(icon, color: page == null ? Colors.black38 : arabicOlive),
+                    child: Icon(icon, color: page == null ? P.muted.withValues(alpha: 0.7) : arabicOlive),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -164,7 +164,7 @@ class ArabicHomePage extends StatelessWidget {
                     ]),
                   ),
                   Icon(page == null ? Icons.lock_clock_outlined : Icons.chevron_right,
-                      color: Colors.black38),
+                      color: P.muted.withValues(alpha: 0.7)),
                 ]),
               ),
             ),

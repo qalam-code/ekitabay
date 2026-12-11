@@ -50,7 +50,10 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
     final repo = sl<MushafTextRepository>();
     return repo.page(widget.page).timeout(const Duration(seconds: 40)).catchError((Object e) {
       // étape au moment de l'échec (elle peut finir plus tard)
-      _failure = 'étape : ${repo.stepOf(widget.page) ?? '?'} · fait : ${repo.logOf(widget.page)}';
+      // détail pour le développeur seulement
+      debugPrint('Page ${widget.page} : étape ${repo.stepOf(widget.page) ?? '?'} · '
+          'fait ${repo.logOf(widget.page)} · $e');
+      _failure = e is TimeoutException ? 'lent' : 'erreur';
       throw e;
     }).whenComplete(() => _ticker?.cancel());
   }
@@ -105,24 +108,19 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
             child: Padding(
               padding: const EdgeInsets.all(28),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.wifi_off_rounded, size: 40, color: Color(0xFF8A7A55)),
+                Icon(sl<MushafTextRepository>().installed ? Icons.auto_stories_outlined : Icons.wifi_off_rounded,
+                    size: 40, color: _gold),
                 const SizedBox(height: 12),
-                const Text(
-                  'Cette page n\'est pas encore sur le téléphone.\nConnectez-vous pour l\'afficher : '
-                  'elle restera ensuite disponible hors ligne.',
+                Text(
+                  sl<MushafTextRepository>().installed
+                      ? (_failure == 'lent'
+                          ? 'La page met plus de temps que prévu à s\'afficher.\nTouchez « Réessayer ».'
+                          : 'Cette page n\'a pas pu s\'afficher.\nTouchez « Réessayer ».')
+                      : 'Cette page n\'est pas encore sur le téléphone.\nConnectez-vous pour l\'afficher : '
+                          'elle restera ensuite disponible hors ligne.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontFamily: 'Roboto', fontSize: 14, height: 1.4, color: Color(0xFF5B6660)),
+                  style: TextStyle(fontFamily: 'Roboto', fontSize: 14, height: 1.4, color: _muted),
                 ),
-                if (error != null) ...[
-                  const SizedBox(height: 8),
-                  // cause exacte, pour la corriger
-                  Text(
-                    '${sl<MushafTextRepository>().installed ? 'Mushaf installé' : 'Mushaf non installé'}'
-                    ' · ${_failure ?? ''} · ${error.toString().split('\n').first}',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontFamily: 'Roboto', fontSize: 11, color: Color(0xFF9A8A6A)),
-                  ),
-                ],
                 const SizedBox(height: 12),
                 OutlinedButton(
                   onPressed: () => setState(() => _future = _load()),
