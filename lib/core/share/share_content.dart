@@ -7,7 +7,7 @@ const kAppLinkLabel = 'github.com/qalam-code/ekitabay';
 const kAppTagline = 'Coran · Hadith · Mémorisation';
 
 /// Version affichée dans « À propos » (à changer avec pubspec.yaml).
-const kAppVersion = '1.0.3';
+const kAppVersion = '1.0.4';
 
 enum ShareKind { verse, hadith, dhikr }
 

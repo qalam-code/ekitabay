@@ -29,18 +29,18 @@ const _advantages = [
 
 /// Nouveautés en version courte pour l'image.
 const _newsShort = [
-  'Mushaf en texte net, lisible à toute taille',
-  'Lecture du Coran et traduction redessinées',
-  'Paramètres et partages plus clairs',
+  'Pages du Mushaf qui tournent sans attente',
+  'Nouveau design de toute l\'application',
+  'Lecture qui garde l\'écran allumé',
 ];
 
 /// Nouveautés de la version [kAppVersion].
 const _news = [
-  'Mushaf en texte net, dessiné avec les polices du complexe du roi Fahd : téléchargé une seule fois, disponible hors ligne',
-  'Lecture du Coran redessinée : feuille à cadre doré, cartouches de sourate, mode nuit',
-  'Lecture avec traduction, lecteur et fenêtre du verset au nouveau design',
-  'Livres et cours plus agréables à lire (arabe, français ou bilingue), paramètres réorganisés',
-  'Partage des versets et hadiths en une seule langue, plus lisible en statut WhatsApp',
+  'Mushaf plus fluide : pages préparées une seule fois, un court glissement suffit pour tourner la page',
+  'Pendant la récitation, l\'écran reste allumé et le lecteur se fait discret',
+  'Nouveau design : marque-pages, surlignages (filtre par couleur), récitateurs, tafsirs, traduction, stockage et wird',
+  'Mon wird : la semaine en un coup d\'œil et suivi des séries',
+  'Messages plus clairs en cas de problème de connexion',
 ];
 
 String get _message => [
