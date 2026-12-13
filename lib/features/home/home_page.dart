@@ -11,6 +11,8 @@ import '../translation/presentation/providers/translation_provider.dart';
 import '../mushaf/presentation/pages/surah_list_page.dart';
 import '../settings/presentation/pages/settings_page.dart';
 import 'app_modules.dart';
+import '../learning/learning_page.dart';
+import '../../core/widgets/premium_widgets.dart';
 import '../../core/resume/resume_service.dart';
 import '../../core/theme/palette.dart';
 
@@ -35,6 +37,7 @@ class HomePage extends StatelessWidget {
             const _PremiumHeader(),
             const _VerseOfTheDay(),
             const ResumeCard(),
+            const _LearningCard(),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 22, 20, 10),
               child: Text('MODULES',
@@ -290,4 +293,39 @@ class _VerseOfTheDay extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Entrée vers le parcours d'apprentissage et la progression.
+class _LearningCard extends StatelessWidget {
+  const _LearningCard();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+        child: Material(
+          color: P.card,
+          shape: premiumCardShape(20),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LearningPage())),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
+              child: Row(children: [
+                const StarMedal(label: '', color: Color(0xFF006437), size: 48),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('Apprendre pas à pas',
+                        style: _latin.copyWith(fontSize: 16, fontWeight: FontWeight.w700, color: _ink)),
+                    const SizedBox(height: 2),
+                    Text('Parcours par niveau, révisions du jour et ma progression',
+                        style: _latin.copyWith(fontSize: 12.5, height: 1.35, color: _muted)),
+                  ]),
+                ),
+                Icon(Icons.chevron_right_rounded, color: P.gold),
+              ]),
+            ),
+          ),
+        ),
+      );
 }

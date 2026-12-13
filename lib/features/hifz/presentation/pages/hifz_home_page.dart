@@ -5,6 +5,8 @@ import '../../../../injection_container.dart';
 import '../../../mushaf/data/models/mushaf_models.dart';
 import '../../../mushaf/data/mushaf_repository.dart';
 import '../hifz_provider.dart';
+import '../../data/review_schedule.dart';
+import 'hifz_quiz_page.dart';
 import 'hifz_surah_page.dart';
 import '../../../../core/theme/palette.dart';
 import '../../../../core/widgets/premium_widgets.dart';
@@ -31,6 +33,7 @@ class _HifzHomePageState extends State<HifzHomePage> {
     super.initState();
     WidgetsBinding.instance
         .addPostFrameCallback((_) => context.read<HifzProvider>().ensureText());
+    ReviewSchedule.instance.load();
   }
 
   @override
@@ -127,6 +130,20 @@ class _HifzHomePageState extends State<HifzHomePage> {
               ),
             ),
           ),
+          if (q.isEmpty)
+            ListenableBuilder(
+              listenable: ReviewSchedule.instance,
+              builder: (context, _) {
+                final today = DateTime.now();
+                final memorized = [for (final s in surahs) if (h.memorizedIn(s) > 0) s.number];
+                final due = ReviewSchedule.instance.due(memorized, today);
+                if (due.isEmpty) return const SizedBox.shrink();
+                return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  _header('À réviser aujourd\'hui'),
+                  for (final n in due.take(5)) _ReviewRow(surah: surahs[n - 1]),
+                ]);
+              },
+            ),
           if (q.isEmpty && inProgress.isNotEmpty) ...[
             _header('En cours'),
             for (final s in inProgress) _SurahRow(surah: s),
@@ -194,6 +211,41 @@ class _SurahRow extends StatelessWidget {
               style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 18, color: _violet)),
         ]),
       ),
+    );
+  }
+}
+
+/// Sourate à réviser : quiz (compte comme révision) ou « Révisée ».
+class _ReviewRow extends StatelessWidget {
+  const _ReviewRow({required this.surah});
+  final MushafSurah surah;
+
+  @override
+  Widget build(BuildContext context) {
+    final h = context.watch<HifzProvider>();
+    return PremiumTile(
+      margin: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+      leading: StarMedal(label: '${surah.number}', color: const Color(0xFF4B3B8F), size: 40, gold: true),
+      title: surah.englishName,
+      subtitle: '${h.memorizedIn(surah)} versets mémorisés · révision espacée',
+      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (h.isReady && surah.ayahCount >= 3)
+          IconButton(
+            tooltip: 'Réviser avec un quiz',
+            icon: Icon(Icons.quiz_outlined, color: _violet),
+            onPressed: () =>
+                Navigator.push(context, MaterialPageRoute(builder: (_) => HifzQuizPage(surah: surah))),
+          ),
+        IconButton(
+          tooltip: 'Révisée',
+          icon: Icon(Icons.task_alt_rounded, color: P.gold),
+          onPressed: () => ReviewSchedule.instance.reviewed(surah.number),
+        ),
+      ]),
+      onTap: h.isReady
+          ? () => Navigator.push(
+              context, MaterialPageRoute(builder: (_) => HifzSurahPage(surahNumber: surah.number)))
+          : null,
     );
   }
 }

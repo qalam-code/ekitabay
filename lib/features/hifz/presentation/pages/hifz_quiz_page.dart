@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../mushaf/data/models/mushaf_models.dart';
+import '../../data/review_schedule.dart';
 import '../hifz_provider.dart';
 import '../../../../core/theme/palette.dart';
 import '../../../../core/widgets/premium_widgets.dart';
@@ -178,7 +179,10 @@ class _HifzQuizPageState extends State<HifzQuizPage> {
       _checked = false;
     });
     if (_index >= _questions.length) {
-      HifzQuizScores.save(widget.surah.number, (_score * 100 / _questions.length).round());
+      final pct = (_score * 100 / _questions.length).round();
+      HifzQuizScores.save(widget.surah.number, pct);
+      // Le quiz compte comme une révision : réussie à partir de 70 %.
+      ReviewSchedule.instance.reviewed(widget.surah.number, good: pct >= 70);
     }
   }
 
