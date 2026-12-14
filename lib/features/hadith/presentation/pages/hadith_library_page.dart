@@ -87,7 +87,7 @@ class HadithLibraryPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
-          const HadithOfTheDay(),
+          const HecHadithOfTheDay(),
           const HecEntryCard(),
           if (last != null)
             Padding(

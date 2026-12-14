@@ -11,6 +11,20 @@ const _blue = Color(0xFF1F4E79);
 const _latin = TextStyle(fontFamily: 'Roboto');
 HadeethEncRepository get _repo => HadeethEncRepository.instance;
 
+/// Contenu de partage d'un hadith expliqué.
+ShareContent hecShareContent(HecHadith h, {String label = 'Hadith'}) => ShareContent(
+      kind: ShareKind.hadith,
+      label: label,
+      arabic: h.arabic,
+      translation: h.text,
+      refShort: h.attribution.isEmpty ? 'HadeethEnc.com' : h.attribution,
+      refLong: [
+        if (h.attribution.isNotEmpty) h.attribution,
+        if (h.grade.isNotEmpty) h.grade,
+        'HadeethEnc.com',
+      ].join(' · '),
+    );
+
 /// Message d'erreur et bouton « Réessayer », au style des pages premium.
 Widget _retry(Object error, VoidCallback onRetry) => Padding(
       padding: const EdgeInsets.fromLTRB(28, 28, 28, 28),
@@ -386,18 +400,7 @@ class _HecHadithPageState extends State<HecHadithPage> {
     });
   }
 
-  ShareContent _share(HecHadith h) => ShareContent(
-        kind: ShareKind.hadith,
-        label: 'Hadith',
-        arabic: h.arabic,
-        translation: h.text,
-        refShort: h.attribution.isEmpty ? 'HadeethEnc.com' : h.attribution,
-        refLong: [
-          if (h.attribution.isNotEmpty) h.attribution,
-          if (h.grade.isNotEmpty) h.grade,
-          'HadeethEnc.com',
-        ].join(' · '),
-      );
+  ShareContent _share(HecHadith h) => hecShareContent(h);
 
   @override
   Widget build(BuildContext context) {
@@ -611,4 +614,102 @@ class HecEntryCard extends StatelessWidget {
           ),
         ),
       );
+}
+
+/// Hadith du jour (le même que la notification, le même pour tous) :
+/// un hadith expliqué, chaque jour d'un autre thème.
+class HecHadithOfTheDay extends StatefulWidget {
+  const HecHadithOfTheDay({super.key});
+
+  @override
+  State<HecHadithOfTheDay> createState() => _HecHadithOfTheDayState();
+}
+
+class _HecHadithOfTheDayState extends State<HecHadithOfTheDay> {
+  late Future<HecDaily?> _today = _repo.dailyFor(DateTime.now());
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<HecDaily?>(
+      future: _today,
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) return const SizedBox.shrink();
+        final d = snap.data;
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
+          child: Material(
+            color: P.card,
+            shape: premiumCardShape(16),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: d == null
+                  ? () => setState(() => _today = _repo.dailyFor(DateTime.now()))
+                  : () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => HecHadithPage(
+                            items: [HecItem(d.hadith.id, d.hadith.title)],
+                            index: 0,
+                            title: d.theme,
+                            categoryIds: [d.themeId],
+                          ),
+                        ),
+                      ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+                child: d == null
+                    ? Row(children: [
+                        Icon(Icons.wifi_off_rounded, color: P.gold, size: 20),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Hadith du jour : connectez-vous une fois pour le recevoir. '
+                            'Il sera ensuite disponible chaque jour, même hors ligne. Touchez pour réessayer.',
+                            style: _latin.copyWith(fontSize: 12.5, height: 1.4, color: P.muted),
+                          ),
+                        ),
+                      ])
+                    : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        Row(children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(color: P.soft, borderRadius: BorderRadius.circular(10)),
+                            child: Text('Hadith du jour',
+                                style: _latin.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: P.gold)),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(d.theme,
+                                textAlign: TextAlign.end,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: _latin.copyWith(fontSize: 11, color: P.gold)),
+                          ),
+                        ]),
+                        const SizedBox(height: 8),
+                        if (d.hadith.arabic.isNotEmpty)
+                          Text(d.hadith.arabic,
+                              textDirection: TextDirection.rtl,
+                              textAlign: TextAlign.center,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 19, height: 1.8, color: P.arabic)),
+                        const SizedBox(height: 4),
+                        Text(d.hadith.text,
+                            textAlign: TextAlign.center,
+                            maxLines: 4,
+                            overflow: TextOverflow.ellipsis,
+                            style: _latin.copyWith(fontSize: 13, height: 1.45, color: P.muted)),
+                        const SizedBox(height: 6),
+                        Text('Lire l\'explication ›',
+                            textAlign: TextAlign.end,
+                            style: _latin.copyWith(fontSize: 12, fontWeight: FontWeight.w600, color: P.gold)),
+                      ]),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
 }

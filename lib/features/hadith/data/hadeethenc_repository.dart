@@ -236,16 +236,83 @@ class HadeethEncRepository extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Hadith expliqué du jour : un thème différent chaque jour, puis un hadith
-  /// de ce thème. Le même toute la journée.
-  Future<HecItem?> ofTheDay() async {
-    final roots = (await categories()).where((c) => c.parentId == null && c.count > 0).toList();
-    if (roots.isEmpty) return null;
-    final now = DateTime.now();
-    final day = DateTime(now.year, now.month, now.day).difference(DateTime(2024)).inDays;
-    final cat = roots[day % roots.length];
-    final first = await list(cat.id, 1);
-    if (first.items.isEmpty) return null;
-    return first.items[(day ~/ roots.length) % first.items.length];
+  // --- Hadith expliqué du jour ---------------------------------------------
+  //
+  // Un fichier préparé une fois pour toutes (workflow « Hadith du jour ») :
+  // un hadith par jour, un thème différent chaque jour. Le jour est choisi
+  // par la date : tous les téléphones affichent le même hadith le même jour,
+  // hors ligne aussi une fois le fichier reçu.
+
+  static const dailyUrl =
+      'https://github.com/qalam-code/ekitabay/releases/download/hadith-daily/hadith-daily.json';
+  List<HecDaily>? _daily;
+
+  /// Fichier reçu pendant cette session (les notifications sont à refaire).
+  bool downloadedNow = false;
+
+  /// Numéro du jour (le même calcul que les notifications).
+  static int dayIndex(DateTime d) => DateTime.utc(d.year, d.month, d.day).difference(DateTime.utc(2024)).inDays;
+
+  /// Les hadiths du jour, depuis le téléphone ; téléchargés une fois si besoin.
+  Future<List<HecDaily>?> daily({bool download = true}) async {
+    if (_daily != null) return _daily;
+    final file = File('${(await getApplicationSupportDirectory()).path}/hadeethenc/hadith-daily.json');
+    if (!await file.exists() || await file.length() < 1000) {
+      if (!download) return null;
+      final client = createHttpClient();
+      try {
+        final res = await client.get(Uri.parse(dailyUrl)).timeout(const Duration(seconds: 60));
+        if (res.statusCode != 200) throw HttpException('Hadith du jour indisponible (${res.statusCode})');
+        await file.parent.create(recursive: true);
+        await file.writeAsBytes(res.bodyBytes, flush: true);
+        downloadedNow = true;
+      } finally {
+        client.close();
+      }
+    }
+    final list = await compute(_decodeDaily, await file.readAsString());
+    if (list.isEmpty) return null;
+    return _daily = list;
   }
+
+  static List<HecDaily> _decodeDaily(String body) {
+    final doc = json.decode(body) as Map<String, dynamic>;
+    return [
+      for (final d in doc['days'] as List)
+        if (d is Map && d['h'] is Map)
+          HecDaily(
+            '${d['theme_id']}',
+            '${d['theme'] ?? ''}',
+            (d['h'] as Map).cast<String, dynamic>(),
+          ),
+    ];
+  }
+
+  /// Le hadith du jour [day] : le même pour tous les utilisateurs.
+  /// Il est aussi gardé comme hadith ordinaire, pour s'ouvrir hors ligne.
+  Future<HecDaily?> dailyFor(DateTime day, {bool download = true}) async {
+    final list = await daily(download: download);
+    if (list == null || list.isEmpty) return null;
+    final d = list[dayIndex(day) % list.length];
+    try {
+      final f = File('${(await _dir()).path}/h_${d.hadith.id}.json');
+      if (!await f.exists()) await f.writeAsString(json.encode(d.raw));
+    } catch (_) {}
+    return d;
+  }
+
+  /// Hadith expliqué du jour, pour la page des parcours.
+  Future<HecItem?> ofTheDay() async {
+    final d = await dailyFor(DateTime.now());
+    return d == null ? null : HecItem(d.hadith.id, d.hadith.title);
+  }
+}
+
+/// Un jour du calendrier des hadiths : son thème et le hadith expliqué.
+class HecDaily {
+  HecDaily(this.themeId, this.theme, this.raw) : hadith = HecHadith.fromJson(raw);
+  final String themeId;
+  final String theme;
+  final Map<String, dynamic> raw;
+  final HecHadith hadith;
 }

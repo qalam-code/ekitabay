@@ -1,0 +1,39 @@
+# Hadith expliqué du jour : un fichier avec un hadith par jour (HadeethEnc.com,
+# un thème différent chaque jour), joint à la release « hadith-daily ».
+# L'application le télécharge une fois ; ensuite tout marche hors ligne.
+# À ne relancer qu'en connaissance de cause : un nouveau fichier change le
+# calendrier des hadiths du jour.
+name: Hadith du jour
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tool/hadith_daily/**'
+      - '.github/workflows/hadith-daily.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tool/hadith_daily/build_daily.py out
+      - name: Publier le fichier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view hadith-daily >/dev/null 2>&1; then
+            gh release upload hadith-daily out/hadith-daily.json --clobber
+          else
+            gh release create hadith-daily out/hadith-daily.json \
+              --title "Hadith du jour" \
+              --notes "Hadiths expliqués du jour (HadeethEnc.com), téléchargés par l'application. Ne pas supprimer." \
+              --prerelease --latest=false
+          fi

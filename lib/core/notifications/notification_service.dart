@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../features/hadith/data/hadeethenc_repository.dart';
 import '../../features/hadith/data/hadith_repository.dart';
 import '../../features/mushaf/data/mushaf_repository.dart';
 import '../../features/translation/data/translation_repository.dart';
@@ -26,7 +27,7 @@ class DailyReminder {
 const dailyReminders = [
   DailyReminder('adhkar_morning', 'Adhkâr du matin', 'Les invocations du matin (Ḥiṣn al-Muslim)', 6 * 60 + 30),
   DailyReminder('verse', 'Verset du jour', 'Un verset à méditer, avec sa traduction', 8 * 60),
-  DailyReminder('hadith', 'Hadith du jour', 'Un hadith des 40 de an-Nawawī', 13 * 60),
+  DailyReminder('hadith', 'Hadith du jour', 'Un hadith expliqué, chaque jour un autre thème', 13 * 60),
   DailyReminder('adhkar_evening', 'Adhkâr du soir', 'Les invocations du soir (Ḥiṣn al-Muslim)', 17 * 60 + 30),
 ];
 
@@ -346,6 +347,31 @@ class NotificationService {
   }
 
   Future<void> _scheduleHadiths(tz.TZDateTime now, int minutes) async {
+    // Hadith expliqué du jour (HadeethEnc) : le même pour tous, un thème par jour.
+    List<HecDaily>? daily;
+    try {
+      daily = await HadeethEncRepository.instance.daily();
+    } catch (_) {}
+    if (daily != null && daily.isNotEmpty) {
+      final first = _next(now, minutes);
+      for (var d = 0; d < 30; d++) {
+        final when = first.add(Duration(days: d));
+        final day = daily[HadeethEncRepository.dayIndex(when) % daily.length];
+        var text = day.hadith.text;
+        if (text.length > 600) text = '${text.substring(0, 600)}…';
+        await _schedule(
+          id: 2000 + d,
+          title: 'Hadith du jour · ${day.theme}',
+          body: text,
+          when: when,
+          payload: 'hecday:${HadeethEncRepository.dayIndex(when)}',
+          details: _channelDaily,
+          shareAction: true,
+        );
+      }
+      return;
+    }
+    // Fichier pas encore reçu (jamais connecté) : les 40 hadiths d'an-Nawawī.
     final repo = sl<HadithRepository>();
     final nawawi = HadithRepository.byId('nawawi');
     List<Hadith>? hadiths;

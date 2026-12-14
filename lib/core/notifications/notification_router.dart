@@ -5,7 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/adhkar/presentation/adhkar_provider.dart';
 import '../../features/adhkar/presentation/pages/adhkar_category_page.dart';
+import '../../features/hadith/data/hadeethenc_repository.dart';
 import '../../features/hadith/data/hadith_repository.dart';
+import '../../features/hadith/presentation/pages/hadeethenc_pages.dart';
 import '../../features/hadith/presentation/pages/hadith_page.dart';
 import '../../features/mushaf/data/mushaf_repository.dart';
 import '../../features/mushaf/presentation/pages/mushaf_reader_page.dart';
@@ -160,6 +162,22 @@ class _NotificationRouterState extends State<NotificationRouter> {
           if (adhkar.categories == null) unawaited(adhkar.load());
           await nav.push(MaterialPageRoute(
               builder: (_) => AdhkarCategoryPage(categoryId: int.parse(parts[1]))));
+        case 'hecday':
+          final d = await _hecDay(parts[1]);
+          if (!mounted || d == null) return;
+          await nav.push(MaterialPageRoute(
+              builder: (ctx) => DailyContentPage(
+                    content: hecShareContent(d.hadith, label: 'Hadith du jour'),
+                    color: const Color(0xFF1F4E79),
+                    openLabel: 'Lire l\'explication',
+                    onOpen: () => Navigator.of(ctx).pushReplacement(MaterialPageRoute(
+                        builder: (_) => HecHadithPage(
+                              items: [HecItem(d.hadith.id, d.hadith.title)],
+                              index: 0,
+                              title: d.theme,
+                              categoryIds: [d.themeId],
+                            ))),
+                  )));
         case 'hadith':
           final book = await sl<HadithRepository>().book(HadithRepository.byId(parts[1]), 'fr');
           final list = book.hadiths.where((h) => h.translation.isNotEmpty).toList();
@@ -192,6 +210,17 @@ class _NotificationRouterState extends State<NotificationRouter> {
     }
   }
 
+  /// Le hadith expliqué du jour numéro [index] (celui de la notification).
+  Future<HecDaily?> _hecDay(String index) async {
+    final list = await HadeethEncRepository.instance.daily();
+    if (list == null || list.isEmpty) return null;
+    final d = list[(int.tryParse(index) ?? 0) % list.length];
+    // gardé comme hadith ordinaire : l'explication s'ouvre hors ligne
+    await HadeethEncRepository.instance.dailyFor(
+        DateTime.utc(2024).add(Duration(days: int.tryParse(index) ?? 0)));
+    return d;
+  }
+
   /// « Partager » touché sur le verset ou le hadith du jour.
   Future<void> _share(String payload) async {
     try {
@@ -218,6 +247,9 @@ class _NotificationRouterState extends State<NotificationRouter> {
         final tr = await texts.isDownloaded(edition) ? (await texts.load(edition))[serial - 1] : '';
         content = verseShareContent(sl<MushafRepository>().refOf(serial),
             arabic: arabic, translation: tr, label: 'Verset du jour');
+      } else if (parts.first == 'hecday') {
+        final d = await _hecDay(parts[1]);
+        if (d != null) content = hecShareContent(d.hadith, label: 'Hadith du jour');
       } else if (parts.first == 'hadith') {
         final c = HadithRepository.byId(parts[1]);
         final list = (await sl<HadithRepository>().book(c, 'fr')).hadiths.where((h) => h.translation.isNotEmpty).toList();

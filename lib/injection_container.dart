@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:just_audio/just_audio.dart';
 
 import 'core/riwaya/riwaya_provider.dart';
+import 'features/hadith/data/hadeethenc_repository.dart';
 import 'features/bookmarks/bookmarks_provider.dart';
 import 'features/mushaf/data/highlights_repository.dart';
 import 'features/mushaf/data/mushaf_text_repository.dart';
@@ -132,5 +133,10 @@ Future<void> init() async {
   sl<WirdProvider>().onChanged = () => sl<NotificationService>().reschedule();
   // La traduction par défaut se prépare en arrière-plan dès le démarrage.
   unawaited(sl<TranslationProvider>().prefetchDefault());
+  // Hadith du jour : le fichier de l'année est reçu une fois, en arrière-plan.
+  unawaited(HadeethEncRepository.instance.daily().then((_) {
+    // reçu à l'instant : les notifications passent aux hadiths expliqués
+    if (HadeethEncRepository.instance.downloadedNow) sl<NotificationService>().reschedule();
+  }, onError: (_) {}));
   await sl<NotificationService>().init();
 }
