@@ -179,19 +179,21 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
                         ),
                     ]),
                   )
-                : _content(page),
+                : _content(context, page),
           ),
         );
       },
     );
   }
 
-  Widget _content(QcfPage page) {
+  /// [ctx] : contexte du FutureBuilder, en cours de construction (les
+  /// abonnements aux fournisseurs doivent se faire pendant un build).
+  Widget _content(BuildContext ctx, QcfPage page) {
     final repo = sl<MushafRepository>();
     final surah = repo.surahForPage(widget.page);
     final header = TextStyle(fontFamily: 'UthmanicHafs', fontSize: 14, color: _muted);
-    final highlights = context.watch<HighlightsProvider>().highlights;
-    final playing = context.select<MushafAudioProvider, int?>((a) => a.currentSerial);
+    final highlights = ctx.watch<HighlightsProvider>().highlights;
+    final playing = ctx.select<MushafAudioProvider, int?>((a) => a.currentSerial);
     final hizb = page.hizb == null ? '' : ' · الحزب ${arabicDigits(page.hizb!)}';
     return Directionality(
       textDirection: TextDirection.rtl,

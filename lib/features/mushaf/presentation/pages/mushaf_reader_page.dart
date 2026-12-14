@@ -53,7 +53,9 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
     _audio.addListener(_hideWhenPlaying);
     // Pendant la lecture, l'écran ne s'éteint pas.
     WakelockPlus.enable();
-    sl<BookmarksProvider>().setLastPage(widget.initialPage);
+    // Après la première image : prévenir pendant la construction de la page
+    // ferait reconstruire d'autres écrans au mauvais moment.
+    WidgetsBinding.instance.addPostFrameCallback((_) => sl<BookmarksProvider>().setLastPage(widget.initialPage));
     _scheduleHide();
   }
 

@@ -873,7 +873,8 @@ class _WirdEditPageState extends State<WirdEditPage> {
   void initState() {
     super.initState();
     final a = sl<AdhkarProvider>();
-    if (a.categories == null) a.load();
+    // après la première image (prévenir pendant un build est interdit)
+    if (a.categories == null) WidgetsBinding.instance.addPostFrameCallback((_) => a.load());
   }
 
   @override
