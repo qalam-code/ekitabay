@@ -324,7 +324,11 @@ class MushafTextRepository extends ChangeNotifier {
     final n = key.allMatches(body).length;
     if (n == 0 || n.isOdd) return body;
     var i = 0;
-    return body.replaceAllMapped(key, (_) => i++.isEven ? '"line_v2":' : key);
+    return body.replaceAllMapped(key, (_) {
+      final first = i.isEven;
+      i++;
+      return first ? '"line_v2":' : key;
+    });
   }
 
   Future<QcfPage> _words(int p, Directory dir) async {
