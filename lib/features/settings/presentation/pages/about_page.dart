@@ -29,18 +29,20 @@ const _advantages = [
 
 /// Nouveautés en version courte pour l'image.
 const _newsShort = [
-  'Pages du Mushaf qui tournent sans attente',
-  'Nouveau design de toute l\'application',
-  'Lecture qui garde l\'écran allumé',
+  'Hadiths expliqués et hadith du jour',
+  'Parcours « Apprendre pas à pas » en 3 niveaux',
+  'Quiz et exercices : Coran et Usul',
 ];
 
 /// Nouveautés de la version [kAppVersion].
 const _news = [
-  'Mushaf plus fluide : pages préparées une seule fois, un court glissement suffit pour tourner la page',
-  'Pendant la récitation, l\'écran reste allumé et le lecteur se fait discret',
-  'Nouveau design : marque-pages, surlignages (filtre par couleur), récitateurs, tafsirs, traduction, stockage et wird',
-  'Mon wird : la semaine en un coup d\'œil et suivi des séries',
-  'Messages plus clairs en cas de problème de connexion',
+  'Hadiths expliqués : traduction, explication et enseignements, par thème (HadeethEnc.com)',
+  'Hadith du jour expliqué : chaque jour un autre thème, le même pour tous, même hors ligne',
+  'Apprendre pas à pas : 3 niveaux, chaque étape détaillée leçon par leçon, et ma progression',
+  'Mémorisation : quiz par sourate et révisions espacées « À réviser aujourd\'hui »',
+  'Usul : un exercice par chapitre pour bien maîtriser les fondements',
+  'Présentation de chaque sourate : objectifs et explication abrégée verset par verset',
+  'Application plus légère à télécharger',
 ];
 
 String get _message => [
