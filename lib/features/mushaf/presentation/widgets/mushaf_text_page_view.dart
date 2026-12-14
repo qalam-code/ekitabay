@@ -41,12 +41,6 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
   /// Jamais d'attente sans fin : au-delà de 40 s, message et « Réessayer ».
   Future<QcfPage> _load() {
     _failure = null;
-    _started = DateTime.now();
-    _ticker?.cancel();
-    // l'étape en cours s'affiche et se met à jour pendant l'attente
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() {});
-    });
     final repo = sl<MushafTextRepository>();
     return repo.page(widget.page).timeout(const Duration(seconds: 40)).catchError((Object e) {
       // étape au moment de l'échec (elle peut finir plus tard)
@@ -55,18 +49,11 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
           'fait ${repo.logOf(widget.page)} · $e');
       _failure = e is TimeoutException ? 'lent' : 'erreur';
       throw e;
-    }).whenComplete(() => _ticker?.cancel());
+    });
   }
 
   String? _failure;
-  DateTime _started = DateTime.now();
-  Timer? _ticker;
 
-  @override
-  void dispose() {
-    _ticker?.cancel();
-    super.dispose();
-  }
   late final QcfPage? _ready = sl<MushafTextRepository>().readyPage(widget.page);
   int? _selected;
 
@@ -166,17 +153,6 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
                             : 'Téléchargement de la page…',
                         style: TextStyle(fontFamily: 'Roboto', fontSize: 13, color: _muted),
                       ),
-                      if (DateTime.now().difference(_started).inSeconds >= 3)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(24, 6, 24, 0),
-                          child: Text(
-                            '${DateTime.now().difference(_started).inSeconds} s · '
-                            '${sl<MushafTextRepository>().stepOf(widget.page) ?? '?'} · '
-                            '${sl<MushafTextRepository>().logOf(widget.page)}',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(fontFamily: 'Roboto', fontSize: 11, color: _muted),
-                          ),
-                        ),
                     ]),
                   )
                 : _content(context, page),
