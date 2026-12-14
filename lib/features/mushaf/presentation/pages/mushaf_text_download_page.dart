@@ -36,6 +36,11 @@ class _MushafTextGateState extends State<MushafTextGate> {
         if (!_repo.checked) return Scaffold(backgroundColor: P.bg);
         if (_skipped) return widget.child;
         if (_repo.installed) {
+          // Lignes des pages corrigées : une seule fois, quelques secondes.
+          if (_repo.pagesOutdated) {
+            WidgetsBinding.instance.addPostFrameCallback((_) => _repo.upgradePages());
+            return const _PreparePage(title: 'Mise à jour du Mushaf', upgrading: true);
+          }
           if (_repo.measuresDone) return widget.child;
           // Une seule fois : mesure de toutes les pages, message en cours.
           WidgetsBinding.instance.addPostFrameCallback((_) => _repo.prepareMeasures());
@@ -124,7 +129,11 @@ class _DownloadPage extends StatelessWidget {
 
 /// « Préparation des pages » : mesure des 604 pages, une seule fois.
 class _PreparePage extends StatelessWidget {
-  const _PreparePage();
+  const _PreparePage({this.title = 'Préparation des pages', this.upgrading = false});
+  final String title;
+
+  /// Mise à jour des lignes : pas de compteur de pages.
+  final bool upgrading;
 
   @override
   Widget build(BuildContext context) {
@@ -139,13 +148,15 @@ class _PreparePage extends StatelessWidget {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               const StarMedal(label: '', color: Color(0xFF006437), size: 64),
               const SizedBox(height: 18),
-              Text('Préparation des pages',
+              Text(title,
                   textAlign: TextAlign.center,
                   style: latin.copyWith(fontSize: 20, fontWeight: FontWeight.w800, color: P.ink)),
               const SizedBox(height: 8),
               Text(
-                'Mise en page des 604 pages du Mushaf, une seule fois.\n'
-                'Elles s\'ouvriront ensuite sans aucun calcul.',
+                upgrading
+                    ? 'Correction de la disposition de quelques pages, une seule fois.'
+                    : 'Mise en page des 604 pages du Mushaf, une seule fois.\n'
+                        'Elles s\'ouvriront ensuite sans aucun calcul.',
                 textAlign: TextAlign.center,
                 style: latin.copyWith(fontSize: 14, height: 1.45, color: P.muted),
               ),
@@ -153,10 +164,15 @@ class _PreparePage extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(3),
                 child: LinearProgressIndicator(
-                    value: repo.measured / 604, minHeight: 6, color: P.gold, backgroundColor: P.line),
+                    value: upgrading ? null : repo.measured / 604,
+                    minHeight: 6,
+                    color: P.gold,
+                    backgroundColor: P.line),
               ),
-              const SizedBox(height: 8),
-              Text('Page ${repo.measured} / 604', style: latin.copyWith(fontSize: 13, color: P.muted)),
+              if (!upgrading) ...[
+                const SizedBox(height: 8),
+                Text('Page ${repo.measured} / 604', style: latin.copyWith(fontSize: 13, color: P.muted)),
+              ],
             ]),
           ),
         ),

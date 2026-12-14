@@ -28,9 +28,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view mushaf-text >/dev/null 2>&1; then
-            gh release upload mushaf-text out/mushaf-text.zip --clobber
+            gh release upload mushaf-text out/mushaf-text.zip out/pages.json --clobber
           else
-            gh release create mushaf-text out/mushaf-text.zip \
+            gh release create mushaf-text out/mushaf-text.zip out/pages.json \
               --title "Mushaf en texte" \
               --notes "Mots et polices des 604 pages, téléchargés par l'application. Ne pas supprimer." \
               --prerelease --latest=false

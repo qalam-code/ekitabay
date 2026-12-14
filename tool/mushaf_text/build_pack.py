@@ -3,7 +3,14 @@ lignes, versets, hizb) et les 604 polices de page du complexe du roi Fahd.
 
 Lancé par le workflow GitHub « Mushaf en texte » :
     python tool/mushaf_text/build_pack.py out
-Écrit out/mushaf-text.zip : pages.json + p1.ttf … p604.ttf.
+Écrit out/mushaf-text.zip : pages.json + p1.ttf … p604.ttf, et out/pages.json
+seul (mise à jour des téléphones qui ont déjà les polices).
+
+Attention : avec word_fields=line_number, l'API renvoie DEUX clés « line_number »
+par mot. La première est la ligne de la mise en page QPC V2 (celle des polices) ;
+la seconde vient d'une autre mise en page. Un lecteur JSON ordinaire garde la
+dernière : des mots se retrouvaient sur de mauvaises lignes (fin de sourate
+répétée, versets manquants). On garde donc la PREMIÈRE.
 L'application le télécharge en une fois à la première ouverture.
 """
 import json
@@ -33,13 +40,25 @@ def get(url: str) -> bytes:
     raise RuntimeError(f'{url} : {last}')
 
 
+PAGES_VERSION = 2
+
+
+def _first_keys(pairs):
+    """Objet JSON qui garde la première valeur d'une clé en double."""
+    obj = {}
+    for k, v in pairs:
+        if k not in obj:
+            obj[k] = v
+    return obj
+
+
 def main() -> None:
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
     pages = {}
     with zipfile.ZipFile(out / 'mushaf-text.zip', 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for p in range(1, 605):
-            data = json.loads(get(API.format(p=p)))
+            data = json.loads(get(API.format(p=p)), object_pairs_hook=_first_keys)
             verses = data['verses']
             words = []
             for v in verses:
@@ -61,7 +80,9 @@ def main() -> None:
             z.writestr(f'p{p}.ttf', font)
             if p % 50 == 0:
                 print('page', p)
-        z.writestr('pages.json', json.dumps({'version': 1, 'pages': pages}, ensure_ascii=False, separators=(',', ':')))
+        doc = json.dumps({'version': PAGES_VERSION, 'pages': pages}, ensure_ascii=False, separators=(',', ':'))
+        z.writestr('pages.json', doc)
+    (out / 'pages.json').write_text(doc, encoding='utf-8')
     print('pack :', (out / 'mushaf-text.zip').stat().st_size // (1024 * 1024), 'Mo')
 
 

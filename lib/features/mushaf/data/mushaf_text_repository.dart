@@ -99,6 +99,72 @@ class MushafTextRepository extends ChangeNotifier {
   int get total => _total;
   String? get error => _error;
 
+  // --- Mise à jour des lignes des pages (pages.json version 2) ---------------
+  //
+  // La version 1 plaçait certains mots sur de mauvaises lignes (l'API donne
+  // deux numéros de ligne par mot ; le mauvais était gardé). Les polices ne
+  // changent pas : seul pages.json (quelques Mo) est retéléchargé.
+
+  static const pagesUrl = 'https://github.com/qalam-code/ekitabay/releases/download/mushaf-text/pages.json';
+  static const pagesVersion = 2;
+  bool _outdated = false;
+  bool _upgradeTried = false;
+  bool _upgrading = false;
+
+  /// Lignes des pages à mettre à jour (téléchargement de pages.json à faire).
+  bool get pagesOutdated => _outdated && !_upgradeTried;
+  bool get upgrading => _upgrading;
+
+  /// Version de pages.json, lue au début du fichier : {"version":2,…
+  static Future<int> _versionOf(File f) async {
+    try {
+      final raf = await f.open();
+      final head = utf8.decode(await raf.read(40), allowMalformed: true);
+      await raf.close();
+      return int.tryParse(RegExp(r'"version"\s*:\s*(\d+)').firstMatch(head)?.group(1) ?? '') ?? 1;
+    } catch (_) {
+      return 1;
+    }
+  }
+
+  /// Remplace pages.json par la version corrigée. Hors ligne : on garde
+  /// l'ancienne (et on réessaiera au prochain lancement).
+  Future<void> upgradePages() async {
+    if (_upgrading || _upgradeTried) return;
+    _upgrading = true;
+    notifyListeners();
+    final dir = await _dir();
+    final tmp = File('${dir.path}/pages.json.part');
+    final client = createHttpClient();
+    try {
+      final res = await client.get(Uri.parse(pagesUrl)).timeout(const Duration(seconds: 90));
+      if (res.statusCode != 200 || res.bodyBytes.length < 100000) {
+        throw HttpException('pages.json indisponible (${res.statusCode})');
+      }
+      await tmp.writeAsBytes(res.bodyBytes, flush: true);
+      if (await _versionOf(tmp) < pagesVersion) throw const FormatException('pages.json encore ancien');
+      await compute(_decodePages, tmp.path); // lisible ?
+      await tmp.rename('${dir.path}/pages.json');
+      final m = File('${dir.path}/$_measuresFile');
+      if (await m.exists()) await m.delete();
+      _packPages = null;
+      _pages.clear();
+      _measures = null;
+      _measuresFailed = false;
+      _outdated = false;
+    } catch (e) {
+      debugPrint('Mise à jour des pages du Mushaf : $e');
+      try {
+        if (await tmp.exists()) await tmp.delete();
+      } catch (_) {}
+    } finally {
+      client.close();
+      _upgradeTried = true;
+      _upgrading = false;
+      notifyListeners();
+    }
+  }
+
   /// Le pack complet est-il sur le téléphone ?
   Future<bool> check() async {
     final dir = await _dir();
@@ -111,6 +177,7 @@ class MushafTextRepository extends ChangeNotifier {
         await ok('pages.json') &&
         await ok('p1.ttf') &&
         await ok('p604.ttf');
+    _outdated = _installed! && await _versionOf(File('${dir.path}/pages.json')) < pagesVersion;
     notifyListeners();
     return _installed!;
   }
@@ -149,6 +216,8 @@ class MushafTextRepository extends ChangeNotifier {
       _measures = null;
       _installed = true;
       _packPages = null;
+      _pages.clear();
+      _outdated = await _versionOf(File('${dir.path}/pages.json')) < pagesVersion;
       return true;
     } catch (e) {
       debugPrint('Mushaf en texte : $e');
@@ -247,8 +316,20 @@ class MushafTextRepository extends ChangeNotifier {
     return page;
   }
 
+  /// L'API donne deux « line_number » par mot : le premier est la ligne
+  /// QPC V2 (la bonne), le second vient d'une autre mise en page. Le lecteur
+  /// JSON garderait le second : on renomme le premier de chaque paire.
+  static String _keepFirstLine(String body) {
+    const key = '"line_number":';
+    final n = key.allMatches(body).length;
+    if (n == 0 || n.isOdd) return body;
+    var i = 0;
+    return body.replaceAllMapped(key, (_) => i++.isEven ? '"line_v2":' : key);
+  }
+
   Future<QcfPage> _words(int p, Directory dir) async {
-    final file = File('${dir.path}/p$p.json');
+    // « _v2 » : lignes corrigées (les anciennes copies ne servent plus).
+    final file = File('${dir.path}/p${p}_v2.json');
     Map<String, dynamic> data;
     if (await file.exists()) {
       data = json.decode(await file.readAsString()) as Map<String, dynamic>;
@@ -259,7 +340,7 @@ class MushafTextRepository extends ChangeNotifier {
             .get(Uri.parse('$_api$p?words=true&word_fields=code_v2,line_number&per_page=50'))
             .timeout(const Duration(seconds: 20));
         if (res.statusCode != 200) throw Exception('Le serveur a répondu ${res.statusCode}.');
-        data = json.decode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+        data = json.decode(_keepFirstLine(utf8.decode(res.bodyBytes))) as Map<String, dynamic>;
         await file.writeAsString(json.encode(data));
       } finally {
         client.close();
@@ -274,7 +355,7 @@ class MushafTextRepository extends ChangeNotifier {
       final serial = repo.surahs[int.parse(key[0]) - 1].firstSerial + int.parse(key[1]) - 1;
       for (final w in v['words'] as List) {
         final code = (w['code_v2'] as String?) ?? '';
-        final line = (w['line_number'] as num?)?.toInt();
+        final line = ((w['line_v2'] ?? w['line_number']) as num?)?.toInt();
         if (code.isEmpty || line == null) continue;
         lines.putIfAbsent(line, () => []).add(QcfWord(code, serial, end: w['char_type_name'] == 'end'));
       }
