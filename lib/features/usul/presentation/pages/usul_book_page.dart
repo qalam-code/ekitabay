@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 import '../../data/usul_repository.dart';
 import '../usul_provider.dart';
 import 'usul_home_page.dart';
+import 'usul_exercise_page.dart';
 import 'usul_reader_page.dart';
+import '../../data/usul_progress.dart';
 import '../../../../core/resume/resume_service.dart';
 import '../../../../core/theme/palette.dart';
 import '../../../../core/widgets/premium_widgets.dart';
@@ -29,6 +31,7 @@ class _UsulBookPageState extends State<UsulBookPage> {
     final p = context.read<UsulProvider>();
     _lang = p.langFor(widget.text);
     _check(_lang);
+    UsulProgress.instance.load();
   }
 
   /// Déjà sur l'appareil : on l'ouvre sans rien demander.
@@ -172,36 +175,54 @@ class _UsulBookPageState extends State<UsulBookPage> {
         icon: const Icon(Icons.menu_book_rounded),
         label: Text(arabic ? 'Lire le texte' : 'Lire la traduction', style: usulLatin),
       ),
-      if (sections.length > 1) ...[
-        const SizedBox(height: 18),
-        SectionTitle('${sections.length} CHAPITRES'),
-        const SizedBox(height: 6),
-        for (final (i, s) in sections.indexed)
-          InkWell(
-            onTap: () => _open(i),
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 11),
-              decoration: BoxDecoration(
-                  border: Border(bottom: BorderSide(color: P.line))),
-              child: Row(children: [
-                StarMedal(label: '${i + 1}', color: const Color(0xFF3A4A6B), size: 32),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    s.title.isEmpty ? widget.text.title : s.title,
-                    textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
-                    textAlign: arabic ? TextAlign.right : TextAlign.left,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: arabic
-                        ? TextStyle(fontSize: 18, color: usulInk)
-                        : usulLatin.copyWith(fontSize: 14.5, color: usulInk),
+      const SizedBox(height: 18),
+      ListenableBuilder(
+        listenable: UsulProgress.instance,
+        builder: (context, _) {
+          final prog = UsulProgress.instance;
+          final id = widget.text.id;
+          final validated = [for (var i = 0; i < sections.length; i++) prog.isValidated(id, _lang, i)];
+          final done = validated.where((v) => v).length;
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            SectionTitle(sections.length > 1 ? '${sections.length} CHAPITRES' : 'LE TEXTE'),
+            const SizedBox(height: 6),
+            // Avancement : chapitres validés par l'exercice
+            Row(children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(2),
+                  child: LinearProgressIndicator(
+                      value: sections.isEmpty ? 0 : done / sections.length, minHeight: 4),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text('$done / ${sections.length} validé${done > 1 ? 's' : ''}',
+                  style: usulLatin.copyWith(fontSize: 12, color: usulMuted)),
+            ]),
+            const SizedBox(height: 4),
+            Text('Lisez chaque chapitre, puis faites son exercice : il est validé à partir de '
+                '${UsulProgress.passScore} %.',
+                style: usulLatin.copyWith(fontSize: 12, height: 1.4, color: usulMuted)),
+            const SizedBox(height: 8),
+            for (final (i, s) in sections.indexed)
+              _ChapterRow(
+                index: i,
+                title: s.title.isEmpty ? widget.text.title : s.title,
+                arabic: arabic,
+                read: prog.isRead(id, _lang, i),
+                score: prog.score(id, _lang, i),
+                onOpen: () => _open(i),
+                onExercise: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        UsulExercisePage(text: widget.text, lang: _lang, sections: sections, section: i),
                   ),
                 ),
-              ]),
-            ),
-          ),
-      ],
+              ),
+          ]);
+        },
+      ),
     ];
   }
 }
@@ -233,6 +254,55 @@ class _Notice extends StatelessWidget {
         const SizedBox(height: 10),
         OutlinedButton(onPressed: onAction, child: Text(action, style: usulLatin)),
       ]),
+    );
+  }
+}
+
+/// Un chapitre : lu ou non, score de l'exercice, bouton « Exercice ».
+class _ChapterRow extends StatelessWidget {
+  const _ChapterRow({
+    required this.index,
+    required this.title,
+    required this.arabic,
+    required this.read,
+    required this.score,
+    required this.onOpen,
+    required this.onExercise,
+  });
+
+  final int index;
+  final String title;
+  final bool arabic;
+  final bool read;
+  final int? score;
+  final VoidCallback onOpen;
+  final VoidCallback onExercise;
+
+  @override
+  Widget build(BuildContext context) {
+    final ok = (score ?? 0) >= UsulProgress.passScore;
+    return PremiumTile(
+      margin: const EdgeInsets.only(bottom: 8),
+      selected: ok,
+      leading: StarMedal(label: '${index + 1}', color: const Color(0xFF3A4A6B), size: 36, done: ok),
+      title: title,
+      subtitleWidget: Text(
+        ok
+            ? 'Validé · $score %'
+            : score != null
+                ? 'Exercice : $score % · à refaire'
+                : read
+                    ? 'Lu · exercice à faire'
+                    : 'À lire',
+        style: usulLatin.copyWith(fontSize: 12, color: ok ? const Color(0xFF2E8A5C) : usulMuted),
+      ),
+      trailing: TextButton.icon(
+        style: TextButton.styleFrom(foregroundColor: usulColor, visualDensity: VisualDensity.compact),
+        onPressed: onExercise,
+        icon: const Icon(Icons.quiz_outlined, size: 18),
+        label: const Text('Exercice', style: usulLatin),
+      ),
+      onTap: onOpen,
     );
   }
 }

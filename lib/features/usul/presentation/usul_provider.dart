@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/usul_progress.dart';
 import '../data/usul_repository.dart';
 import '../../../core/errors/user_message.dart';
 
@@ -73,6 +74,8 @@ class UsulProvider extends ChangeNotifier {
   }
 
   Future<void> markRead(UsulText text, UsulLang lang, int section) async {
+    // chapitre ouvert : compté comme lu (parcours d'apprentissage)
+    await UsulProgress.instance.markRead(text.id, lang, section);
     // « Reprendre la lecture » ne concerne que les textes du module Usul.
     if (!usulTexts.any((t) => t.id == text.id)) return;
     _last = (id: text.id, lang: lang, section: section);
@@ -93,6 +96,7 @@ class UsulProvider extends ChangeNotifier {
         _received[key] = b;
         notifyListeners();
       });
+      await UsulProgress.instance.setChapterCount(text, lang, _loaded[key]!.length);
     } catch (e) {
       _errors[key] = _message(e);
     } finally {
