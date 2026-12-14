@@ -33,6 +33,15 @@ android {
         versionName = flutter.versionName
     }
 
+    // APK plus légère à télécharger : bibliothèques natives (moteur Flutter,
+    // code de l'application, reconnaissance de la récitation) compressées
+    // dans l'APK ; Android les décompresse une fois à l'installation.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
