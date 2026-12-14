@@ -799,6 +799,7 @@ Future<int?> pickVerse(BuildContext context, {required String title, int initial
               ],
               onChanged: (v) => setD(() => surah = v ?? surah),
             ),
+            const SizedBox(height: 16),
             TextField(
               controller: ayah,
               keyboardType: TextInputType.number,
