@@ -16,7 +16,10 @@ import '../../../../core/widgets/premium_widgets.dart';
 /// du Mushaf, chacun avec le texte arabe puis la traduction en dessous.
 /// Même pagination que le Mushaf : on passe d'un mode à l'autre sans se perdre.
 class TranslationPageView extends StatefulWidget {
-  const TranslationPageView({super.key, required this.page, this.onEmptyTap});
+  const TranslationPageView({super.key, required this.page, this.onEmptyTap, this.startSerial});
+
+  /// Verset où commencer (début de la sourate choisie) : affiché en haut.
+  final int? startSerial;
 
   final int page;
 
@@ -69,6 +72,10 @@ class _TranslationPageViewState extends State<TranslationPageView> {
     final serials = _serials(repo);
     _followPlaying(playing, serials);
     if (!tr.hasArabic) return const Center(child: CircularProgressIndicator());
+    // Sourate qui commence au milieu de la page : on la montre en haut.
+    if (playing == null && _scrolledTo == null && widget.startSerial != null) {
+      _followPlaying(widget.startSerial, serials);
+    }
 
     final children = <Widget>[
       // même en-tête discret que les pages du Mushaf

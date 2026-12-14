@@ -42,12 +42,13 @@ class _SurahListPageState extends State<SurahListPage> {
     super.dispose();
   }
 
-  void _open(int page, {int? focusSerial}) {
+  void _open(int page, {int? focusSerial, int? startSerial}) {
     FocusScope.of(context).unfocus();
     Navigator.push(
       context,
       MaterialPageRoute(
-          builder: (_) => MushafReaderPage(initialPage: page, focusSerial: focusSerial)),
+          builder: (_) =>
+              MushafReaderPage(initialPage: page, focusSerial: focusSerial, startSerial: startSerial)),
     );
   }
 
@@ -201,7 +202,7 @@ class _SurahListPageState extends State<SurahListPage> {
             itemCount: surahs.length,
             itemBuilder: (_, i) => _SurahTile(
               surah: surahs[i],
-              onTap: () => _open(surahs[i].startPage),
+              onTap: () => _open(surahs[i].startPage, startSerial: surahs[i].firstSerial),
             ),
           ),
         ];
@@ -278,7 +279,7 @@ class _SurahListPageState extends State<SurahListPage> {
     if (n != null) {
       if (n >= 1 && n <= repo.surahs.length) {
         final surah = repo.surahs[n - 1];
-        items.add(_SurahTile(surah: surah, onTap: () => _open(surah.startPage)));
+        items.add(_SurahTile(surah: surah, onTap: () => _open(surah.startPage, startSerial: surah.firstSerial)));
       }
       if (n >= 1 && n <= MushafRepository.pageCount) {
         final surah = repo.surahForPage(n);
@@ -299,7 +300,7 @@ class _SurahListPageState extends State<SurahListPage> {
         if (_norm(s.englishName).contains(nq) ||
             _norm(s.translation).contains(nq) ||
             s.name.contains(q)) {
-          items.add(_SurahTile(surah: s, onTap: () => _open(s.startPage)));
+          items.add(_SurahTile(surah: s, onTap: () => _open(s.startPage, startSerial: s.firstSerial)));
         }
       }
     }

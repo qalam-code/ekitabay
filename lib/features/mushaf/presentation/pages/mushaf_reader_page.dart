@@ -22,10 +22,14 @@ import '../../../../core/theme/palette.dart';
 /// la sourate et le numéro de page sont déjà imprimés sur la page).
 /// Toucher hors d'un verset affiche ou masque les commandes flottantes.
 class MushafReaderPage extends StatefulWidget {
-  const MushafReaderPage({super.key, required this.initialPage, this.focusSerial});
+  const MushafReaderPage({super.key, required this.initialPage, this.focusSerial, this.startSerial});
 
   final int initialPage;
   final int? focusSerial;
+
+  /// Début de la lecture (sourate choisie) : l'écoute et la traduction
+  /// partent de ce verset, même s'il est au milieu de la page.
+  final int? startSerial;
 
   @override
   State<MushafReaderPage> createState() => _MushafReaderPageState();
@@ -188,7 +192,11 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
                         sl<BookmarksProvider>().setLastPage(i + 1);
                       },
                       itemBuilder: (context, i) => mode == ReadingMode.translation
-                          ? TranslationPageView(page: i + 1, onEmptyTap: _toggleControls)
+                          ? TranslationPageView(
+                              page: i + 1,
+                              onEmptyTap: _toggleControls,
+                              startSerial: i + 1 == widget.initialPage ? widget.startSerial : null,
+                            )
                           : MushafTextPageView(
                               page: i + 1,
                               focusSerial: i + 1 == widget.initialPage ? widget.focusSerial : null,
@@ -314,6 +322,10 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
                 // dans le Coran juste en dessous.
                 child: MushafAudioBar(
                   currentPage: _page,
+                  startSerial: widget.startSerial != null &&
+                          sl<MushafRepository>().pageOf(widget.startSerial!) == _page
+                      ? widget.startSerial
+                      : null,
                   footer: _PageSlider(
                     page: _page,
                     onDragStart: () => _hideTimer?.cancel(),

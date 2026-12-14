@@ -68,7 +68,7 @@ class _SurahInfoPageState extends State<SurahInfoPage> {
                     icon: Icons.auto_stories_rounded,
                     label: 'Lire dans le Mushaf',
                     onTap: () => Navigator.push(
-                        context, MaterialPageRoute(builder: (_) => MushafReaderPage(initialPage: s.startPage))),
+                        context, MaterialPageRoute(builder: (_) => MushafReaderPage(initialPage: s.startPage, startSerial: s.firstSerial))),
                   ),
                 ]),
               ),

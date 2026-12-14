@@ -9,7 +9,10 @@ import '../../../../core/theme/palette.dart';
 
 /// Barre de lecture en bas du lecteur.
 class MushafAudioBar extends StatelessWidget {
-  const MushafAudioBar({super.key, required this.currentPage, this.footer});
+  const MushafAudioBar({super.key, required this.currentPage, this.footer, this.startSerial});
+
+  /// Verset de départ choisi (début de la sourate ouverte), s'il est sur cette page.
+  final int? startSerial;
 
   /// Page affichée : la lecture démarre au premier verset qui commence sur cette page.
   final int currentPage;
@@ -18,6 +21,8 @@ class MushafAudioBar extends StatelessWidget {
   final Widget? footer;
 
   int _firstSerialOnPage(MushafRepository repo) {
+    final start = startSerial;
+    if (start != null && repo.layout(currentPage).ayahs.any((a) => a.serial == start)) return start;
     final ayahs = repo.layout(currentPage).ayahs;
     for (final a in ayahs) {
       if (repo.pageOf(a.serial) == currentPage) return a.serial;
