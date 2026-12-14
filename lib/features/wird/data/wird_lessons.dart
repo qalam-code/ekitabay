@@ -27,7 +27,11 @@ class LessonPlan {
     required this.titleOf,
     required this.markDone,
     this.quiz,
+    this.ok = const [],
   });
+
+  /// Leçon par leçon : validée ou non.
+  final List<bool> ok;
   final int done;
   final int total;
 
@@ -111,5 +115,6 @@ LessonPlan _plan(
     titleOf: titleOf,
     markDone: markDone,
     quiz: quiz,
+    ok: ok,
   );
 }
