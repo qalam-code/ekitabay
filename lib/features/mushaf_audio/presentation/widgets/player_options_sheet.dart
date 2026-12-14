@@ -54,7 +54,8 @@ class _PlayerOptionsSheetState extends State<_PlayerOptionsSheet> {
       _to = audio.rangeEnd! - first + 1;
     } else {
       _from = widget.ref.ayah;
-      _to = (widget.ref.ayah + 4).clamp(1, _surah.ayahCount);
+      // par défaut jusqu'au dernier verset de la sourate
+      _to = _surah.ayahCount;
     }
   }
 

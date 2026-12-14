@@ -776,7 +776,8 @@ class _WirdCardState extends State<_WirdCard> {
 }
 
 /// Choix d'un verset : sourate puis numéro du verset. Renvoie son numéro (1 à 6236).
-Future<int?> pickVerse(BuildContext context, {required String title, int initial = 1}) {
+/// [endOfSurah] : pour un verset de fin, changer de sourate propose son dernier verset.
+Future<int?> pickVerse(BuildContext context, {required String title, int initial = 1, bool endOfSurah = false}) {
   final repo = sl<MushafRepository>();
   final ref = repo.refOf(initial.clamp(1, 6236));
   var surah = ref.surah.number;
@@ -797,7 +798,10 @@ Future<int?> pickVerse(BuildContext context, {required String title, int initial
                 for (final x in repo.surahs)
                   DropdownMenuItem(value: x.number, child: Text('${x.number}. ${x.englishName}', style: _latin)),
               ],
-              onChanged: (v) => setD(() => surah = v ?? surah),
+              onChanged: (v) => setD(() {
+                surah = v ?? surah;
+                ayah.text = endOfSurah ? '${repo.surahs[surah - 1].ayahCount}' : '1';
+              }),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -1017,7 +1021,10 @@ class _WirdEditPageState extends State<WirdEditPage> {
       );
 
   /// Sourate et verset (début, fin…).
-  Widget _verseTile(String label, int serial, ValueChanged<int> onPicked) {
+  /// Dernier verset (numéro en série) de la sourate du verset [serial].
+  int _lastOfSurah(int serial) => sl<MushafRepository>().refOf(serial.clamp(1, 6236)).surah.lastSerial;
+
+  Widget _verseTile(String label, int serial, ValueChanged<int> onPicked, {bool end = false}) {
     final ref = sl<MushafRepository>().refOf(serial.clamp(1, 6236));
     return Material(
       color: P.card,
@@ -1031,7 +1038,7 @@ class _WirdEditPageState extends State<WirdEditPage> {
             style: _latin.copyWith(fontSize: 15, fontWeight: FontWeight.w600, color: _ink)),
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: () async {
-          final v = await pickVerse(context, title: label, initial: serial);
+          final v = await pickVerse(context, title: label, initial: serial, endOfSurah: end);
           if (v != null) onPicked(v);
         },
       ),
@@ -1070,9 +1077,12 @@ class _WirdEditPageState extends State<WirdEditPage> {
     switch (_kind) {
       case WirdKind.quranRead:
         return [
-          _verseTile('Début', _start, (v) => setState(() => _start = v)),
+          _verseTile('Début', _start, (v) => setState(() {
+                _start = v;
+                _end = _lastOfSurah(v);
+              })),
           const SizedBox(height: 8),
-          _verseTile('Fin', _end, (v) => setState(() => _end = v)),
+          _verseTile('Fin', _end, (v) => setState(() => _end = v), end: true),
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
@@ -1085,7 +1095,7 @@ class _WirdEditPageState extends State<WirdEditPage> {
         return [
           _verseTile('Commencer à', _start, (v) => setState(() {
                 _start = v;
-                if (_end < v) _end = v;
+                _end = _lastOfSurah(v);
               })),
           const SizedBox(height: 8),
           _stepper('Versets par séance', _per, 1, 20, (v) => setState(() => _per = v)),
@@ -1098,7 +1108,7 @@ class _WirdEditPageState extends State<WirdEditPage> {
             subtitle: Text('Ex. la fin de la sourate ou du juzʾ', style: _latin.copyWith(fontSize: 12.5)),
             onChanged: (v) => setState(() => _hasEnd = v),
           ),
-          if (_hasEnd) _verseTile('Jusqu\'à', _end, (v) => setState(() => _end = v)),
+          if (_hasEnd) _verseTile('Jusqu\'à', _end, (v) => setState(() => _end = v), end: true),
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
