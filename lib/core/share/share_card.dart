@@ -9,6 +9,9 @@ import 'share_content.dart';
 /// dessinée au tiers (unités logiques) puis capturée au triple.
 enum ShareTemplate {
   citation('Citation', 1080, 1350),
+  mushaf('Page du Mushaf', 1080, 1350),
+  note('Note', 1080, 1350),
+  sable('Sable', 1080, 1350),
   classique('Classique', 1080, 1350),
   nuit('Nuit', 1080, 1350),
   hadith('Carte', 1080, 1350),
@@ -23,8 +26,8 @@ enum ShareTemplate {
 
   /// Modèles proposés pour ce contenu (le bandeau porte le nom d'une sourate).
   static List<ShareTemplate> forContent(ShareContent c) => c.isVerse
-      ? const [citation, classique, nuit, bandeau, story, carre, hadith]
-      : const [citation, hadith, classique, nuit, story, carre];
+      ? const [citation, mushaf, sable, note, classique, nuit, bandeau, story, carre, hadith]
+      : const [citation, note, sable, hadith, classique, nuit, story, carre];
 }
 
 const _logo = AssetImage('assets/branding/ekitabay_logo_1024.png');
@@ -100,6 +103,9 @@ class ShareCard extends StatelessWidget {
 
   Widget _build() => switch (template) {
         ShareTemplate.citation => _citation(),
+        ShareTemplate.mushaf => _mushafPage(),
+        ShareTemplate.note => _note(),
+        ShareTemplate.sable => _sable(),
         ShareTemplate.classique => _classique(),
         ShareTemplate.nuit => _nuit(),
         ShareTemplate.hadith => _carte(),
@@ -182,6 +188,174 @@ class ShareCard extends StatelessWidget {
   }
 
   // --- modèles ---
+
+  /// Signature discrète : logo et nom.
+  Widget _mark(Color color, {double logo = 54}) => Row(mainAxisSize: MainAxisSize.min, children: [
+        _logoBox(logo),
+        SizedBox(width: 14 * u),
+        Text('eKitabay', style: _s(30, color, w: FontWeight.w700, f: _serif)),
+      ]);
+
+  static String _arabicDigits(int n) =>
+      n.toString().split('').map((d) => '٠١٢٣٤٥٦٧٨٩'[int.parse(d)]).join();
+
+  /// « Page du Mushaf » : comme la page de lecture de l'application (double
+  /// cadre doré, losanges aux coins, cartouche de la sourate).
+  Widget _mushafPage() {
+    const ink = Color(0xFF14110C);
+    final verseEnd = content.ayah != null && _arText.isNotEmpty ? ' ﴿${_arabicDigits(content.ayah!)}﴾' : '';
+    Widget corner() => Transform.rotate(
+          angle: math.pi / 4,
+          child: Container(width: 26 * u, height: 26 * u, color: _gold),
+        );
+    return Container(
+      color: const Color(0xFFEFE7D4),
+      padding: EdgeInsets.all(44 * u),
+      child: Stack(clipBehavior: Clip.none, children: [
+        Positioned.fill(
+          child: Container(
+            padding: EdgeInsets.all(8 * u),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFFDF6),
+              border: Border.all(color: _gold, width: 4 * u),
+            ),
+            child: Container(decoration: BoxDecoration(border: Border.all(color: _gold, width: 1.5 * u))),
+          ),
+        ),
+        Positioned(top: -13 * u, left: -13 * u, child: corner()),
+        Positioned(top: -13 * u, right: -13 * u, child: corner()),
+        Positioned(bottom: -13 * u, left: -13 * u, child: corner()),
+        Positioned(bottom: -13 * u, right: -13 * u, child: corner()),
+        Padding(
+          padding: EdgeInsets.fromLTRB(76 * u, 70 * u, 76 * u, 50 * u),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Center(
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 46 * u, vertical: 8 * u),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFBF3E1),
+                  borderRadius: BorderRadius.circular(40 * u),
+                  border: Border.all(color: _gold, width: 2.5 * u),
+                ),
+                child: Text(
+                  content.surahArabic ?? content.label,
+                  textDirection: content.surahArabic != null ? TextDirection.rtl : TextDirection.ltr,
+                  style: content.surahArabic != null
+                      ? TextStyle(fontFamily: 'UthmanicHafs', fontSize: 40 * u, color: ink)
+                      : _s(32, ink, w: FontWeight.w700, f: _serif),
+                ),
+              ),
+            ),
+            SizedBox(height: 30 * u),
+            Expanded(
+              child: _FitTexts(
+                arabic: _arText.isEmpty ? '' : '$_arText$verseEnd',
+                translation: _tr,
+                arMax: 92 * u,
+                trMax: 56 * u,
+                arMin: 30 * u,
+                trMin: 20 * u,
+                arColor: ink,
+                trColor: ink,
+                italic: false,
+                trWeight: FontWeight.w700,
+                arWeight: FontWeight.w700,
+                arAlign: TextAlign.center,
+                trAlign: TextAlign.center,
+                gap: 30 * u,
+                after: content.ayah == null || _arText.isEmpty
+                    ? Text(content.refLong,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontFamily: _serif, fontSize: 28 * u, fontStyle: FontStyle.italic, color: const Color(0xFF7A6A48)))
+                    : null,
+                onFit: onFit,
+              ),
+            ),
+            SizedBox(height: 26 * u),
+            Center(child: _mark(_green)),
+          ]),
+        ),
+      ]),
+    );
+  }
+
+  /// « Note » : fond blanc, trait vertical de la couleur du module, grand
+  /// guillemet doré, texte aligné comme on le lit.
+  Widget _note() {
+    const ink = Color(0xFF111111);
+    return Container(
+      color: Colors.white,
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Container(
+          width: 30 * u,
+          decoration: BoxDecoration(
+            color: _accent,
+            border: Border(right: BorderSide(color: _gold, width: 6 * u)),
+          ),
+        ),
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(80 * u, 90 * u, 80 * u, 60 * u),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text('“', style: TextStyle(fontFamily: _serif, fontSize: 190 * u, height: 0.75, color: _gold)),
+              Expanded(
+                child: _texts(
+                  ar: 80,
+                  tr: 54,
+                  italic: false,
+                  trWeight: FontWeight.w700,
+                  arWeight: FontWeight.w700,
+                  arColor: ink,
+                  trColor: ink,
+                  arAlign: TextAlign.right,
+                  trAlign: TextAlign.left,
+                  after: Text(content.refLong,
+                      style: TextStyle(fontFamily: _serif, fontSize: 30 * u, fontStyle: FontStyle.italic, color: const Color(0xFF666666))),
+                  gap: 34,
+                ),
+              ),
+              SizedBox(height: 30 * u),
+              Align(alignment: Alignment.centerLeft, child: _mark(_green)),
+            ]),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  /// « Sable » : fond sable uni, texte vert foncé, titre en capitales espacées.
+  Widget _sable() {
+    const ink = Color(0xFF0B3D2A);
+    final title = content.isVerse ? 'ALLAH ﷻ A DIT' : content.label.toUpperCase();
+    return Container(
+      color: const Color(0xFFEAD9B5),
+      padding: EdgeInsets.fromLTRB(90 * u, 100 * u, 90 * u, 64 * u),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(title, textAlign: TextAlign.center, style: _s(34, ink, w: FontWeight.w700, ls: 6, f: _serif)),
+        SizedBox(height: 22 * u),
+        Center(child: Container(width: 120 * u, height: 4 * u, color: ink)),
+        SizedBox(height: 40 * u),
+        Expanded(
+          child: _texts(
+            ar: 82,
+            tr: 54,
+            italic: false,
+            trWeight: FontWeight.w700,
+            arWeight: FontWeight.w700,
+            arColor: ink,
+            trColor: ink,
+            after: Text(content.refLong,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontFamily: _serif, fontSize: 30 * u, fontStyle: FontStyle.italic, color: const Color(0xFF5A4A2A))),
+            gap: 36,
+          ),
+        ),
+        SizedBox(height: 30 * u),
+        Center(child: _mark(ink)),
+      ]),
+    );
+  }
 
   /// « Citation » : fond ivoire uni, gros texte gras, une seule langue,
   /// bandeau émeraude avec le logo. Conçu pour rester net sur WhatsApp,
