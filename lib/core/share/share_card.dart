@@ -273,7 +273,12 @@ class ShareCard extends StatelessWidget {
                   gap: 34,
                 ),
               ),
-              SizedBox(height: 30 * u),
+              // guillemet fermant, même taille et même couleur que l'ouvrant
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text('”', style: TextStyle(fontFamily: _serif, fontSize: 190 * u, height: 0.75, color: _gold)),
+              ),
+              SizedBox(height: 10 * u),
               Align(alignment: Alignment.centerLeft, child: _mark(_green)),
             ]),
           ),
