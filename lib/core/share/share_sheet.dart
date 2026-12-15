@@ -76,7 +76,7 @@ class _ShareSheetState extends State<_ShareSheet> {
   Future<File> _capture() async {
     final boundary = _cardKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     // Vidéo : 1080 px de large. Image : au plus 1 600 px sur le grand côté
-    // (900 × 1600 pour le format Statut), la taille que vise WhatsApp : il
+    // (la taille que vise WhatsApp) : il
     // n'a plus à la réduire, le texte reste net.
     final longSide = math.max(_template.width, _template.height);
     final ratio = _mode == _Mode.video
@@ -336,7 +336,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                 padding: const EdgeInsets.only(top: 10),
                 child: Text(
                   'Texte très long : il a été réduit au maximum. Pour une image plus lisible, '
-                  'choisissez « Statut (9:16) » ou retirez la traduction.',
+                  'partagez-le plutôt en texte.',
                   style: _latin.copyWith(fontSize: 12.5, color: const Color(0xFF9A5B12), height: 1.35),
                 ),
               ),
