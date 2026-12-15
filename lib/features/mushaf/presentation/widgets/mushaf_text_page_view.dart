@@ -288,7 +288,8 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
         widest = widths.values.fold<double>(0, math.max);
         _full = {for (final e in widths.entries) if (e.value >= widest * 0.82) e.key};
       }
-      _fs = math.min(probe * width / (widest == 0 ? width : widest), lineH * 0.62);
+      // la ligne la plus longue tient tout juste dans la largeur (petite marge)
+      _fs = math.min(probe * width * 0.995 / (widest == 0 ? width : widest), lineH * 0.62);
       _measureKey = key;
     }
     final full = _full;
@@ -453,35 +454,55 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
   /// l'impression. Les polices QPC sont dessinées pour que chaque ligne
   /// pleine ait la même largeur : on la met simplement à la largeur de la
   /// page, sans étirer les espaces.
+  /// Une ligne écrite, à la même taille de police que toutes les autres
+  /// lignes de la page (comme à l'impression). Ligne pleine : justifiée en
+  /// répartissant l'espace entre les mots, sans agrandir les lettres. Autres
+  /// lignes (fin de sourate…) : centrées.
   Widget _wordLine(QcfLine line, String family, double fs, bool full, double width,
       Map<int, int> highlights, int? playing) {
     final style = TextStyle(fontFamily: family, fontSize: fs, color: _ink, height: 1.45);
+    final words = line.words;
+    Widget word(int i, {bool trailingSpace = false}) => GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onEmptyTap,
+          onLongPress: () => _longPress(words[i].serial),
+          onDoubleTap: () => playFromVerse(context, sl<MushafRepository>().refOf(words[i].serial)),
+          child: Container(
+            color: _colorOf(words[i].serial, highlights, playing),
+            child: Text(
+              trailingSpace ? '${words[i].code} ' : words[i].code,
+              textDirection: TextDirection.rtl,
+              style: style,
+            ),
+          ),
+        );
+
+    if (full && words.length > 1) {
+      // L'espace entre deux mots du même verset garde la couleur du verset.
+      return SizedBox(
+        width: width,
+        child: Row(children: [
+          for (var i = 0; i < words.length; i++) ...[
+            word(i),
+            if (i < words.length - 1)
+              Expanded(
+                child: Container(
+                  height: fs * 1.45,
+                  color: words[i].serial == words[i + 1].serial
+                      ? _colorOf(words[i].serial, highlights, playing)
+                      : null,
+                ),
+              ),
+          ],
+        ]),
+      );
+    }
     final row = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (var i = 0; i < line.words.length; i++)
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: widget.onEmptyTap,
-            onLongPress: () => _longPress(line.words[i].serial),
-            onDoubleTap: () => playFromVerse(context, sl<MushafRepository>().refOf(line.words[i].serial)),
-            child: Container(
-              color: _colorOf(line.words[i].serial, highlights, playing),
-              child: Text(
-                i < line.words.length - 1 ? '${line.words[i].code} ' : line.words[i].code,
-                textDirection: TextDirection.rtl,
-                style: style,
-              ),
-            ),
-          ),
+        for (var i = 0; i < words.length; i++) word(i, trailingSpace: i < words.length - 1),
       ],
     );
-    if (full) {
-      return SizedBox(
-        width: width,
-        child: FittedBox(fit: BoxFit.contain, child: row),
-      );
-    }
     return Center(child: FittedBox(fit: BoxFit.scaleDown, child: row));
   }
 
