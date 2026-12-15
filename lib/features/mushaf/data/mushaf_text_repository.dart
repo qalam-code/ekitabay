@@ -99,14 +99,15 @@ class MushafTextRepository extends ChangeNotifier {
   int get total => _total;
   String? get error => _error;
 
-  // --- Mise à jour des lignes des pages (pages.json version 2) ---------------
+  // --- Mise à jour des lignes des pages (pages.json version 3) ---------------
   //
-  // La version 1 plaçait certains mots sur de mauvaises lignes (l'API donne
-  // deux numéros de ligne par mot ; le mauvais était gardé). Les polices ne
+  // Les versions 1 et 2 mélangeaient deux mises en page (page et ligne de
+  // certains mots fausses : versets répétés ou manquants en bas de page).
+  // La version 3 prend la page et la ligne V2 de chaque mot. Les polices ne
   // changent pas : seul pages.json (quelques Mo) est retéléchargé.
 
   static const pagesUrl = 'https://github.com/qalam-code/ekitabay/releases/download/mushaf-text/pages.json';
-  static const pagesVersion = 2;
+  static const pagesVersion = 3;
   bool _outdated = false;
   bool _upgradeTried = false;
   bool _upgrading = false;
@@ -316,39 +317,47 @@ class MushafTextRepository extends ChangeNotifier {
     return page;
   }
 
-  /// L'API donne deux « line_number » par mot : le premier est la ligne
-  /// QPC V2 (la bonne), le second vient d'une autre mise en page. Le lecteur
-  /// JSON garderait le second : on renomme le premier de chaque paire.
-  static String _keepFirstLine(String body) {
-    const key = '"line_number":';
-    final n = key.allMatches(body).length;
-    if (n == 0 || n.isOdd) return body;
-    var i = 0;
-    return body.replaceAllMapped(key, (_) {
-      final first = i.isEven;
-      i++;
-      return first ? '"line_v2":' : key;
-    });
-  }
-
   Future<QcfPage> _words(int p, Directory dir) async {
-    // « _v2 » : lignes corrigées (les anciennes copies ne servent plus).
-    final file = File('${dir.path}/p${p}_v2.json');
+    // « _v3 » : page et ligne de la mise en page V2 (les anciennes copies,
+    // aux lignes mélangées, ne servent plus).
+    final file = File('${dir.path}/p${p}_v3.json');
     Map<String, dynamic> data;
     if (await file.exists()) {
       data = json.decode(await file.readAsString()) as Map<String, dynamic>;
     } else {
+      // La liste « par page » de l'API ne suit pas toujours les pages V2 :
+      // on lit aussi les pages voisines et on garde les mots de la page V2 [p].
       final client = createHttpClient();
+      final verses = <Map<String, dynamic>>[];
+      final seen = <String>{};
       try {
-        final res = await client
-            .get(Uri.parse('$_api$p?words=true&word_fields=code_v2,line_number&per_page=50'))
-            .timeout(const Duration(seconds: 20));
-        if (res.statusCode != 200) throw Exception('Le serveur a répondu ${res.statusCode}.');
-        data = json.decode(_keepFirstLine(utf8.decode(res.bodyBytes))) as Map<String, dynamic>;
-        await file.writeAsString(json.encode(data));
+        for (final q in [p - 1, p, p + 1]) {
+          if (q < 1 || q > 604) continue;
+          final res = await client
+              .get(Uri.parse('$_api$q?words=true&word_fields=code_v2,v2_page,line_v2&per_page=50'))
+              .timeout(const Duration(seconds: 20));
+          if (res.statusCode != 200) throw Exception('Le serveur a répondu ${res.statusCode}.');
+          final d = json.decode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+          for (final v in d['verses'] as List) {
+            final words = [
+              for (final w in (v as Map)['words'] as List)
+                if ((w as Map)['v2_page'] == p) w,
+            ];
+            if (words.isEmpty || !seen.add('${v['verse_key']}')) continue;
+            verses.add({'verse_key': v['verse_key'], 'hizb_number': v['hizb_number'], 'words': words});
+          }
+        }
       } finally {
         client.close();
       }
+      int order(Map v) {
+        final k = '${v['verse_key']}'.split(':');
+        return int.parse(k[0]) * 1000 + int.parse(k[1]);
+      }
+
+      verses.sort((a, b) => order(a).compareTo(order(b)));
+      data = {'verses': verses};
+      await file.writeAsString(json.encode(data));
     }
     final repo = sl<MushafRepository>();
     final lines = <int, List<QcfWord>>{};
@@ -359,7 +368,7 @@ class MushafTextRepository extends ChangeNotifier {
       final serial = repo.surahs[int.parse(key[0]) - 1].firstSerial + int.parse(key[1]) - 1;
       for (final w in v['words'] as List) {
         final code = (w['code_v2'] as String?) ?? '';
-        final line = ((w['line_v2'] ?? w['line_number']) as num?)?.toInt();
+        final line = (w['line_v2'] as num?)?.toInt();
         if (code.isEmpty || line == null) continue;
         lines.putIfAbsent(line, () => []).add(QcfWord(code, serial, end: w['char_type_name'] == 'end'));
       }
