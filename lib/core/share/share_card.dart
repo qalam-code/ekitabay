@@ -8,6 +8,7 @@ import 'share_content.dart';
 /// Modèles d'image. Dimensions en pixels de l'image finale ; la carte est
 /// dessinée au tiers (unités logiques) puis capturée au triple.
 enum ShareTemplate {
+  citation('Citation', 1080, 1350),
   classique('Classique', 1080, 1350),
   nuit('Nuit', 1080, 1350),
   hadith('Carte', 1080, 1350),
@@ -22,8 +23,8 @@ enum ShareTemplate {
 
   /// Modèles proposés pour ce contenu (le bandeau porte le nom d'une sourate).
   static List<ShareTemplate> forContent(ShareContent c) => c.isVerse
-      ? const [classique, nuit, bandeau, story, carre, hadith]
-      : const [hadith, classique, nuit, story, carre];
+      ? const [citation, classique, nuit, bandeau, story, carre, hadith]
+      : const [citation, hadith, classique, nuit, story, carre];
 }
 
 const _logo = AssetImage('assets/branding/ekitabay_logo_1024.png');
@@ -98,6 +99,7 @@ class ShareCard extends StatelessWidget {
       ]);
 
   Widget _build() => switch (template) {
+        ShareTemplate.citation => _citation(),
         ShareTemplate.classique => _classique(),
         ShareTemplate.nuit => _nuit(),
         ShareTemplate.hadith => _carte(),
@@ -148,6 +150,7 @@ class ShareCard extends StatelessWidget {
     required Color trColor,
     bool italic = true,
     FontWeight trWeight = FontWeight.w400,
+    FontWeight arWeight = FontWeight.w400,
     TextAlign arAlign = TextAlign.center,
     TextAlign trAlign = TextAlign.center,
     Widget? divider,
@@ -168,6 +171,7 @@ class ShareCard extends StatelessWidget {
         trColor: trColor,
         italic: italic,
         trWeight: trWeight,
+        arWeight: arWeight,
         arAlign: arAlign,
         trAlign: trAlign,
         divider: solo ? null : divider,
@@ -178,6 +182,81 @@ class ShareCard extends StatelessWidget {
   }
 
   // --- modèles ---
+
+  /// « Citation » : fond ivoire uni, gros texte gras, une seule langue,
+  /// bandeau émeraude avec le logo. Conçu pour rester net sur WhatsApp,
+  /// qui recompresse les images (aucun motif ni dégradé derrière le texte).
+  Widget _citation() {
+    const ink = Color(0xFF1A1A1A);
+    const brown = Color(0xFF7A6A48);
+    final title = switch (content.kind) {
+      ShareKind.verse => 'Allah ﷻ a dit :',
+      _ => content.label,
+    };
+    return Container(
+      color: const Color(0xFFFBF7EE),
+      padding: EdgeInsets.all(30 * u),
+      child: Container(
+        // double filet doré
+        padding: EdgeInsets.all(8 * u),
+        decoration: BoxDecoration(border: Border.all(color: _gold, width: 4 * u)),
+        child: Container(
+          decoration: BoxDecoration(border: Border.all(color: _gold, width: 1.5 * u)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(70 * u, 70 * u, 70 * u, 40 * u),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Text(title,
+                      textAlign: TextAlign.center,
+                      style: _s(40, _green, w: FontWeight.w700, f: _serif)),
+                  SizedBox(height: 34 * u),
+                  Expanded(
+                    child: _texts(
+                      ar: 82,
+                      tr: 54,
+                      italic: false,
+                      trWeight: FontWeight.w700,
+                      arWeight: FontWeight.w700,
+                      arColor: ink,
+                      trColor: ink,
+                      after: Text(content.refLong,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              fontFamily: _serif,
+                              fontSize: 30 * u,
+                              fontStyle: FontStyle.italic,
+                              color: brown,
+                              height: 1.3)),
+                      gap: 36,
+                    ),
+                  ),
+                ]),
+              ),
+            ),
+            // bandeau émeraude étoilé : logo et nom
+            Stack(children: [
+              Positioned.fill(child: Container(color: _green)),
+              _stars(const Color(0xFFE8D3A6).withValues(alpha: 0.22), scale: 2.2),
+              Container(
+                decoration: BoxDecoration(border: Border(top: BorderSide(color: _gold, width: 3 * u))),
+                padding: EdgeInsets.symmetric(horizontal: 50 * u, vertical: 26 * u),
+                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  _logoBox(66),
+                  SizedBox(width: 18 * u),
+                  Text('eKitabay', style: _s(36, const Color(0xFFF4EAD2), w: FontWeight.w700, f: _serif)),
+                  Flexible(
+                    child: Text('   ·   $kAppLinkLabel',
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: _s(22, const Color(0xFFE8D3A6))),
+                  ),
+                ]),
+              ),
+            ]),
+          ]),
+        ),
+      ),
+    );
+  }
 
   Widget _classique() => Container(
         color: const Color(0xFFFBF8F1),
@@ -467,6 +546,7 @@ class _FitTexts extends StatelessWidget {
     required this.trColor,
     required this.italic,
     required this.trWeight,
+    this.arWeight = FontWeight.w400,
     required this.arAlign,
     required this.trAlign,
     required this.gap,
@@ -481,12 +561,14 @@ class _FitTexts extends StatelessWidget {
   final Color arColor, trColor;
   final bool italic;
   final FontWeight trWeight;
+  final FontWeight arWeight;
   final TextAlign arAlign, trAlign;
   final Widget? divider;
   final Widget? after;
   final ValueChanged<bool>? onFit;
 
-  TextStyle _ar(double s) => TextStyle(fontFamily: 'UthmanicHafs', fontSize: s, height: 1.85, color: arColor);
+  TextStyle _ar(double s) =>
+      TextStyle(fontFamily: 'UthmanicHafs', fontSize: s, height: 1.85, color: arColor, fontWeight: arWeight);
   TextStyle _tr(double s) => TextStyle(
       fontFamily: 'serif',
       fontSize: s,

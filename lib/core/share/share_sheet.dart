@@ -106,7 +106,7 @@ class _ShareSheetState extends State<_ShareSheet> {
         // JPEG de haute qualité : recompressé bien moins fort par WhatsApp.
         try {
           final jpg = '${image.path.substring(0, image.path.length - 4)}.jpg';
-          await _system.invokeMethod<String>('toJpeg', {'src': image.path, 'out': jpg, 'quality': 92});
+          await _system.invokeMethod<String>('toJpeg', {'src': image.path, 'out': jpg, 'quality': 95});
           file = File(jpg);
           mime = 'image/jpeg';
         } catch (_) {/* on garde le PNG */}
