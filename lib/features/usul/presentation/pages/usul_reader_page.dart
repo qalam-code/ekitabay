@@ -91,20 +91,9 @@ class _UsulReaderPageState extends State<UsulReaderPage> {
         backgroundColor: P.moduleBar(const Color(0xFF3A4A6B)),
         foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
-        centerTitle: false,
-        // Titre sur deux lignes au besoin : il reste lisible malgré les boutons.
-        toolbarHeight: 72,
-        titleSpacing: 0,
-        title: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(widget.text.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: usulLatin.copyWith(fontSize: 15.5, height: 1.2, fontWeight: FontWeight.w600)),
-          Text(widget.text.author,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: usulLatin.copyWith(fontSize: 11.5, color: const Color(0xFFE8D3A6))),
-        ]),
+        // Comme dans le module Fiqh : titre court dans la barre, le titre
+        // du livre en grand dans l'en-tête dessous.
+        title: Text(sections == null ? 'Lecture' : 'Chapitre ${_index + 1}', style: usulLatin),
         actions: [
           IconButton(
             tooltip: 'Texte plus petit',
@@ -125,6 +114,14 @@ class _UsulReaderPageState extends State<UsulReaderPage> {
         ],
       ),
       body: Column(children: [
+        PremiumHero(
+          color: const Color(0xFF3A4A6B),
+          medal: sections == null ? '·' : '${_index + 1}',
+          kicker: sections == null ? widget.text.author : 'Chapitre ${_index + 1} sur ${sections.length}',
+          title: widget.text.title,
+          arabic: widget.text.arabicTitle,
+          overlap: 0,
+        ),
         // Arabe · Français · Bilingue
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
