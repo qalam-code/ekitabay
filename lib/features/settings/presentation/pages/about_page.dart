@@ -29,20 +29,19 @@ const _advantages = [
 
 /// Nouveautés en version courte pour l'image.
 const _newsShort = [
-  'Hadiths expliqués et hadith du jour',
-  'Parcours « Apprendre pas à pas » en 3 niveaux',
-  'Quiz et exercices : Coran et Usul',
+  'Verset du jour : écoute, explication et partage',
+  'Téléchargements qui continuent hors du lecteur',
+  'Mushaf corrigé et images de partage plus nettes',
 ];
 
 /// Nouveautés de la version [kAppVersion].
 const _news = [
-  'Hadiths expliqués : traduction, explication et enseignements, par thème (HadeethEnc.com)',
-  'Hadith du jour expliqué : chaque jour un autre thème, le même pour tous, même hors ligne',
-  'Apprendre pas à pas : 3 niveaux, chaque étape détaillée leçon par leçon, et ma progression',
-  'Mémorisation : quiz par sourate et révisions espacées « À réviser aujourd\'hui »',
-  'Usul : un exercice par chapitre pour bien maîtriser les fondements',
-  'Présentation de chaque sourate : objectifs et explication abrégée verset par verset',
-  'Application plus légère à télécharger',
+  'Verset du jour : une page avec l\'écoute, l\'explication abrégée, le tafsir et le partage',
+  'Audio des sourates : le téléchargement continue quand on quitte le lecteur, avec sa progression partout dans l\'application et dans les notifications',
+  'Mushaf : versets répétés ou mal placés corrigés, police régulière sur toutes les pages',
+  'Partage en image : texte plus grand et plus net sur WhatsApp, nouveau modèle « Lisible »',
+  'Usul : en-tête de lecture plus lisible',
+  'Nouvelle signature de l\'application : désinstaller une fois l\'ancienne version (com.example.ekitabay)',
 ];
 
 String get _message => [

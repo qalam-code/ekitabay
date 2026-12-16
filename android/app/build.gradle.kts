@@ -36,7 +36,9 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.ekitabay"
+        // Identifiant définitif (Play Store). Le namespace et le paquet Kotlin
+        // restent com.example.ekitabay : internes, invisibles pour Android.
+        applicationId = "com.qalamcode.ekitabay"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         // Android 7 au minimum : reconnaissance de la récitation (whisper.cpp).
