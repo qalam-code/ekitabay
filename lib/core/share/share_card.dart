@@ -11,7 +11,8 @@ enum ShareTemplate {
   citation('Citation', 1080, 1350),
   mushaf('Page du Mushaf', 1080, 1350),
   note('Note', 1080, 1350),
-  sable('Sable', 1080, 1350);
+  sable('Sable', 1080, 1350),
+  lisible('Lisible', 1080, 1350);
 
   const ShareTemplate(this.label, this.width, this.height);
   final String label;
@@ -20,8 +21,8 @@ enum ShareTemplate {
 
   /// Modèles proposés pour ce contenu (le bandeau porte le nom d'une sourate).
   static List<ShareTemplate> forContent(ShareContent c) => c.isVerse
-      ? const [citation, mushaf, sable, note]
-      : const [citation, note, sable];
+      ? const [citation, lisible, mushaf, sable, note]
+      : const [citation, lisible, note, sable];
 }
 
 const _logo = AssetImage('assets/branding/ekitabay_logo_1024.png');
@@ -87,6 +88,7 @@ class ShareCard extends StatelessWidget {
         ShareTemplate.mushaf => _mushafPage(),
         ShareTemplate.note => _note(),
         ShareTemplate.sable => _sable(),
+        ShareTemplate.lisible => _lisible(),
       };
 
   // --- éléments communs ---
@@ -115,6 +117,7 @@ class ShareCard extends StatelessWidget {
     bool italic = true,
     FontWeight trWeight = FontWeight.w400,
     FontWeight arWeight = FontWeight.w400,
+    String trFamily = _serif,
     TextAlign arAlign = TextAlign.center,
     TextAlign trAlign = TextAlign.center,
     Widget? divider,
@@ -136,6 +139,7 @@ class ShareCard extends StatelessWidget {
         italic: italic,
         trWeight: trWeight,
         arWeight: arWeight,
+        trFamily: trFamily,
         arAlign: arAlign,
         trAlign: trAlign,
         divider: solo ? null : divider,
@@ -185,7 +189,7 @@ class ShareCard extends StatelessWidget {
         Positioned(bottom: -13 * u, left: -13 * u, child: corner()),
         Positioned(bottom: -13 * u, right: -13 * u, child: corner()),
         Padding(
-          padding: EdgeInsets.fromLTRB(76 * u, 70 * u, 76 * u, 50 * u),
+          padding: EdgeInsets.fromLTRB(58 * u, 66 * u, 58 * u, 46 * u),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Center(
               child: Container(
@@ -209,8 +213,8 @@ class ShareCard extends StatelessWidget {
               child: _FitTexts(
                 arabic: _arText.isEmpty ? '' : '$_arText$verseEnd',
                 translation: _tr,
-                arMax: 92 * u,
-                trMax: 56 * u,
+                arMax: 104 * u,
+                trMax: 68 * u,
                 arMin: 30 * u,
                 trMin: 20 * u,
                 arColor: ink,
@@ -218,6 +222,7 @@ class ShareCard extends StatelessWidget {
                 italic: false,
                 trWeight: FontWeight.w700,
                 arWeight: FontWeight.w700,
+                trFamily: _sans,
                 arAlign: TextAlign.center,
                 trAlign: TextAlign.center,
                 gap: 30 * u,
@@ -254,16 +259,17 @@ class ShareCard extends StatelessWidget {
         ),
         Expanded(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(80 * u, 90 * u, 80 * u, 60 * u),
+            padding: EdgeInsets.fromLTRB(56 * u, 80 * u, 56 * u, 50 * u),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text('“', style: TextStyle(fontFamily: _serif, fontSize: 190 * u, height: 0.75, color: _gold)),
               Expanded(
                 child: _texts(
-                  ar: 80,
-                  tr: 54,
+                  ar: 90,
+                  tr: 60,
                   italic: false,
                   trWeight: FontWeight.w700,
                   arWeight: FontWeight.w700,
+                  trFamily: _sans,
                   arColor: ink,
                   trColor: ink,
                   arAlign: TextAlign.right,
@@ -287,13 +293,71 @@ class ShareCard extends StatelessWidget {
     );
   }
 
+  /// « Lisible » : fond blanc pur, texte noir au maximum de la largeur,
+  /// numéro du verset dans un médaillon, petite signature. Le plus net
+  /// après la compression des statuts WhatsApp.
+  Widget _lisible() {
+    const ink = Color(0xFF000000);
+    const red = Color(0xFFB3261E);
+    final verseEnd = content.ayah != null && _arText.isNotEmpty ? ' ﴿${_arabicDigits(content.ayah!)}﴾' : '';
+    return Container(
+      color: Colors.white,
+      padding: EdgeInsets.fromLTRB(36 * u, 44 * u, 36 * u, 30 * u),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (content.isVerse && _arText.isNotEmpty) ...[
+          Center(
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 34 * u, vertical: 6 * u),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF59D),
+                borderRadius: BorderRadius.circular(18 * u),
+              ),
+              child: Text('أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ',
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 34 * u, color: ink)),
+            ),
+          ),
+          SizedBox(height: 18 * u),
+        ],
+        Expanded(
+          child: _FitTexts(
+            arabic: _arText.isEmpty ? '' : '$_arText$verseEnd',
+            translation: _tr,
+            arMax: 118 * u,
+            trMax: 78 * u,
+            arMin: 34 * u,
+            trMin: 24 * u,
+            arColor: ink,
+            trColor: ink,
+            italic: false,
+            trWeight: FontWeight.w500,
+            arWeight: FontWeight.w700,
+            trFamily: _sans,
+            arAlign: TextAlign.center,
+            trAlign: TextAlign.center,
+            gap: 22 * u,
+            after: Text(
+                content.isVerse
+                    ? (verseEnd.isNotEmpty ? (content.surahName ?? content.refShort) : content.refShort)
+                    : content.refLong,
+                textAlign: TextAlign.center,
+                style: _s(28, red, w: FontWeight.w700)),
+            onFit: onFit,
+          ),
+        ),
+        SizedBox(height: 16 * u),
+        Center(child: _mark(_green, logo: 42)),
+      ]),
+    );
+  }
+
   /// « Sable » : fond sable uni, texte vert foncé, titre en capitales espacées.
   Widget _sable() {
     const ink = Color(0xFF0B3D2A);
     final title = content.isVerse ? 'ALLAH ﷻ A DIT' : content.label.toUpperCase();
     return Container(
       color: const Color(0xFFEAD9B5),
-      padding: EdgeInsets.fromLTRB(90 * u, 100 * u, 90 * u, 64 * u),
+      padding: EdgeInsets.fromLTRB(56 * u, 84 * u, 56 * u, 54 * u),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(title, textAlign: TextAlign.center, style: _s(34, ink, w: FontWeight.w700, ls: 6, f: _serif)),
         SizedBox(height: 22 * u),
@@ -301,11 +365,12 @@ class ShareCard extends StatelessWidget {
         SizedBox(height: 40 * u),
         Expanded(
           child: _texts(
-            ar: 82,
-            tr: 54,
+            ar: 92,
+            tr: 60,
             italic: false,
             trWeight: FontWeight.w700,
             arWeight: FontWeight.w700,
+            trFamily: _sans,
             arColor: ink,
             trColor: ink,
             after: Text(content.refLong,
@@ -332,7 +397,7 @@ class ShareCard extends StatelessWidget {
     };
     return Container(
       color: const Color(0xFFFBF7EE),
-      padding: EdgeInsets.all(30 * u),
+      padding: EdgeInsets.all(22 * u),
       child: Container(
         // double filet doré
         padding: EdgeInsets.all(8 * u),
@@ -342,7 +407,7 @@ class ShareCard extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Expanded(
               child: Padding(
-                padding: EdgeInsets.fromLTRB(70 * u, 70 * u, 70 * u, 40 * u),
+                padding: EdgeInsets.fromLTRB(46 * u, 60 * u, 46 * u, 34 * u),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Text(title,
                       textAlign: TextAlign.center,
@@ -350,11 +415,12 @@ class ShareCard extends StatelessWidget {
                   SizedBox(height: 34 * u),
                   Expanded(
                     child: _texts(
-                      ar: 82,
-                      tr: 54,
+                      ar: 92,
+                      tr: 60,
                       italic: false,
                       trWeight: FontWeight.w700,
                       arWeight: FontWeight.w700,
+                      trFamily: _sans,
                       arColor: ink,
                       trColor: ink,
                       after: Text(content.refLong,
@@ -411,6 +477,7 @@ class _FitTexts extends StatelessWidget {
     required this.italic,
     required this.trWeight,
     this.arWeight = FontWeight.w400,
+    this.trFamily = 'serif',
     required this.arAlign,
     required this.trAlign,
     required this.gap,
@@ -426,6 +493,10 @@ class _FitTexts extends StatelessWidget {
   final bool italic;
   final FontWeight trWeight;
   final FontWeight arWeight;
+
+  /// Police de la traduction : sans empattements (Roboto) pour les modèles
+  /// lus en statut, plus nette après la compression de WhatsApp.
+  final String trFamily;
   final TextAlign arAlign, trAlign;
   final Widget? divider;
   final Widget? after;
@@ -434,7 +505,7 @@ class _FitTexts extends StatelessWidget {
   TextStyle _ar(double s) =>
       TextStyle(fontFamily: 'UthmanicHafs', fontSize: s, height: 1.85, color: arColor, fontWeight: arWeight);
   TextStyle _tr(double s) => TextStyle(
-      fontFamily: 'serif',
+      fontFamily: trFamily,
       fontSize: s,
       height: 1.45,
       color: trColor,
