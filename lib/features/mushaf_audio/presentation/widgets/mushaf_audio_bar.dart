@@ -39,7 +39,7 @@ class MushafAudioBar extends StatelessWidget {
     final serial = audio.currentSerial;
     final ref = serial == null ? null : repo.refOf(serial);
     final title = audio.isDownloading
-        ? 'Téléchargement de la sourate…'
+        ? 'Téléchargement…'
         : ref == null
         ? 'Écouter cette page'
         : '${ref.surah.englishName} · verset ${ref.ayah}';
@@ -116,6 +116,9 @@ class MushafAudioBar extends StatelessWidget {
                 ),
               ),
               // Sens arabe : « suivant » pointe vers la gauche.
+              // Pendant le téléchargement, ces deux boutons sont inactifs :
+              // on les retire pour laisser la place au titre et aux Mo.
+              if (!audio.isDownloading)
               IconButton(
                 tooltip: 'Verset suivant',
                 onPressed: audio.hasSession ? audio.next : null,
@@ -136,6 +139,7 @@ class MushafAudioBar extends StatelessWidget {
                   }
                 },
               ),
+              if (!audio.isDownloading)
               IconButton(
                 tooltip: 'Verset précédent',
                 onPressed: audio.hasSession ? audio.previous : null,
