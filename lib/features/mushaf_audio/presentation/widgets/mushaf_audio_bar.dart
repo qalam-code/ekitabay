@@ -102,7 +102,7 @@ class MushafAudioBar extends StatelessWidget {
                                 ? Colors.red.shade700
                                 : audio.warningMessage != null
                                     ? Colors.orange.shade800
-                                    : Colors.black54)),
+                                    : P.muted)),
                   ],
                 ),
               ),
