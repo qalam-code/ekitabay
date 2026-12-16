@@ -29,19 +29,19 @@ const _advantages = [
 
 /// Nouveautés en version courte pour l'image.
 const _newsShort = [
-  'Verset du jour : écoute, explication et partage',
-  'Téléchargements qui continuent hors du lecteur',
-  'Mushaf corrigé et images de partage plus nettes',
+  'Révisions espacées dans tous les modules',
+  'Mes révisions : programme de la semaine',
+  'Rythme et rappel des révisions au choix',
 ];
 
 /// Nouveautés de la version [kAppVersion].
 const _news = [
-  'Verset du jour : une page avec l\'écoute, l\'explication abrégée, le tafsir et le partage',
-  'Audio des sourates : le téléchargement continue quand on quitte le lecteur, avec sa progression partout dans l\'application et dans les notifications',
-  'Mushaf : versets répétés ou mal placés corrigés, police régulière sur toutes les pages',
-  'Partage en image : texte plus grand et plus net sur WhatsApp, nouveau modèle « Lisible »',
-  'Usul : en-tête de lecture plus lisible',
-  'Nouvelle signature de l\'application : désinstaller une fois l\'ancienne version (com.example.ekitabay)',
+  'Révisions espacées : chaque leçon réussie (usul, tajwid, fiqh, arabe) revient au bon moment pour ne pas l\'oublier, comme les sourates mémorisées',
+  '« À réviser aujourd\'hui » sur l\'accueil, avec l\'exercice ou la leçon en un geste',
+  'Mes révisions dans « Apprendre pas à pas » : aujourd\'hui et les 7 prochains jours',
+  'Réglages : rythme des révisions (rapproché, équilibré, espacé), modules inclus, rappel du soir',
+  'Verset du jour : écoute, explication abrégée, tafsir et partage',
+  'Audio des sourates : le téléchargement continue hors du lecteur, avec sa progression',
 ];
 
 String get _message => [
