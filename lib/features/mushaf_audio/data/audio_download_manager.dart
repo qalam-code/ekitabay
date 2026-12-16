@@ -50,7 +50,7 @@ class AudioDownloadManager extends ChangeNotifier {
   /// Sourates en attente après celle en cours.
   int get waiting => _queue.length > 1 ? _queue.length - 1 : 0;
 
-  /// Dernière sourate terminée (affichée « prête » quelques secondes).
+  /// Dernière sourate terminée (affichée « prête » pendant 10 secondes).
   MushafSurah? get justDone => _justDone;
   MushafSurah? _justDone;
 
@@ -176,7 +176,7 @@ class AudioDownloadManager extends ChangeNotifier {
     }
     _justDone = job.surah;
     _doneTimer?.cancel();
-    _doneTimer = Timer(const Duration(milliseconds: 2500), () {
+    _doneTimer = Timer(const Duration(seconds: 10), () {
       _justDone = null;
       notifyListeners();
     });
