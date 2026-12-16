@@ -11,6 +11,7 @@ import '../../features/hadith/presentation/pages/hadeethenc_pages.dart';
 import '../../features/hadith/presentation/pages/hadith_page.dart';
 import '../../features/mushaf/data/mushaf_repository.dart';
 import '../../features/mushaf_audio/data/audio_download_manager.dart';
+import '../../features/review/review_page.dart';
 import '../../features/mushaf/presentation/pages/mushaf_reader_page.dart';
 import '../../features/wird/data/wird.dart';
 import '../../features/wird/presentation/pages/wird_pages.dart';
@@ -193,6 +194,8 @@ class _NotificationRouterState extends State<NotificationRouter> {
                     onOpen: () => Navigator.of(ctx).pushReplacement(
                         MaterialPageRoute(builder: (_) => HadithPage(hadiths: list, initialIndex: i))),
                   )));
+        case 'review':
+          await nav.push(MaterialPageRoute(builder: (_) => const ReviewPage()));
         case 'dlcancel':
           sl<AudioDownloadManager>().cancelCurrent();
         case 'dlopen':

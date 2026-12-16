@@ -9,6 +9,7 @@ import '../../fiqh/presentation/pages/fiqh_pages.dart';
 import '../../tajwid/data/tajwid_lessons.dart';
 import '../../tajwid/presentation/pages/tajwid_lesson_page.dart';
 import '../../tajwid/presentation/tajwid_provider.dart';
+import '../../../core/review/review_store.dart';
 
 /// Cours proposés pour un wird « Leçon ».
 const lessonModules = {
@@ -28,7 +29,11 @@ class LessonPlan {
     required this.markDone,
     this.quiz,
     this.ok = const [],
+    this.ids = const [],
   });
+
+  /// Identifiant de chaque leçon (pour les révisions).
+  final List<String> ids;
 
   /// Leçon par leçon : validée ou non.
   final List<bool> ok;
@@ -61,6 +66,7 @@ Future<LessonPlan> lessonPlan(String module) async {
       final ok = [for (final l in course.lessons) (scores[l.id] ?? 0) >= 75];
       return _plan(
         ok,
+        ids: [for (final l in course.lessons) l.id],
         (i) => FiqhLessonPage(course: course, index: i),
         titleOf: (i) => course.lessons[i].title,
         markDone: (i) => repo.saveScore(course.lessons[i].id, 100),
@@ -76,11 +82,13 @@ Future<LessonPlan> lessonPlan(String module) async {
       final ok = [for (final l in course.lessons) (scores[l.id] ?? 0) >= 75];
       return _plan(
         ok,
+        ids: [for (final l in course.lessons) l.id],
         (i) => ArabicLessonPage(course: course, index: i),
         titleOf: (i) => course.lessons[i].title,
         markDone: (i) async {
           final p = await SharedPreferences.getInstance();
           scores[course.lessons[i].id] = 100;
+          await ReviewStore.instance.result('arabic', course.lessons[i].id, good: true);
           await p.setStringList('arabic_lessons_score_v1', [for (final e in scores.entries) '${e.key}:${e.value}']);
         },
         quiz: (i) => ArabicQuizPage(lesson: course.lessons[i]),
@@ -90,6 +98,7 @@ Future<LessonPlan> lessonPlan(String module) async {
       final ok = [for (final l in tajwidLessons) t.isDone(l.id)];
       return _plan(
         ok,
+        ids: [for (final l in tajwidLessons) l.id],
         (i) => TajwidLessonPage(index: i),
         titleOf: (i) => tajwidLessons[i].title,
         markDone: (i) async {
@@ -105,6 +114,7 @@ LessonPlan _plan(
   required String Function(int) titleOf,
   required Future<void> Function(int) markDone,
   Widget Function(int)? quiz,
+  List<String> ids = const [],
 }) {
   final first = ok.indexWhere((x) => !x);
   return LessonPlan(
@@ -116,5 +126,6 @@ LessonPlan _plan(
     markDone: markDone,
     quiz: quiz,
     ok: ok,
+    ids: ids,
   );
 }

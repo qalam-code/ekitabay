@@ -14,6 +14,8 @@ import 'features/mushaf_assets/data/mushaf_assets_repository.dart';
 import 'features/mushaf_assets/presentation/providers/mushaf_assets_provider.dart';
 import 'features/mushaf_audio/data/audio_cache_repository.dart';
 import 'features/mushaf_audio/data/audio_download_manager.dart';
+import 'core/review/review_store.dart';
+import 'features/hifz/data/review_schedule.dart';
 import 'features/mushaf_audio/data/ayah_timing_repository.dart';
 import 'features/mushaf_audio/data/reciter_repository.dart';
 import 'features/mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
@@ -133,6 +135,18 @@ Future<void> init() async {
   await sl<TajwidProvider>().restore();
   await sl<UsulProvider>().restore();
   await sl<WirdProvider>().restore();
+  // Révisions espacées (cours et mémorisation) : calendrier sur l'appareil.
+  await ReviewStore.instance.load();
+  await ReviewSchedule.instance.load();
+  // Une révision faite change les rappels « Révisions du jour » : on les
+  // reprogramme, une fois les révisions terminées (quelques secondes après).
+  Timer? reviewTimer;
+  void reviewChanged() {
+    reviewTimer?.cancel();
+    reviewTimer = Timer(const Duration(seconds: 5), () => sl<NotificationService>().reschedule());
+  }
+  ReviewStore.instance.addListener(reviewChanged);
+  ReviewSchedule.instance.addListener(reviewChanged);
   sl<WirdProvider>().onChanged = () => sl<NotificationService>().reschedule();
   // La traduction par défaut se prépare en arrière-plan dès le démarrage.
   unawaited(sl<TranslationProvider>().prefetchDefault());

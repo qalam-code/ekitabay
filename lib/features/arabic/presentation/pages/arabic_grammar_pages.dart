@@ -11,6 +11,7 @@ import 'arabic_home_page.dart';
 import '../../../../core/resume/resume_service.dart';
 import '../../../../core/theme/palette.dart';
 import '../../../../core/widgets/premium_widgets.dart';
+import '../../../../core/review/review_store.dart';
 
 Color get _paper => P.bg;
 Color get _ink => P.ink;
@@ -35,6 +36,7 @@ class _Progress {
   }
 
   static Future<void> save(String id, int percent) async {
+    await ReviewStore.instance.result('arabic', id, good: percent >= 75);
     final all = await load();
     if ((all[id] ?? -1) >= percent) return;
     all[id] = percent;

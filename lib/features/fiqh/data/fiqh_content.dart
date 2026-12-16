@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/network/http_client.dart';
 import '../../usul/data/usul_repository.dart';
+import '../../../core/review/review_store.dart';
 
 /// Cours du module Fiqh hébergés sur GitHub (dossier content/fiqh du dépôt
 /// de l'application) : téléchargés à la première ouverture, gardés sur
@@ -71,6 +72,8 @@ class FiqhContentRepository {
   }
 
   Future<void> saveScore(String id, int percent) async {
+    // Révision espacée : chaque résultat compte, même sous le meilleur score.
+    await ReviewStore.instance.result('fiqh', id, good: percent >= 75);
     final all = await scores();
     if ((all[id] ?? -1) >= percent) return;
     all[id] = percent;

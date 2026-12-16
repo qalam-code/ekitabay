@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/tajwid_repository.dart';
+import '../../../core/review/review_store.dart';
 
 /// Leçons de tajwid terminées.
 class TajwidProvider extends ChangeNotifier {
@@ -20,8 +21,15 @@ class TajwidProvider extends ChangeNotifier {
   }
 
   Future<void> toggle(String id) async {
-    if (!_done.remove(id)) _done.add(id);
+    final done = !_done.remove(id);
+    if (done) _done.add(id);
     notifyListeners();
+    // Leçon apprise : entre dans les révisions ; décochée : en sort.
+    if (done) {
+      await ReviewStore.instance.result('tajwid', id, good: true);
+    } else {
+      await ReviewStore.instance.remove('tajwid', id);
+    }
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(_key, _done.toList());
   }

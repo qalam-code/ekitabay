@@ -12,6 +12,9 @@ import '../../features/hadith/data/hadith_repository.dart';
 import '../../features/mushaf/data/mushaf_repository.dart';
 import '../../features/translation/data/translation_repository.dart';
 import '../../features/wird/data/wird.dart';
+import '../../features/hifz/data/review_schedule.dart';
+import '../../features/review/review_count.dart';
+import '../review/review_store.dart';
 import '../../injection_container.dart';
 
 /// Un rappel quotidien : activé ou non, et son heure (minutes depuis minuit).
@@ -29,6 +32,7 @@ const dailyReminders = [
   DailyReminder('verse', 'Verset du jour', 'Un verset à méditer, avec sa traduction', 8 * 60),
   DailyReminder('hadith', 'Hadith du jour', 'Un hadith expliqué, chaque jour un autre thème', 13 * 60),
   DailyReminder('adhkar_evening', 'Adhkâr du soir', 'Les invocations du soir (Ḥiṣn al-Muslim)', 17 * 60 + 30),
+  DailyReminder('review', 'Révisions du jour', 'Seulement les jours où des leçons sont à revoir', 19 * 60),
 ];
 
 /// Notifications locales : rappels quotidiens et rappels des wirds, programmés
@@ -271,8 +275,9 @@ class NotificationService {
 
   // --- réglages des rappels quotidiens ---
 
+  /// Activé par défaut, sauf les révisions (à choisir soi-même).
   Future<bool> isEnabled(DailyReminder r) async =>
-      (await SharedPreferences.getInstance()).getBool('$_prefix${r.id}_on') ?? true;
+      (await SharedPreferences.getInstance()).getBool('$_prefix${r.id}_on') ?? r.id != 'review';
 
   Future<int> minutesOf(DailyReminder r) async =>
       (await SharedPreferences.getInstance()).getInt('$_prefix${r.id}_min') ?? r.defaultMinutes;
@@ -326,6 +331,8 @@ class NotificationService {
             await _scheduleVerses(now, minutes);
           case 'hadith':
             await _scheduleHadiths(now, minutes);
+          case 'review':
+            await _scheduleReviews(now, minutes);
         }
       }
       await _scheduleWirds(now);
@@ -389,6 +396,29 @@ class NotificationService {
 
   /// Jour de l'année depuis une date fixe : un contenu différent chaque jour.
   static int dayIndex(DateTime d) => DateTime.utc(d.year, d.month, d.day).difference(DateTime.utc(2024)).inDays;
+
+  /// Révisions : les 14 prochains jours, seulement ceux où des leçons ou
+  /// des sourates sont à revoir (le calendrier est connu à l'avance).
+  Future<void> _scheduleReviews(tz.TZDateTime now, int minutes) async {
+    await ReviewStore.instance.load();
+    await ReviewSchedule.instance.load();
+    final first = _next(now, minutes);
+    for (var d = 0; d < 14; d++) {
+      final when = first.add(Duration(days: d));
+      final n = reviewsDueCount(DateTime(when.year, when.month, when.day));
+      if (n == 0) continue;
+      await _schedule(
+        id: 4000 + d,
+        title: 'Révisions du jour',
+        body: n == 1
+            ? '1 révision vous attend, pour ne pas oublier ce que vous avez appris.'
+            : '$n révisions vous attendent, pour ne pas oublier ce que vous avez appris.',
+        when: when,
+        payload: 'review',
+        details: _channelDaily,
+      );
+    }
+  }
 
   Future<void> _scheduleVerses(tz.TZDateTime now, int minutes) async {
     final repo = sl<MushafRepository>();

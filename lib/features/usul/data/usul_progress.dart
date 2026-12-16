@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'usul_repository.dart';
+import '../../../core/review/review_store.dart';
 
 /// Avancement du module Usul, chapitre par chapitre : lu, et score du
 /// meilleur exercice. Un chapitre est validé à partir de 75 %.
@@ -76,6 +77,7 @@ class UsulProgress extends ChangeNotifier {
   /// Garde le meilleur score de l'exercice du chapitre.
   Future<void> saveScore(String textId, UsulLang lang, int section, int percent) async {
     final key = _k(textId, lang, section);
+    await ReviewStore.instance.result('usul', key, good: percent >= passScore);
     if ((_scores[key] ?? -1) >= percent) return;
     _scores[key] = percent;
     final prefs = await SharedPreferences.getInstance();

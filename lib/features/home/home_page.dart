@@ -12,6 +12,11 @@ import '../settings/presentation/pages/settings_page.dart';
 import 'app_modules.dart';
 import 'verse_of_day_page.dart';
 import '../learning/learning_page.dart';
+import '../review/review_page.dart';
+import '../review/review_count.dart';
+import '../hifz/presentation/hifz_provider.dart';
+import '../../core/review/review_store.dart';
+import '../hifz/data/review_schedule.dart';
 import '../../core/widgets/premium_widgets.dart';
 import '../../core/resume/resume_service.dart';
 import '../../core/theme/palette.dart';
@@ -38,6 +43,7 @@ class HomePage extends StatelessWidget {
             const _VerseOfTheDay(),
             const ResumeCard(),
             const _LearningCard(),
+            const _ReviewCard(),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 22, 20, 10),
               child: Text('MODULES',
@@ -293,6 +299,60 @@ class _VerseOfTheDay extends StatelessWidget {
       ),
     );
   }
+}
+
+/// « À réviser aujourd'hui » : visible seulement quand des révisions attendent.
+class _ReviewCard extends StatelessWidget {
+  const _ReviewCard();
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: Listenable.merge([ReviewStore.instance, ReviewSchedule.instance, sl<HifzProvider>()]),
+        builder: (context, _) {
+          final n = reviewsDueCount();
+          if (n == 0) return const SizedBox.shrink();
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+            child: Material(
+              color: P.card,
+              shape: premiumCardShape(20),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ReviewPage())),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+                  child: Row(children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(color: P.soft, shape: BoxShape.circle),
+                      child: Icon(Icons.event_repeat_rounded, color: P.gold),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('À réviser aujourd\'hui',
+                            style: _latin.copyWith(fontSize: 16, fontWeight: FontWeight.w700, color: _ink)),
+                        const SizedBox(height: 2),
+                        Text(n == 1 ? '1 révision pour ne pas oublier' : '$n révisions pour ne pas oublier',
+                            style: _latin.copyWith(fontSize: 12.5, height: 1.35, color: _muted)),
+                      ]),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(color: P.gold, borderRadius: BorderRadius.circular(12)),
+                      child: Text('$n',
+                          style: _latin.copyWith(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white)),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(Icons.chevron_right_rounded, color: P.gold),
+                  ]),
+                ),
+              ),
+            ),
+          );
+        },
+      );
 }
 
 /// Entrée vers le parcours d'apprentissage et la progression.
