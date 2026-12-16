@@ -92,9 +92,14 @@ class _UsulReaderPageState extends State<UsulReaderPage> {
         foregroundColor: P.onBar,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
-        title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        // Titre sur deux lignes au besoin : il reste lisible malgré les boutons.
+        toolbarHeight: 72,
+        titleSpacing: 0,
+        title: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(widget.text.title,
-              maxLines: 1, overflow: TextOverflow.ellipsis, style: usulLatin.copyWith(fontSize: 16)),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: usulLatin.copyWith(fontSize: 15.5, height: 1.2, fontWeight: FontWeight.w600)),
           Text(widget.text.author,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
