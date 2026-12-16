@@ -10,6 +10,7 @@ import '../../features/hadith/data/hadith_repository.dart';
 import '../../features/hadith/presentation/pages/hadeethenc_pages.dart';
 import '../../features/hadith/presentation/pages/hadith_page.dart';
 import '../../features/mushaf/data/mushaf_repository.dart';
+import '../../features/mushaf_audio/data/audio_download_manager.dart';
 import '../../features/mushaf/presentation/pages/mushaf_reader_page.dart';
 import '../../features/wird/data/wird.dart';
 import '../../features/wird/presentation/pages/wird_pages.dart';
@@ -192,6 +193,14 @@ class _NotificationRouterState extends State<NotificationRouter> {
                     onOpen: () => Navigator.of(ctx).pushReplacement(
                         MaterialPageRoute(builder: (_) => HadithPage(hadiths: list, initialIndex: i))),
                   )));
+        case 'dlcancel':
+          sl<AudioDownloadManager>().cancelCurrent();
+        case 'dlopen':
+          final n = int.parse(parts[1]);
+          final s = sl<MushafRepository>().surahs[n - 1];
+          await nav.push(MaterialPageRoute(
+              builder: (_) => MushafReaderPage(
+                  initialPage: sl<MushafRepository>().pageOf(s.firstSerial), startSerial: s.firstSerial)));
         case 'wird':
           await nav.push(MaterialPageRoute(builder: (_) => WirdHomePage(highlight: parts.length > 1 ? parts[1] : null)));
       }

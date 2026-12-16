@@ -65,8 +65,9 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
     _audio.removeListener(_followAudio);
     _audio.removeListener(_hideWhenPlaying);
     WakelockPlus.disable();
-    // En quittant le lecteur, on arrête la récitation.
-    if (_audio.hasSession) _audio.stop();
+    // En quittant le lecteur, on arrête la récitation. Un téléchargement en
+    // cours continue (pastille globale) : le lecteur ne l'attend simplement plus.
+    if (_audio.hasSession || _audio.isDownloading || _audio.isLoading) _audio.stop();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _controller.dispose();
     super.dispose();

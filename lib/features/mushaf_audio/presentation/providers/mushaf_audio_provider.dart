@@ -10,6 +10,7 @@ import '../../../mushaf/data/mushaf_repository.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 
 import '../../data/audio_cache_repository.dart';
+import '../../data/audio_download_manager.dart';
 import '../../data/ayah_timing_repository.dart';
 import '../../data/reciter_repository.dart';
 
@@ -80,12 +81,39 @@ class MushafAudioProvider extends ChangeNotifier {
     required this.timings,
     required this.mushaf,
     required this.audioCache,
+    required this.downloads,
   }) {
+    downloads.addListener(_onDownloadProgress);
     _positionSub = player.positionStream.listen(_onPosition);
     _stateSub = player.playerStateStream.listen(_onPlayerState);
   }
 
   final AudioPlayer player;
+
+  /// Téléchargements de l'audio (continuent quand on quitte le lecteur).
+  final AudioDownloadManager downloads;
+
+  /// Sourate attendue par le lecteur (clé du téléchargement), ou null.
+  String? _waitingKey;
+  set _waiting(String? key) {
+    _waitingKey = key;
+    downloads.playerKey = key;
+  }
+
+  void _onDownloadProgress() {
+    final job = downloads.current;
+    if (!_downloading || job == null || job.key != _waitingKey) return;
+    _downloadReceived = job.received;
+    _downloadTotal = job.total;
+    notifyListeners();
+  }
+
+  /// Annule le téléchargement attendu par le lecteur, puis arrête.
+  Future<void> cancelDownload() async {
+    final key = _waitingKey;
+    if (key != null) downloads.cancel(key);
+    await stop();
+  }
   final AyahTimingRepository timings;
   final MushafRepository mushaf;
   final AudioCacheRepository audioCache;
@@ -116,7 +144,6 @@ class MushafAudioProvider extends ChangeNotifier {
   int _downloadReceived = 0;
   int _downloadTotal = 0;
   int _downloadToken = 0; // change pour annuler un téléchargement en cours
-  DateTime _lastProgressNotify = DateTime.fromMillisecondsSinceEpoch(0);
 
   // --- répétitions ---
   int _verseCount = 1; // lecture en cours du verset (1 = première)
@@ -310,22 +337,13 @@ class MushafAudioProvider extends ChangeNotifier {
           _downloadTotal = 0;
           notifyListeners();
         }
-        final file = await audioCache.ensure(
-          _reciter,
-          surah,
-          onProgress: (received, total) {
-            _downloadReceived = received;
-            _downloadTotal = total;
-            final now = DateTime.now();
-            if (now.difference(_lastProgressNotify).inMilliseconds > 150) {
-              _lastProgressNotify = now;
-              notifyListeners();
-            }
-          },
-          isCancelled: () => token != _downloadToken,
-        );
-        _downloading = false;
+        // Le téléchargement est confié au gestionnaire : il continue même
+        // si l'utilisateur quitte la page (le lecteur, lui, n'attend plus).
+        _waiting = AudioDownloadJob.keyOf(_reciter, surah);
+        final file = await downloads.request(_reciter, ref.surah);
         if (token != _downloadToken) return; // arrêté pendant le téléchargement
+        _downloading = false;
+        _waiting = null;
         await player.setAudioSource(ProgressiveAudioSource(
           Uri.file(file.path),
           options: _preciseSeek,
@@ -356,12 +374,14 @@ class MushafAudioProvider extends ChangeNotifier {
       if (token != _downloadToken) return;
       _loading = false;
       _downloading = false;
+      _waiting = null;
       notifyListeners();
     } catch (e) {
       debugPrint('Audio : $e');
       if (token != null && token != _downloadToken) return;
       _downloading = false;
       _loading = false;
+      _waiting = null;
       final s = e.toString();
       // Réseau qui intercepte HTTPS (Wi-Fi d'entreprise, pare-feu, antivirus) :
       // le certificat présenté n'est pas reconnu par le téléphone.
@@ -412,8 +432,11 @@ class MushafAudioProvider extends ChangeNotifier {
   }
 
   Future<void> stop() async {
-    _downloadToken++; // annule un téléchargement en cours
+    // Le lecteur n'attend plus la sourate ; son téléchargement continue
+    // (voir [cancelDownload] pour l'annuler).
+    _downloadToken++;
     _downloading = false;
+    _waiting = null;
     _loading = false;
     await player.stop();
     _clipId = null;
@@ -557,6 +580,7 @@ class MushafAudioProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    downloads.removeListener(_onDownloadProgress);
     _positionSub.cancel();
     _stateSub.cancel();
     super.dispose();

@@ -13,6 +13,7 @@ import 'features/mushaf/presentation/providers/highlights_provider.dart';
 import 'features/mushaf_assets/data/mushaf_assets_repository.dart';
 import 'features/mushaf_assets/presentation/providers/mushaf_assets_provider.dart';
 import 'features/mushaf_audio/data/audio_cache_repository.dart';
+import 'features/mushaf_audio/data/audio_download_manager.dart';
 import 'features/mushaf_audio/data/ayah_timing_repository.dart';
 import 'features/mushaf_audio/data/reciter_repository.dart';
 import 'features/mushaf_audio/presentation/providers/mushaf_audio_provider.dart';
@@ -57,8 +58,10 @@ Future<void> init() async {
   sl.registerLazySingleton(() => AyahTimingRepository());
   sl.registerLazySingleton(() => ReciterRepository());
   sl.registerLazySingleton(() => AudioCacheRepository());
+  // Téléchargements de l'audio des sourates (continuent hors du lecteur).
+  sl.registerLazySingleton(() => AudioDownloadManager(cache: sl(), notifications: sl()));
   sl.registerLazySingleton(
-    () => MushafAudioProvider(player: sl(), timings: sl(), mushaf: sl(), audioCache: sl()),
+    () => MushafAudioProvider(player: sl(), timings: sl(), mushaf: sl(), audioCache: sl(), downloads: sl()),
   );
 
   // --- Marque-pages et dernière page lue ---

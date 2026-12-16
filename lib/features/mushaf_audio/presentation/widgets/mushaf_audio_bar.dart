@@ -126,7 +126,7 @@ class MushafAudioBar extends StatelessWidget {
                 color: const Color(0xFFC9A55C),
                 onPressed: () {
                   if (audio.isDownloading) {
-                    audio.stop(); // annule le téléchargement
+                    audio.cancelDownload(); // annule le téléchargement
                   } else if (audio.isPlaying) {
                     audio.pause();
                   } else if (audio.hasSession) {
@@ -149,7 +149,11 @@ class MushafAudioBar extends StatelessWidget {
                 ),
               IconButton(
                 tooltip: 'Arrêter',
-                onPressed: audio.hasSession || audio.isDownloading || audio.isLoading ? audio.stop : null,
+                onPressed: audio.isDownloading
+                    ? audio.cancelDownload
+                    : audio.hasSession || audio.isLoading
+                        ? audio.stop
+                        : null,
                 icon: const Icon(Icons.stop_rounded),
               ),
             ],

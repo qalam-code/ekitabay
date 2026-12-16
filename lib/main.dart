@@ -17,6 +17,8 @@ import 'package:ekitabay/features/bookmarks/bookmarks_provider.dart';
 import 'package:ekitabay/features/translation/presentation/providers/translation_provider.dart';
 import 'package:ekitabay/features/mushaf_assets/presentation/providers/mushaf_assets_provider.dart';
 import 'package:ekitabay/core/theme/palette.dart';
+import 'package:ekitabay/features/mushaf_audio/data/audio_download_manager.dart';
+import 'package:ekitabay/features/mushaf_audio/presentation/widgets/download_pill.dart';
 
 void main() async {
   // Indispensable pour l'accès aux assets et aux plugins (Audio/PathProvider)
@@ -45,6 +47,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: sl<MushafAssetsProvider>()),
         ChangeNotifierProvider.value(value: sl<HighlightsProvider>()),
         ChangeNotifierProvider.value(value: sl<MushafAudioProvider>()),
+        ChangeNotifierProvider.value(value: sl<AudioDownloadManager>()),
         ChangeNotifierProvider.value(value: sl<RiwayaProvider>()),
         ChangeNotifierProvider.value(value: sl<TranslationProvider>()),
         ChangeNotifierProvider.value(value: sl<BookmarksProvider>()),
@@ -240,9 +243,14 @@ class _ThemedAppState extends State<_ThemedApp> {
       // bas) : on réserve sa hauteur pour tous les écrans, sinon la fin des
       // listes reste cachée dessous. Le Mushaf plein écran (barres masquées)
       // n'est pas concerné : la marge y vaut alors zéro.
+      navigatorKey: appNavigatorKey,
       builder: (context, child) => ColoredBox(
         color: P.bg,
-        child: SafeArea(top: false, left: false, right: false, child: child!),
+        // Pastille de téléchargement de l'audio, au-dessus de tous les écrans.
+        child: Stack(children: [
+          Positioned.fill(child: SafeArea(top: false, left: false, right: false, child: child!)),
+          const DownloadPill(),
+        ]),
       ),
       // Choix de la riwaya, téléchargement des pages, puis index des sourates.
       home: const RiwayaGate(),

@@ -104,8 +104,90 @@ class NotificationService {
   }
 
   /// Bouton « Partager » d'une notification : « share|<contenu> ».
-  static String? _payloadOf(NotificationResponse r) =>
-      r.actionId == 'share' && r.payload != null ? 'share|${r.payload}' : r.payload;
+  /// Bouton « Annuler » d'un téléchargement : « dlcancel ».
+  static String? _payloadOf(NotificationResponse r) => r.actionId == 'dlcancel'
+      ? 'dlcancel'
+      : r.actionId == 'share' && r.payload != null
+          ? 'share|${r.payload}'
+          : r.payload;
+
+  // --- téléchargement de l'audio des sourates ---
+  static const _downloadProgressId = 900001;
+  static const _downloadDoneId = 900002;
+
+  /// Progression du téléchargement (silencieuse, mise à jour sur place).
+  Future<void> showDownloadProgress({
+    required String title,
+    required String body,
+    required int progress,
+    required bool indeterminate,
+    required int surah,
+  }) async {
+    if (!_ready) return;
+    try {
+      await _plugin.show(
+        _downloadProgressId,
+        title,
+        body,
+        NotificationDetails(
+          android: AndroidNotificationDetails(
+            'ekitabay_telechargements',
+            'Téléchargements',
+            channelDescription: 'Progression du téléchargement de l\'audio des sourates',
+            importance: Importance.low,
+            priority: Priority.low,
+            playSound: false,
+            enableVibration: false,
+            onlyAlertOnce: true,
+            ongoing: true,
+            autoCancel: false,
+            showProgress: true,
+            maxProgress: 100,
+            progress: progress,
+            indeterminate: indeterminate,
+            actions: const [AndroidNotificationAction('dlcancel', 'Annuler', showsUserInterface: true)],
+          ),
+        ),
+        payload: 'dlopen:$surah',
+      );
+    } catch (e) {
+      debugPrint('Notification de téléchargement : $e');
+    }
+  }
+
+  Future<void> hideDownloadProgress() async {
+    if (!_ready) return;
+    try {
+      await _plugin.cancel(_downloadProgressId);
+    } catch (_) {}
+  }
+
+  /// Sourate téléchargée : prête à écouter hors ligne.
+  Future<void> showDownloadDone({required String title, required String body, required int surah}) async {
+    if (!_ready) return;
+    try {
+      await _plugin.cancel(_downloadProgressId);
+      await _plugin.show(
+        _downloadDoneId,
+        title,
+        body,
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'ekitabay_telechargements',
+            'Téléchargements',
+            channelDescription: 'Progression du téléchargement de l\'audio des sourates',
+            importance: Importance.low,
+            priority: Priority.low,
+            playSound: false,
+            enableVibration: false,
+          ),
+        ),
+        payload: 'dlopen:$surah',
+      );
+    } catch (e) {
+      debugPrint('Notification de téléchargement : $e');
+    }
+  }
 
   // --- fiabilité appli fermée (Android) ---
 
