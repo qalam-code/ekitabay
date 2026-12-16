@@ -5,12 +5,12 @@ import 'package:provider/provider.dart';
 import '../../core/notifications/notification_service.dart';
 import '../../injection_container.dart';
 import '../mushaf/data/mushaf_repository.dart';
-import '../mushaf/presentation/pages/mushaf_reader_page.dart';
 import '../translation/presentation/providers/translation_provider.dart';
 
 import '../mushaf/presentation/pages/surah_list_page.dart';
 import '../settings/presentation/pages/settings_page.dart';
 import 'app_modules.dart';
+import 'verse_of_day_page.dart';
 import '../learning/learning_page.dart';
 import '../../core/widgets/premium_widgets.dart';
 import '../../core/resume/resume_service.dart';
@@ -222,7 +222,8 @@ String hijriToday() {
 }
 
 /// Le verset du jour (le même que celui de la notification), en carte
-/// posée à cheval sur l'en-tête. Touché : il s'ouvre dans le Mushaf.
+/// posée à cheval sur l'en-tête. Touché : page du verset du jour
+/// (écoute, explication, tafsir, partage).
 class _VerseOfTheDay extends StatelessWidget {
   const _VerseOfTheDay();
 
@@ -246,8 +247,7 @@ class _VerseOfTheDay extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute(
-                    builder: (_) => MushafReaderPage(initialPage: repo.pageOf(serial), focusSerial: serial))),
+                MaterialPageRoute(builder: (_) => VerseOfDayPage(serial: serial))),
             child: Container(
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
               decoration: BoxDecoration(
@@ -283,7 +283,7 @@ class _VerseOfTheDay extends StatelessWidget {
                 if (arabic.isEmpty && french.isEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
-                    child: Text('Touchez pour lire le verset dans le Mushaf.',
+                    child: Text('Touchez pour lire le verset du jour.',
                         textAlign: TextAlign.center, style: _latin.copyWith(fontSize: 12.5, color: P.muted)),
                   ),
               ]),
