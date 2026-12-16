@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/review/review_store.dart';
+
 /// Révision espacée des sourates mémorisées : après chaque révision réussie,
 /// la suivante est repoussée (1, 3, 7, 14, 30 puis 60 jours) ; une révision
 /// difficile la ramène au lendemain.
@@ -11,7 +13,8 @@ class ReviewSchedule extends ChangeNotifier {
   static final instance = ReviewSchedule._();
 
   static const _key = 'hifz_review_v1';
-  static const intervals = [1, 3, 7, 14, 30, 60];
+  /// Même rythme que les autres révisions (réglages « Mes révisions »).
+  static List<int> get intervals => ReviewStore.instance.intervals;
 
   /// Sourate -> (dernière révision, palier).
   final Map<int, (DateTime, int)> _data = {};

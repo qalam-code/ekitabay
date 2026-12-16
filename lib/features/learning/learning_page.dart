@@ -28,6 +28,9 @@ import '../usul/presentation/usul_provider.dart';
 import '../wird/data/wird.dart';
 import '../wird/data/wird_lessons.dart';
 import '../wird/presentation/pages/wird_pages.dart';
+import '../../core/review/review_store.dart';
+import '../review/review_count.dart';
+import '../review/review_page.dart';
 
 const _green = Color(0xFF006437);
 const _latin = TextStyle(fontFamily: 'Roboto');
@@ -339,6 +342,7 @@ class _LearningPageState extends State<LearningPage> {
             Transform.translate(
               offset: const Offset(0, -20),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                const _ReviewsEntry(),
                 SizedBox(
                   height: 50,
                   child: ListView(
@@ -374,6 +378,43 @@ class _LearningPageState extends State<LearningPage> {
       ),
     );
   }
+}
+
+/// « Mes révisions » : aujourd'hui, demain, et l'accès au calendrier.
+class _ReviewsEntry extends StatelessWidget {
+  const _ReviewsEntry();
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: Listenable.merge([ReviewStore.instance, ReviewSchedule.instance]),
+        builder: (context, _) {
+          final today = reviewsDueCount();
+          final now = DateTime.now();
+          final tomorrow = DateTime(now.year, now.month, now.day + 1);
+          final next = ReviewStore.instance.plannedOn(tomorrow).length + hifzPlannedOn(tomorrow).length;
+          return PremiumTile(
+            margin: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+            leading: Icon(Icons.event_repeat_rounded, color: P.gold, size: 28),
+            title: 'Mes révisions',
+            subtitle: today > 0
+                ? '$today à faire aujourd\'hui${next > 0 ? ' · $next demain' : ''}'
+                : next > 0
+                    ? 'Rien aujourd\'hui · $next demain'
+                    : 'Le programme des 7 prochains jours et les réglages',
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+              if (today > 0)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                  decoration: BoxDecoration(color: P.gold, borderRadius: BorderRadius.circular(12)),
+                  child: Text('$today',
+                      style: _latin.copyWith(fontSize: 12.5, fontWeight: FontWeight.w800, color: Colors.white)),
+                ),
+              Icon(Icons.chevron_right_rounded, color: P.gold),
+            ]),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ReviewPage())),
+          );
+        },
+      );
 }
 
 /// Une étape dans la liste du niveau : ses éléments en aperçu et l'avancement.

@@ -25,7 +25,44 @@ class ReviewStore extends ChangeNotifier {
   ReviewStore._();
   static final instance = ReviewStore._();
 
-  static const intervals = [1, 3, 7, 14, 30, 60];
+  /// Rythmes proposés : jours avant chaque révision, palier par palier.
+  static const presets = <String, (String, String, List<int>)>{
+    'rapide': ('Rapproché', 'Pour bien ancrer : révisions plus fréquentes', [1, 2, 4, 7, 14, 30]),
+    'normal': ('Équilibré', 'Le rythme conseillé', [1, 3, 7, 14, 30, 60]),
+    'espace': ('Espacé', 'Moins de révisions, pour ce qui est déjà bien su', [2, 5, 10, 21, 45, 90]),
+  };
+
+  /// Modules qu'on peut inclure ou non dans « À réviser aujourd'hui ».
+  static const modules = <String, String>{
+    'hifz': 'Mémorisation du Coran',
+    'usul': 'Usul',
+    'tajwid': 'Tajwid',
+    'fiqh': 'Fiqh',
+    'arabic': 'Arabe',
+  };
+
+  static const _presetKey = 'review_preset_v1';
+  static const _offKey = 'review_off_v1';
+  String _preset = 'normal';
+  final Set<String> _off = {};
+
+  String get preset => _preset;
+  List<int> get intervals => presets[_preset]!.$3;
+  bool isOn(String module) => !_off.contains(module);
+
+  Future<void> setPreset(String p) async {
+    if (!presets.containsKey(p) || p == _preset) return;
+    _preset = p;
+    await (await SharedPreferences.getInstance()).setString(_presetKey, p);
+    notifyListeners();
+  }
+
+  Future<void> setModule(String module, bool on) async {
+    if (on ? !_off.remove(module) : !_off.add(module)) return;
+    await (await SharedPreferences.getInstance()).setStringList(_offKey, _off.toList());
+    notifyListeners();
+  }
+
   static const _key = 'review_store_v1';
   static const _seededKey = 'review_store_seeded_v1';
 
@@ -39,6 +76,9 @@ class ReviewStore extends ChangeNotifier {
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
+    final p = prefs.getString(_presetKey);
+    if (p != null && presets.containsKey(p)) _preset = p;
+    _off.addAll(prefs.getStringList(_offKey) ?? const []);
     try {
       final raw = prefs.getString(_key);
       if (raw != null) {
@@ -102,10 +142,18 @@ class ReviewStore extends ChangeNotifier {
 
   bool isDueOn(ReviewEntry e, DateTime day) => !nextOf(e).isAfter(_day(day));
 
-  /// À revoir le jour [day] (aujourd'hui par défaut), les plus en retard d'abord.
+  /// À revoir le jour [day] (aujourd'hui par défaut), les plus en retard
+  /// d'abord. Seulement les modules inclus dans les réglages.
   List<ReviewEntry> due([DateTime? day]) {
     final d = day ?? DateTime.now();
-    return _data.values.where((e) => isDueOn(e, d)).toList()..sort((a, b) => nextOf(a).compareTo(nextOf(b)));
+    return _data.values.where((e) => isOn(e.module) && isDueOn(e, d)).toList()
+      ..sort((a, b) => nextOf(a).compareTo(nextOf(b)));
+  }
+
+  /// Prévues exactement le jour [day] (pour « Cette semaine »).
+  List<ReviewEntry> plannedOn(DateTime day) {
+    final d = _day(day);
+    return [for (final e in _data.values) if (isOn(e.module) && nextOf(e) == d) e];
   }
 
   ReviewEntry? entry(String module, String ref) => _data['$module|$ref'];
