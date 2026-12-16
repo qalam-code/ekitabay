@@ -76,15 +76,26 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
   void _scheduleHide() {
     _hideTimer?.cancel();
     _hideTimer = Timer(const Duration(seconds: 3), () {
+      // Pendant le téléchargement de la sourate, la barre reste ouverte :
+      // elle se fermera seule quand la récitation démarrera.
+      if (_audio.isDownloading || _audio.isLoading) return;
       if (mounted) setState(() => _controlsVisible = false);
     });
   }
 
   /// La récitation démarre : les commandes et la barre du lecteur se cachent
-  /// peu après (toucher la page les fait revenir).
+  /// peu après (toucher la page les fait revenir). Pendant le téléchargement,
+  /// elles restent ouvertes.
   bool _wasPlaying = false;
   void _hideWhenPlaying() {
     final playing = _audio.isPlaying;
+    // Téléchargement en cours : la barre reste visible (progression).
+    if (_audio.isDownloading) {
+      _hideTimer?.cancel();
+      if (!_controlsVisible && mounted) setState(() => _controlsVisible = true);
+      _wasPlaying = playing;
+      return;
+    }
     if (playing && !_wasPlaying && _controlsVisible) {
       _hideTimer?.cancel();
       _hideTimer = Timer(const Duration(milliseconds: 1500), () {
