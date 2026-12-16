@@ -241,13 +241,21 @@ class PremiumHero extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('◆ ${kicker.toUpperCase()}',
+                // Toujours sur une ligne : rétréci au besoin plutôt que coupé
+                // (« CHAPITRE 1 SUR 1 » ne doit pas passer à la ligne).
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text('◆ ${kicker.toUpperCase()}',
+                    maxLines: 1,
+                    softWrap: false,
                     style: const TextStyle(
                         fontFamily: 'Roboto',
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.5,
                         color: Color(0xFFE8D3A6))),
+                ),
                 const SizedBox(height: 2),
                 Text(title,
                     style: TextStyle(
