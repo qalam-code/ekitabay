@@ -242,6 +242,11 @@ class _VerseOfTheDay extends StatelessWidget {
     final serial = s.firstSerial + ayah - 1;
     final arabic = tr.hasArabic ? tr.arabicOf(serial) : '';
     final french = tr.showTranslation ? tr.translationOf(serial) : '';
+    // Nouvelle installation : le texte arabe et la traduction ne sont pas
+    // encore là (ou leur premier téléchargement a échoué) : on les prépare.
+    if (arabic.isEmpty && tr.downloading == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => tr.prefetchDefault());
+    }
     return Transform.translate(
       offset: const Offset(0, -18),
       child: Padding(
@@ -288,9 +293,20 @@ class _VerseOfTheDay extends StatelessWidget {
                       style: _latin.copyWith(fontSize: 12.5, height: 1.4, color: P.muted)),
                 if (arabic.isEmpty && french.isEmpty)
                   Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text('Touchez pour lire le verset du jour.',
-                        textAlign: TextAlign.center, style: _latin.copyWith(fontSize: 12.5, color: P.muted)),
+                    padding: const EdgeInsets.only(top: 8),
+                    child: tr.downloading != null
+                        ? Column(children: [
+                            Text('Préparation du texte du Coran…',
+                                textAlign: TextAlign.center,
+                                style: _latin.copyWith(fontSize: 12.5, color: P.muted)),
+                            const SizedBox(height: 6),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(2),
+                              child: LinearProgressIndicator(minHeight: 3, color: P.gold, backgroundColor: P.soft),
+                            ),
+                          ])
+                        : Text('Touchez pour lire le verset du jour.',
+                            textAlign: TextAlign.center, style: _latin.copyWith(fontSize: 12.5, color: P.muted)),
                   ),
               ]),
             ),

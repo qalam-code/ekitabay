@@ -181,14 +181,21 @@ class TranslationProvider extends ChangeNotifier {
   /// Une fois par lancement ; sans message en cas d'échec (pas de réseau…).
   Future<void> prefetchDefault() async {
     if (_prefetched || _downloading != null) return;
+    // Échec récent (hors ligne) : on attend un peu avant de réessayer.
+    if (DateTime.now().difference(_prefetchFailedAt).inSeconds < 60) return;
     _prefetched = true;
     if (_arabic != null && _translation != null) return;
     final ok = await selectEdition(_editionId);
     if (!ok) {
+      // Réessayé plus tard (verset du jour, accueil) au lieu d'abandonner.
+      _prefetched = false;
+      _prefetchFailedAt = DateTime.now();
       _error = null;
       notifyListeners();
     }
   }
+
+  DateTime _prefetchFailedAt = DateTime.fromMillisecondsSinceEpoch(0);
 
   /// Choisit une traduction : la télécharge (avec le texte arabe) si besoin.
   /// Renvoie true si elle est prête.
