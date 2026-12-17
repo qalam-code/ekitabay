@@ -63,6 +63,23 @@ class ReviewStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Révisions faites aujourd'hui (réussies ou « À revoir »).
+  static const _doneKey = 'review_done_v1';
+  String _doneDay = '';
+  int _doneCount = 0;
+  static String _dayId(DateTime d) => '${d.year}-${d.month}-${d.day}';
+  int get doneToday => _doneDay == _dayId(DateTime.now()) ? _doneCount : 0;
+
+  Future<void> _countDone() async {
+    final today = _dayId(DateTime.now());
+    if (_doneDay != today) {
+      _doneDay = today;
+      _doneCount = 0;
+    }
+    _doneCount++;
+    await (await SharedPreferences.getInstance()).setString(_doneKey, '$_doneDay:$_doneCount');
+  }
+
   static const _key = 'review_store_v1';
   static const _seededKey = 'review_store_seeded_v1';
 
@@ -79,6 +96,11 @@ class ReviewStore extends ChangeNotifier {
     final p = prefs.getString(_presetKey);
     if (p != null && presets.containsKey(p)) _preset = p;
     _off.addAll(prefs.getStringList(_offKey) ?? const []);
+    final done = prefs.getString(_doneKey);
+    if (done != null && done.contains(':')) {
+      _doneDay = done.substring(0, done.lastIndexOf(':'));
+      _doneCount = int.tryParse(done.substring(done.lastIndexOf(':') + 1)) ?? 0;
+    }
     try {
       final raw = prefs.getString(_key);
       if (raw != null) {
@@ -173,10 +195,12 @@ class ReviewStore extends ChangeNotifier {
       if (!good) return;
       _data[key] = ReviewEntry(module, ref, now, 0);
     } else if (!good) {
+      if (isDueOn(e, now)) await _countDone();
       e
         ..last = now
         ..step = 0;
     } else if (isDueOn(e, now)) {
+      await _countDone();
       e
         ..last = now
         ..step = (e.step + 1).clamp(0, intervals.length - 1);
