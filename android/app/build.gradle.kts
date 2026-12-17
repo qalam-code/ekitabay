@@ -21,7 +21,9 @@ plugins {
 android {
     namespace = "com.example.ekitabay"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // Version exigée par les extensions (audio, notifications, reconnaissance
+    // vocale…) : une seule à installer au lieu de deux.
+    ndkVersion = "27.0.12077973"
 
     compileOptions {
         // Requis par flutter_local_notifications (dates java.time sur Android anciens)
