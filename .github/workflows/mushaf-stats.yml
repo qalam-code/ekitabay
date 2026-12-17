@@ -1,0 +1,28 @@
+# Mesure de la largeur des lignes des 604 polices du Mushaf (lecture seule :
+# ne change ni le pack ni la release). À lancer à la main :
+#   gh workflow run mushaf-stats.yml
+name: Mesures du Mushaf
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install fonttools
+      - name: Pack du Mushaf
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p pack
+          gh release download mushaf-text --pattern 'mushaf-text.zip' --dir pack
+          cd pack && unzip -q mushaf-text.zip && ls | head -3
+      - run: python tool/mushaf_stats/font_stats.py pack
