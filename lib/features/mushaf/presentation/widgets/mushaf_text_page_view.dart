@@ -185,16 +185,18 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
         ),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 0, 8, 20),
+            // Bords réduits au minimum : la largeur gagnée agrandit le texte
+            // (sa taille est calculée pour que les lignes pleines la remplissent).
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 20),
             child: Stack(clipBehavior: Clip.none, children: [
               // double cadre doré autour de la feuille
               Positioned.fill(
                 child: Container(
-                  padding: const EdgeInsets.all(3.5),
+                  padding: const EdgeInsets.all(2.5),
                   decoration: BoxDecoration(
                     color: _paper,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: _gold, width: 2),
+                    border: Border.all(color: _gold, width: 1.6),
                     boxShadow: [
                       BoxShadow(
                           color: Colors.black.withValues(alpha: P.dark ? 0.35 : 0.10),
@@ -203,7 +205,7 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
                     ],
                   ),
                   child: Container(
-                    padding: const EdgeInsets.fromLTRB(6, 6, 6, 18),
+                    padding: const EdgeInsets.fromLTRB(3, 6, 3, 18),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: _gold, width: 0.8),
