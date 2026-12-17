@@ -1,10 +1,15 @@
 # Mesure de la largeur des lignes des 604 polices du Mushaf (lecture seule :
-# ne change ni le pack ni la release). À lancer à la main :
-#   gh workflow run mushaf-stats.yml
+# ne change ni le pack ni la release). Se lance quand ce fichier ou le
+# script tool/mushaf_stats/ change, ou à la main depuis l'onglet Actions.
 name: Mesures du Mushaf
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tool/mushaf_stats/**'
+      - '.github/workflows/mushaf-stats.yml'
 
 permissions:
   contents: read
