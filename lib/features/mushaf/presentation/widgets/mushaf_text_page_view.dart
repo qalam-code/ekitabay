@@ -291,7 +291,14 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
         _full = {for (final e in widths.entries) if (e.value >= widest * 0.82) e.key};
       }
       // la ligne la plus longue tient tout juste dans la largeur (petite marge)
-      _fs = math.min(probe * width * 0.995 / (widest == 0 ? width : widest), lineH * 0.62);
+      // Taille commune à toutes les pages : calculée sur la ligne la plus
+      // longue de 99 % des pages (16,01 em, mesuré sur les 604 polices par
+      // tool/mushaf_stats). Seules les rares pages plus larges (443, 400,
+      // 27, 177, 254, 575) prennent une taille un peu plus petite.
+      const commonEm = 16.01;
+      final common = width * 0.995 / commonEm;
+      final own = probe * width * 0.995 / (widest == 0 ? width : widest);
+      _fs = math.min(math.min(common, own), lineH * 0.62);
       _measureKey = key;
     }
     final full = _full;
