@@ -1,0 +1,31 @@
+# Mushaf V1 (impression de Médine 1405) : construit mushaf-text-v1.zip et
+# pages-v1.json et les joint à la release « mushaf-text ». Le pack V2
+# (mushaf-text.zip, pages.json) n'est jamais modifié ici.
+name: Mushaf V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tool/mushaf_text_v1/**'
+      - '.github/workflows/mushaf-text-v1.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install fonttools
+      - run: python tool/mushaf_text_v1/build_pack_v1.py out
+      - name: Joindre à la release mushaf-text
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload mushaf-text out/mushaf-text-v1.zip out/pages-v1.json --clobber
