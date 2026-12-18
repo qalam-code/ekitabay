@@ -36,7 +36,7 @@ class _MushafEditionPickerState extends State<MushafEditionPicker> {
         builder: (ctx) => AlertDialog(
           title: const Text('Mushaf de Médine 1405', style: _latin),
           content: const Text(
-            'Cette édition se télécharge une fois (environ 130 Mo, en Wi-Fi de préférence), '
+            'Cette édition se télécharge une fois (environ 52 Mo, en Wi-Fi de préférence), '
             'puis fonctionne hors ligne. Vos marque-pages, surlignages et lectures sont gardés.',
             style: _latin,
           ),
@@ -75,7 +75,7 @@ class _MushafEditionPickerState extends State<MushafEditionPicker> {
                   : 'Téléchargement… ${mo(_text.otherReceived)} Mo')
               : installed
                   ? 'Trait épais, lettres un peu plus grandes · téléchargé'
-                  : 'Trait épais, lettres un peu plus grandes · à télécharger (environ 130 Mo)';
+                  : 'Trait épais, lettres un peu plus grandes · à télécharger (environ 52 Mo)';
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             _option(
               selected: !_edition.isV1,
