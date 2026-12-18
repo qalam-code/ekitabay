@@ -123,7 +123,7 @@ class NotificationService {
       await _schedule(
         id: 5000 + i,
         title: 'Vendredi : priez sur le Prophète ﷺ',
-        body: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ',
+        body: 'صَلِّ عَلَى مُحَمَّدٍ ﷺ',
         when: t,
         payload: 'salawat',
         details: _channelSalawat,
