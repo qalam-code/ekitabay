@@ -71,6 +71,67 @@ class NotificationService {
     styleInformation: BigTextStyleInformation(''),
   );
 
+  // --- Vendredi : prière sur le Prophète ﷺ ---------------------------------
+  //
+  // Son du canal : « rappel » en attendant l'enregistrement de la voix
+  // (res/raw/salawat.ogg). Le son d'un canal ne change plus une fois créé :
+  // son nom fait partie de l'identifiant du canal.
+  static const salawatSound = 'rappel';
+  static const _channelSalawat = AndroidNotificationDetails(
+    'ekitabay_salawat_$salawatSound',
+    'Vendredi : prière sur le Prophète ﷺ',
+    channelDescription: 'Rappels du vendredi pour prier sur le Prophète ﷺ',
+    importance: Importance.high,
+    priority: Priority.high,
+    sound: RawResourceAndroidNotificationSound(salawatSound),
+    styleInformation: BigTextStyleInformation(''),
+  );
+
+  /// Fréquences proposées (minutes).
+  static const salawatEvery = [30, 60, 120, 180];
+
+  Future<({bool on, int start, int end, int every})> salawatSettings() async {
+    final p = await SharedPreferences.getInstance();
+    return (
+      on: p.getBool('salawat_on') ?? true,
+      start: p.getInt('salawat_start') ?? 8 * 60,
+      end: p.getInt('salawat_end') ?? 18 * 60,
+      every: p.getInt('salawat_every') ?? 60,
+    );
+  }
+
+  Future<void> setSalawat({bool? on, int? start, int? end, int? every}) async {
+    final p = await SharedPreferences.getInstance();
+    if (on != null) await p.setBool('salawat_on', on);
+    if (start != null) await p.setInt('salawat_start', start);
+    if (end != null) await p.setInt('salawat_end', end);
+    if (every != null) await p.setInt('salawat_every', every);
+    await reschedule();
+  }
+
+  /// Chaque vendredi, de [start] à [end], toutes les [every] minutes :
+  /// une notification répétée chaque semaine (même heure, même jour).
+  Future<void> _scheduleSalawat(tz.TZDateTime now) async {
+    final s = await salawatSettings();
+    if (!s.on || s.every <= 0) return;
+    var i = 0;
+    for (var m = s.start; m <= s.end && i < 48; m += s.every, i++) {
+      var t = tz.TZDateTime(tz.local, now.year, now.month, now.day, m ~/ 60, m % 60);
+      while (t.weekday != DateTime.friday || !t.isAfter(now)) {
+        t = t.add(const Duration(days: 1));
+      }
+      await _schedule(
+        id: 5000 + i,
+        title: 'Vendredi : priez sur le Prophète ﷺ',
+        body: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ',
+        when: t,
+        payload: 'salawat',
+        details: _channelSalawat,
+        repeat: DateTimeComponents.dayOfWeekAndTime,
+      );
+    }
+  }
+
   Future<void> init() async {
     try {
       tzdata.initializeTimeZones();
@@ -336,6 +397,7 @@ class NotificationService {
         }
       }
       await _scheduleWirds(now);
+      await _scheduleSalawat(now);
     } catch (e) {
       debugPrint('Notifications : $e');
     } finally {

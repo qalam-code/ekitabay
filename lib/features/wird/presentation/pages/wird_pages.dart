@@ -1485,8 +1485,117 @@ class _RemindersSettingsPageState extends State<RemindersSettingsPage> with Widg
                       ]),
                     ),
                   ),
+                const SizedBox(height: 6),
+                const _SalawatCard(),
               ],
             ),
+    );
+  }
+}
+
+/// Vendredi : rappels de la prière sur le Prophète ﷺ, heure de début et de
+/// fin, et fréquence.
+class _SalawatCard extends StatefulWidget {
+  const _SalawatCard();
+
+  @override
+  State<_SalawatCard> createState() => _SalawatCardState();
+}
+
+class _SalawatCardState extends State<_SalawatCard> {
+  final _service = sl<NotificationService>();
+  ({bool on, int start, int end, int every})? _s;
+
+  @override
+  void initState() {
+    super.initState();
+    _service.salawatSettings().then((s) {
+      if (mounted) setState(() => _s = s);
+    });
+  }
+
+  Future<void> _update({bool? on, int? start, int? end, int? every}) async {
+    final s = _s!;
+    setState(() => _s = (
+          on: on ?? s.on,
+          start: start ?? s.start,
+          end: end ?? s.end,
+          every: every ?? s.every,
+        ));
+    if (on == true) await _service.requestPermission();
+    await _service.setSalawat(on: on, start: start, end: end, every: every);
+  }
+
+  Future<int?> _pick(int m) async {
+    final t = await showTimePicker(context: context, initialTime: TimeOfDay(hour: m ~/ 60, minute: m % 60));
+    return t == null ? null : t.hour * 60 + t.minute;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = _s;
+    if (s == null) return const SizedBox.shrink();
+    String hm(int m) => '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
+    String every(int m) => m < 60 ? '$m min' : '${m ~/ 60} h';
+    final count = s.end < s.start ? 0 : (s.end - s.start) ~/ s.every + 1;
+    return Material(
+      color: P.card,
+      shape: premiumCardShape(14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SwitchListTile(
+          value: s.on,
+          activeColor: wirdColor,
+          title: Text('Vendredi : prière sur le Prophète ﷺ', style: _latin.copyWith(fontWeight: FontWeight.w700)),
+          subtitle: Text(
+            s.on
+                ? 'Chaque vendredi, toutes les ${every(s.every)} de ${hm(s.start)} à ${hm(s.end)} ($count rappels)'
+                : 'Un rappel sonore régulier, chaque vendredi',
+            style: _latin.copyWith(fontSize: 12.5),
+          ),
+          onChanged: (v) => _update(on: v),
+        ),
+        if (s.on)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Text('De', style: _latin.copyWith(color: _muted)),
+                TextButton(
+                  onPressed: () async {
+                    final m = await _pick(s.start);
+                    if (m != null) await _update(start: m);
+                  },
+                  child: Text(hm(s.start), style: _latin.copyWith(fontSize: 16, fontWeight: FontWeight.w700)),
+                ),
+                Text('à', style: _latin.copyWith(color: _muted)),
+                TextButton(
+                  onPressed: () async {
+                    final m = await _pick(s.end);
+                    if (m != null) await _update(end: m);
+                  },
+                  child: Text(hm(s.end), style: _latin.copyWith(fontSize: 16, fontWeight: FontWeight.w700)),
+                ),
+              ]),
+              const SizedBox(height: 4),
+              Text('Fréquence', style: _latin.copyWith(fontSize: 13, color: _muted)),
+              const SizedBox(height: 6),
+              Wrap(spacing: 8, runSpacing: 6, children: [
+                for (final m in NotificationService.salawatEvery)
+                  ChoiceChip(
+                    label: Text('Toutes les ${every(m)}', style: _latin),
+                    selected: s.every == m,
+                    onSelected: (_) => _update(every: m),
+                  ),
+              ]),
+              if (s.end < s.start)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text('L\'heure de fin doit être après l\'heure de début.',
+                      style: _latin.copyWith(fontSize: 12.5, color: Colors.red.shade700)),
+                ),
+            ]),
+          ),
+      ]),
     );
   }
 }
