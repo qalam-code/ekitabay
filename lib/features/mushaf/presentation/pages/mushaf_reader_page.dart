@@ -36,9 +36,14 @@ class MushafReaderPage extends StatefulWidget {
 }
 
 class _MushafReaderPageState extends State<MushafReaderPage> {
-  late final PageController _controller =
-      PageController(initialPage: widget.initialPage - 1);
-  late int _page = widget.initialPage;
+  /// Page d'ouverture : celle du verset visé dans l'édition affichée (V1 ou
+  /// V2 n'ont pas toujours le même découpage), sinon la page demandée.
+  late final int _initial = () {
+    final serial = widget.focusSerial ?? widget.startSerial;
+    return serial != null ? sl<MushafRepository>().pageOf(serial) : widget.initialPage;
+  }();
+  late final PageController _controller = PageController(initialPage: _initial - 1);
+  late int _page = _initial;
   final _audio = sl<MushafAudioProvider>();
   int? _followedSerial;
   bool _controlsVisible = true;
@@ -55,7 +60,7 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
     WakelockPlus.enable();
     // Après la première image : prévenir pendant la construction de la page
     // ferait reconstruire d'autres écrans au mauvais moment.
-    WidgetsBinding.instance.addPostFrameCallback((_) => sl<BookmarksProvider>().setLastPage(widget.initialPage));
+    WidgetsBinding.instance.addPostFrameCallback((_) => sl<BookmarksProvider>().setLastPage(_initial));
     _scheduleHide();
   }
 
@@ -173,7 +178,7 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
 
   @override
   Widget build(BuildContext context) =>
-      ResumeMarker(kind: 'mushaf', args: {'page': widget.initialPage}, child: Builder(builder: _resumable));
+      ResumeMarker(kind: 'mushaf', args: {'page': _initial}, child: Builder(builder: _resumable));
 
   Widget _resumable(BuildContext context) {
     final surah = sl<MushafRepository>().surahForPage(_page);
@@ -209,11 +214,11 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
                           ? TranslationPageView(
                               page: i + 1,
                               onEmptyTap: _toggleControls,
-                              startSerial: i + 1 == widget.initialPage ? widget.startSerial : null,
+                              startSerial: i + 1 == _initial ? widget.startSerial : null,
                             )
                           : MushafTextPageView(
                               page: i + 1,
-                              focusSerial: i + 1 == widget.initialPage ? widget.focusSerial : null,
+                              focusSerial: i + 1 == _initial ? widget.focusSerial : null,
                               onEmptyTap: _toggleControls,
                             ),
                     ),

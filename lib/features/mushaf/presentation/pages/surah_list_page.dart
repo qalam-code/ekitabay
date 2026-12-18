@@ -417,7 +417,7 @@ class _SurahTile extends StatelessWidget {
     return _Row(
       badge: '${surah.number}',
       title: surah.englishName,
-      subtitle: '${surah.revelationType} · ${surah.ayahCount} versets · p. ${surah.startPage}',
+      subtitle: '${surah.revelationType} · ${surah.ayahCount} versets · p. ${sl<MushafRepository>().startPageOf(surah)}',
       trailing: surah.name,
       onTap: onTap,
       onInfo: () => Navigator.push(

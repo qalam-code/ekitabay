@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../../core/errors/user_message.dart';
 import '../../../../core/theme/palette.dart';
 import '../../../../core/widgets/premium_widgets.dart';
+import '../../../../injection_container.dart';
 import '../../data/juz.dart';
+import '../../data/mushaf_repository.dart';
 import '../../data/models/mushaf_models.dart';
 import '../../data/quranenc_repository.dart';
 import 'mushaf_reader_page.dart';
@@ -60,8 +62,8 @@ class _SurahInfoPageState extends State<SurahInfoPage> {
                   Wrap(spacing: 8, runSpacing: 8, children: [
                     _Fact(Icons.place_outlined, s.revelationType),
                     _Fact(Icons.format_list_numbered_rounded, '${s.ayahCount} versets'),
-                    _Fact(Icons.menu_book_outlined, 'Page ${s.startPage}'),
-                    _Fact(Icons.bookmark_outline_rounded, 'Juzʾ ${juzOfPage(s.startPage)}'),
+                    _Fact(Icons.menu_book_outlined, 'Page ${sl<MushafRepository>().startPageOf(s)}'),
+                    _Fact(Icons.bookmark_outline_rounded, 'Juzʾ ${juzOfPage(sl<MushafRepository>().startPageOf(s))}'),
                   ]),
                   const SizedBox(height: 12),
                   GoldButton(

@@ -184,7 +184,7 @@ class _HifzSurahPageState extends State<HifzSurahPage> {
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Text(
                       'Récitez à voix haute, touchez un mot masqué pour le vérifier, '
-                      'puis augmentez le masquage. Page ${surah.startPage} · Juz ${juzOfPage(surah.startPage)}.',
+                      'puis augmentez le masquage. Page ${sl<MushafRepository>().startPageOf(surah)} · Juz ${juzOfPage(sl<MushafRepository>().startPageOf(surah))}.',
                       style: _latin.copyWith(fontSize: 12, color: _muted),
                     ),
                   );

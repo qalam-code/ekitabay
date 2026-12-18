@@ -32,15 +32,18 @@ class QcfLine {
 }
 
 class QcfPage {
-  const QcfPage(this.page, this.lines, {this.hizb});
+  const QcfPage(this.page, this.lines, {this.hizb, this.family = 'QCF2P'});
   final int page;
   final List<QcfLine> lines;
 
   /// Hizb du début de la page (1 à 60).
   final int? hizb;
 
+  /// Préfixe des polices de l'édition (QCF2P : V2 1441, QCF1P : V1 1405).
+  final String family;
+
   /// Nom de la police chargée pour cette page.
-  String get fontFamily => 'QCF2P$page';
+  String get fontFamily => '$family$page';
 }
 
 /// Pages du Mushaf en texte : les mots et leurs lignes (API de quran.com),
@@ -50,6 +53,137 @@ class QcfPage {
 class MushafTextRepository extends ChangeNotifier {
   static const _api = 'https://api.quran.com/api/v4/verses/by_page/';
 
+  // --- Édition du Mushaf ------------------------------------------------------
+  //
+  // 'v2' (par défaut) : impression de Médine 1441, polices QPC V2 (dossier
+  // mushaf_text, pack mushaf-text.zip). 'v1' : impression de 1405, polices
+  // QPC V1, trait plus épais (dossier mushaf_text_v1, pack mushaf-text-v1.zip,
+  // avec son propre découpage des pages).
+
+  static const editionV1 = 'v1';
+  static const editionV2 = 'v2';
+  String _edition = editionV2;
+  String get edition => _edition;
+  bool get isV1 => _edition == editionV1;
+
+  static const packUrlV1 = 'https://github.com/qalam-code/ekitabay/releases/download/mushaf-text/mushaf-text-v1.zip';
+  static const _fontUrlsV1 = ['https://static-cdn.tarteel.ai/qul/fonts/quran_fonts/v1/ttf/p{p}.ttf'];
+
+  String get _family => isV1 ? 'QCF1P' : 'QCF2P';
+  static String _dirName(String edition) => edition == editionV1 ? 'mushaf_text_v1' : 'mushaf_text';
+  static String _packUrlOf(String edition) => edition == editionV1 ? packUrlV1 : packUrl;
+
+  /// Taille commune des lignes (en em) : V2 mesurée sur les 604 polices
+  /// (tool/mushaf_stats), V1 donnée par son pages.json.
+  double? _commonEmV1;
+  double? get commonEm => isV1 ? _commonEmV1 : 16.01;
+
+  /// Change d'édition : tout ce qui a été préparé pour l'autre est oublié.
+  void setEdition(String edition) {
+    if (edition == _edition) return;
+    _edition = edition;
+    _pages.clear();
+    _inflight.clear();
+    _installed = null;
+    _packPages = null;
+    _measures = null;
+    _measuresFailed = false;
+    _outdated = false;
+    _upgradeTried = false;
+    _commonEmV1 = null;
+    notifyListeners();
+  }
+
+  /// Découpage des pages de l'édition V1 (premier et dernier verset), lu
+  /// dans son pages.json ; null si le pack V1 n'est pas installé.
+  Future<List<List<int>>?> rangesV1() async {
+    final dir = await _dirOf(editionV1);
+    final f = File('${dir.path}/pages.json');
+    if (!await File('${dir.path}/.complete').exists() || !await f.exists()) return null;
+    try {
+      return await compute(_decodeRanges, f.path);
+    } catch (e) {
+      debugPrint('Découpage V1 : $e');
+      return null;
+    }
+  }
+
+  static List<List<int>> _decodeRanges(String path) {
+    final r = (json.decode(File(path).readAsStringSync()) as Map<String, dynamic>)['ranges'] as List;
+    final out = [
+      for (final x in r) [((x as List)[0] as num).toInt(), (x[1] as num).toInt()],
+    ];
+    if (out.length != 604) throw const FormatException('découpage incomplet');
+    return out;
+  }
+
+  /// Le pack de l'édition [edition] est-il installé ?
+  Future<bool> isInstalled(String edition) async {
+    final dir = await _dirOf(edition);
+    Future<bool> ok(String name) async {
+      final f = File('${dir.path}/$name');
+      return await f.exists() && await f.length() > 1000;
+    }
+    return await File('${dir.path}/.complete').exists() &&
+        await ok('pages.json') &&
+        await ok('p1.ttf') &&
+        await ok('p604.ttf');
+  }
+
+  // --- Téléchargement du pack d'une autre édition (sans toucher à celle
+  // affichée) ------------------------------------------------------------------
+  bool _otherDownloading = false;
+  int _otherReceived = 0, _otherTotal = 0;
+  bool get otherDownloading => _otherDownloading;
+  int get otherReceived => _otherReceived;
+  int get otherTotal => _otherTotal;
+
+  /// Télécharge et installe le pack de [edition] ; renvoie un message
+  /// d'erreur, ou null si tout s'est bien passé.
+  Future<String?> downloadEdition(String edition) async {
+    if (_otherDownloading) return 'Un téléchargement est déjà en cours.';
+    _otherDownloading = true;
+    _otherReceived = 0;
+    _otherTotal = 0;
+    notifyListeners();
+    final dir = await _dirOf(edition);
+    final zip = File('${dir.path}/pack.zip');
+    final client = createHttpClient();
+    try {
+      final done = File('${dir.path}/.complete');
+      if (await done.exists()) await done.delete();
+      final res = await client.send(http.Request('GET', Uri.parse(_packUrlOf(edition))));
+      if (res.statusCode != 200) throw Exception('Le serveur a répondu ${res.statusCode}.');
+      _otherTotal = res.contentLength ?? int.tryParse(res.headers['content-length'] ?? '') ?? 0;
+      final sink = zip.openWrite();
+      try {
+        await for (final chunk in res.stream.timeout(const Duration(seconds: 45))) {
+          sink.add(chunk);
+          _otherReceived += chunk.length;
+          notifyListeners();
+        }
+      } finally {
+        await sink.close();
+      }
+      if (_otherTotal > 0 && _otherReceived < _otherTotal) throw Exception('Téléchargement interrompu.');
+      await compute(_extract, [zip.path, dir.path]);
+      final old = File('${dir.path}/$_measuresFile');
+      if (await old.exists()) await old.delete();
+      await done.writeAsString('1');
+      return null;
+    } catch (e) {
+      debugPrint('Mushaf ($edition) : $e');
+      return e is TimeoutException
+          ? 'Plus de réponse du serveur. Vérifiez la connexion puis réessayez.'
+          : 'Téléchargement impossible. Vérifiez la connexion puis réessayez.';
+    } finally {
+      if (await zip.exists()) await zip.delete();
+      client.close();
+      _otherDownloading = false;
+      notifyListeners();
+    }
+  }
+
   /// Toutes les pages en un seul fichier (workflow « Mushaf en texte »).
   static const packUrl = 'https://github.com/qalam-code/ekitabay/releases/download/mushaf-text/mushaf-text.zip';
   static const _fontUrls = [
@@ -58,7 +192,7 @@ class MushafTextRepository extends ChangeNotifier {
   ];
 
   final Map<int, QcfPage> _pages = {};
-  final Set<int> _fontsLoaded = {};
+  final Set<String> _fontsLoaded = {}; // « QCF2P12 », « QCF1P12 »…
 
   /// Pages en cours de préparation : une seule fois chacune.
   final Map<int, Future<QcfPage>> _inflight = {};
@@ -113,8 +247,20 @@ class MushafTextRepository extends ChangeNotifier {
   bool _upgrading = false;
 
   /// Lignes des pages à mettre à jour (téléchargement de pages.json à faire).
-  bool get pagesOutdated => _outdated && !_upgradeTried;
+  bool get pagesOutdated => !isV1 && _outdated && !_upgradeTried;
   bool get upgrading => _upgrading;
+
+  /// Taille commune (en em) écrite au début du pages.json V1.
+  static Future<double?> _commonEmOf(File f) async {
+    try {
+      final raf = await f.open();
+      final head = utf8.decode(await raf.read(80), allowMalformed: true);
+      await raf.close();
+      return double.tryParse(RegExp(r'"commonEm"\s*:\s*([0-9.]+)').firstMatch(head)?.group(1) ?? '');
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// Version de pages.json, lue au début du fichier : {"version":2,…
   static Future<int> _versionOf(File f) async {
@@ -178,7 +324,8 @@ class MushafTextRepository extends ChangeNotifier {
         await ok('pages.json') &&
         await ok('p1.ttf') &&
         await ok('p604.ttf');
-    _outdated = _installed! && await _versionOf(File('${dir.path}/pages.json')) < pagesVersion;
+    _outdated = !isV1 && _installed! && await _versionOf(File('${dir.path}/pages.json')) < pagesVersion;
+    if (isV1 && _installed!) _commonEmV1 = await _commonEmOf(File('${dir.path}/pages.json'));
     notifyListeners();
     return _installed!;
   }
@@ -195,7 +342,7 @@ class MushafTextRepository extends ChangeNotifier {
     final zip = File('${dir.path}/pack.zip');
     final client = createHttpClient();
     try {
-      final res = await client.send(http.Request('GET', Uri.parse(packUrl)));
+      final res = await client.send(http.Request('GET', Uri.parse(_packUrlOf(_edition))));
       if (res.statusCode != 200) throw Exception('Le serveur a répondu ${res.statusCode}.');
       _total = res.contentLength ?? int.tryParse(res.headers['content-length'] ?? '') ?? 0;
       final sink = zip.openWrite();
@@ -271,11 +418,14 @@ class MushafTextRepository extends ChangeNotifier {
       lines.putIfAbsent((w[0] as num).toInt(), () => []).add(QcfWord(w[1] as String, serial, end: w[3] == 1));
     }
     final sorted = lines.keys.toList()..sort();
-    return QcfPage(p, [for (final n in sorted) QcfLine(n, lines[n]!)], hizb: (page['h'] as num?)?.toInt());
+    return QcfPage(p, [for (final n in sorted) QcfLine(n, lines[n]!)],
+        hizb: (page['h'] as num?)?.toInt(), family: _family);
   }
 
-  Future<Directory> _dir() async {
-    final d = Directory('${(await getApplicationSupportDirectory()).path}/mushaf_text');
+  Future<Directory> _dir() => _dirOf(_edition);
+
+  static Future<Directory> _dirOf(String edition) async {
+    final d = Directory('${(await getApplicationSupportDirectory()).path}/${_dirName(edition)}');
     if (!await d.exists()) await d.create(recursive: true);
     return d;
   }
@@ -283,7 +433,7 @@ class MushafTextRepository extends ChangeNotifier {
   /// La page prête à dessiner (mots et police), ou une erreur hors ligne.
   Future<QcfPage> page(int p) {
     final ready = _pages[p];
-    if (ready != null && _fontsLoaded.contains(p)) return Future.value(ready);
+    if (ready != null && _fontsLoaded.contains('$_family$p')) return Future.value(ready);
     // Attention : le rappel ne doit rien renvoyer. « () => _inflight.remove(p) »
     // renverrait la page elle-même, que whenComplete attendrait sans fin.
     return _inflight[p] ??= _prepare(p).whenComplete(() {
@@ -299,11 +449,11 @@ class MushafTextRepository extends ChangeNotifier {
   }
 
   /// Déjà prête : dessinée sans attente.
-  QcfPage? readyPage(int p) => _fontsLoaded.contains(p) ? _pages[p] : null;
+  QcfPage? readyPage(int p) => _fontsLoaded.contains('$_family$p') ? _pages[p] : null;
 
   Future<QcfPage> _prepare(int p) async {
     final cached = _pages[p];
-    if (cached != null && _fontsLoaded.contains(p)) return cached;
+    if (cached != null && _fontsLoaded.contains('$_family$p')) return cached;
     _log.remove(p);
     _step(p, 'dossier');
     final dir = await _dir();
@@ -318,6 +468,9 @@ class MushafTextRepository extends ChangeNotifier {
   }
 
   Future<QcfPage> _words(int p, Directory dir) async {
+    // V1 : seulement depuis son pack (l'API ne donne pas la ligne V1 de façon
+    // fiable dans ce format).
+    if (isV1) throw Exception('Mushaf de 1405 non installé.');
     // « _v3 » : page et ligne de la mise en page V2 (les anciennes copies,
     // aux lignes mélangées, ne servent plus).
     final file = File('${dir.path}/p${p}_v3.json');
@@ -378,13 +531,14 @@ class MushafTextRepository extends ChangeNotifier {
   }
 
   Future<void> _font(int p, Directory dir) async {
-    if (_fontsLoaded.contains(p)) return;
+    final family = '$_family$p';
+    if (_fontsLoaded.contains(family)) return;
     final file = File('${dir.path}/p$p.ttf');
     _step(p, 'police : fichier');
     if (!await file.exists() || await file.length() < 1000) {
       _step(p, 'police : téléchargement');
       Object? last;
-      for (final template in _fontUrls) {
+      for (final template in isV1 ? _fontUrlsV1 : _fontUrls) {
         final url = template
             .replaceAll('{p}', '$p')
             .replaceAll('{ppp}', p.toString().padLeft(3, '0'));
@@ -408,9 +562,9 @@ class MushafTextRepository extends ChangeNotifier {
     _step(p, 'police : lecture');
     final bytes = await file.readAsBytes();
     _step(p, 'police : chargement (${bytes.length ~/ 1024} Ko)');
-    final loader = FontLoader('QCF2P$p')..addFont(Future.value(ByteData.sublistView(bytes)));
+    final loader = FontLoader(family)..addFont(Future.value(ByteData.sublistView(bytes)));
     await loader.load();
-    _fontsLoaded.add(p);
+    _fontsLoaded.add(family);
   }
 
   // --- Mesures de toutes les pages, faites une seule fois --------------------
@@ -541,7 +695,7 @@ class MushafTextRepository extends ChangeNotifier {
 
   /// Place prise sur le téléphone, et suppression (retour aux images).
   Future<void> clear() async {
-    final d = Directory('${(await getApplicationSupportDirectory()).path}/mushaf_text');
+    final d = Directory('${(await getApplicationSupportDirectory()).path}/${_dirName(_edition)}');
     if (await d.exists()) await d.delete(recursive: true);
     _pages.clear();
     _measures = null;

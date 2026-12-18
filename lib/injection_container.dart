@@ -14,6 +14,7 @@ import 'features/mushaf_assets/data/mushaf_assets_repository.dart';
 import 'features/mushaf_assets/presentation/providers/mushaf_assets_provider.dart';
 import 'features/mushaf_audio/data/audio_cache_repository.dart';
 import 'features/mushaf_audio/data/audio_download_manager.dart';
+import 'features/mushaf/data/mushaf_edition.dart';
 import 'core/review/review_store.dart';
 import 'features/hifz/data/review_schedule.dart';
 import 'features/mushaf_audio/data/ayah_timing_repository.dart';
@@ -124,7 +125,10 @@ Future<void> init() async {
   // Apparence (jour / nuit) avant le premier écran.
   await Palette.instance.restore();
   sl.registerLazySingleton(() => MushafTextRepository());
+  sl.registerLazySingleton(() => MushafEdition(mushaf: sl(), text: sl()));
   await sl<RiwayaProvider>().restore();
+  // Édition du Mushaf choisie (V2 par défaut, ou V1 si son pack est là).
+  await sl<MushafEdition>().restore();
   await sl<TranslationProvider>().restore();
   await sl<MushafAudioProvider>().restoreReciter();
   await sl<BookmarksProvider>().restore();

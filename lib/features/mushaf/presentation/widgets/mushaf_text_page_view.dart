@@ -295,8 +295,8 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
       // longue de 99 % des pages (16,01 em, mesuré sur les 604 polices par
       // tool/mushaf_stats). Seules les rares pages plus larges (443, 400,
       // 27, 177, 254, 575) prennent une taille un peu plus petite.
-      const commonEm = 16.01;
-      final common = width * 0.995 / commonEm;
+      final commonEm = repo.commonEm; // V2 : 16,01 em ; V1 : donné par son pack
+      final common = commonEm == null ? double.infinity : width * 0.995 / commonEm;
       final own = probe * width * 0.995 / (widest == 0 ? width : widest);
       _fs = math.min(math.min(common, own), lineH * 0.62);
       _measureKey = key;

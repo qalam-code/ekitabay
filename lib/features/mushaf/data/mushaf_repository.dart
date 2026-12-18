@@ -28,8 +28,35 @@ class MushafRepository {
     _pages = parsed.pages;
     _surahs = parsed.surahs;
     _firstPageOfSerial = parsed.firstPage;
+    _basePages = _pages;
+    _baseFirstPage = _firstPageOfSerial;
     _loadedId = riwaya.id;
+    if (_override != null) useRanges(_override);
   }
+
+  // --- Découpage d'une autre édition (Mushaf V1, impression de 1405) --------
+  List<MushafPageLayout> _basePages = const [];
+  Map<int, int> _baseFirstPage = const {};
+  List<List<int>>? _override;
+
+  /// Remplace le découpage des pages (premier et dernier verset de chaque
+  /// page) par celui d'une autre édition ; null revient au découpage
+  /// d'origine (assets/data/<riwaya>_pages.json).
+  void useRanges(List<List<int>>? ranges) {
+    _override = ranges;
+    if (_basePages.isEmpty) return; // appliqué au chargement
+    if (ranges == null || ranges.length != pageCount) {
+      _pages = _basePages;
+      _firstPageOfSerial = _baseFirstPage;
+      return;
+    }
+    final parsed = _fromRanges(ranges);
+    _pages = parsed.$1;
+    _firstPageOfSerial = parsed.$2;
+  }
+
+  /// Première page du verset [serial] (sourate : page de son premier verset).
+  int startPageOf(MushafSurah s) => pageOf(s.firstSerial);
 
   MushafPageLayout layout(int page) => _pages[page - 1];
 
@@ -57,6 +84,22 @@ class MushafRepository {
     if (ayahs.isEmpty) return _surahs.first;
     return refOf(ayahs.first.serial).surah;
   }
+}
+
+(List<MushafPageLayout>, Map<int, int>) _fromRanges(List<List<int>> ranges) {
+  final pages = <MushafPageLayout>[];
+  final firstPage = <int, int>{};
+  var page = 0;
+  for (final r in ranges) {
+    page++;
+    pages.add(MushafPageLayout(page, [
+      for (var serial = r[0]; serial <= r[1]; serial++) PageAyah(serial, const []),
+    ]));
+    for (var serial = r[0]; serial <= r[1]; serial++) {
+      firstPage.putIfAbsent(serial, () => page);
+    }
+  }
+  return (pages, firstPage);
 }
 
 class _Parsed {
