@@ -245,6 +245,15 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
     );
   }
 
+  /// Largeur naturelle d'un mot seul à la taille [fs].
+  double _wordWidth(String code, String family, double fs) {
+    final tp = TextPainter(
+      text: TextSpan(text: code, style: TextStyle(fontFamily: family, fontSize: fs)),
+      textDirection: TextDirection.rtl,
+    )..layout();
+    return tp.width;
+  }
+
   /// Largeur naturelle d'une ligne à la taille [fs].
   double _width(QcfLine line, String family, double fs) {
     final tp = TextPainter(
@@ -296,7 +305,10 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
       // tool/mushaf_stats). Seules les rares pages plus larges (443, 400,
       // 27, 177, 254, 575) prennent une taille un peu plus petite.
       final commonEm = repo.commonEm; // V2 : 16,01 em ; V1 : donné par son pack
-      final common = commonEm == null ? double.infinity : width * 0.995 / commonEm;
+      // Édition 1405 : une page aux lignes plus étroites grandit (3 % au plus)
+      // au lieu d'ajouter de l'espace entre les mots. 1441 : taille stricte.
+      final grow = repo.isV1 ? 1.03 : 1.0;
+      final common = commonEm == null ? double.infinity : width * 0.995 / commonEm * grow;
       final own = probe * width * 0.995 / (widest == 0 ? width : widest);
       _fs = math.min(math.min(common, own), lineH * 0.62);
       _measureKey = key;
@@ -362,8 +374,15 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
     final rowsCount = page.lines.length + (page.page == 2 ? 2 : 1) + 2;
 
     // Taille : la ligne la plus longue occupe la largeur du texte.
+    // Édition 1405 : l'espace de ses polices d'ouverture est très large ; les
+    // mots sont mesurés sans lui, séparés par un écart régulier (gap × taille).
     const probe = 30.0;
-    final widest = page.lines.fold<double>(0, (m, l) => math.max(m, _width(l, family, probe)));
+    final gapEm = page.family == 'QCF1P' ? 0.28 : null;
+    double lineWidth(QcfLine l) => gapEm == null
+        ? _width(l, family, probe)
+        : l.words.fold<double>(0, (w, x) => w + _wordWidth(x.code, family, probe)) +
+            (l.words.length - 1) * gapEm * probe;
+    final widest = page.lines.fold<double>(0, (m, l) => math.max(m, lineWidth(l)));
     final lineH = math.min(height * 0.82 / rowsCount, frameW * 0.16);
     final fs = math.min(probe * textW / (widest == 0 ? textW : widest), lineH * 0.62);
 
@@ -406,7 +425,9 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
             for (final l in page.lines)
               SizedBox(
                 height: lineH,
-                child: Center(child: _wordLine(l, family, fs, false, textW, highlights, playing)),
+                child: Center(
+                    child: _wordLine(l, family, fs, false, textW, highlights, playing,
+                        gap: gapEm == null ? null : gapEm * fs)),
               ),
           ]),
         ),
@@ -468,7 +489,7 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
   /// répartissant l'espace entre les mots, sans agrandir les lettres. Autres
   /// lignes (fin de sourate…) : centrées.
   Widget _wordLine(QcfLine line, String family, double fs, bool full, double width,
-      Map<int, int> highlights, int? playing) {
+      Map<int, int> highlights, int? playing, {double? gap}) {
     final style = TextStyle(fontFamily: family, fontSize: fs, color: _ink, height: 1.45);
     final words = line.words;
     Widget word(int i, {bool trailingSpace = false}) => GestureDetector(
@@ -509,7 +530,10 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
     final row = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (var i = 0; i < words.length; i++) word(i, trailingSpace: i < words.length - 1),
+        for (var i = 0; i < words.length; i++) ...[
+          word(i, trailingSpace: gap == null && i < words.length - 1),
+          if (gap != null && i < words.length - 1) SizedBox(width: gap),
+        ],
       ],
     );
     return Center(child: FittedBox(fit: BoxFit.scaleDown, child: row));
