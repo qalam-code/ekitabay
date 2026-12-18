@@ -70,8 +70,7 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
   // Feuille ivoire (jour) ou vert très sombre (nuit), ornements dorés.
   static Color get _bg => P.dark ? const Color(0xFF0B120F) : const Color(0xFFEFE7D4);
   static Color get _paper => P.dark ? const Color(0xFF15201B) : const Color(0xFFFFFDF6);
-  // Noir pur sur papier clair : le contraste le plus net.
-  static Color get _ink => P.dark ? const Color(0xFFEDE4CC) : const Color(0xFF000000);
+  static Color get _ink => P.dark ? const Color(0xFFEDE4CC) : const Color(0xFF14110C);
   static Color get _gold => P.dark ? const Color(0xFFC9A55C) : const Color(0xFFB8965B);
   static Color get _cartouche => P.dark ? const Color(0xFF22302A) : const Color(0xFFFBF3E1);
   static Color get _muted => P.dark ? const Color(0xFFA9B3AC) : const Color(0xFF7A6A48);
@@ -470,22 +469,7 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
   /// lignes (fin de sourate…) : centrées.
   Widget _wordLine(QcfLine line, String family, double fs, bool full, double width,
       Map<int, int> highlights, int? playing) {
-    // Trait épaissi (« faux gras ») : la lettre est redessinée décalée d'une
-    // fraction de pixel autour d'elle. Plus lisible, sans changer la largeur
-    // des mots ni la mise en page (une ombre ne prend pas de place).
-    final k = fs * 0.02;
-    final style = TextStyle(
-      fontFamily: family,
-      fontSize: fs,
-      color: _ink,
-      height: 1.45,
-      shadows: [
-        Shadow(color: _ink, offset: Offset(k, 0)),
-        Shadow(color: _ink, offset: Offset(-k, 0)),
-        Shadow(color: _ink, offset: Offset(0, k * 0.7)),
-        Shadow(color: _ink, offset: Offset(0, -k * 0.7)),
-      ],
-    );
+    final style = TextStyle(fontFamily: family, fontSize: fs, color: _ink, height: 1.45);
     final words = line.words;
     Widget word(int i, {bool trailingSpace = false}) => GestureDetector(
           behavior: HitTestBehavior.opaque,
