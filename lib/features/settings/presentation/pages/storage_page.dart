@@ -449,8 +449,8 @@ class _Names {
   }
 
   static const _top = {
-    'mushaf_text': 'Mushaf (texte et polices)',
-    'mushaf_text_v1': 'Mushaf de 1405 (texte et polices)',
+    'mushaf_text': 'Ancien Mushaf 1441 (remplacé par celui de 1405)',
+    'mushaf_text_v1': 'Mushaf (texte et polices)',
     'mushaf': 'Anciennes images du Mushaf (inutiles, peuvent être supprimées)',
     'audio': 'Récitations audio',
     'timings4': 'Minutage des versets',
@@ -541,12 +541,12 @@ class _Names {
   /// Mushaf en texte : le supprimer empêcherait la lecture hors ligne.
   /// (Les anciennes images du Mushaf ne servent plus : on peut les supprimer.)
   String? protectedReason(String path) {
-    if (path == 'mushaf_text' || path.startsWith('mushaf_text/')) {
+    if ((path == 'mushaf_text' || path.startsWith('mushaf_text/')) && !sl<MushafTextRepository>().isV1) {
       return 'Ces pages servent à lire le Mushaf : elles ne peuvent pas être supprimées.';
     }
     // Mushaf de 1405 : protégé seulement s'il est l'édition affichée.
     if ((path == 'mushaf_text_v1' || path.startsWith('mushaf_text_v1/')) && sl<MushafTextRepository>().isV1) {
-      return 'C\'est l\'édition du Mushaf affichée. Repassez à Médine 1441 (Lecture et traduction) pour la supprimer.';
+      return 'Ces pages servent à lire le Mushaf : elles ne peuvent pas être supprimées.';
     }
     return null;
   }

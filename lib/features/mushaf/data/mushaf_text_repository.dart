@@ -117,6 +117,17 @@ class MushafTextRepository extends ChangeNotifier {
     return out;
   }
 
+  /// Efface le pack d'une édition qui n'est plus affichée (place libérée).
+  Future<void> deleteEdition(String edition) async {
+    if (edition == _edition) return;
+    try {
+      final d = Directory('${(await getApplicationSupportDirectory()).path}/${_dirName(edition)}');
+      if (await d.exists()) await d.delete(recursive: true);
+    } catch (e) {
+      debugPrint('Effacement du Mushaf ($edition) : $e');
+    }
+  }
+
   /// Le pack de l'édition [edition] est-il installé ?
   Future<bool> isInstalled(String edition) async {
     final dir = await _dirOf(edition);

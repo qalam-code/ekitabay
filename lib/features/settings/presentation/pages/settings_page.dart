@@ -20,8 +20,6 @@ import '../../../../core/theme/palette.dart';
 import '../../../../core/widgets/premium_widgets.dart';
 import '../../../../injection_container.dart';
 import '../../../mushaf/data/mushaf_repository.dart';
-import '../../../mushaf/presentation/widgets/mushaf_edition_picker.dart';
-import '../../../mushaf/data/mushaf_text_repository.dart';
 
 const _latin = TextStyle(fontFamily: 'Roboto');
 
@@ -187,7 +185,7 @@ class SettingsPage extends StatelessWidget {
                   icon: Icons.auto_stories_rounded,
                   color: _quran,
                   title: 'Lecture et traduction',
-                  subtitle: '${tr.mode == ReadingMode.mushaf ? (sl<MushafTextRepository>().isV1 ? 'Mushaf 1405' : 'Mushaf 1441') : 'Avec traduction'} · '
+                  subtitle: '${tr.mode == ReadingMode.mushaf ? 'Mushaf' : 'Avec traduction'} · '
                       '${tr.isReady ? 'traduction ${tr.editionId}' : 'aucune traduction téléchargée'}',
                   onTap: () => Navigator.push(
                       context, MaterialPageRoute(builder: (_) => const QuranReadingSettingsPage())),
@@ -543,9 +541,6 @@ class QuranReadingSettingsPage extends StatelessWidget {
             const SizedBox(width: 10),
             modeCard(ReadingMode.translation, 'Avec traduction', 'Verset par verset', false),
           ]),
-          const SizedBox(height: 16),
-          const SectionTitle('ÉDITION DU MUSHAF', padding: EdgeInsets.only(bottom: 8)),
-          const MushafEditionPicker(),
           const SizedBox(height: 16),
           const SectionTitle('TRADUCTION', padding: EdgeInsets.only(bottom: 8)),
           card([

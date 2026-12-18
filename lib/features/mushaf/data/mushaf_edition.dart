@@ -1,51 +1,79 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'mushaf_repository.dart';
 import 'mushaf_text_repository.dart';
 
-/// Édition du Mushaf affichée : Médine 1441 (V2, par défaut) ou Médine 1405
-/// (V1, trait plus épais). Change à la fois les polices et les mots
+/// Édition du Mushaf : seule l'impression de Médine 1405 (V1, trait épais)
+/// est gardée. Elle change à la fois les polices et les mots
 /// (MushafTextRepository) et le découpage des pages (MushafRepository), pour
 /// que marque-pages, reprise, audio et surlignages tombent sur la bonne page.
+///
+/// Passage sans coupure pour ceux qui ont l'édition 1441 (V2) : ils la
+/// gardent tant que le pack 1405 n'est pas téléchargé (en arrière-plan) ;
+/// ensuite l'application passe en 1405 et efface l'ancien pack.
 class MushafEdition extends ChangeNotifier {
   MushafEdition({required this.mushaf, required this.text});
 
   final MushafRepository mushaf;
   final MushafTextRepository text;
 
-  static const _key = 'mushaf_edition_v1';
+  bool _rangesApplied = false;
+  bool _migrating = false;
 
   String get current => text.edition;
   bool get isV1 => text.isV1;
 
-  /// Au démarrage (après le chargement du Mushaf) : reprend l'édition choisie
-  /// si son pack est bien là ; sinon reste en V2.
+  /// Au démarrage, après le chargement du Mushaf.
   Future<void> restore() async {
-    final prefs = await SharedPreferences.getInstance();
-    if (prefs.getString(_key) == MushafTextRepository.editionV1) {
-      if (await apply(MushafTextRepository.editionV1, save: false) != null) {
-        await prefs.setString(_key, MushafTextRepository.editionV2);
-      }
+    if (await text.isInstalled(MushafTextRepository.editionV1)) {
+      await _useV1();
+      unawaited(text.deleteEdition(MushafTextRepository.editionV2));
+    } else if (await text.isInstalled(MushafTextRepository.editionV2)) {
+      // Ancienne installation : on lit en 1441 le temps de télécharger 1405.
+      unawaited(_migrate());
+    } else {
+      // Nouvelle installation : l'écran de téléchargement prend le pack 1405 ;
+      // son découpage est appliqué dès qu'il est installé.
+      text.setEdition(MushafTextRepository.editionV1);
+      text.addListener(_onInstalled);
     }
   }
 
-  /// Passe à l'édition [edition] (déjà téléchargée). Renvoie un message
-  /// d'erreur, ou null.
-  Future<String?> apply(String edition, {bool save = true}) async {
-    if (edition == MushafTextRepository.editionV1) {
-      final ranges = await text.rangesV1();
-      if (ranges == null) return 'Le Mushaf de 1405 n\'est pas encore téléchargé.';
-      mushaf.useRanges(ranges);
-      text.setEdition(MushafTextRepository.editionV1);
-    } else {
-      mushaf.useRanges(null);
-      text.setEdition(MushafTextRepository.editionV2);
-    }
-    if (save) {
-      await (await SharedPreferences.getInstance()).setString(_key, edition);
-    }
+  Future<void> _onInstalled() async {
+    if (_rangesApplied || !text.isV1 || !text.installed) return;
+    text.removeListener(_onInstalled);
+    await _useV1();
+  }
+
+  Future<bool> _useV1() async {
+    final ranges = await text.rangesV1();
+    if (ranges == null) return false;
+    mushaf.useRanges(ranges);
+    text.setEdition(MushafTextRepository.editionV1);
+    // L'écran d'accueil attend de savoir si le pack est là : on le vérifie
+    // tout de suite (sinon il resterait vide après le changement).
+    await text.check();
+    _rangesApplied = true;
     notifyListeners();
-    return null;
+    return true;
+  }
+
+  /// Télécharge le pack 1405 en arrière-plan, puis passe dessus et efface
+  /// l'ancien. En cas d'échec (hors ligne…), on réessaiera au prochain
+  /// lancement : la lecture continue en 1441 en attendant.
+  Future<void> _migrate() async {
+    if (_migrating) return;
+    _migrating = true;
+    try {
+      final error = await text.downloadEdition(MushafTextRepository.editionV1);
+      if (error != null) return;
+      if (await _useV1()) {
+        await text.deleteEdition(MushafTextRepository.editionV2);
+      }
+    } finally {
+      _migrating = false;
+    }
   }
 }

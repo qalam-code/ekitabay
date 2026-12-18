@@ -81,8 +81,9 @@ class _DownloadPage extends StatelessWidget {
                   style: latin.copyWith(fontSize: 21, fontWeight: FontWeight.w800, color: P.ink)),
               const SizedBox(height: 10),
               Text(
-                'Les 604 pages, dessinées avec les polices du complexe du roi Fahd, se téléchargent '
-                'une seule fois. Elles s\'ouvrent ensuite instantanément, même sans connexion.',
+                'Les 604 pages du Mushaf de Médine, dessinées avec les polices du complexe du roi Fahd, '
+                'se téléchargent une seule fois (environ 52 Mo). Elles s\'ouvrent ensuite instantanément, '
+                'même sans connexion.',
                 textAlign: TextAlign.center,
                 style: latin.copyWith(fontSize: 14, height: 1.45, color: P.muted),
               ),
@@ -112,12 +113,16 @@ class _DownloadPage extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: latin.copyWith(fontSize: 13, color: Colors.red.shade700)),
                 ],
-                const SizedBox(height: 8),
-                TextButton(
-                  onPressed: onSkip,
-                  child: Text('Continuer sans télécharger (pages une à une)',
-                      style: latin.copyWith(fontSize: 13, color: P.muted)),
-                ),
+                // Pages une à une : seulement l'ancienne édition (1441) ;
+                // le Mushaf de 1405 se lit depuis son pack (52 Mo).
+                if (!repo.isV1) ...[
+                  const SizedBox(height: 8),
+                  TextButton(
+                    onPressed: onSkip,
+                    child: Text('Continuer sans télécharger (pages une à une)',
+                        style: latin.copyWith(fontSize: 13, color: P.muted)),
+                  ),
+                ],
               ],
             ]),
           ),
