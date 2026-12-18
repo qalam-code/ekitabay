@@ -14,6 +14,7 @@ import '../../../mushaf_audio/presentation/providers/mushaf_audio_provider.dart'
 import '../../../translation/data/translation_repository.dart';
 import '../../../../core/theme/palette.dart';
 import '../../../../core/widgets/premium_widgets.dart';
+import '../../../mushaf/data/mushaf_text_repository.dart';
 
 Color get _paper => P.bg;
 Color get _muted => P.muted;
@@ -449,6 +450,7 @@ class _Names {
 
   static const _top = {
     'mushaf_text': 'Mushaf (texte et polices)',
+    'mushaf_text_v1': 'Mushaf de 1405 (texte et polices)',
     'mushaf': 'Anciennes images du Mushaf (inutiles, peuvent être supprimées)',
     'audio': 'Récitations audio',
     'timings4': 'Minutage des versets',
@@ -510,7 +512,7 @@ class _Names {
 
   /// Couleur du module auquel appartient l'élément.
   Color color(String path) => switch (path.split('/').first) {
-        'mushaf' || 'mushaf_text' || 'audio' || 'timings3' || 'timings4' || 'texts' || 'tafsir' ||
+        'mushaf' || 'mushaf_text' || 'mushaf_text_v1' || 'audio' || 'timings3' || 'timings4' || 'texts' || 'tafsir' ||
         'reciters_hafs.json' =>
           const Color(0xFF006437),
         'hadith_v2' => const Color(0xFF1F4E79),
@@ -526,7 +528,7 @@ class _Names {
   IconData icon(String path, bool isDir) {
     final top = path.split('/').first;
     return switch (top) {
-      'mushaf' || 'mushaf_text' => Icons.menu_book_rounded,
+      'mushaf' || 'mushaf_text' || 'mushaf_text_v1' => Icons.menu_book_rounded,
       'audio' || 'timings3' || 'timings4' || 'tajwid_audio' => Icons.headphones_rounded,
       'texts' || 'tafsir' => Icons.translate_rounded,
       'hadith_v2' || 'usul' || 'fiqh' || 'arabic' || 'adhkar' => Icons.library_books_outlined,
@@ -541,6 +543,10 @@ class _Names {
   String? protectedReason(String path) {
     if (path == 'mushaf_text' || path.startsWith('mushaf_text/')) {
       return 'Ces pages servent à lire le Mushaf : elles ne peuvent pas être supprimées.';
+    }
+    // Mushaf de 1405 : protégé seulement s'il est l'édition affichée.
+    if ((path == 'mushaf_text_v1' || path.startsWith('mushaf_text_v1/')) && sl<MushafTextRepository>().isV1) {
+      return 'C\'est l\'édition du Mushaf affichée. Repassez à Médine 1441 (Lecture et traduction) pour la supprimer.';
     }
     return null;
   }
