@@ -459,11 +459,13 @@ class MushafTextRepository extends ChangeNotifier {
     final dir = await _dir();
     if (_installed == null) await check();
     _step(p, installed ? 'mots (pack)' : 'mots (internet)');
+    final edition = _edition;
     final page = cached ?? await _fromPack(p, dir) ?? await _words(p, dir);
     await _font(p, dir);
     _steps.remove(p);
     _clocks.remove(p);
-    _pages[p] = page;
+    // Édition changée pendant la préparation : on ne range pas cette page.
+    if (edition == _edition) _pages[p] = page;
     return page;
   }
 

@@ -13,6 +13,7 @@ import '../../../settings/presentation/pages/settings_page.dart';
 import '../../../translation/presentation/providers/translation_provider.dart';
 import '../../../translation/presentation/widgets/translation_page_view.dart';
 import '../../data/juz.dart';
+import '../../data/mushaf_edition.dart';
 import '../../data/mushaf_repository.dart';
 import '../widgets/mushaf_text_page_view.dart';
 import '../../../../core/resume/resume_service.dart';
@@ -45,6 +46,20 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
   late final PageController _controller = PageController(initialPage: _initial - 1);
   late int _page = _initial;
   final _audio = sl<MushafAudioProvider>();
+  final _editions = sl<MushafEdition>();
+
+  /// Édition changée depuis les réglages (ouverts depuis le lecteur) : les
+  /// pages sont redessinées dans la nouvelle édition.
+  void _onEdition() {
+    if (!mounted) return;
+    final keep = _page;
+    setState(() {});
+    // Les nouvelles pages repartiraient de la page d'ouverture : on reste
+    // sur la page affichée.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _controller.hasClients) _controller.jumpToPage(keep - 1);
+    });
+  }
   int? _followedSerial;
   bool _controlsVisible = true;
   Timer? _hideTimer;
@@ -55,6 +70,7 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
     // Plein écran : barres système masquées (un glissement depuis le bord les rappelle).
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _audio.addListener(_followAudio);
+    _editions.addListener(_onEdition);
     _audio.addListener(_hideWhenPlaying);
     // Pendant la lecture, l'écran ne s'éteint pas.
     WakelockPlus.enable();
@@ -68,6 +84,7 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
   void dispose() {
     _hideTimer?.cancel();
     _audio.removeListener(_followAudio);
+    _editions.removeListener(_onEdition);
     _audio.removeListener(_hideWhenPlaying);
     WakelockPlus.disable();
     // En quittant le lecteur, on arrête la récitation. Un téléchargement en
@@ -198,6 +215,8 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
           Positioned.fill(
             child: SafeArea(
               child: PageView.builder(
+                      // Nouvelle édition : nouvelles pages (polices et découpage).
+                      key: ValueKey(_editions.current),
                       controller: _controller,
                       // La page voisine est préparée à l'avance : pas d'attente en tournant.
                       allowImplicitScrolling: true,
