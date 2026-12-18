@@ -12,6 +12,7 @@ import '../../features/hadith/presentation/pages/hadith_page.dart';
 import '../../features/mushaf/data/mushaf_repository.dart';
 import '../../features/mushaf_audio/data/audio_download_manager.dart';
 import '../../features/review/review_page.dart';
+import '../../features/home/verse_of_day_page.dart';
 import '../../features/mushaf/presentation/pages/mushaf_reader_page.dart';
 import '../../features/wird/data/wird.dart';
 import '../../features/wird/presentation/pages/wird_pages.dart';
@@ -142,23 +143,9 @@ class _NotificationRouterState extends State<NotificationRouter> {
     try {
       switch (parts.first) {
         case 'verse':
-          final serial = int.parse(parts[1]);
-          final page = sl<MushafRepository>().pageOf(serial);
-          Route<void> mushaf() => MaterialPageRoute(
-              builder: (_) => MushafReaderPage(initialPage: page, focusSerial: serial));
-          final content = await _contentOf(payload);
-          if (!mounted) return;
-          if (content == null || (content.arabic.isEmpty && content.translation.isEmpty)) {
-            await nav.push(mushaf());
-          } else {
-            await nav.push(MaterialPageRoute(
-                builder: (ctx) => DailyContentPage(
-                      content: content,
-                      color: const Color(0xFF006437),
-                      openLabel: 'Lire dans le Mushaf',
-                      onOpen: () => Navigator.of(ctx).pushReplacement(mushaf()),
-                    )));
-          }
+          // Même page que la carte de l'accueil : écoute, explication
+          // abrégée, tafsir et partage (et le Mushaf en un geste).
+          await nav.push(MaterialPageRoute(builder: (_) => VerseOfDayPage(serial: int.parse(parts[1]))));
         case 'adhkar':
           final adhkar = sl<AdhkarProvider>();
           if (adhkar.categories == null) unawaited(adhkar.load());
