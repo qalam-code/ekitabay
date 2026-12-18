@@ -31,3 +31,4 @@ jobs:
           gh release download mushaf-text --pattern 'mushaf-text.zip' --dir pack
           cd pack && unzip -q mushaf-text.zip && ls | head -3
       - run: python tool/mushaf_stats/font_stats.py pack
+      - run: python tool/mushaf_stats/compare_v1.py pack
