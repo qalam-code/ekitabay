@@ -29,19 +29,17 @@ const _advantages = [
 
 /// Nouveautés en version courte pour l'image.
 const _newsShort = [
-  'Révisions espacées dans tous les modules',
-  'Mes révisions : programme de la semaine',
-  'Rythme et rappel des révisions au choix',
+  'Mushaf : texte plus grand et régulier',
+  'Mes révisions : semaine interactive',
+  'Verset du jour prêt dès l\'installation',
 ];
 
 /// Nouveautés de la version [kAppVersion].
 const _news = [
-  'Révisions espacées : chaque leçon réussie (usul, tajwid, fiqh, arabe) revient au bon moment pour ne pas l\'oublier, comme les sourates mémorisées',
-  '« À réviser aujourd\'hui » sur l\'accueil, avec l\'exercice ou la leçon en un geste',
-  'Mes révisions dans « Apprendre pas à pas » : aujourd\'hui et les 7 prochains jours',
-  'Réglages : rythme des révisions (rapproché, équilibré, espacé), modules inclus, rappel du soir',
-  'Verset du jour : écoute, explication abrégée, tafsir et partage',
-  'Audio des sourates : le téléchargement continue hors du lecteur, avec sa progression',
+  'Mushaf : texte arabe plus grand, et de la même taille sur toutes les pages',
+  'Mes révisions : nouveau design, semaine à toucher jour par jour, révisions faites dans la journée',
+  'Verset du jour : le texte se prépare tout seul sur une nouvelle installation',
+  'Révisions espacées dans tous les modules, avec rythme et rappel au choix',
 ];
 
 String get _message => [
