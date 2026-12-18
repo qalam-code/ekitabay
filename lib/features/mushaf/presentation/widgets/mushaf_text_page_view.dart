@@ -309,7 +309,10 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
       // au lieu d'ajouter de l'espace entre les mots. 1441 : taille stricte.
       final grow = repo.isV1 ? 1.03 : 1.0;
       final common = commonEm == null ? double.infinity : width * 0.995 / commonEm * grow;
-      final own = probe * width * 0.995 / (widest == 0 ? width : widest);
+      // Lignes pleines justifiées : leurs espaces sont recalculés et peuvent
+      // rétrécir un peu (au moins 3/4 de l'espace naturel). Une page aux
+      // lignes un peu larges garde ainsi la taille des autres (3 % au plus).
+      final own = probe * width * 0.995 / (widest == 0 ? width : widest) * 1.03;
       _fs = math.min(math.min(common, own), lineH * 0.62);
       _measureKey = key;
     }
@@ -369,8 +372,8 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
     final repo = sl<MushafRepository>();
     final family = page.fontFamily;
     final surah = page.page == 1 ? repo.surahs[0] : repo.surahs[1];
-    final frameW = width * 0.94;
-    final textW = frameW * 0.80;
+    final frameW = width * 0.96;
+    final textW = frameW * 0.86;
     final rowsCount = page.lines.length + (page.page == 2 ? 2 : 1) + 2;
 
     // Taille : la ligne la plus longue occupe la largeur du texte.
@@ -383,8 +386,8 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
         : l.words.fold<double>(0, (w, x) => w + _wordWidth(x.code, family, probe)) +
             (l.words.length - 1) * gapEm * probe;
     final widest = page.lines.fold<double>(0, (m, l) => math.max(m, lineWidth(l)));
-    final lineH = math.min(height * 0.82 / rowsCount, frameW * 0.16);
-    final fs = math.min(probe * textW / (widest == 0 ? textW : widest), lineH * 0.62);
+    final lineH = math.min(height * 0.82 / rowsCount, frameW * 0.18);
+    final fs = math.min(probe * textW / (widest == 0 ? textW : widest), lineH * 0.68);
 
     Widget frieze() => Container(
           height: 14,
