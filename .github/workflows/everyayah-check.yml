@@ -1,0 +1,24 @@
+# Dossiers EveryAyah complets (lecture seule, ne change rien).
+name: Contrôle EveryAyah
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tool/everyayah/**'
+      - '.github/workflows/everyayah-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tool/everyayah/check_folders.py
