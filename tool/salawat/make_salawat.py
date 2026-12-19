@@ -89,14 +89,29 @@ def main() -> None:
         run('ffmpeg', '-y', '-i', str(out / f'morceau-{k}.ogg'), str(out / f'morceau-{k}.mp3'))
         print(f'morceau {k} : {a:.2f}-{b:.2f} s ({b - a:.2f} s)')
 
-    # seconde moitié du verset : le 2e morceau (après la pause du milieu)
+    # Le minutage de mp3quran est en avance pour ce récitateur : la phrase
+    # « يا أيها الذين آمنوا صلوا عليه وسلموا تسليما » commence au début du
+    # dernier morceau et continue après la fin indiquée. On repart donc du
+    # fichier de la sourate, depuis ce point, jusqu'à la pause qui suit
+    # « تسليما » (première pause après au moins 4 s de voix).
     if len(pieces) < 2:
-        raise SystemExit('pause du milieu introuvable')
-    a, b = pieces[1]
+        raise SystemExit('morceaux introuvables')
+    anchor = start + pieces[-1][0] - 0.12
+    window = out / 'fin.wav'
+    run('ffmpeg', '-y', '-ss', f'{anchor}', '-t', '18', '-i', str(mp3), '-ac', '1', '-ar', '44100', str(window))
+    log2 = run('ffmpeg', '-i', str(window), '-af', 'silencedetect=noise=-38dB:d=0.35', '-f', 'null', '-')
+    s2 = [float(x) for x in re.findall(r'silence_start: ([0-9.]+)', log2)]
+    print('pauses après le point de départ :', [round(x, 2) for x in s2])
+    stop = next((x for x in s2 if x > 4.0), None)
+    if stop is None:
+        raise SystemExit('fin de la phrase introuvable')
+    length = stop + 0.15
+    print(f'phrase : {anchor:.2f} s -> {anchor + length:.2f} s dans la sourate ({length:.2f} s)')
     final = out / 'salawat.ogg'
-    export(max(0, a - 0.1), min(dur, b + 0.15), final)
+    run('ffmpeg', '-y', '-i', str(window), '-t', f'{length}',
+        '-af', f'loudnorm=I=-14:TP=-1.5:LRA=11,afade=t=in:d=0.04,afade=t=out:st={max(0, length - 0.3):.2f}:d=0.3',
+        '-ac', '1', '-ar', '44100', '-c:a', 'libvorbis', '-q:a', '5', str(final))
     run('ffmpeg', '-y', '-i', str(final), str(out / 'salawat-ecoute.mp3'))
-    length = b - a
     print(f'son : {length:.2f} s, {final.stat().st_size // 1024} Ko')
 
 
