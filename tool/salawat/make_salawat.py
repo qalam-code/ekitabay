@@ -69,19 +69,34 @@ def main() -> None:
     dur = end - start
     pauses = list(zip(starts, ends))
     print('pauses :', [(round(a, 2), round(b, 2)) for a, b in pauses])
-    inside = [(a, b) for a, b in pauses if 0.3 * dur < a < 0.75 * dur]
-    if not inside:
-        raise SystemExit('pause du milieu introuvable')
-    a, b = min(inside, key=lambda p: abs((p[0] + p[1]) / 2 - 0.5 * dur))
-    cut = max(a, b - 0.12)
-    print(f'coupure a {cut:.2f} s (pause {a:.2f}-{b:.2f})')
+    # morceaux de voix entre les pauses (pauses de moins de 0,25 s ignorées)
+    bounds = [0.0] + [x for p in pauses for x in p] + [dur]
+    pieces = [(bounds[k], bounds[k + 1]) for k in range(0, len(bounds) - 1, 2) if bounds[k + 1] - bounds[k] > 0.8]
+    print('morceaux :', [(round(a, 2), round(b, 2)) for a, b in pieces])
 
+    def export(a: float, b: float, path: Path, fade: bool = True) -> None:
+        length = b - a
+        af = 'loudnorm=I=-14:TP=-1.5:LRA=11'
+        if fade:
+            af += f',afade=t=in:d=0.04,afade=t=out:st={max(0, length - 0.3):.2f}:d=0.3'
+        run('ffmpeg', '-y', '-ss', f'{a}', '-t', f'{length}', '-i', str(verse), '-af', af,
+            '-ac', '1', '-ar', '44100', '-c:a', 'libvorbis', '-q:a', '5', str(path))
+
+    # pour vérifier à l'oreille : le verset entier et chaque morceau
+    run('ffmpeg', '-y', '-i', str(verse), str(out / 'verset-entier.mp3'))
+    for k, (a, b) in enumerate(pieces, 1):
+        export(max(0, a - 0.1), min(dur, b + 0.15), out / f'morceau-{k}.ogg')
+        run('ffmpeg', '-y', '-i', str(out / f'morceau-{k}.ogg'), str(out / f'morceau-{k}.mp3'))
+        print(f'morceau {k} : {a:.2f}-{b:.2f} s ({b - a:.2f} s)')
+
+    # seconde moitié du verset : le 2e morceau (après la pause du milieu)
+    if len(pieces) < 2:
+        raise SystemExit('pause du milieu introuvable')
+    a, b = pieces[1]
     final = out / 'salawat.ogg'
-    length = dur - cut
-    run('ffmpeg', '-y', '-ss', f'{cut}', '-i', str(verse),
-        '-af', f'loudnorm=I=-14:TP=-1.5:LRA=11,afade=t=in:d=0.04,afade=t=out:st={max(0, length - 0.35):.2f}:d=0.35',
-        '-ac', '1', '-ar', '44100', '-c:a', 'libvorbis', '-q:a', '5', str(final))
+    export(max(0, a - 0.1), min(dur, b + 0.15), final)
     run('ffmpeg', '-y', '-i', str(final), str(out / 'salawat-ecoute.mp3'))
+    length = b - a
     print(f'son : {length:.2f} s, {final.stat().st_size // 1024} Ko')
 
 
