@@ -372,8 +372,11 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
     final repo = sl<MushafRepository>();
     final family = page.fontFamily;
     final surah = page.page == 1 ? repo.surahs[0] : repo.surahs[1];
-    final frameW = width * 0.96;
-    final textW = frameW * 0.86;
+    // Le texte prend presque toute la largeur du cadre : les coupures de
+    // ligne du Mushaf sont fixes, c'est la ligne la plus longue qui décide
+    // de la taille.
+    final frameW = width * 0.985;
+    final textW = math.min(frameW * 0.95, frameW - 18);
     final rowsCount = page.lines.length + (page.page == 2 ? 2 : 1) + 2;
 
     // Taille : la ligne la plus longue occupe la largeur du texte.
@@ -410,7 +413,7 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
         Container(
           width: frameW,
           margin: const EdgeInsets.symmetric(vertical: 8),
-          padding: EdgeInsets.symmetric(vertical: lineH * 0.7, horizontal: 14),
+          padding: EdgeInsets.symmetric(vertical: lineH * 0.7, horizontal: 6),
           decoration: BoxDecoration(
             color: _cartouche,
             border: Border.all(color: _gold, width: 2),
