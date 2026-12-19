@@ -606,14 +606,15 @@ class SourcesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = global
-                  ? 'Coran : Mushaf de Médine 1441 H (complexe du roi Fahd), récitations mp3quran.net, '
+                  ? 'Coran : Mushaf de Médine 1405 H (polices QPC V1 du complexe du roi Fahd), récitations mp3quran.net, '
                       'texte et traductions alquran.cloud, tafsirs tafsir_api.\n'
                       'Hadith : hadith-api (fawazahmed0).\n'
                       'Invocations : Hisn al-Muslim de Sa\'îd al-Qahtânî (Adhkar-json) ; traduction et phonétique : édition française Osoul, IslamHouse.com.\n'
                       'Usul : textes arabes du projet OpenITI (CC BY-NC-SA 4.0), traductions françaises d\'IslamHouse.com.\n'
                       'Fiqh : leçons eKitabay résumées d\'Ibn Bāz, al-ʿUthaymīn et al-Fawzān ; livres d\'IslamHouse.com.\n'
-                      'Arabe : leçons eKitabay ; Ājurrūmiyya d\'après OpenITI, traduction eKitabay.'
-                  : 'Mushaf : Mushaf de Médine 1441 H, complexe du roi Fahd pour l\'impression du Noble Coran (riwaya Hafs ʿan ʿĀsim).\n'
+                      'Arabe : leçons eKitabay ; Ājurrūmiyya d\'après OpenITI, traduction eKitabay.\n'
+                      'Rappel du vendredi : verset 33:56 récité par ʿAlī al-Ḥudhayfī (enregistrement du complexe du roi Fahd), via mp3quran.net.'
+                  : 'Mushaf : Mushaf de Médine 1405 H, polices QPC V1 du complexe du roi Fahd pour l\'impression du Noble Coran (riwaya Hafs ʿan ʿĀsim).\n'
                       'Récitations et minutage des versets : mp3quran.net.\n'
                       'Texte arabe et traductions du mode « avec traduction » : alquran.cloud.\n'
                       'Tafsirs : tafsir_api (spa5k).';

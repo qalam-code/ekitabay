@@ -50,7 +50,7 @@ class NotificationService {
   // Le son d'un canal Android ne peut plus changer une fois créé : d'où
   // les identifiants « _v2 » (les anciens canaux sont supprimés à l'ouverture).
   static const _sound = RawResourceAndroidNotificationSound('rappel');
-  static const _oldChannels = ['ekitabay_rappels', 'ekitabay_wird'];
+  static const _oldChannels = ['ekitabay_rappels', 'ekitabay_wird', 'ekitabay_salawat_rappel'];
 
   static const _channelDaily = AndroidNotificationDetails(
     'ekitabay_rappels_v2',
@@ -73,10 +73,11 @@ class NotificationService {
 
   // --- Vendredi : prière sur le Prophète ﷺ ---------------------------------
   //
-  // Son du canal : « rappel » en attendant l'enregistrement de la voix
-  // (res/raw/salawat.ogg). Le son d'un canal ne change plus une fois créé :
-  // son nom fait partie de l'identifiant du canal.
-  static const salawatSound = 'rappel';
+  // Son du canal : res/raw/salawat.ogg, fin du verset 33:56 « يَٰٓأَيُّهَا
+  // ٱلَّذِينَ ءَامَنُوا۟ صَلُّوا۟ عَلَيْهِ وَسَلِّمُوا۟ تَسْلِيمًا » récitée par ʿAlī
+  // al-Ḥudhayfī (tool/salawat). Le son d'un canal ne change plus une fois
+  // créé : son nom fait partie de l'identifiant du canal.
+  static const salawatSound = 'salawat';
   static const _channelSalawat = AndroidNotificationDetails(
     'ekitabay_salawat_$salawatSound',
     'Vendredi : prière sur le Prophète ﷺ',

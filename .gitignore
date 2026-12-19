@@ -50,3 +50,6 @@ app.*.map.json
 
 # Liste des autorités de Mozilla (source des certificats de res/raw/extra_roots.pem)
 cacert.pem
+
+# Fichiers de vérification du son du vendredi (gh run download)
+/salawat/
