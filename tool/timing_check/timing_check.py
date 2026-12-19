@@ -34,12 +34,28 @@ def get(path_or_url: str) -> bytes:
     raise last
 
 
-def silences(path: Path):
-    p = subprocess.run(['ffmpeg', '-i', str(path), '-af', 'silencedetect=noise=-38dB:d=0.3', '-f', 'null', '-'],
+def silences(path: Path, want: int = 10):
+    """Pauses de la récitation ; seuil abaissé tant qu'on en trouve trop peu
+    (récitations avec écho : jamais de vrai silence entre les versets)."""
+    best = []
+    for noise, d in ((-38, 0.3), (-32, 0.25), (-27, 0.2), (-23, 0.18)):
+        p = subprocess.run(['ffmpeg', '-i', str(path), '-af', f'silencedetect=noise={noise}dB:d={d}', '-f', 'null', '-'],
+                           capture_output=True, text=True)
+        s = [float(x) for x in re.findall(r'silence_start: ([0-9.]+)', p.stderr)]
+        e = [float(x) for x in re.findall(r'silence_end: ([0-9.]+)', p.stderr)]
+        best = list(zip(s, e))
+        if len(best) >= want:
+            break
+    return best
+
+
+def duration(path: Path) -> float:
+    p = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(path)],
                        capture_output=True, text=True)
-    s = [float(x) for x in re.findall(r'silence_start: ([0-9.]+)', p.stderr)]
-    e = [float(x) for x in re.findall(r'silence_end: ([0-9.]+)', p.stderr)]
-    return list(zip(s, e))
+    try:
+        return float(p.stdout.strip())
+    except ValueError:
+        return 0.0
 
 
 def fit(points):
@@ -70,7 +86,7 @@ def main() -> None:
             mp3.write_bytes(get(f'{r["folder_url"]}{s:03d}.mp3'))
             dur_p = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0',
                                     str(mp3)], capture_output=True, text=True)
-            sil = silences(mp3)
+            sil = silences(mp3, want=len(timing) // 2)
             pts = []
             for t in timing:
                 a = int(t['ayah'])
@@ -107,7 +123,8 @@ def main() -> None:
             timing = json.loads(get(f'/api/v3/ayat_timing?surah=67&read={rid}'))
             mp3 = out / f'q_{rid}.mp3'
             mp3.write_bytes(get(f'{r["folder_url"]}067.mp3'))
-            sil = silences(mp3)
+            sil = silences(mp3, want=len(timing) // 2)
+            extra = duration(mp3) - max(int(t['end_time']) for t in timing) / 1000
             mp3.unlink()
         except Exception as e:
             print(f'  {rid} : erreur {type(e).__name__}')
@@ -121,15 +138,15 @@ def main() -> None:
             if near:
                 pts.append((st, min(near, key=lambda x: abs(x - st)) - st))
         if len(pts) < 5:
-            print(f'  {rid} {r["name"].strip()} : trop peu de pauses ({len(pts)})')
+            print(f'  {rid} {r["name"].strip()} : trop peu de pauses ({len(pts)}), fichier - minutage {extra:+.1f} s')
             continue
         d = [y for _, y in pts]
         k = len(pts)
         rows.append((abs(statistics.median(d)), rid, r['name'].strip(), statistics.median(d),
-                     statistics.median(y for _, y in pts[2 * k // 3:])))
-    for _, rid, name, med, end in sorted(rows, reverse=True):
+                     statistics.median(y for _, y in pts[2 * k // 3:]), extra))
+    for _, rid, name, med, end, extra in sorted(rows, reverse=True):
         flag = '  <-- décalé' if abs(med) > 0.6 or abs(end) > 0.6 else ''
-        print(f'  {rid:>4} {name} : médian {med:+.2f} s, fin {end:+.2f} s{flag}')
+        print(f'  {rid:>4} {name} : médian {med:+.2f} s, fin {end:+.2f} s, fichier - minutage {extra:+.1f} s{flag}')
 
 
 if __name__ == '__main__':
