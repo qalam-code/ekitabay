@@ -90,8 +90,7 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 4)),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                      child: Text('Surlignage verset par verset pendant l\'écoute · « minutage précis » : '
-                          'fichiers et minutage de quran.com ; les autres : mp3quran.net',
+                      child: Text('Surlignage verset par verset pendant l\'écoute',
                           style: latin.copyWith(fontSize: 11.5, color: P.muted)),
                     ),
                   ]),
@@ -130,9 +129,6 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 16, color: P.muted)),
-                        if (r.isEveryAyah)
-                          Text('Minutage exact · verset par verset (EveryAyah)',
-                              style: latin.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600, color: P.tone(quran))),
                       ]),
                       trailing: GoldCheck(current),
                       onTap: () async {

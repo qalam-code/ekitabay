@@ -218,9 +218,9 @@ class MushafAudioProvider extends ChangeNotifier {
       if (r != null) _reciter = Reciter.fromJson(json.decode(r) as Map<String, dynamic>);
       // Choix d'une ancienne version (mp3quran ou quran.com) : même
       // récitateur chez EveryAyah s'il y est (minutage exact).
-      final twin = Reciter.everyAyahTwin(_reciter);
-      if (twin != null) {
-        _reciter = twin;
+      // Récitateur absent d'EveryAyah : al-ʿAfāsy (seul EveryAyah est proposé).
+      if (!_reciter.isEveryAyah) {
+        _reciter = Reciter.everyAyahTwin(_reciter) ?? Reciter.alafasy;
         await prefs.setString(_reciterKey, json.encode(_reciter.toJson()));
       }
       final s = prefs.getString(_settingsKey);
