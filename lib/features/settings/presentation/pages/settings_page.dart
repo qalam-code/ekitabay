@@ -12,6 +12,7 @@ import '../../../tafsir/presentation/tafsir_provider.dart';
 import '../../../translation/data/translation_repository.dart';
 import '../../../wird/presentation/pages/wird_pages.dart';
 import 'about_page.dart';
+import 'backup_page.dart';
 import 'storage_page.dart';
 import '../../../translation/presentation/pages/translation_settings_page.dart';
 import '../../../translation/presentation/providers/translation_provider.dart';
@@ -214,6 +215,13 @@ class SettingsPage extends StatelessWidget {
                 ),
               ]),
               _group('Application', [
+                _Row(
+                  icon: Icons.settings_backup_restore_rounded,
+                  color: const Color(0xFF7A5C1E),
+                  title: 'Sauvegarde et restauration',
+                  subtitle: 'Garder ma progression et mes réglages dans un fichier, les remettre',
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BackupPage())),
+                ),
                 _Row(
                   icon: Icons.storage_rounded,
                   color: const Color(0xFF3A4A6B),

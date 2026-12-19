@@ -16,6 +16,11 @@ import io.flutter.plugin.common.MethodChannel
 // AudioServiceActivity : nécessaire à la lecture en arrière-plan (just_audio_background).
 class MainActivity : AudioServiceActivity() {
 
+    // Sauvegarde des données : fichier choisi par l'utilisateur (sélecteur
+    // de documents du système), réponse rendue à Flutter au retour.
+    private var pendingResult: MethodChannel.Result? = null
+    private var pendingBytes: ByteArray? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         // Ouvre les réglages du téléphone depuis l'application (module Arabe :
@@ -122,9 +127,94 @@ class MainActivity : AudioServiceActivity() {
                             appDetails(),
                         )
                     )
+                    // Sauvegarde : l'utilisateur choisit où enregistrer le fichier.
+                    "saveDocument" -> {
+                        if (pendingResult != null) {
+                            result.error("busy", "Sélecteur déjà ouvert", null); return@setMethodCallHandler
+                        }
+                        pendingResult = result
+                        pendingBytes = call.argument<ByteArray>("bytes")
+                        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+                            .addCategory(Intent.CATEGORY_OPENABLE)
+                            .setType("application/json")
+                            .putExtra(Intent.EXTRA_TITLE, call.argument<String>("name") ?: "ekitabay-sauvegarde.json")
+                        startPicker(intent, REQUEST_SAVE)
+                    }
+                    // Restauration : l'utilisateur choisit le fichier de sauvegarde.
+                    "openDocument" -> {
+                        if (pendingResult != null) {
+                            result.error("busy", "Sélecteur déjà ouvert", null); return@setMethodCallHandler
+                        }
+                        pendingResult = result
+                        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+                            .addCategory(Intent.CATEGORY_OPENABLE)
+                            .setType("*/*")
+                        startPicker(intent, REQUEST_OPEN)
+                    }
+                    // Après une restauration : relance complète (le moteur Flutter
+                    // est gardé par le service audio, il faut redémarrer le processus).
+                    "restartApp" -> {
+                        result.success(true)
+                        val launch = packageManager.getLaunchIntentForPackage(packageName)
+                        if (launch != null) {
+                            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                            startActivity(launch)
+                        }
+                        Runtime.getRuntime().exit(0)
+                    }
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    private fun startPicker(intent: Intent, code: Int) {
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent, code)
+        } catch (e: ActivityNotFoundException) {
+            pendingResult?.error("picker", "Aucun gestionnaire de fichiers", null)
+            pendingResult = null
+            pendingBytes = null
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_SAVE && requestCode != REQUEST_OPEN) return
+        val result = pendingResult ?: return
+        val bytes = pendingBytes
+        pendingResult = null
+        pendingBytes = null
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) {
+            // annulé
+            result.success(if (requestCode == REQUEST_SAVE) false else null)
+            return
+        }
+        Thread {
+            try {
+                if (requestCode == REQUEST_SAVE) {
+                    // « wt » vide le fichier s'il existait ; certains stockages
+                    // (Drive…) ne le connaissent pas : écriture simple.
+                    val out = (try { contentResolver.openOutputStream(uri, "wt") } catch (e: Exception) { null })
+                        ?: contentResolver.openOutputStream(uri)!!
+                    out.use { it.write(bytes ?: ByteArray(0)) }
+                    runOnUiThread { result.success(true) }
+                } else {
+                    val read = contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+                    runOnUiThread { result.success(read) }
+                }
+            } catch (e: Exception) {
+                runOnUiThread { result.error("file", e.message ?: e.toString(), null) }
+            }
+        }.start()
+    }
+
+    companion object {
+        private const val REQUEST_SAVE = 7101
+        private const val REQUEST_OPEN = 7102
     }
 
     private fun component(pkg: String, cls: String) =
