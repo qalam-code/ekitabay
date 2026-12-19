@@ -1,0 +1,32 @@
+# Son du rappel du vendredi (verset 33:56, fin du verset) : fichier à
+# télécharger depuis l'onglet Actions (artefact « salawat »), puis à placer
+# dans android/app/src/main/res/raw/salawat.ogg. Ne change rien d'autre.
+name: Son du vendredi
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tool/salawat/**'
+      - '.github/workflows/salawat-sound.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  sound:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: python tool/salawat/make_salawat.py out
+      - uses: actions/upload-artifact@v5
+        with:
+          name: salawat
+          path: |
+            out/salawat.ogg
+            out/salawat-ecoute.mp3
