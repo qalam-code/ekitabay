@@ -50,6 +50,28 @@ class AyahTimingRepository {
       }
     }
 
+    if (timings == null && readId >= 100000) {
+      // quran.com : minutage fait pour ce fichier même (verse timestamps).
+      final res = await _client
+          .get(Uri.parse('https://api.quran.com/api/v4/chapter_recitations/${readId - 100000}/$surah?segments=true'))
+          .timeout(const Duration(seconds: 30));
+      if (res.statusCode != 200) {
+        throw HttpException('Minutage indisponible (${res.statusCode})');
+      }
+      final file0 = (json.decode(utf8.decode(res.bodyBytes)) as Map)['audio_file'] as Map;
+      timings = [
+        for (final t in (file0['timestamps'] as List? ?? const []))
+          AyahTiming(
+            int.parse('${(t as Map)['verse_key']}'.split(':').last),
+            (t['timestamp_from'] as num).toInt(),
+            (t['timestamp_to'] as num).toInt(),
+          )
+      ]..sort((a, b) => a.start.compareTo(b.start));
+      if (timings.isEmpty) throw const HttpException('Minutage indisponible');
+      await file.parent.create(recursive: true);
+      await file.writeAsString(json.encode([for (final t in timings) [t.ayah, t.start, t.end]]));
+    }
+
     if (timings == null) {
       final res = await Mp3Quran.get(_client, '/api/v3/ayat_timing?surah=$surah&read=$readId');
       if (res.statusCode != 200) {

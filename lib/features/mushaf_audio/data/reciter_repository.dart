@@ -23,7 +23,15 @@ class Reciter {
   /// Dossier des fichiers audio, un par sourate (001.mp3 … 114.mp3).
   final String folder;
 
-  String audioUrl(int surah) => '$folder${surah.toString().padLeft(3, '0')}.mp3';
+  /// Récitateurs de quran.com (QuranicAudio) : identifiant décalé de
+  /// [qdcBase] pour ne jamais se confondre avec une lecture mp3quran.
+  static const qdcBase = 100000;
+  bool get isQdc => readId >= qdcBase;
+  int get qdcId => readId - qdcBase;
+
+  /// mp3quran : 001.mp3 … ; quran.com : 1.mp3 …
+  String audioUrl(int surah) =>
+      isQdc ? '$folder$surah.mp3' : '$folder${surah.toString().padLeft(3, '0')}.mp3';
 
   Map<String, dynamic> toJson() =>
       {'readId': readId, 'name': name, 'arabicName': arabicName, 'folder': folder};
@@ -35,13 +43,33 @@ class Reciter {
         folder: j['folder'] as String,
       );
 
-  /// Récitateur par défaut.
+  /// Récitateur par défaut : al-ʿAfāsy, fichiers et minutage de quran.com
+  /// (minutage fait pour ces fichiers mêmes, donc précis).
   static const alafasy = Reciter(
-    readId: 123,
+    readId: qdcBase + 7,
     name: 'Mishary Rashid Alafasy',
     arabicName: 'مشاري العفاسي',
-    folder: 'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/',
+    folder: 'https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/',
   );
+
+  /// Ancien récitateur par défaut (mp3quran), remplacé par [alafasy].
+  static const alafasyMp3quranId = 123;
+
+  /// Récitations de quran.com avec minutage par verset (chapter_reciters),
+  /// en murattal (et Abdul Basit mujawwad) : id, nom, nom arabe.
+  static const qdc = <(int, String, String)>[
+    (7, 'Mishary Rashid Alafasy', 'مشاري العفاسي'),
+    (6, 'Mahmoud Khalil Al-Husary', 'محمود خليل الحصري'),
+    (9, 'Muhammad Siddiq Al-Minshawi', 'محمد صديق المنشاوي'),
+    (2, 'Abdul Basit Abdul Samad', 'عبد الباسط عبد الصمد'),
+    (1, 'Abdul Basit Abdul Samad (mujawwad)', 'عبد الباسط عبد الصمد · مجوّد'),
+    (3, 'Abdur-Rahman As-Sudais', 'عبد الرحمن السديس'),
+    (10, "Sa'ud Ash-Shuraym", 'سعود الشريم'),
+    (4, 'Abu Bakr Al-Shatri', 'أبو بكر الشاطري'),
+    (5, 'Hani Ar-Rifai', 'هاني الرفاعي'),
+    (97, 'Yasser Ad-Dossary', 'ياسر الدوسري'),
+    (161, 'Khalifa Al-Tunaiji', 'خليفة الطنيجي'),
+  ];
 }
 
 /// Liste des récitateurs Hafs avec minutage complet (114 sourates),
@@ -59,9 +87,36 @@ class ReciterRepository {
   /// Cause du dernier échec de chargement (affichée pour la corriger).
   String? lastError;
 
+  /// Récitateurs quran.com : le dossier de leurs fichiers est lu une fois
+  /// dans l'API (adresse du fichier de la sourate 1).
+  Future<List<Reciter>> _qdcReciters() async {
+    Future<Reciter?> one((int, String, String) r) async {
+      try {
+        final res = await _client
+            .get(Uri.parse('https://api.quran.com/api/v4/chapter_recitations/${r.$1}/1'))
+            .timeout(const Duration(seconds: 20));
+        if (res.statusCode != 200) return null;
+        final url = (json.decode(utf8.decode(res.bodyBytes))['audio_file'] as Map)['audio_url'] as String?;
+        if (url == null || !url.endsWith('/1.mp3')) return null;
+        return Reciter(
+          readId: Reciter.qdcBase + r.$1,
+          name: r.$2,
+          arabicName: r.$3,
+          folder: url.substring(0, url.length - '1.mp3'.length),
+        );
+      } catch (_) {
+        return null;
+      }
+    }
+
+    final found = await Future.wait(Reciter.qdc.map(one));
+    return [for (final r in found) if (r != null) r];
+  }
+
   Future<List<Reciter>> hafsReciters() async {
     final cache = await _cache();
     lastError = null;
+    final qdc = await _qdcReciters();
     try {
       final reads = await Mp3Quran.get(_client, '/api/v3/ayat_timing/reads');
       if (reads.statusCode == 200) {
@@ -91,8 +146,10 @@ class ReciterRepository {
         ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
         // Liste vide (réponse inattendue) : on garde le cache précédent.
         if (list.isNotEmpty) {
-          await cache.writeAsString(json.encode([for (final r in list) r.toJson()]));
-          return list;
+          // quran.com d'abord (minutage précis), puis mp3quran.
+          final all = [...qdc, ...list];
+          await cache.writeAsString(json.encode([for (final r in all) r.toJson()]));
+          return all;
         }
         lastError = 'réponse reçue mais aucun récitateur Hafs reconnu';
       } else {

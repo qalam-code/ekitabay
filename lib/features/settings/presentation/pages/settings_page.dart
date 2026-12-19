@@ -606,7 +606,7 @@ class SourcesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = global
-                  ? 'Coran : Mushaf de Médine 1405 H (polices QPC V1 du complexe du roi Fahd), récitations mp3quran.net, '
+                  ? 'Coran : Mushaf de Médine 1405 H (polices QPC V1 du complexe du roi Fahd), récitations quran.com (QuranicAudio) et mp3quran.net, '
                       'texte et traductions alquran.cloud, tafsirs tafsir_api.\n'
                       'Hadith : hadith-api (fawazahmed0).\n'
                       'Invocations : Hisn al-Muslim de Sa\'îd al-Qahtânî (Adhkar-json) ; traduction et phonétique : édition française Osoul, IslamHouse.com.\n'
@@ -615,7 +615,7 @@ class SourcesPage extends StatelessWidget {
                       'Arabe : leçons eKitabay ; Ājurrūmiyya d\'après OpenITI, traduction eKitabay.\n'
                       'Rappel du vendredi : verset 33:56 récité par ʿAlī al-Ḥudhayfī (enregistrement du complexe du roi Fahd), via mp3quran.net.'
                   : 'Mushaf : Mushaf de Médine 1405 H, polices QPC V1 du complexe du roi Fahd pour l\'impression du Noble Coran (riwaya Hafs ʿan ʿĀsim).\n'
-                      'Récitations et minutage des versets : mp3quran.net.\n'
+                      'Récitations et minutage des versets : quran.com (QuranicAudio) et mp3quran.net.\n'
                       'Texte arabe et traductions du mode « avec traduction » : alquran.cloud.\n'
                       'Tafsirs : tafsir_api (spa5k).';
     return Scaffold(

@@ -90,7 +90,8 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 4)),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                      child: Text('Surlignage verset par verset pendant l\'écoute · source : mp3quran.net',
+                      child: Text('Surlignage verset par verset pendant l\'écoute · « minutage précis » : '
+                          'fichiers et minutage de quran.com ; les autres : mp3quran.net',
                           style: latin.copyWith(fontSize: 11.5, color: P.muted)),
                     ),
                   ]),
@@ -122,13 +123,17 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
                                 color: current ? const Color(0xFFE8C46A) : P.tone(quran))),
                       ),
                       title: r.name,
-                      subtitleWidget: r.arabicName.isEmpty
-                          ? null
-                          : Text(r.arabicName,
+                      subtitleWidget: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        if (r.arabicName.isNotEmpty)
+                          Text(r.arabicName,
                               textDirection: TextDirection.rtl,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 16, color: P.muted)),
+                        if (r.isQdc)
+                          Text('Minutage précis · quran.com',
+                              style: latin.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600, color: P.tone(quran))),
+                      ]),
                       trailing: GoldCheck(current),
                       onTap: () async {
                         await context.read<MushafAudioProvider>().setReciter(r);

@@ -216,6 +216,12 @@ class MushafAudioProvider extends ChangeNotifier {
     try {
       final r = prefs.getString(_reciterKey);
       if (r != null) _reciter = Reciter.fromJson(json.decode(r) as Map<String, dynamic>);
+      // al-ʿAfāsy de mp3quran (ancien choix par défaut) : même récitateur,
+      // fichiers et minutage de quran.com (précis).
+      if (_reciter.readId == Reciter.alafasyMp3quranId) {
+        _reciter = Reciter.alafasy;
+        await prefs.setString(_reciterKey, json.encode(_reciter.toJson()));
+      }
       final s = prefs.getString(_settingsKey);
       if (s != null) _settings = PlayerSettings.fromJson(json.decode(s) as Map<String, dynamic>);
     } catch (_) {/* valeurs illisibles : réglages par défaut */}
@@ -344,7 +350,7 @@ class MushafAudioProvider extends ChangeNotifier {
         if (token != _downloadToken) return; // arrêté pendant le téléchargement
         _downloading = false;
         _waiting = null;
-        await player.setAudioSource(ProgressiveAudioSource(
+        final length = await player.setAudioSource(ProgressiveAudioSource(
           Uri.file(file.path),
           options: _preciseSeek,
           // affiché dans la notification et sur l'écran verrouillé
@@ -355,6 +361,13 @@ class MushafAudioProvider extends ChangeNotifier {
             album: 'eKitabay',
           ),
         ));
+        // Garde-fou : fichier nettement plus long que le minutage (plus de
+        // 8 s après la fin du dernier verset) : minutage fait pour un autre
+        // enregistrement, les versets ne tombent pas juste.
+        if (length != null && t.isNotEmpty && length.inMilliseconds - t.last.end > 8000) {
+          _warning = 'Minutage approximatif pour ce récitateur : choisissez-en un autre '
+              '(par exemple al-ʿAfāsy) pour un suivi précis des versets.';
+        }
         _timings = t;
         _surah = surah;
       }
