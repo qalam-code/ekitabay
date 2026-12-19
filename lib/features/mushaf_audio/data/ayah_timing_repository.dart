@@ -50,6 +50,18 @@ class AyahTimingRepository {
       }
     }
 
+    if (timings == null && readId >= 200000) {
+      // EveryAyah : minutage mesuré lors de l'assemblage des versets
+      // (voir AudioCacheRepository) ; il faut donc télécharger la sourate avant.
+      final support = await getApplicationSupportDirectory();
+      final measured = File('${support.path}/audio/$readId/${surah.toString().padLeft(3, '0')}.json');
+      if (!await measured.exists()) throw StateError('Sourate non téléchargée');
+      timings = [
+        for (final t in json.decode(await measured.readAsString()) as List)
+          AyahTiming(t[0] as int, t[1] as int, t[2] as int)
+      ];
+    }
+
     if (timings == null && readId >= 100000) {
       // quran.com : minutage fait pour ce fichier même (verse timestamps).
       final res = await _client

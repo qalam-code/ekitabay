@@ -45,11 +45,11 @@ class VideoMaker {
 Future<(String, int, int)> verseAudio(int serial, {void Function(int, int)? onProgress}) async {
   final ref = sl<MushafRepository>().refOf(serial);
   final reciter = sl<MushafAudioProvider>().reciter;
+  final file = await sl<AudioCacheRepository>().ensure(reciter, ref.surah.number, onProgress: onProgress);
   final timings = await sl<AyahTimingRepository>()
       .forSurah(reciter.readId, ref.surah.number, ayahCount: ref.surah.ayahCount);
   final t = timings.where((t) => t.ayah == ref.ayah).firstOrNull;
   if (t == null) throw StateError('Minutage du verset indisponible pour ce récitateur.');
-  final file = await sl<AudioCacheRepository>().ensure(reciter, ref.surah.number, onProgress: onProgress);
   // un peu de marge pour ne pas couper la dernière syllabe
   return (file.path, t.start, t.end + 250);
 }

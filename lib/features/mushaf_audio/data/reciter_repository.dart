@@ -26,12 +26,22 @@ class Reciter {
   /// Récitateurs de quran.com (QuranicAudio) : identifiant décalé de
   /// [qdcBase] pour ne jamais se confondre avec une lecture mp3quran.
   static const qdcBase = 100000;
-  bool get isQdc => readId >= qdcBase;
+  bool get isQdc => readId >= qdcBase && readId < everyAyahBase;
   int get qdcId => readId - qdcBase;
+
+  /// Récitateurs d'EveryAyah (un fichier par verset) : identifiant décalé de
+  /// [everyAyahBase]. Les versets sont téléchargés puis assemblés en un
+  /// fichier de sourate sur l'appareil, avec un minutage exact.
+  static const everyAyahBase = 200000;
+  bool get isEveryAyah => readId >= everyAyahBase;
 
   /// mp3quran : 001.mp3 … ; quran.com : 1.mp3 …
   String audioUrl(int surah) =>
       isQdc ? '$folder$surah.mp3' : '$folder${surah.toString().padLeft(3, '0')}.mp3';
+
+  /// EveryAyah : fichier du verset [ayah] de la sourate [surah] (001001.mp3 …).
+  String verseUrl(int surah, int ayah) =>
+      '$folder${surah.toString().padLeft(3, '0')}${ayah.toString().padLeft(3, '0')}.mp3';
 
   Map<String, dynamic> toJson() =>
       {'readId': readId, 'name': name, 'arabicName': arabicName, 'folder': folder};

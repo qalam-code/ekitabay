@@ -328,12 +328,6 @@ class MushafAudioProvider extends ChangeNotifier {
     int? token; // jeton du téléchargement lancé par cet appel
     try {
       if (_surah != surah) {
-        final t = await timings.forSurah(_reciter.readId, surah, ayahCount: ref.surah.ayahCount);
-        // Minutage incomplet chez certains récitateurs (un verset manquant) :
-        // on lit quand même, le surlignage de ce verset sera approximatif.
-        _warning = t.length != ref.surah.ayahCount
-            ? 'Minutage partiel pour cette sourate : surlignage approximatif.'
-            : null;
         // Audio de toute la sourate : téléchargé une fois par récitateur,
         // puis lu depuis l'appareil (hors ligne les fois suivantes).
         token = ++_downloadToken;
@@ -350,6 +344,15 @@ class MushafAudioProvider extends ChangeNotifier {
         if (token != _downloadToken) return; // arrêté pendant le téléchargement
         _downloading = false;
         _waiting = null;
+        // Minutage lu après le téléchargement : pour EveryAyah, il est mesuré
+        // pendant l'assemblage des versets.
+        final t = await timings.forSurah(_reciter.readId, surah, ayahCount: ref.surah.ayahCount);
+        if (token != _downloadToken) return;
+        // Minutage incomplet chez certains récitateurs (un verset manquant) :
+        // on lit quand même, le surlignage de ce verset sera approximatif.
+        _warning = t.length != ref.surah.ayahCount
+            ? 'Minutage partiel pour cette sourate : surlignage approximatif.'
+            : null;
         final length = await player.setAudioSource(ProgressiveAudioSource(
           Uri.file(file.path),
           options: _preciseSeek,
