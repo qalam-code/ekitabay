@@ -16,7 +16,9 @@ import urllib.request
 from pathlib import Path
 
 HOSTS = ['https://mp3quran.net', 'https://www.mp3quran.net']
-READS = {74: 'Ali al-Hudhaifi', 123: 'Mishary Alafasy (témoin)'}
+READS = {74: 'Ali al-Hudhaifi (mp3quran)', 123: 'Mishary Alafasy (mp3quran)'}
+QDC = {7: 'Mishari al-Afasy (quran.com)', 6: 'Mahmoud al-Husary (quran.com)', 3: 'as-Sudais (quran.com)'}
+CHECK_ALL = False
 SURAHS = [18, 33, 67]
 
 
@@ -113,6 +115,45 @@ def main() -> None:
         a, b = fit(all_pts)
         print(f'  droite : écart = {a:+.2f} s + {b * 100:+.3f} % du temps')
 
+    # quran.com : fichier de la sourate et ses timings (verse timestamps).
+    for qid, label in QDC.items():
+        print(f'=== {label} (chapter_reciter {qid})')
+        all_pts = []
+        for s in SURAHS:
+            data = json.loads(get(f'https://api.quran.com/api/v4/chapter_recitations/{qid}/{s}?segments=true'))
+            af = data['audio_file']
+            ts = af.get('timestamps') or []
+            if not ts:
+                print(f'  sourate {s} : pas de timings')
+                continue
+            mp3 = out / f'q{qid}_{s:03d}.mp3'
+            mp3.write_bytes(get(af['audio_url']))
+            sil = silences(mp3, want=len(ts) // 2)
+            pts = []
+            for t in ts:
+                if t['verse_key'].endswith(':1'):
+                    continue
+                st = int(t['timestamp_from']) / 1000
+                near = [e for (b, e) in sil if abs(e - st) < 15]
+                if near:
+                    pts.append((st, min(near, key=lambda x: abs(x - st)) - st))
+            last = max(int(t['timestamp_to']) for t in ts) / 1000
+            dur = duration(mp3)
+            mp3.unlink()
+            if not pts:
+                print(f'  sourate {s} : aucune pause trouvée · fichier {dur:.1f} s, timings jusqu\'à {last:.1f} s')
+                continue
+            k = len(pts)
+            third = lambda a, b: statistics.median(y for _, y in pts[a:b]) if b > a else 0
+            print(f'  sourate {s} : {k} versets · écart médian {statistics.median(y for _, y in pts):+.2f} s · '
+                  f'début {third(0, k // 3):+.2f} / milieu {third(k // 3, 2 * k // 3):+.2f} / fin {third(2 * k // 3, k):+.2f} s · '
+                  f'fichier {dur:.1f} s, timings jusqu\'à {last:.1f} s · {af["audio_url"]}')
+            all_pts += pts
+        a, b = fit(all_pts)
+        print(f'  droite : écart = {a:+.2f} s + {b * 100:+.3f} % du temps')
+
+    if not CHECK_ALL:
+        return
     # Tous les récitateurs Hafs (114 sourates) : contrôle rapide sur Al-Mulk.
     print('=== Tous les récitateurs Hafs, sourate 67 (écart médian ; fin = dernier tiers)')
     rows = []
