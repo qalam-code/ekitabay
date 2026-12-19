@@ -130,8 +130,8 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 16, color: P.muted)),
-                        if (r.isQdc)
-                          Text('Minutage précis · quran.com',
+                        if (r.isEveryAyah)
+                          Text('Minutage exact · verset par verset (EveryAyah)',
                               style: latin.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600, color: P.tone(quran))),
                       ]),
                       trailing: GoldCheck(current),
