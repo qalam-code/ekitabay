@@ -30,4 +30,4 @@ jobs:
           mkdir -p pack1
           gh release download mushaf-text --pattern 'mushaf-text-v1.zip' --dir pack1
           cd pack1 && unzip -q mushaf-text-v1.zip && ls | head -3
-      - run: python tool/mushaf_stats/spacing_v1.py pack1
+      - run: python tool/mushaf_stats/ink_check_v1.py pack1
