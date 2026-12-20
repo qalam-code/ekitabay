@@ -60,6 +60,9 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
   // Mesures de la page, gardées tant que la taille ne change pas.
   String? _measureKey;
 
+  /// Écart entre deux mots rapprochés sur leur partie dessinée (en em).
+  static const _inkGapEm = 0.06;
+
   /// Mesures gardées comparées une fois au moteur de texte (par session).
   static bool _verified = false;
   Set<int> _full = const {};
@@ -239,7 +242,8 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
     // Taille commune : les lignes pleines remplissent la largeur.
     const probe = 30.0;
     // Mesure des lignes : coûteuse, faite une fois (pas à chaque verset lu).
-    final key = '${page.page}:${width.round()}x${height.round()}';
+    final inks = sl<MushafTextRepository>().inkOf(page.page);
+    final key = '${page.page}:${width.round()}x${height.round()}:${inks != null}';
     if (_measureKey != key) {
       final repo = sl<MushafTextRepository>();
       final glued = repo.isV1;
@@ -290,6 +294,19 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
       _fs = glued
           ? math.min(probe * width * 0.995 / math.max(widest, medianV1 * probe), lineH * 0.62)
           : math.min(math.min(common, own), lineH * 0.62);
+      if (inks != null) {
+        // Comme Quran.com : mots rapprochés sur leur partie dessinée, séparés
+        // par un petit écart fixe, et chaque page remplit la largeur (une
+        // page étroite grandit, une page large rétrécit un peu).
+        double inkLine(QcfLine l) =>
+            l.words.fold<double>(0, (w, x) => w + (inks[x.code]?.width ?? 0)) + (l.words.length - 1) * _inkGapEm;
+        final em = {for (final l in page.lines) l.number: inkLine(l)};
+        final widestEm = em.values.fold<double>(0, math.max);
+        if (widestEm > 0) {
+          _full = {for (final e in em.entries) if (e.value >= widestEm * 0.82) e.key};
+          _fs = math.min(width * 0.995 / widestEm, lineH * 0.62);
+        }
+      }
       _measureKey = key;
     }
     final full = _full;
@@ -303,7 +320,8 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
     for (var n = 1; n <= 15; n++) {
       final line = byNumber[n];
       if (line != null) {
-        rows.add(_wordLine(line, family, fs, full.contains(n), width, highlights, playing));
+        rows.add(_wordLine(line, family, fs, full.contains(n), width, highlights, playing,
+            ink: inks, gap: inks == null ? null : _inkGapEm * fs));
         continue;
       }
       // Prochaine ligne écrite : commence-t-elle une sourate ?
@@ -466,7 +484,7 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
   /// répartissant l'espace entre les mots, sans agrandir les lettres. Autres
   /// lignes (fin de sourate…) : centrées.
   Widget _wordLine(QcfLine line, String family, double fs, bool full, double width,
-      Map<int, int> highlights, int? playing, {double? gap}) {
+      Map<int, int> highlights, int? playing, {double? gap, Map<String, QcfInk>? ink}) {
     final style = TextStyle(fontFamily: family, fontSize: fs, color: _ink, height: 1.45);
     final words = line.words;
     Widget word(int i, {bool trailingSpace = false}) => GestureDetector(
@@ -476,10 +494,14 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
           onDoubleTap: () => playFromVerse(context, sl<MushafRepository>().refOf(words[i].serial)),
           child: Container(
             color: _colorOf(words[i].serial, highlights, playing),
-            child: Text(
-              trailingSpace ? '${words[i].code} ' : words[i].code,
-              textDirection: TextDirection.rtl,
-              style: style,
+            child: _inked(
+              Text(
+                trailingSpace ? '${words[i].code} ' : words[i].code,
+                textDirection: TextDirection.rtl,
+                style: style,
+              ),
+              trailingSpace ? null : ink?[words[i].code],
+              fs,
             ),
           ),
         );
@@ -514,6 +536,21 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
       ],
     );
     return Center(child: FittedBox(fit: BoxFit.scaleDown, child: row));
+  }
+
+  /// Mot réduit à sa partie dessinée (sans ses côtés blancs), s'il est connu.
+  Widget _inked(Widget text, QcfInk? ink, double fs) {
+    if (ink == null || ink.width <= 0) return text;
+    return SizedBox(
+      width: ink.width * fs,
+      height: fs * 1.45,
+      child: OverflowBox(
+        alignment: Alignment.centerLeft,
+        minWidth: 0,
+        maxWidth: double.infinity,
+        child: Transform.translate(offset: Offset(-ink.left * fs, 0), child: text),
+      ),
+    );
   }
 
   Color? _colorOf(int serial, Map<int, int> highlights, int? playing) {

@@ -31,6 +31,14 @@ class QcfLine {
   final List<QcfWord> words;
 }
 
+/// Partie dessinée d'un mot dans sa police, en em : de [left] à [right]
+/// (le reste de sa largeur [advance] est blanc).
+class QcfInk {
+  const QcfInk(this.left, this.right, this.advance);
+  final double left, right, advance;
+  double get width => right - left;
+}
+
 class QcfPage {
   const QcfPage(this.page, this.lines, {this.hizb, this.family = 'QCF2P'});
   final int page;
@@ -459,6 +467,11 @@ class MushafTextRepository extends ChangeNotifier {
     }
   }
 
+  /// Édition 1405 : partie dessinée de chaque mot de la page (lue dans sa
+  /// police), pour rapprocher les mots sans leurs côtés blancs.
+  final Map<int, Map<String, QcfInk>> _inks = {};
+  Map<String, QcfInk>? inkOf(int p) => isV1 ? _inks[p] : null;
+
   /// Déjà prête : dessinée sans attente.
   QcfPage? readyPage(int p) => _fontsLoaded.contains('$_family$p') ? _pages[p] : null;
 
@@ -473,6 +486,18 @@ class MushafTextRepository extends ChangeNotifier {
     final edition = _edition;
     final page = cached ?? await _fromPack(p, dir) ?? await _words(p, dir);
     await _font(p, dir);
+    if (edition == editionV1 && !_inks.containsKey(p)) {
+      try {
+        final bytes = await File('${dir.path}/p$p.ttf').readAsBytes();
+        final font = _TtfAdvances(bytes, 0);
+        _inks[p] = {
+          for (final l in page.lines)
+            for (final w in l.words) w.code: font.ink(w.code),
+        };
+      } catch (e) {
+        debugPrint('Encre des mots, page $p : $e');
+      }
+    }
     _steps.remove(p);
     _clocks.remove(p);
     // Édition changée pendant la préparation : on ne range pas cette page.
@@ -733,6 +758,9 @@ class _TtfAdvances {
       tables[String.fromCharCodes(bytes.sublist(o, o + 4))] = _d.getUint32(o + 8);
     }
     _upem = _d.getUint16(tables['head']! + 18);
+    _longLoca = _d.getInt16(tables['head']! + 50) == 1;
+    _loca = tables['loca'];
+    _glyf = tables['glyf'];
     _nMetrics = _d.getUint16(tables['hhea']! + 34);
     _hmtx = tables['hmtx']!;
     final cmap = tables['cmap']!;
@@ -751,6 +779,43 @@ class _TtfAdvances {
   final ByteData _d;
   final double _fallbackSpace;
   late final int _upem, _nMetrics, _hmtx;
+  late final bool _longLoca;
+  int? _loca, _glyf;
+
+  /// Abscisses (en unités) du dessin du glyphe [g], ou null s'il est vide.
+  (int, int)? _bounds(int g) {
+    final loca = _loca, glyf = _glyf;
+    if (loca == null || glyf == null) return null;
+    final int start, end;
+    if (_longLoca) {
+      start = _d.getUint32(loca + 4 * g);
+      end = _d.getUint32(loca + 4 * g + 4);
+    } else {
+      start = _d.getUint16(loca + 2 * g) * 2;
+      end = _d.getUint16(loca + 2 * g + 2) * 2;
+    }
+    if (end <= start) return null;
+    final o = glyf + start;
+    return (_d.getInt16(o + 2), _d.getInt16(o + 6));
+  }
+
+  /// Partie dessinée de [text] (un mot), en em.
+  QcfInk ink(String text) {
+    var x = 0;
+    int? lo, hi;
+    for (final c in text.runes) {
+      final g = _glyph(c);
+      if (g == 0) continue;
+      final b = _bounds(g);
+      if (b != null) {
+        lo = lo == null ? x + b.$1 : math.min(lo, x + b.$1);
+        hi = hi == null ? x + b.$2 : math.max(hi, x + b.$2);
+      }
+      x += _d.getUint16(_hmtx + 4 * (g < _nMetrics ? g : _nMetrics - 1));
+    }
+    if (lo == null || hi == null) return QcfInk(0, x / _upem, x / _upem);
+    return QcfInk(lo / _upem, hi / _upem, x / _upem);
+  }
   int? _f4, _f12;
   final Map<int, double> _cache = {};
 
