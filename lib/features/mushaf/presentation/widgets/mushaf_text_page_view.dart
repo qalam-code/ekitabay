@@ -173,7 +173,9 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
     final hizb = page.hizb == null ? '' : ' · الحزب ${arabicDigits(page.hizb!)}';
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: Column(children: [
+      child: ColoredBox(
+        color: _paper,
+        child: Column(children: [
         // sourate · ❖ · juzʾ et hizb
         Padding(
           padding: const EdgeInsets.fromLTRB(18, 6, 18, 4),
@@ -183,65 +185,24 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
             Text('الجزء ${arabicDigits(juzOfPage(widget.page))}$hizb', style: header),
           ]),
         ),
+        // Page sans cadre, comme le Mushaf imprimé et Quran.com : le texte
+        // prend 94 % de la largeur (sa taille est calculée pour que les
+        // lignes pleines la remplissent).
         Expanded(
           child: Padding(
-            // Bords réduits au minimum : la largeur gagnée agrandit le texte
-            // (sa taille est calculée pour que les lignes pleines la remplissent).
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 20),
-            child: Stack(clipBehavior: Clip.none, children: [
-              // double cadre doré autour de la feuille
-              Positioned.fill(
-                child: Container(
-                  padding: const EdgeInsets.all(2.5),
-                  decoration: BoxDecoration(
-                    color: _paper,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: _gold, width: 1.6),
-                    boxShadow: [
-                      BoxShadow(
-                          color: Colors.black.withValues(alpha: P.dark ? 0.35 : 0.10),
-                          blurRadius: 18,
-                          offset: const Offset(0, 4)),
-                    ],
-                  ),
-                  child: Container(
-                    padding: const EdgeInsets.fromLTRB(3, 6, 3, 18),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: _gold, width: 0.8),
-                    ),
-                    child: LayoutBuilder(
-                        builder: (context, c) => _lines(page, c.maxWidth, c.maxHeight, highlights, playing)),
-                  ),
-                ),
-              ),
-              // numéro de page dans un losange doré, à cheval sur le cadre
-              Positioned(
-                bottom: -17,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: Transform.rotate(
-                    angle: math.pi / 4,
-                    child: Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(color: _paper, border: Border.all(color: _gold, width: 1.2)),
-                      child: Transform.rotate(
-                        angle: -math.pi / 4,
-                        child: Center(
-                          child: Text(arabicDigits(widget.page),
-                              style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 13, color: _ink)),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ]),
+            padding: const EdgeInsets.symmetric(horizontal: 11),
+            child: LayoutBuilder(
+                builder: (context, c) => _lines(page, c.maxWidth, c.maxHeight, highlights, playing)),
           ),
         ),
+        // numéro de page
+        Padding(
+          padding: const EdgeInsets.only(top: 2, bottom: 6),
+          child: Text(arabicDigits(widget.page),
+              style: TextStyle(fontFamily: 'UthmanicHafs', fontSize: 14, color: _muted)),
+        ),
       ]),
+      ),
     );
   }
 
