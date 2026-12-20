@@ -29,16 +29,16 @@ const _advantages = [
 
 /// Nouveautés en version courte pour l'image.
 const _newsShort = [
-  'Mushaf de Médine 1405, plus lisible',
-  'Audio verset par verset, minutage exact',
-  'Vendredi : rappel de la prière sur le Prophète ﷺ',
+  'Mushaf : pages plus grandes et régulières',
+  'Sauvegarde et restauration des données',
+  '42 récitateurs verset par verset',
 ];
 
 /// Nouveautés de la version [kAppVersion].
 const _news = [
-  'Mushaf : édition de Médine 1405 (polices QPC V1), texte plus grand et plus lisible, Al-Fātiḥa et début d\'Āl ʿImrān agrandis',
-  'Audio : 42 récitateurs verset par verset (EveryAyah), chaque verset commence et finit exactement au bon endroit, dans le Mushaf comme pour le verset du jour',
-  'Vendredi : rappel régulier de 8 h à 18 h pour prier sur le Prophète ﷺ, avec le verset 33:56 récité par al-Ḥudhayfī, fréquence au choix',
+  'Mushaf : page sans cadre, texte sur toute la largeur, lignes serrées comme dans le Mushaf imprimé, Al-Fātiḥa et le début d\'Al-Baqara à la même taille que les autres pages',
+  'Sauvegarde et restauration : garder sa progression, ses favoris, ses wirds et ses réglages dans un fichier, et les remettre sur un autre téléphone',
+  'Récitateurs : 42 récitateurs verset par verset, au minutage exact, liste disponible même hors ligne',
 ];
 
 String get _message => [
