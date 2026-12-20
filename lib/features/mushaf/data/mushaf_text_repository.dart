@@ -621,7 +621,8 @@ class MushafTextRepository extends ChangeNotifier {
 
   static Map<String, dynamic> _readMeasures(String path) {
     final j = json.decode(File(path).readAsStringSync()) as Map<String, dynamic>;
-    if (j['v'] != 1) throw const FormatException('version');
+    // v2 : édition 1405 mesurée mots collés (voir [_measureAll]).
+    if (j['v'] != 2) throw const FormatException('version');
     return j['p'] as Map<String, dynamic>;
   }
 
@@ -651,7 +652,7 @@ class MushafTextRepository extends ChangeNotifier {
       final fallbackSpace = sp.width / 100;
       sp.dispose();
 
-      await Isolate.spawn(_measureAll, [port.sendPort, dir.path, fallbackSpace]);
+      await Isolate.spawn(_measureAll, [port.sendPort, dir.path, fallbackSpace, isV1]);
       Map<String, dynamic>? result;
       await for (final msg in port) {
         if (msg is int) {
@@ -664,7 +665,7 @@ class MushafTextRepository extends ChangeNotifier {
           throw Exception('$msg');
         }
       }
-      await file.writeAsString(json.encode({'v': 1, 'p': result}));
+      await file.writeAsString(json.encode({'v': 2, 'p': result}));
       _measures = _parseMeasures(result!);
     } catch (e) {
       debugPrint('Mesures du Mushaf : $e');
@@ -676,11 +677,15 @@ class MushafTextRepository extends ChangeNotifier {
     }
   }
 
-  /// Calcul (dans un isolat) : [port, dossier, espace de secours en em].
+  /// Calcul (dans un isolat) : [port, dossier, espace de secours en em,
+  /// mots collés]. Édition 1405 : les mots de ses polices portent déjà
+  /// l'espacement du Mushaf imprimé (mots collés, les lignes pleines d'une
+  /// page ont la même largeur à 1 % près) : ils sont mesurés sans espace.
   static void _measureAll(List<Object> args) {
     final send = args[0] as SendPort;
     final dir = args[1] as String;
     final fallbackSpace = args[2] as double;
+    final glued = args[3] as bool;
     try {
       final pages = _decodePages('$dir/pages.json');
       final out = <String, List<Object>>{};
@@ -692,7 +697,7 @@ class MushafTextRepository extends ChangeNotifier {
         for (final w in page['w'] as List) {
           lines.putIfAbsent((w[0] as num).toInt(), () => []).add(w[1] as String);
         }
-        final widths = {for (final e in lines.entries) e.key: font.width(e.value.join(' '))};
+        final widths = {for (final e in lines.entries) e.key: font.width(e.value.join(glued ? '' : ' '))};
         final widest = widths.values.fold<double>(0, math.max);
         out['$p'] = [
           widest,

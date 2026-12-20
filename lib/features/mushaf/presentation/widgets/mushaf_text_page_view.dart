@@ -254,6 +254,11 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
     return tp.width;
   }
 
+  /// Largeur d'une ligne de l'édition 1405, mots collés (leur espacement
+  /// est dessiné dans les mots), à la taille [fs].
+  double _glued(QcfLine line, String family, double fs) =>
+      line.words.fold<double>(0, (w, x) => w + _wordWidth(x.code, family, fs));
+
   /// Largeur naturelle d'une ligne à la taille [fs].
   double _width(QcfLine line, String family, double fs) {
     final tp = TextPainter(
@@ -276,13 +281,15 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
     final key = '${page.page}:${width.round()}x${height.round()}';
     if (_measureKey != key) {
       final repo = sl<MushafTextRepository>();
+      final glued = repo.isV1;
+      double measure(QcfLine l) => glued ? _glued(l, family, probe) : _width(l, family, probe);
       final m = repo.measureOf(page.page);
       double widest;
       if (m != null && !_verified) {
         // Une fois par session : les mesures gardées concordent-elles avec
         // le moteur de texte ? Sinon on les abandonne.
         _verified = true;
-        final widths = {for (final l in page.lines) l.number: _width(l, family, probe)};
+        final widths = {for (final l in page.lines) l.number: measure(l)};
         final real = widths.values.fold<double>(0, math.max);
         if (real > 0 && ((m.widest * probe - real) / real).abs() > 0.02) {
           debugPrint('Mesures du Mushaf écartées : ${m.widest * probe} au lieu de $real');
@@ -295,7 +302,7 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
         widest = cached.widest * probe;
         _full = cached.full;
       } else {
-        final widths = {for (final l in page.lines) l.number: _width(l, family, probe)};
+        final widths = {for (final l in page.lines) l.number: measure(l)};
         widest = widths.values.fold<double>(0, math.max);
         _full = {for (final e in widths.entries) if (e.value >= widest * 0.82) e.key};
       }
@@ -309,11 +316,19 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
       // au lieu d'ajouter de l'espace entre les mots. 1441 : taille stricte.
       final grow = repo.isV1 ? 1.03 : 1.0;
       final common = commonEm == null ? double.infinity : width * 0.995 / commonEm * grow;
+      // Édition 1405, comme le Mushaf imprimé et Quran.com : chaque page
+      // remplit la largeur avec ses mots collés (lignes serrées, sans grands
+      // blancs). Une page plus étroite que la médiane (14,245 em, mesurée
+      // sur les 604 polices par tool/mushaf_stats/spacing_v1.py) garde la
+      // taille médiane : la taille ne varie que de 5 % au plus.
+      const medianV1 = 14.245;
       // Lignes pleines justifiées : leurs espaces sont recalculés et peuvent
       // rétrécir un peu (au moins 3/4 de l'espace naturel). Une page aux
       // lignes un peu larges garde ainsi la taille des autres (3 % au plus).
       final own = probe * width * 0.995 / (widest == 0 ? width : widest) * 1.03;
-      _fs = math.min(math.min(common, own), lineH * 0.62);
+      _fs = glued
+          ? math.min(probe * width * 0.995 / math.max(widest, medianV1 * probe), lineH * 0.62)
+          : math.min(math.min(common, own), lineH * 0.62);
       _measureKey = key;
     }
     final full = _full;
@@ -381,9 +396,10 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
 
     // Taille : la ligne la plus longue occupe la largeur du texte.
     // Édition 1405 : l'espace de ses polices d'ouverture est très large ; les
-    // mots sont mesurés sans lui, séparés par un écart régulier (gap × taille).
+    // mots sont mesurés sans lui, séparés par un petit écart régulier
+    // (gap × taille), serrés comme sur Quran.com.
     const probe = 30.0;
-    final gapEm = page.family == 'QCF1P' ? 0.28 : null;
+    final gapEm = page.family == 'QCF1P' ? 0.08 : null;
     double lineWidth(QcfLine l) => gapEm == null
         ? _width(l, family, probe)
         : l.words.fold<double>(0, (w, x) => w + _wordWidth(x.code, family, probe)) +
