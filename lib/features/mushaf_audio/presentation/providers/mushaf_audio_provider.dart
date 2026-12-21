@@ -354,7 +354,7 @@ class MushafAudioProvider extends ChangeNotifier {
         _warning = t.length != ref.surah.ayahCount
             ? 'Minutage partiel pour cette sourate : surlignage approximatif.'
             : null;
-        final length = await player.setAudioSource(ProgressiveAudioSource(
+        await player.setAudioSource(ProgressiveAudioSource(
           Uri.file(file.path),
           options: _preciseSeek,
           // affiché dans la notification et sur l'écran verrouillé
@@ -365,13 +365,6 @@ class MushafAudioProvider extends ChangeNotifier {
             album: 'eKitabay',
           ),
         ));
-        // Garde-fou : fichier nettement plus long que le minutage (plus de
-        // 8 s après la fin du dernier verset) : minutage fait pour un autre
-        // enregistrement, les versets ne tombent pas juste.
-        if (length != null && t.isNotEmpty && length.inMilliseconds - t.last.end > 8000) {
-          _warning = 'Minutage approximatif pour ce récitateur : choisissez-en un autre '
-              '(par exemple al-ʿAfāsy) pour un suivi précis des versets.';
-        }
         _timings = t;
         _surah = surah;
       }

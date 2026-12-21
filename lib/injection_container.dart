@@ -131,6 +131,8 @@ Future<void> init() async {
   await sl<MushafEdition>().restore();
   await sl<TranslationProvider>().restore();
   await sl<MushafAudioProvider>().restoreReciter();
+  // Audio des anciens récitateurs (quran.com, mp3quran) : ne sert plus.
+  unawaited(sl<AudioCacheRepository>().cleanObsolete());
   await sl<BookmarksProvider>().restore();
   await sl<TafsirProvider>().restore();
   await sl<HadithProvider>().restore();

@@ -7,29 +7,20 @@ class Reciter {
     required this.folder,
   });
 
-  /// Identifiant de la lecture sur mp3quran (minutage : ayat_timing?read=…).
+  /// Identifiant fixe du récitateur ([everyAyahBase] + son numéro) : nomme
+  /// aussi le dossier de ses sourates téléchargées.
   final int readId;
   final String name;
   final String arabicName;
 
-  /// Dossier des fichiers audio, un par sourate (001.mp3 … 114.mp3).
+  /// Dossier EveryAyah des fichiers audio, un par verset (001001.mp3 …).
   final String folder;
-
-  /// Récitateurs de quran.com (QuranicAudio) : identifiant décalé de
-  /// [qdcBase] pour ne jamais se confondre avec une lecture mp3quran.
-  static const qdcBase = 100000;
-  bool get isQdc => readId >= qdcBase && readId < everyAyahBase;
-  int get qdcId => readId - qdcBase;
 
   /// Récitateurs d'EveryAyah (un fichier par verset) : identifiant décalé de
   /// [everyAyahBase]. Les versets sont téléchargés puis assemblés en un
   /// fichier de sourate sur l'appareil, avec un minutage exact.
   static const everyAyahBase = 200000;
   bool get isEveryAyah => readId >= everyAyahBase;
-
-  /// mp3quran : 001.mp3 … ; quran.com : 1.mp3 …
-  String audioUrl(int surah) =>
-      isQdc ? '$folder$surah.mp3' : '$folder${surah.toString().padLeft(3, '0')}.mp3';
 
   /// EveryAyah : fichier du verset [ayah] de la sourate [surah] (001001.mp3 …).
   String verseUrl(int surah, int ayah) =>
@@ -131,25 +122,6 @@ class Reciter {
     }
     return found;
   }
-
-  /// Ancien récitateur par défaut (mp3quran), remplacé par [alafasy].
-  static const alafasyMp3quranId = 123;
-
-  /// Récitations de quran.com avec minutage par verset (chapter_reciters),
-  /// en murattal (et Abdul Basit mujawwad) : id, nom, nom arabe.
-  static const qdc = <(int, String, String)>[
-    (7, 'Mishary Rashid Alafasy', 'مشاري العفاسي'),
-    (6, 'Mahmoud Khalil Al-Husary', 'محمود خليل الحصري'),
-    (9, 'Muhammad Siddiq Al-Minshawi', 'محمد صديق المنشاوي'),
-    (2, 'Abdul Basit Abdul Samad', 'عبد الباسط عبد الصمد'),
-    (1, 'Abdul Basit Abdul Samad (mujawwad)', 'عبد الباسط عبد الصمد · مجوّد'),
-    (3, 'Abdur-Rahman As-Sudais', 'عبد الرحمن السديس'),
-    (10, "Sa'ud Ash-Shuraym", 'سعود الشريم'),
-    (4, 'Abu Bakr Al-Shatri', 'أبو بكر الشاطري'),
-    (5, 'Hani Ar-Rifai', 'هاني الرفاعي'),
-    (97, 'Yasser Ad-Dossary', 'ياسر الدوسري'),
-    (161, 'Khalifa Al-Tunaiji', 'خليفة الطنيجي'),
-  ];
 }
 
 /// Liste des récitateurs proposés : ceux d'EveryAyah (fichiers verset par

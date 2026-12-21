@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
@@ -13,9 +12,9 @@ import 'verse_assembler.dart';
 
 class AudioDownloadCancelled implements Exception {}
 
-/// Fichiers audio des sourates, téléchargés en entier et gardés sur l'appareil :
-///   <support>/audio/<lecture mp3quran>/<001…114>.mp3
-/// Un téléchargement interrompu reprend là où il s'était arrêté (.part).
+/// Fichiers audio des sourates, assemblés verset par verset et gardés sur
+/// l'appareil : <support>/audio/<récitateur>/<001…114>.mp3 (+ .json : minutage).
+/// Un téléchargement interrompu reprend là où il s'était arrêté.
 class AudioCacheRepository {
   AudioCacheRepository({http.Client? client}) : _client = client ?? createHttpClient();
 
@@ -52,40 +51,9 @@ class AudioCacheRepository {
     final file = await fileFor(reciter, surah);
     if (await isDownloaded(reciter, surah)) return file;
     await file.parent.create(recursive: true);
-    if (reciter.isEveryAyah) {
-      return _ensureVerses(reciter, surah, file, onProgress: onProgress, isCancelled: isCancelled);
-    }
-    final part = File('${file.path}.part');
-
-    var start = await part.exists() ? await part.length() : 0;
-    final request = http.Request('GET', Uri.parse(reciter.audioUrl(surah)));
-    if (start > 0) request.headers['Range'] = 'bytes=$start-';
-    final response = await _client.send(request).timeout(_timeout);
-    if (response.statusCode == 200) {
-      start = 0; // reprise non acceptée : on repart de zéro
-    } else if (response.statusCode != 206) {
-      throw HttpException('Audio indisponible (${response.statusCode})');
-    }
-    final total = response.contentLength == null ? 0 : start + response.contentLength!;
-
-    final sink = part.openWrite(mode: start == 0 ? FileMode.write : FileMode.append);
-    var received = start;
-    onProgress?.call(received, total);
-    try {
-      await for (final chunk in response.stream.timeout(_timeout)) {
-        if (isCancelled?.call() ?? false) throw AudioDownloadCancelled();
-        sink.add(chunk);
-        received += chunk.length;
-        onProgress?.call(received, total);
-      }
-    } finally {
-      await sink.flush();
-      await sink.close();
-    }
-    if (total > 0 && received != total) {
-      throw const HttpException('Téléchargement interrompu');
-    }
-    return part.rename(file.path);
+    // Seuls les récitateurs EveryAyah sont proposés (anciens choix migrés).
+    if (!reciter.isEveryAyah) throw StateError('Récitateur non pris en charge');
+    return _ensureVerses(reciter, surah, file, onProgress: onProgress, isCancelled: isCancelled);
   }
 
   /// EveryAyah : télécharge chaque verset (4 à la fois, reprise possible :
@@ -171,6 +139,28 @@ class AudioCacheRepository {
   // deux arguments (pas le client HTTP du dépôt).
   static Future<List<int>> _assemble(List<String> paths, String out) =>
       Isolate.run(() => VerseAssembler.assemble(paths, out));
+
+  /// Supprime l'audio et le minutage des anciens récitateurs (quran.com,
+  /// mp3quran) : ils ne sont plus proposés, leurs fichiers ne servent plus.
+  Future<void> cleanObsolete() async {
+    try {
+      final support = await getApplicationSupportDirectory();
+      for (final dir in [Directory('${support.path}/audio'), Directory('${support.path}/timings4')]) {
+        if (!await dir.exists()) continue;
+        await for (final e in dir.list()) {
+          final id = int.tryParse(e.uri.pathSegments.where((x) => x.isNotEmpty).last);
+          if (e is Directory && id != null && id < Reciter.everyAyahBase) {
+            await e.delete(recursive: true);
+          }
+        }
+      }
+      for (final old in [Directory('${support.path}/timings3'), File('${support.path}/reciters_hafs.json')]) {
+        if (await old.exists()) await old.delete(recursive: true);
+      }
+    } catch (e) {
+      // sans gravité : on réessaiera au prochain démarrage
+    }
+  }
 
   /// Espace occupé par l'audio téléchargé (octets).
   Future<int> usedBytes() async {
