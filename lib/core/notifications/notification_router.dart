@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/adhkar/presentation/adhkar_provider.dart';
@@ -62,11 +64,33 @@ class _NotificationRouterState extends State<NotificationRouter> {
     });
   }
 
+  static Future<File> _askedFile() async =>
+      File('${(await getApplicationSupportDirectory()).path}/asked_on_this_phone.txt');
+
+  static Future<bool> _askedHere(String what) async {
+    try {
+      final f = await _askedFile();
+      return await f.exists() && (await f.readAsLines()).contains(what);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> _markAsked(String what) async {
+    try {
+      final f = await _askedFile();
+      await f.writeAsString('$what\n', mode: FileMode.append);
+    } catch (_) {}
+  }
+
   /// Les rappels quotidiens sont actifs par défaut : on demande l'autorisation
   /// d'afficher des notifications une seule fois, au premier accueil.
   Future<void> _askOnce() async {
     final prefs = await SharedPreferences.getInstance();
-    if (!(prefs.getBool('notifications_asked_v1') ?? false)) {
+    // Demandes faites sur CE téléphone : notées dans un fichier, car les
+    // préférences peuvent revenir d'une sauvegarde faite sur un autre.
+    if (!await _askedHere('notifications')) {
+      await _markAsked('notifications');
       await prefs.setBool('notifications_asked_v1', true);
       await _service.requestPermission();
     }
@@ -77,8 +101,9 @@ class _NotificationRouterState extends State<NotificationRouter> {
   /// Une seule fois : sans cela, beaucoup de téléphones coupent les rappels
   /// dès que l'application est fermée.
   Future<void> _askBackground(SharedPreferences prefs) async {
-    if (prefs.getBool('background_asked_v1') ?? false) return;
+    if (await _askedHere('background')) return;
     if (!await _service.backgroundRestricted() || !mounted) return;
+    await _markAsked('background');
     await prefs.setBool('background_asked_v1', true);
     final ok = await showDialog<bool>(
       context: context,
