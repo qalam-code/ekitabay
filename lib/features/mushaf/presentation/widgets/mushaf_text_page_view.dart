@@ -191,8 +191,22 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
         Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 11),
-            child: LayoutBuilder(
-                builder: (context, c) => _lines(page, c.maxWidth, c.maxHeight, highlights, playing)),
+            child: LayoutBuilder(builder: (context, c) {
+              // Écran en largeur : la page garde les proportions d'une page du
+              // Mushaf (plus haute que large) et défile verticalement, sinon
+              // les lettres, limitées par la hauteur, rapetissent et les mots
+              // des lignes pleines s'écartent pour remplir la largeur.
+              if (c.maxWidth > c.maxHeight) {
+                final pageH = c.maxWidth * 1.6;
+                return SingleChildScrollView(
+                  child: SizedBox(
+                    height: pageH,
+                    child: _lines(page, c.maxWidth, pageH, highlights, playing),
+                  ),
+                );
+              }
+              return _lines(page, c.maxWidth, c.maxHeight, highlights, playing);
+            }),
           ),
         ),
         // numéro de page
