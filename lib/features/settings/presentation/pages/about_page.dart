@@ -29,16 +29,16 @@ const _advantages = [
 
 /// Nouveautés en version courte pour l'image.
 const _newsShort = [
-  'Mushaf : pages plus grandes et régulières',
-  'Sauvegarde et restauration des données',
-  '42 récitateurs verset par verset',
+  'Sauvegarde automatique dans votre compte Google',
+  'Mushaf lisible écran en largeur',
+  'Moins de place prise par l\'audio',
 ];
 
 /// Nouveautés de la version [kAppVersion].
 const _news = [
-  'Mushaf : page sans cadre, texte sur toute la largeur, lignes serrées comme dans le Mushaf imprimé, Al-Fātiḥa et le début d\'Al-Baqara à la même taille que les autres pages',
-  'Sauvegarde et restauration : garder sa progression, ses favoris, ses wirds et ses réglages dans un fichier, et les remettre sur un autre téléphone',
-  'Récitateurs : 42 récitateurs verset par verset, au minutage exact, liste disponible même hors ligne',
+  'Sauvegarde automatique : votre progression, vos favoris, vos wirds et vos réglages sont gardés dans votre compte Google et reviennent seuls sur un nouveau téléphone',
+  'Mushaf : écran en largeur, la page défile au lieu d\'écarter les mots',
+  'Audio : les fichiers des anciens récitateurs, qui ne servaient plus, sont effacés',
 ];
 
 String get _message => [
