@@ -29,16 +29,16 @@ const _advantages = [
 
 /// Nouveautés en version courte pour l'image.
 const _newsShort = [
-  'Sauvegarde automatique dans votre compte Google',
+  'Écran en largeur : la page suit la récitation',
   'Mushaf lisible écran en largeur',
-  'Moins de place prise par l\'audio',
+  'Sauvegarde automatique dans votre compte Google',
 ];
 
 /// Nouveautés de la version [kAppVersion].
 const _news = [
-  'Sauvegarde automatique : votre progression, vos favoris, vos wirds et vos réglages sont gardés dans votre compte Google et reviennent seuls sur un nouveau téléphone',
+  'Mushaf écran en largeur : pendant l\'écoute, la page défile toute seule pour garder le verset lu visible, aussi après une rotation',
   'Mushaf : écran en largeur, la page défile au lieu d\'écarter les mots',
-  'Audio : les fichiers des anciens récitateurs, qui ne servaient plus, sont effacés',
+  'Sauvegarde automatique : votre progression, vos favoris, vos wirds et vos réglages sont gardés dans votre compte Google',
 ];
 
 String get _message => [
