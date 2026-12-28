@@ -60,6 +60,50 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
   // Mesures de la page, gardées tant que la taille ne change pas.
   String? _measureKey;
 
+  // Écran en largeur : la page défile, et le verset lu doit rester visible.
+  final _scroll = ScrollController();
+  String? _followKey;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Fait défiler la page (écran en largeur) jusqu'au verset [serial], une
+  /// fois par verset et par orientation : l'utilisateur reste libre de
+  /// faire défiler entre deux versets.
+  void _follow(QcfPage page, int? serial, double pageH, double viewH) {
+    if (serial == null) return;
+    final key = '$serial:${pageH.round()}';
+    if (_followKey == key) return;
+    _followKey = key;
+    int? first, last;
+    for (final l in page.lines) {
+      if (l.words.any((w) => w.serial == serial)) {
+        first ??= l.number;
+        last = l.number;
+      }
+    }
+    if (first == null || last == null) return;
+    final lineH = pageH / 15;
+    final top = (first - 1) * lineH;
+    final bottom = last * lineH;
+    // tout le verset au milieu s'il tient, sinon son début en haut
+    final target = bottom - top <= viewH - lineH
+        ? (top + bottom) / 2 - viewH / 2
+        : top - lineH / 2;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      final max = _scroll.position.maxScrollExtent;
+      final to = target.clamp(0.0, max);
+      // déjà entièrement visible : on ne bouge pas
+      final now = _scroll.offset;
+      if (top >= now && bottom <= now + viewH) return;
+      _scroll.animateTo(to, duration: const Duration(milliseconds: 350), curve: Curves.easeOut);
+    });
+  }
+
   /// Mesures gardées comparées une fois au moteur de texte (par session).
   static bool _verified = false;
   Set<int> _full = const {};
@@ -198,13 +242,16 @@ class _MushafTextPageViewState extends State<MushafTextPageView> {
               // des lignes pleines s'écartent pour remplir la largeur.
               if (c.maxWidth > c.maxHeight) {
                 final pageH = c.maxWidth * 1.6;
+                if (page.page > 2) _follow(page, playing, pageH, c.maxHeight);
                 return SingleChildScrollView(
+                  controller: _scroll,
                   child: SizedBox(
                     height: pageH,
                     child: _lines(page, c.maxWidth, pageH, highlights, playing),
                   ),
                 );
               }
+              _followKey = null; // en portrait : tout est visible
               return _lines(page, c.maxWidth, c.maxHeight, highlights, playing);
             }),
           ),
